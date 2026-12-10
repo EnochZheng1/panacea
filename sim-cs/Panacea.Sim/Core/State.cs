@@ -219,6 +219,13 @@ public sealed class SaleRecord
     public long CravingPremiumCents { get; set; }
 }
 
+/// <summary>
+/// A regular whose bottle fell short of its label this month (state.ts DisappointedRegular): who
+/// (the name is kept, since they may be gone by the time the paper prints it), and the claim that
+/// most disappointed them (a claim id).
+/// </summary>
+public sealed record DisappointedRegular(string CustomerId, string Name, string ClaimId);
+
 /// <summary>Where a bottle sold went (see <see cref="SaleRecord"/>).</summary>
 public enum SaleSource { Shop, WalkIn, Wholesale, Post }
 
@@ -255,8 +262,23 @@ public sealed class MonthInProgress
     /// </summary>
     public int Disappointed { get; set; }
     /// <summary>
-    /// Callers at the shop this month by where they came from: ward, newspaper, subscriptions, and
-    /// each investment id.
+    /// Who they were (round 11): one entry for each regular counted in Disappointed, in the order of
+    /// the shop's book, with the claim on the label that most disappointed them.
+    /// </summary>
+    public List<DisappointedRegular> DisappointedRegulars { get; set; } = new();
+    /// <summary>
+    /// Families of regulars who crave the bottle who complained of it this month (round 11:
+    /// BodyConfig.FamilyComplaint). Counted in Complaints as well; the ward remembers each.
+    /// </summary>
+    public int FamilyComplaints { get; set; }
+    /// <summary>
+    /// Why the shop's clean name ended this month, if it did (<see cref="CleanNameLosses"/>); null in
+    /// any other month.
+    /// </summary>
+    public string? CleanNameLost { get; set; }
+    /// <summary>
+    /// Callers at the shop this month by where they came from: ward, newspaper, subscriptions,
+    /// families (sent by the regulars of a shop with a clean name), careful, and each investment id.
     /// </summary>
     public OrderedMap<int> Callers { get; set; } = new();
     /// <summary>The druggists under contract.</summary>
@@ -298,6 +320,14 @@ public sealed class LedgerEntry
     public int RefusedNarcotic { get; set; }
     /// <summary>Regulars the label disappointed (see <see cref="MonthInProgress.Disappointed"/>).</summary>
     public int Disappointed { get; set; }
+    /// <summary>Who they were, and by which claim (see <see cref="MonthInProgress.DisappointedRegulars"/>).</summary>
+    public List<DisappointedRegular> DisappointedRegulars { get; set; } = new();
+    /// <summary>Families who complained of a regular's habit (see <see cref="MonthInProgress.FamilyComplaints"/>).</summary>
+    public int FamilyComplaints { get; set; }
+    /// <summary>The clean months in a row the shop had when the month closed (WardState.CleanMonths).</summary>
+    public int CleanMonths { get; set; }
+    /// <summary>Why the clean name ended this month, if it did (see <see cref="MonthInProgress.CleanNameLost"/>).</summary>
+    public string? CleanNameLost { get; set; }
     /// <summary>Callers by source (see <see cref="MonthInProgress.Callers"/>).</summary>
     public OrderedMap<int> Callers { get; set; } = new();
     /// <summary>The druggists under contract.</summary>
@@ -545,6 +575,12 @@ public sealed class ScrutinyState
     public int BribesPaid { get; set; }
     /// <summary>The last fee the coroner was paid, in cents (0 before the first).</summary>
     public long LastBribeCents { get; set; }
+    /// <summary>
+    /// Envelopes paid to officials in reply to letters (replies booked as consulting fees), apart
+    /// from the coroner's: each makes his fee dearer and likelier to come out, and brings its man
+    /// back for a retainer (round 11).
+    /// </summary>
+    public int Envelopes { get; set; }
     public int InquestsHeld { get; set; }
     public int TimesImplicated { get; set; }
     public int MonthsAtShutdownHeat { get; set; }
@@ -559,6 +595,32 @@ public sealed class WardState
     /// <summary>0..100</summary>
     public double Memory { get; set; }
     public double PeakMemory { get; set; }
+    /// <summary>
+    /// A clean name (round 11): months in a row in which every bottle on sale was one the careful
+    /// households trust and nothing was laid at the bottle's door. See <see cref="TrustConfig"/>.
+    /// </summary>
+    public int CleanMonths { get; set; }
+}
+
+/// <summary>
+/// Why a clean name was lost (state.ts CleanNameLost): a bottle went on sale the careful households
+/// do not trust (a narcotic in it, or a quack's label), or the bottle was blamed (a death laid at
+/// its door, a jury's verdict).
+/// </summary>
+public static class CleanNameLosses
+{
+    public const string Narcotic = "narcotic";
+    public const string Label = "label";
+    public const string Blamed = "blamed";
+}
+
+/// <summary>What was on sale when the counter opened this month, for the clean name (turn.ts TurnScratch.shelf).</summary>
+public static class Shelves
+{
+    public const string Bare = "bare";
+    public const string Clean = "clean";
+    public const string Narcotic = "narcotic";
+    public const string Label = "label";
 }
 
 public sealed class StatsState

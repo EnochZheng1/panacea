@@ -17,7 +17,7 @@ import {
   requirementProgress,
   type ConditionProgress,
 } from './requirements.ts';
-import { bribeCostCents, resolveInquest } from './scrutiny.ts';
+import { bribeCostCents, resolveInquest, takeRetainer } from './scrutiny.ts';
 
 /** Turn phase: historical events fire on their dates, regardless of the player. */
 export const timelinePhase: Phase = {
@@ -277,8 +277,26 @@ export function resolveEvent(
   for (const e of creditedEffects(state, content, ev, choice.effects)) {
     applyEffects(state, [e], e.type === 'cash' ? cashCause : CAUSES.event, ev.id);
   }
+  // An envelope (round 11): the man who had it is one more who knows, and he will call again.
+  const fee = envelopeCents(choice);
+  if (fee > 0) {
+    state.scrutiny.envelopes += 1;
+    takeRetainer(state, content, fee);
+  }
   state.month.news.push({ kind: 'event_resolved', eventId: ev.id, choiceId: choice.id, auto });
   return null;
+}
+
+/**
+ * What a reply puts in an official's hand: the money it pays out, if it is booked as a consulting
+ * fee (`ledger: 'fees'`); 0 for any other reply. Each is an envelope (see
+ * `GameState.scrutiny.envelopes`).
+ */
+export function envelopeCents(choice: EventChoice): number {
+  if (choice.ledger !== 'fees') return 0;
+  let paid = 0;
+  for (const e of choice.effects) if (e.type === 'cash' && e.deltaCents < 0) paid -= e.deltaCents;
+  return paid;
 }
 
 /**

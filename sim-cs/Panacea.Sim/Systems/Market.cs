@@ -26,8 +26,45 @@ public static class Market
     /// round-9 balance): its opiates and cocaine make a habit of WaryHabit or more. The mother who has
     /// read of soothing syrups knows the poppy when she smells it; a trace in a tonic passes.
     /// </summary>
-    public static bool RefusesNarcotic(Buyer buyer, FormulaAnalysis a, ContentPack content) =>
-        buyer.Wary && NarcoticHabit(a) >= content.Config.Market.WaryHabit;
+    public static bool RefusesNarcotic(Buyer buyer, FormulaAnalysis a, ContentPack content, double memory = 0)
+    {
+        if (!buyer.Wary) return false;
+        double habit = NarcoticHabit(a);
+        return habit > 0 && habit >= WaryHabitAt(memory, content);
+    }
+
+    /// <summary>
+    /// The habit the careful households will not take, in a ward that remembers
+    /// <paramref name="memory"/> (0..100) of harm against the shop (market.ts waryHabitAt, round 11):
+    /// WaryHabit in a ward with nothing to say, falling with WaryMemory × the memory.
+    /// </summary>
+    public static double WaryHabitAt(double memory, ContentPack content)
+    {
+        var m = content.Config.Market;
+        return m.WaryHabit * Math.Max(0, 1 - m.WaryMemory * Math.Min(100, Math.Max(0, memory)) / 100);
+    }
+
+    /// <summary>
+    /// The shop's trust, 0..1 (market.ts trustOf, round 11): the clean months it has had in a row,
+    /// of the Trust.Months a name takes to make.
+    /// </summary>
+    public static double TrustOf(GameState state, ContentPack content) =>
+        Math.Min(1, Math.Max(0, state.Ward.CleanMonths) / content.Config.Trust.Months);
+
+    /// <summary>
+    /// Callers sent by the regulars of a shop with a clean name ("families", market.ts
+    /// familyCallers): while the shelf holds a bottle the careful households trust, every regular
+    /// pleased with the shop sends Trust.CallersPerRegular × the shop's trust callers a month
+    /// (rounded down).
+    /// </summary>
+    public static int FamilyCallers(GameState state, IReadOnlyList<Offer> offers, ContentPack content)
+    {
+        double per = content.Config.Trust.CallersPerRegular * TrustOf(state, content);
+        if (per <= 0 || !offers.Any(o => TrustedByWary(o, content))) return 0;
+        int pleased = 0;
+        foreach (var c in state.Customers) if (c.Satisfaction > 0) pleased += 1;
+        return (int)Math.Floor(per * pleased);
+    }
 
     /// <summary>
     /// Whether the careful households trust this bottle (market.ts trustedByWary): no opiate or coca
@@ -75,14 +112,15 @@ public static class Market
 
     /// <summary>The best value-for-money bottle this buyer would accept, if any.</summary>
     public static Offer? ChooseOffer(GameState state, IReadOnlyList<Offer> offers, Buyer buyer, ContentPack content,
-        double maxPriceCents = double.PositiveInfinity)
+        double maxPriceCents = double.PositiveInfinity, bool ignoreStock = false)
     {
         Offer? best = null;
         double bestScore = double.NegativeInfinity;
         foreach (var o in offers)
         {
-            if (o.Formula.PriceCents > maxPriceCents || Lab.StockOf(state, o.Formula.Id) <= 0) continue;
-            if (RefusesNarcotic(buyer, o.Analysis, content)) continue;
+            if (o.Formula.PriceCents > maxPriceCents) continue;
+            if (!ignoreStock && Lab.StockOf(state, o.Formula.Id) <= 0) continue;
+            if (RefusesNarcotic(buyer, o.Analysis, content, state.Ward.Memory)) continue;
             double a = Pharmacology.Appeal(o.Analysis, buyer.Tolerance, buyer.Profile, buyer.Dependency,
                 LabelAppeal(o, buyer, content));
             if (a <= 0 || o.Formula.PriceCents > WillingnessToPay(buyer, a, content)) continue;
@@ -105,7 +143,8 @@ public static class Market
     {
         foreach (var o in offers)
         {
-            if (Lab.StockOf(state, o.Formula.Id) <= 0 || RefusesNarcotic(buyer, o.Analysis, content)) continue;
+            if (Lab.StockOf(state, o.Formula.Id) <= 0) continue;
+            if (RefusesNarcotic(buyer, o.Analysis, content, state.Ward.Memory)) continue;
             double a = Pharmacology.Appeal(o.Analysis, buyer.Tolerance, buyer.Profile, buyer.Dependency,
                 LabelAppeal(o, buyer, content));
             if (a > 0) return true;
@@ -122,7 +161,8 @@ public static class Market
         if (!buyer.Wary) return false;
         foreach (var o in offers)
         {
-            if (Lab.StockOf(state, o.Formula.Id) <= 0 || !RefusesNarcotic(buyer, o.Analysis, content)) continue;
+            if (Lab.StockOf(state, o.Formula.Id) <= 0) continue;
+            if (!RefusesNarcotic(buyer, o.Analysis, content, state.Ward.Memory)) continue;
             double a = Pharmacology.Appeal(o.Analysis, buyer.Tolerance, buyer.Profile, buyer.Dependency,
                 LabelAppeal(o, buyer, content));
             if (a > 0) return true;
@@ -280,6 +320,81 @@ public static class Market
 
     private static Buyer CustomerAsBuyer(Customer c) => new(c.Profile, c.Ailment, c.Body.Tolerance, c.Body.Dependency, c.Wary);
 
+    /// <summary>
+    /// The chance a regular comes in for their bottle this month (market.ts comesIn): their habit of
+    /// buying, raised by satisfaction and by dependency.
+    /// </summary>
+    public static double ComesIn(Customer c) =>
+        Math.Min(0.98, Math.Max(0.05, c.Profile.BuyChance + 0.3 * c.Satisfaction + 0.5 * c.Body.Dependency));
+
+    /// <summary>What a regular will spend on bottles beyond the first this month, in cents (market.ts extraBudget).</summary>
+    public static double ExtraBudget(Customer c, ContentPack content)
+    {
+        var market = content.Config.Market;
+        double dep = c.Body.Dependency;
+        double attachment = Math.Max(dep, c.Satisfaction);
+        return c.Profile.BaseWillingnessCents *
+            (market.BudgetBase + market.BudgetPerAttachment * attachment) *
+            (1 + dep);
+    }
+
+    /// <summary>
+    /// What is on the shelf next month as far as can be told now, for the death forecast (market.ts
+    /// shelfForecast): of each remedy in the book, the lot a buyer would be sold (the oldest on the
+    /// shelf), else the batch on the fire, else the recipe as it stands.
+    /// </summary>
+    public static List<Offer> ShelfForecast(GameState state, ContentPack content)
+    {
+        var offers = new List<Offer>();
+        foreach (var f in state.Lab.Formulas)
+        {
+            var lot = state.Lab.Stock.Find(l => l.FormulaId == f.Id && l.Bottles > 0);
+            var batch = lot is null ? state.Lab.Batches.Find(b => b.FormulaId == f.Id) : null;
+            var analysis = lot is not null
+                ? Formulas.Analyze(lot.Components, lot.ProcessId, content)
+                : batch is not null
+                    ? Formulas.Analyze(batch.Components, batch.ProcessId, content)
+                    : Formulas.Analyze(f.Components, f.ProcessId, content);
+            offers.Add(new Offer(f, analysis));
+        }
+        return offers;
+    }
+
+    /// <summary>
+    /// What a regular would buy this month, and the chance they do (market.ts purchasePlan): the
+    /// counter's own rule (see <see cref="SalesPhase"/>) without the dice or the stock.
+    /// </summary>
+    public static (double Chance, List<Offer> Bottles) PurchasePlan(GameState state, IReadOnlyList<Offer> offers, Customer c, ContentPack content)
+    {
+        var bottles = new List<Offer>();
+        double chance = ComesIn(c);
+        int desired = BottlesWanted(c, content);
+        double budget = ExtraBudget(c, content);
+        for (int k = 0; k < desired; k++)
+        {
+            var offer = ChooseOffer(state, offers, CustomerAsBuyer(c), content,
+                k == 0 ? double.PositiveInfinity : budget, true);
+            if (offer is null) break;
+            if (k == 0) chance *= Dearness(c, offer, content);
+            bottles.Add(offer);
+            budget -= offer.Formula.PriceCents + CravingPremiumCents(c, offer, content);
+        }
+        return bottles.Count > 0 ? (chance, bottles) : (0, bottles);
+    }
+
+    /// <summary>
+    /// What is on sale, for the clean name (market.ts shelfOf; <see cref="Shelves"/>): bare, clean
+    /// (every bottle one the careful households trust), or the first reason one is not: a narcotic
+    /// in it, else its label.
+    /// </summary>
+    public static string ShelfOf(IReadOnlyList<Offer> offers, ContentPack content)
+    {
+        if (offers.Count == 0) return Shelves.Bare;
+        if (offers.Any(o => NarcoticHabit(o.Analysis) > 0)) return Shelves.Narcotic;
+        if (offers.Any(o => !TrustedByWary(o, content))) return Shelves.Label;
+        return Shelves.Clean;
+    }
+
     private static double MaxBoldness(IEnumerable<Formula> formulas, ContentPack content)
     {
         double max = 0;
@@ -338,6 +453,7 @@ public static class Market
         var rng = ctx.Rng;
         var scratch = ctx.Scratch;
         var offers = CurrentOffers(state, content);
+        scratch.Shelf = ShelfOf(offers, content);
         // Insertion-ordered, like the TS Map: revenue is booked in first-sale order.
         var revenue = new OrderedMap<Revenue>();
 
@@ -365,20 +481,14 @@ public static class Market
         // think worth its price, and the budget limits the extra ones. A habit pays what it is asked
         // until the money runs out: spending beyond their means runs up a debt, and a regular who
         // is ruined buys one bottle at most.
-        var market = content.Config.Market;
         foreach (var c in state.Customers)
         {
             var bought = new List<Bought>();
-            double dep = c.Body.Dependency;
-            double pBuy = Math.Min(0.98, Math.Max(0.05, c.Profile.BuyChance + 0.3 * c.Satisfaction + 0.5 * dep));
             double spent = 0;
-            if (offers.Count > 0 && rng.Chance(pBuy))
+            if (offers.Count > 0 && rng.Chance(ComesIn(c)))
             {
-                double attachment = Math.Max(dep, c.Satisfaction);
                 int desired = BottlesWanted(c, content);
-                double budget = c.Profile.BaseWillingnessCents *
-                    (market.BudgetBase + market.BudgetPerAttachment * attachment) *
-                    (1 + dep);
+                double budget = ExtraBudget(c, content);
                 for (int k = 0; k < desired; k++)
                 {
                     var offer = ChooseOffer(state, offers, CustomerAsBuyer(c), content,
@@ -577,6 +687,9 @@ public static class Market
         foreach (var inv in Investments.Held(state, content))
             if (inv.WalkInsPerMonth > 0) callers[inv.Id] = inv.WalkInsPerMonth;
         foreach (var (source, n) in LetterCallers(state, content)) callers[source] = n;
+        // a clean name: the regulars send their families
+        int families = FamilyCallers(state, offers, content);
+        if (families > 0) callers["families"] = families;
         // the careful households' callers come last, and are all wary
         int careful = CarefulCallers(state, offers, content);
         if (careful > 0) callers["careful"] = careful;
@@ -654,5 +767,8 @@ public static class Market
         Ledger.Adjust(ctx.State, Metrics.Cash, -rent, Causes.Rent);
         int retainer = ctx.State.Player.Capabilities.GetOr("retainer_cents", 0);
         if (retainer > 0) Ledger.Adjust(ctx.State, Metrics.Cash, -retainer, Causes.Retainer);
+        // the men who have had an envelope call again (round 11: ScrutinyConfig.RetainerShare)
+        int graft = ctx.State.Player.Capabilities.GetOr(Scrutiny.GraftCapability, 0);
+        if (graft > 0) Ledger.Adjust(ctx.State, Metrics.Cash, -graft, Causes.Bribe, "retainer");
     });
 }

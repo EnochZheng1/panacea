@@ -523,6 +523,25 @@ export const ConfigSchema = z.strictObject({
     perNotoriety: z.number().min(0),
     notorietyCap: z.number().min(0),
   }),
+  /**
+   * A clean name (round-11 balance): the honest shop's own return, which grows with months of
+   * clean trade. A month is clean when every bottle on sale was one the careful households trust
+   * (no opiate or coca in it, a modest label: `market.waryBoldness`), and nothing that month was
+   * laid at the bottle's door (a death reported as an overdose or a wasting, a jury's verdict). The
+   * count of clean months in a row (`ward.cleanMonths`) starts again from nothing when a narcotic
+   * or a quack's label goes on sale, or the bottle is blamed. The shop's trust is
+   * min(1, cleanMonths / months). (A price premium for a trusted bottle was tried and taken out:
+   * it raised the best honest line's whole game by a fifth.)
+   */
+  trust: z.strictObject({
+    /** Clean months in a row to the whole of the name. */
+    months: z.number().positive(),
+    /**
+     * They bring their families: each regular pleased with the shop (satisfaction over 0) sends
+     * callersPerRegular × trust callers a month (rounded down), counted as `callers.families`.
+     */
+    callersPerRegular: z.number().min(0),
+  }),
   market: z.strictObject({
     /**
      * Willingness to pay = usual price × clamp(willingnessBase + appeal / appealPerWillingness,
@@ -593,6 +612,12 @@ export const ConfigSchema = z.strictObject({
      * label would be.
      */
     waryHabit: z.number().positive(),
+    /**
+     * The careful households learn what the ward says of the bottle (round 11): the habit they
+     * will not take falls to waryHabit × (1 − waryMemory × the ward's memory / 100), so in a ward
+     * that has seen what the bottle does they smell the poppy in a weaker one.
+     */
+    waryMemory: z.number().min(0).max(1),
     cleanAppeal: z.number().min(0),
     /** A label bolder than this (its claims' total boldness) the careful households do not trust. */
     waryBoldness: z.number().min(0),
@@ -660,6 +685,16 @@ export const ConfigSchema = z.strictObject({
      * recipe fades within a season once the narcotic is out of the bottle.
      */
     weaningDecay: z.number().min(0).max(1),
+    /**
+     * The habit shows (round 11). A regular who craves the bottle has a household that sees it: each
+     * month their family complains with chance familyComplaint × the habit they took that month
+     * (the bottles' habit, as for dependency) × their dependency, at most familyComplaintMax. A
+     * complaint counts as any other (suspicion, good name) and the ward remembers it
+     * (`ward.perFamilyComplaint`). So the cost of a habit grows with the dose and with the number
+     * of regulars who crave, and arrives within a year or two of even a low one.
+     */
+    familyComplaint: z.number().min(0),
+    familyComplaintMax: z.number().min(0).max(1),
     loadDecay: z.number().min(0).max(1),
     loadSafe: z.number().min(0),
     loadHarm: z.number().min(0),
@@ -706,6 +741,29 @@ export const ConfigSchema = z.strictObject({
      */
     bribeExposureBase: z.number().min(0),
     bribeExposurePerBribe: z.number().min(0),
+    /**
+     * Envelopes (round 11). A reply to a letter that pays an official (booked as a consulting fee:
+     * the Captain's man, the inspector, the deputy) is an envelope, counted in
+     * `scrutiny.envelopes`. Somebody now knows the shop pays: each counts envelopeShare of a
+     * coroner's fee towards his price, and adds bribeExposurePerEnvelope to the chance his own
+     * envelope comes out.
+     */
+    envelopeShare: z.number().min(0),
+    bribeExposurePerEnvelope: z.number().min(0),
+    /**
+     * A man who has been paid comes back: after every envelope (a letter's, or the coroner's) the
+     * shop pays retainerShare of it a month (at least retainerMinCents, at most retainerMaxCents)
+     * for retainerMonths months, booked with the consulting fees (capability `graft_cents`).
+     */
+    retainerShare: z.number().min(0),
+    retainerMinCents: z.number().int().min(0),
+    retainerMaxCents: z.number().int().min(0),
+    retainerMonths: z.number().int().min(0),
+    /**
+     * An envelope found out reads the whole book: exposedHeatPerEnvelope more suspicion for every
+     * envelope paid before it (the coroner's and the letters').
+     */
+    exposedHeatPerEnvelope: z.number().min(0),
     bribeExposurePerNotoriety: z.number().min(0),
     bribeExposureMax: z.number().min(0).max(1),
     benignVerdicts: z.array(IdSchema).min(1),
@@ -764,6 +822,8 @@ export const ConfigSchema = z.strictObject({
     perSeizure: z.number().min(0),
     /** A customer died of what the label claimed to cure (`Claim.cures`). */
     perBrokenPromise: z.number().min(0),
+    /** A craving regular's family complained of the bottle (`body.familyComplaint`). */
+    perFamilyComplaint: z.number().min(0),
     /** At a memory of 100, strangers at the counter buy this much less often… */
     walkInLoss: z.number().min(0).max(1),
     /** …come back as regulars this much less often… */

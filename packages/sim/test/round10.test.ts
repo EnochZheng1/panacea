@@ -216,7 +216,7 @@ describe('suspicion always has a reason (round-10 balance)', () => {
     // the numbers LettersDesk prints under the replies
     expect([cfg.namedHeat, cfg.namedReputation, cfg.namedNotoriety]).toEqual([24, 12, 8]);
     expect([cfg.clearedHeat, cfg.testifiedReputation]).toEqual([3, 1]);
-    expect([cfg.exposedHeat, cfg.exposedReputation, cfg.exposedNotoriety]).toEqual([30, 15, 10]);
+    expect([cfg.exposedHeat, cfg.exposedReputation, cfg.exposedNotoriety]).toEqual([40, 20, 12]);
     expect(cfg.bribedNotoriety).toBe(2);
     let named = 0;
     let cleared = 0;

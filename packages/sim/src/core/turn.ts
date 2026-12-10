@@ -19,6 +19,12 @@ export interface TurnScratch {
   /** One-off walk-in purchases (anonymous drinkers). */
   walkIns: { segmentId: string; ailmentId: string; bought: Bought }[];
   adVisitors: number;
+  /**
+   * What was on sale when the counter opened this month, for the clean name: nothing (`bare`),
+   * only bottles the careful households trust (`clean`), or a bottle they do not, for the
+   * `narcotic` in it or its `label`.
+   */
+  shelf: 'bare' | 'clean' | 'narcotic' | 'label';
 }
 
 /** What every turn phase receives. `state` is a private draft the phase may mutate. */
@@ -34,4 +40,9 @@ export interface Phase {
   run(ctx: TurnContext): void;
 }
 
-export const newScratch = (): TurnScratch => ({ purchases: new Map(), walkIns: [], adVisitors: 0 });
+export const newScratch = (): TurnScratch => ({
+  purchases: new Map(),
+  walkIns: [],
+  adVisitors: 0,
+  shelf: 'bare',
+});

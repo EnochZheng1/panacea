@@ -21,6 +21,7 @@ export {
   type Looks,
   type Mood,
   type Observation,
+  type ObserveOptions,
   type ObservedCustomer,
   type ObservedInvestment,
   type ObservedDeath,

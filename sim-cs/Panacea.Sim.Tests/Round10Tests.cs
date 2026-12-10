@@ -211,7 +211,7 @@ public class Round10Tests
         // the numbers LettersDesk prints under the replies
         Assert.Equal([24.0, 12, 8], new[] { cfg.NamedHeat, cfg.NamedReputation, cfg.NamedNotoriety });
         Assert.Equal([3.0, 1], new[] { cfg.ClearedHeat, cfg.TestifiedReputation });
-        Assert.Equal([30.0, 15, 10], new[] { cfg.ExposedHeat, cfg.ExposedReputation, cfg.ExposedNotoriety });
+        Assert.Equal([40.0, 20, 12], new[] { cfg.ExposedHeat, cfg.ExposedReputation, cfg.ExposedNotoriety });
         Assert.Equal(2, cfg.BribedNotoriety);
         int named = 0, cleared = 0;
         for (int i = 0; i < 40; i++)

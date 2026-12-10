@@ -85,7 +85,7 @@ export function runGame(options: RunOptions): RunResult {
       get state() {
         return state;
       },
-      observe: () => observe(state, content),
+      observe: () => observe(state, content, { forecast: false }),
       legal: () => legalActions(state, content),
       act: (action) => {
         const result = applyActionInPlace(state, action, content);

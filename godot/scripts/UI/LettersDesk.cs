@@ -422,7 +422,7 @@ public partial class LettersDesk : VBoxContainer
 	{
 		["inquest.testify"] = "Your word helps a mild bottle, and hurts a strong one: the jury's chemist tests whatever you bring. If the jury names your bottle: suspicion +24, good name −12, better known +8, and every regular thinks the worse of the bottle. If it clears you: suspicion −3, good name +1.",
 		["inquest.stay_silent"] = "No chemistry is heard, which suits a strong bottle. If the jury names your bottle anyway: suspicion +24, good name −12, better known +8, and every regular thinks the worse of the bottle. If it clears you: suspicion −3.",
-		["inquest.bribe_coroner"] = "The verdict you pay for: suspicion does not move, and better known +2. His fee rises with every envelope and with the talk in the ward. If the envelope comes to light, it is worse than any jury: suspicion +30, good name −15, better known +10.",
+		["inquest.bribe_coroner"] = "The verdict you pay for: suspicion does not move, and better known +2. His fee doubles at the second envelope, trebles at the third, and rises with the talk in the ward; every envelope you have paid anyone makes it dearer and likelier to come out. His clerk will call each month for a year after, for a tenth of it ($2 at most). If it comes to light, it is worse than any jury, and the whole book is read out: suspicion +40 and 3 more for every envelope before it, good name −20, better known +12.",
 		["grateful_letter.print_testimonial"] = "Good name in the ward +3. A testimonial in print is half of what the Gazette asks before it sells you space; the other half is $100 put by.",
 		["grateful_letter.file_away"] = "Nothing gained, nothing risked.",
 		["diploma_mill.buy_diploma"] = "$50, and you may style yourself Doctor: a new claim for the type case. Better known +5.",
@@ -890,6 +890,46 @@ public partial class LettersDesk : VBoxContainer
 		// (end of pass 2 places)
 	};
 
+	/// <summary>
+	/// The replies that put money in an official's hand (content: a choice with ledger "fees"), and what
+	/// each pays, in cents. Every one is an envelope (round-11 balance): its man calls again each month
+	/// for a year, and the coroner hears of it. Kept beside the letters' own lines, which are written
+	/// here too: it must list every fee-tagged reply in events.json (playtests/balance-pass-11.md §6).
+	/// </summary>
+	private static readonly Dictionary<string, int> Envelopes = new()
+	{
+		["sanitary_inspector.pay_fee"] = 300,
+		["police_collection.give_five"] = 500,
+		["board_of_pharmacy.buy_certificate"] = 300,
+		["kehoe_last.see_the_doctor"] = 2500,
+		["ward_boss_due.supply"] = 1500,
+		["reporter_calls.pay_him"] = 500,
+		["reporter_proofs.buy_the_head"] = 2500,
+		["reporter_proofs_paid.buy_the_head"] = 2500,
+		["stowe_chemist.pay_for_hall"] = 2000,
+		["state_chemist.observations"] = 3000,
+		["tammany_back.pay_club"] = 10000,
+		["tenement_dept.ask_inspector"] = 2000,
+		["reporter_returns.pay_again"] = 10000,
+		["congress_member.contribute"] = 10000,
+		["burglary.consideration"] = 400,
+		["revenue_stamp.see_deputy"] = 800,
+		["obituary_desk.buy_space"] = 1000,
+		["sealer.look_again"] = 25,
+		["jury_duty.clerk"] = 100,
+		["white_wings.tip_cartman"] = 25,
+		["consolidation_1898.district_leader"] = 200,
+		["burglary_book.subscribe"] = 500,
+		["burglary_book.out_of_the_book"] = 200,
+	};
+
+	/// <summary>
+	/// What the man who had an envelope calls for each month after (the sim's Scrutiny.RetainerCents:
+	/// config.scrutiny.retainerShare 0.1 of it, at least retainerMinCents 10 and at most
+	/// retainerMaxCents 200, for retainerMonths 12).
+	/// </summary>
+	private static int RetainerCents(int feeCents) => Math.Clamp((int)Math.Round(feeCents * 0.1, MidpointRounding.AwayFromZero), 10, 200);
+
 	private static string Tenths(int n) => n switch { 1 => "a tenth", 2 => "a fifth", 3 => "three-tenths", 4 => "two-fifths", 5 => "half", 6 => "three-fifths", 7 => "seven-tenths", 8 => "four-fifths", _ => "nine-tenths" };
 
 	/// <summary>"one in 20", "three in 10": odds a reader can feel.</summary>
@@ -901,6 +941,58 @@ public partial class LettersDesk : VBoxContainer
 		_game = game;
 		AddThemeConstantOverride("separation", 14);
 		Refresh();
+	}
+
+	// the reply slips are woodtype, which TEXT SIZE's floors leave alone: they are set by the size
+	// here (ReplySlip), so the post is laid out again when the size changes
+	public override void _EnterTree() => LargePrint.Changed += Refresh;
+
+	public override void _ExitTree() => LargePrint.Changed -= Refresh;
+
+	/// <summary>
+	/// A reply slip: a printed ticket like <see cref="Print.Button"/>'s, set left and wrapped, with two
+	/// differences the letters need. Its woodtype grows with TEXT SIZE (14, 16, 18 px: the letter's
+	/// body grows, and the replies with it), and it lies still under the hand: a slip the width of
+	/// the sheet, lifted by a thirtieth as the tickets are, grew 27 pixels and moved 13 to the left
+	/// (round 11, low-vision). Hovering thickens its rule and washes it, as elsewhere.
+	/// </summary>
+	private static Button ReplySlip(string text)
+	{
+		var size = LargePrint.Pick(14, 16, 18);
+		var b = new Button
+		{
+			Text = text,
+			FocusMode = FocusModeEnum.All,
+			MouseDefaultCursorShape = CursorShape.PointingHand,
+			AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			Alignment = HorizontalAlignment.Left,
+		};
+		b.AddThemeFontOverride("font", Print.Rye);
+		b.AddThemeFontSizeOverride("font_size", size);
+		b.AddThemeColorOverride("font_color", Print.Ink);
+		b.AddThemeColorOverride("font_hover_color", Print.Ink);
+		b.AddThemeColorOverride("font_pressed_color", Print.Paper);
+		b.AddThemeColorOverride("font_hover_pressed_color", Print.Paper);
+		b.AddThemeColorOverride("font_focus_color", Print.Ink);
+		b.AddThemeColorOverride("font_disabled_color", new Color(Print.Ink, 0.78f));
+		// every state has the same margins, so nothing inside the slip moves between them
+		StyleBoxFlat Make(Color fill, Color border, int width)
+		{
+			var st = Print.Box(fill, border, width, 6);
+			st.ContentMarginLeft = st.ContentMarginRight = Mathf.Max(10, size * 0.7f);
+			st.ContentMarginTop = st.ContentMarginBottom = Mathf.Max(4, size * 0.3f);
+			return st;
+		}
+		b.AddThemeStyleboxOverride("normal", Make(Print.Paper, Print.Ink, 2));
+		b.AddThemeStyleboxOverride("hover", Make(new Color("dcd8ce"), Print.Ink, 3));
+		b.AddThemeStyleboxOverride("pressed", Make(Print.Ink, Print.Ink, 3));
+		b.AddThemeStyleboxOverride("hover_pressed", Make(Print.Ink, Print.Ink, 3));
+		b.AddThemeStyleboxOverride("disabled", Make(Print.Paper, new Color(Print.Ink, 0.5f), 1));
+		var focus = Make(new Color(0, 0, 0, 0), Print.Ink, 2);
+		focus.ExpandMarginLeft = focus.ExpandMarginRight = focus.ExpandMarginTop = focus.ExpandMarginBottom = 4;
+		b.AddThemeStyleboxOverride("focus", focus);
+		b.MouseEntered += () => { if (!b.Disabled) Sfx.Play("tick", -14f, 0.15f); };
+		return b;
 	}
 
 	public void Refresh()
@@ -959,7 +1051,9 @@ public partial class LettersDesk : VBoxContainer
 		var head = Heads.GetValueOrDefault(l.EventId) ?? new Head("", "", "Yours, &c.", "", "", "Sir,—", "");
 		var at = l.Title.IndexOf("Death of ", StringComparison.Ordinal);
 		var concerns = at >= 0 ? l.Title[(at + 9)..].Replace("the Infant of", "the infant child of").Replace("an Unknown", "an unknown") : "";
-		if (concerns.StartsWith("an unknown", StringComparison.Ordinal)) concerns = concerns.ToLowerInvariant();
+		// "an unknown young mother", wherever it stands ("the infant child of an unknown young mother")
+		var unknownAt = concerns.IndexOf("an unknown", StringComparison.Ordinal);
+		if (unknownAt >= 0) concerns = concerns[..unknownAt] + concerns[unknownAt..].ToLowerInvariant();
 		var body = head.Voice.Length > 0 ? head.Voice.Replace("{name}", concerns.Length > 0 ? concerns : "a person") : l.Body;
 		// the Clerk keeps count: a busy month's summonses say so
 		if (l.EventId == "inquest" && inquestNo >= 2)
@@ -997,9 +1091,7 @@ public partial class LettersDesk : VBoxContainer
 		Control? sheet = null;
 		foreach (var (id, text) in l.Choices)
 		{
-			var b = Print.Button("☞  " + EditionWriter.Set(text), 14, sound: null);
-			b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-			b.Alignment = HorizontalAlignment.Left;
+			var b = ReplySlip("☞  " + EditionWriter.Set(text));
 			var choice = id;
 			var said = text;
 			b.Pressed += () => Answer(sheet!, l.InstanceId, choice, said);
@@ -1029,6 +1121,9 @@ public partial class LettersDesk : VBoxContainer
 				// the bad side of being known is said where it matters: when the coroner can be paid
 				if (l.EventId == "inquest" && id == "bribe_coroner")
 					risk += $" The better known the shop, the likelier an envelope comes out: better known {_known:0} now.";
+				// an envelope to an official is never the last of it (round-11 balance)
+				if (Envelopes.TryGetValue($"{l.EventId}.{id}", out var fee))
+					risk += $" An envelope: he will call again, {EditionWriter.Money(RetainerCents(fee))} a month for a year, and the coroner hears of every one (his own fee and the odds against it rise).";
 				var line = Print.Label(risk, Print.FellIt, 15, color: Print.Ink);
 				riskLine = line;
 				v.AddChild(line);
@@ -1102,7 +1197,7 @@ public partial class LettersDesk : VBoxContainer
 		var outcome = !inquest ? (now.Count > 0 ? " At once: " + string.Join("; ", now) + "." : "") + " Anything further will be in the next edition."
 			// a bribe can come out at once: then say so, not that the verdict was bought cleanly
 			: choice == "bribe_coroner" && named ? $" The coroner took your envelope, and the ward heard of it before the jury sat: {Moved()}. The paper will have the rest."
-			: choice == "bribe_coroner" ? " The coroner has your envelope; the verdict will be the one you paid for. Suspicion does not move."
+			: choice == "bribe_coroner" ? " The coroner has your envelope; the verdict will be the one you paid for. Suspicion does not move. His clerk will call each month for a year, and the next fee will be dearer."
 			: named ? $" The jury sat at once and named your bottle: {Moved()}. The paper will have the rest."
 			: $" The jury sat at once and found nothing against you: {Moved()}. The paper will have the verdict.";
 		_note = $"Sent: “{said}”{money}{outcome}";

@@ -544,8 +544,28 @@ public static class Progression
         string cashCause = choice.Ledger is string tag ? LetterLedger[tag] : Causes.Event;
         foreach (var e in CreditedEffects(state, content, ev, choice.Effects))
             Effects.Apply(state, [e], e is CashEffect ? cashCause : Causes.Event, ev.Id);
+        // An envelope (round 11): the man who had it is one more who knows, and he will call again.
+        long fee = EnvelopeCents(choice);
+        if (fee > 0)
+        {
+            state.Scrutiny.Envelopes += 1;
+            Scrutiny.TakeRetainer(state, content, fee);
+        }
         state.Month.News.Add(new EventResolvedNews(ev.Id, choice.Id, auto));
         return null;
+    }
+
+    /// <summary>
+    /// What a reply puts in an official's hand (progression.ts envelopeCents): the money it pays out,
+    /// if it is booked as a consulting fee (ledger "fees"); 0 for any other reply.
+    /// </summary>
+    public static long EnvelopeCents(EventChoice choice)
+    {
+        if (choice.Ledger != "fees") return 0;
+        long paid = 0;
+        foreach (var e in choice.Effects)
+            if (e is CashEffect c && c.DeltaCents < 0) paid -= c.DeltaCents;
+        return paid;
     }
 
     /// <summary>

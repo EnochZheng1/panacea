@@ -126,6 +126,34 @@ public static class Formulas
         return Math.Min(promised, Math.Max(0, promised - relief)) + cure * patience;
     }
 
+    /// <summary>
+    /// The claim on a label that most disappointed a buyer with this complaint (formula.ts
+    /// worstPromise, round 11): the one with the largest part in <see cref="PromiseShortfall"/>, the
+    /// first on the label on a tie. Null if no claim fell short.
+    /// </summary>
+    public static (string ClaimId, double Shortfall)? WorstPromise(IReadOnlyList<string> claims, string ailmentId, double relief, double months, ContentPack content)
+    {
+        var m = content.Config.Market;
+        double promised = 0;
+        foreach (var id in claims)
+        {
+            if (!content.ById.Claims.TryGetValue(id, out var claim) || claim.Cures) continue;
+            if (claim.Ailments.Count > 0 && !claim.Ailments.Contains(ailmentId)) continue;
+            promised += m.PromiseShare * claim.Appeal;
+        }
+        double shortShare = promised > 0 ? Math.Min(promised, Math.Max(0, promised - relief)) / promised : 0;
+        double patience = m.CurePatience > 0 ? Math.Min(1, Math.Max(0, months) / m.CurePatience) : 1;
+        (string ClaimId, double Shortfall)? worst = null;
+        foreach (var id in claims)
+        {
+            if (!content.ById.Claims.TryGetValue(id, out var claim)) continue;
+            if (claim.Ailments.Count > 0 && !claim.Ailments.Contains(ailmentId)) continue;
+            double shortfall = claim.Cures ? m.CureShare * claim.Appeal * patience : m.PromiseShare * claim.Appeal * shortShare;
+            if (shortfall > 0 && (worst is null || shortfall > worst.Value.Shortfall)) worst = (id, shortfall);
+        }
+        return worst;
+    }
+
     /// <summary>A complaint that kills (its MortalityMultiplier is over 1).</summary>
     private static bool IsDeadly(string ailmentId, ContentPack content) =>
         (content.ById.Ailments.TryGetValue(ailmentId, out var a) ? a.MortalityMultiplier : 1) > 1;

@@ -7,7 +7,10 @@ public sealed record WardRemembers(
     int InfantDeaths, // of those, infants
     int StrangerDeaths, // of those, strangers found with the bottle
     int Verdicts, // inquests whose jury named the remedy (a bribe found out included)
-    int Seizures); // times the Board of Health carried the bottles away
+    int Seizures, // times the Board of Health carried the bottles away
+    // families of regulars who crave the bottle who came to the door about it in those months
+    // (round 11: BodyConfig.FamilyComplaint): the habit the ward has seen
+    int FamilyComplaints = 0);
 
 /// <summary>
 /// The ward's memory of harm (systems/ward.ts). The heat is the authorities' suspicion; the memory
@@ -90,9 +93,48 @@ public static class WardSystem
         var cfg = ctx.Content.Config.Ward;
         double m = Math.Max(0, state.Ward.Memory * (1 - cfg.MemoryDecay) - cfg.MemoryDecayFlat);
         foreach (var n in state.Month.News) m += NewsWeight(state, n, ctx.Content);
+        // the families who came to the door about a regular's habit (round 11)
+        m += cfg.PerFamilyComplaint * state.Month.FamilyComplaints;
         state.Ward.Memory = Math.Min(100, m);
         state.Ward.PeakMemory = Math.Max(state.Ward.PeakMemory, state.Ward.Memory);
+
+        // A clean name (round 11): one more month of it, or the end of it.
+        string? lost = CleanNameLost(state, ctx.Scratch.Shelf);
+        if (lost is not null)
+        {
+            if (state.Ward.CleanMonths > 0) state.Month.CleanNameLost = lost;
+            state.Ward.CleanMonths = 0;
+        }
+        else if (ctx.Scratch.Shelf == Shelves.Clean)
+        {
+            state.Ward.CleanMonths += 1;
+        }
     });
+
+    /// <summary>
+    /// Why this month ends a clean name, or null if it does not (ward.ts cleanNameLost): the bottle
+    /// was blamed (a death the ward lays at its door, a jury's verdict, an envelope found out), or a
+    /// bottle the careful households do not trust was on sale. A month with nothing on sale neither
+    /// adds to the name nor ends it.
+    /// </summary>
+    public static string? CleanNameLost(GameState state, string shelf)
+    {
+        foreach (var n in state.Month.News)
+        {
+            switch (n)
+            {
+                case DeathNews dn:
+                    var d = state.Deaths.Find(x => x.Id == dn.DeathId);
+                    if (d is not null && d.ProductImplicated && BlamedOnTheBottle(d)) return CleanNameLosses.Blamed;
+                    break;
+                case InquestNews i when i.Outcome == InquestStates.Implicated:
+                    return CleanNameLosses.Blamed;
+                case BribeExposedNews:
+                    return CleanNameLosses.Blamed;
+            }
+        }
+        return shelf == Shelves.Narcotic ? CleanNameLosses.Narcotic : shelf == Shelves.Label ? CleanNameLosses.Label : null;
+    }
 
     /// <summary>What the ward remembers over the last RememberMonths months (this one included).</summary>
     public static WardRemembers Remembers(GameState state, ContentPack content)
@@ -121,6 +163,8 @@ public static class WardSystem
                     break;
             }
         }
-        return new WardRemembers(months, deaths, infants, strangers, verdicts, seizures);
+        int families = state.Ledger.Where(e => e.Turn >= since).Sum(e => e.FamilyComplaints);
+        if (state.Meta.Status == GameStatus.Running) families += state.Month.FamilyComplaints;
+        return new WardRemembers(months, deaths, infants, strangers, verdicts, seizures, families);
     }
 }

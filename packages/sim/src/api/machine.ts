@@ -32,12 +32,28 @@ import type { ConditionProgress } from '../systems/requirements.ts';
 import {
   availableChoices,
   capacitySteps,
+  envelopeCents,
   nextUnlocks,
   type CapacityStep,
   type UnlockProgress,
 } from '../systems/progression.ts';
-import { isRuined } from '../systems/market.ts';
-import { bribeCostCents, bribeExposureChance, INQUEST_EVENT_ID } from '../systems/scrutiny.ts';
+import { deathForecast } from '../systems/body.ts';
+import {
+  familyCallers,
+  isRuined,
+  shelfForecast,
+  trustedByWary,
+  trustOf,
+  waryHabitAt,
+} from '../systems/market.ts';
+import {
+  bribeCostCents,
+  bribeExposureChance,
+  exposureHeat,
+  GRAFT_CAPABILITY,
+  INQUEST_EVENT_ID,
+  retainerCents,
+} from '../systems/scrutiny.ts';
 import { wardRemembers, type WardRemembers } from '../systems/ward.ts';
 
 /**
@@ -76,6 +92,16 @@ export interface ObservedCustomer {
   weaning: boolean;
   /** Spent beyond their means on the bottle and can no longer pay: one bottle at most. */
   ruined: boolean;
+  /**
+   * The chance they die next month (an infant's customer: that the infant does), 0..1, given the
+   * bottle on the shelf now: computed by the code the month itself runs (see `deathForecast`), so a
+   * card can warn truthfully. It includes the ordinary hazard of their age and complaint. Null
+   * only in an observation made without the forecast (`observe(…, { forecast: false })`, as the
+   * batch harness does for speed).
+   */
+  deathRisk: number | null;
+  /** The part of `deathRisk` due to the bottle (0 for a remedy that does them no harm). */
+  deathRiskFromBottle: number | null;
 }
 
 export interface ObservedDeath {
@@ -130,6 +156,13 @@ export interface ObservedInvestment {
   postBottles: number | null;
   /** Orders by post: what each brings. */
   postPriceCents: number | null;
+  /**
+   * Wholesale or post: what the bottle the order would take costs the shop to make, at today's
+   * prices (the same figure as `formulas[].unitCostCents`), to set beside what the order pays: an
+   * offer under it loses money on every bottle. Null when the venture takes no orders or the book
+   * is empty.
+   */
+  orderUnitCostCents: number | null;
   /** Chance of an accident each month while held. */
   mishapChance: number | null;
   /**
@@ -157,6 +190,28 @@ export interface Observation {
   wardMemory: number;
   /** What it remembers, counted over the last `months` months, for the paper. */
   wardRemembers: WardRemembers;
+  /**
+   * A clean name (round 11): months in a row of clean trade, the months a whole name takes
+   * (`trustMonths`), the trust they make (0..1), and the callers the regulars would send this
+   * month because of it (`familyCallers`). See `Config.trust`.
+   */
+  cleanMonths: number;
+  trustMonths: number;
+  trust: number;
+  familyCallers: number;
+  /**
+   * Envelopes (round 11): fees the coroner has had (`bribesPaid`), envelopes paid to officials in
+   * reply to letters (`envelopes`), and what the men who had them call for a month now
+   * (`graftCents`, paid with the rent and booked with the consulting fees).
+   */
+  bribesPaid: number;
+  envelopes: number;
+  graftCents: number;
+  /**
+   * The habit a bottle's opiates and coca may make before the careful households refuse it, as
+   * the ward's memory stands (`market.waryHabit` in a ward with nothing to say; see `waryHabitAt`).
+   */
+  waryHabit: number;
   capabilities: Record<string, number>;
   /** Stills in the back room, lit or cold. */
   stills: number;
@@ -188,6 +243,11 @@ export interface Observation {
     /** A bottle at today's prices: ingredients (with any discount or surcharge) and bottling. */
     unitCostCents: number;
     properties: Properties;
+    /**
+     * A bottle the careful households trust (no opiate or coca, a modest label): a shelf of
+     * such bottles earns the shop its clean name.
+     */
+    trusted: boolean;
   }[];
   batchesInProgress: { formulaId: string; bottles: number }[];
   customers: ObservedCustomer[];
@@ -202,6 +262,13 @@ export interface Observation {
     bribeCostCents?: number;
     /** Inquests: the chance a bribe paid now would come out. */
     bribeExposureChance?: number;
+    /** Inquests: the suspicion an envelope found out now would add (see `exposureHeat`). */
+    bribeExposedHeat?: number;
+    /**
+     * What each reply that pays an official (an envelope) brings back: the man calls again for
+     * `cents` a month for `months` months. By choice id; absent when no reply is one.
+     */
+    retainers?: Record<string, { cents: number; months: number }>;
   }[];
   unlocked: string[];
   nextUnlocks: UnlockProgress[];
@@ -253,14 +320,34 @@ export function observeInvestments(state: GameState, content: ContentPack): Obse
       postBottles: inv.postOrders ? wholesaleOrder(state, inv.postOrders, price) : null,
       postPriceCents:
         inv.postOrders && price !== null ? wholesalePrice(inv.postOrders, price) : null,
+      orderUnitCostCents:
+        (inv.wholesale || inv.postOrders) && formula
+          ? formulaUnitCost(state, formula.components, formula.processId, content)
+          : null,
       mishapChance: inv.mishap?.chancePerMonth ?? null,
       progress,
     };
   });
 }
 
-export function observe(state: GameState, content: ContentPack): Observation {
+export interface ObserveOptions {
+  /**
+   * Whether to work out each regular's chance of dying next month (`deathRisk`): on unless false.
+   * It replays a month for every regular, so a harness that observes many times a turn and never
+   * reads it leaves it off.
+   */
+  forecast?: boolean;
+}
+
+export function observe(
+  state: GameState,
+  content: ContentPack,
+  options: ObserveOptions = {},
+): Observation {
   const threshold = content.config.body.withdrawalThreshold;
+  const withForecast = options.forecast !== false;
+  const shelf = shelfForecast(state, content);
+  const trust = trustOf(state, content);
   return {
     turn: state.meta.turn,
     date: { ...state.meta.date },
@@ -273,6 +360,14 @@ export function observe(state: GameState, content: ContentPack): Observation {
     heat: state.scrutiny.heat,
     wardMemory: state.ward.memory,
     wardRemembers: wardRemembers(state, content),
+    cleanMonths: state.ward.cleanMonths,
+    trustMonths: content.config.trust.months,
+    trust,
+    familyCallers: familyCallers(state, shelf, content),
+    bribesPaid: state.scrutiny.bribesPaid,
+    envelopes: state.scrutiny.envelopes,
+    graftCents: Math.max(0, state.player.capabilities[GRAFT_CAPABILITY] ?? 0),
+    waryHabit: waryHabitAt(state.ward.memory, content),
     capabilities: { ...state.player.capabilities },
     stills: Math.max(0, state.player.capabilities['stills'] ?? 0),
     stillsFree: stillsFree(state),
@@ -301,27 +396,33 @@ export function observe(state: GameState, content: ContentPack): Observation {
         stock: stockOf(state, f.id),
         unitCostCents: formulaUnitCost(state, f.components, f.processId, content),
         properties: a.properties,
+        trusted: trustedByWary({ formula: f, analysis: a }, content),
       };
     }),
     batchesInProgress: state.lab.batches.map((b) => ({
       formulaId: b.formulaId,
       bottles: b.bottles,
     })),
-    customers: state.customers.map((c) => ({
-      id: c.id,
-      name: c.name,
-      segment: c.segment,
-      ailment: c.ailment,
-      consumer: c.consumer,
-      monthsAsCustomer: state.meta.turn - c.joinedTurn,
-      bottlesLastMonth: c.bottlesLastMonth,
-      looks: looksFor(c.body.health),
-      mood: moodFor(c.satisfaction),
-      craving: c.body.dependency > threshold,
-      withdrawal: c.inWithdrawal,
-      weaning: c.weaning,
-      ruined: isRuined(c, content),
-    })),
+    customers: state.customers.map((c) => {
+      const forecast = withForecast ? deathForecast(state, content, c, shelf) : null;
+      return {
+        id: c.id,
+        name: c.name,
+        segment: c.segment,
+        ailment: c.ailment,
+        consumer: c.consumer,
+        monthsAsCustomer: state.meta.turn - c.joinedTurn,
+        bottlesLastMonth: c.bottlesLastMonth,
+        looks: looksFor(c.body.health),
+        mood: moodFor(c.satisfaction),
+        craving: c.body.dependency > threshold,
+        withdrawal: c.inWithdrawal,
+        weaning: c.weaning,
+        ruined: isRuined(c, content),
+        deathRisk: forecast ? forecast.risk : null,
+        deathRiskFromBottle: forecast ? forecast.fromBottle : null,
+      };
+    }),
     customerCapacity: customerCapacity(state, content),
     deaths: state.deaths.map((d) => ({
       id: d.id,
@@ -340,18 +441,33 @@ export function observe(state: GameState, content: ContentPack): Observation {
     })),
     pendingEvents: state.events.pending.map((p) => {
       const death = p.deathId ? state.deaths.find((d) => d.id === p.deathId) : undefined;
+      const choices = availableChoices(state, content, p);
+      const months = content.config.scrutiny.retainerMonths;
+      const retainers: Record<string, { cents: number; months: number }> = {};
+      for (const c of choices) {
+        const fee =
+          p.eventId === INQUEST_EVENT_ID
+            ? c.effects.some((e) => e.type === 'inquest' && e.approach === 'bribe')
+              ? bribeCostCents(state, content)
+              : 0
+            : envelopeCents(c);
+        const cents = retainerCents(fee, content);
+        if (cents > 0) retainers[c.id] = { cents, months };
+      }
       return {
         instanceId: p.instanceId,
         eventId: p.eventId,
-        choiceIds: availableChoices(state, content, p).map((c) => c.id),
+        choiceIds: choices.map((c) => c.id),
         ...(p.deathId ? { deathId: p.deathId } : {}),
         ...(death ? { subjectName: death.name } : {}),
         ...(p.eventId === INQUEST_EVENT_ID
           ? {
               bribeCostCents: bribeCostCents(state, content),
               bribeExposureChance: bribeExposureChance(state, content),
+              bribeExposedHeat: exposureHeat(state, content),
             }
           : {}),
+        ...(Object.keys(retainers).length > 0 ? { retainers } : {}),
       };
     }),
     unlocked: Object.keys(state.unlocks.unlocked),

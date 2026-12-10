@@ -1,11 +1,13 @@
 import type { ContentPack } from '@panacea/content';
 import type {
+  CleanNameLost,
   Customer,
   DeathRecord,
   GameState,
   NewsItem,
   Phase,
   ReportedCause,
+  TurnScratch,
 } from '../core/index.ts';
 
 /**
@@ -93,14 +95,42 @@ export function frightenedAway(
  */
 export const wardPhase: Phase = {
   id: 'ward',
-  run({ state, content }) {
+  run({ state, content, scratch }) {
     const cfg = content.config.ward;
     let m = Math.max(0, state.ward.memory * (1 - cfg.memoryDecay) - cfg.memoryDecayFlat);
     for (const n of state.month.news) m += newsWeight(state, n, content);
+    // the families who came to the door about a regular's habit (round 11)
+    m += cfg.perFamilyComplaint * state.month.familyComplaints;
     state.ward.memory = Math.min(100, m);
     state.ward.peakMemory = Math.max(state.ward.peakMemory, state.ward.memory);
+
+    // A clean name (round 11): one more month of it, or the end of it.
+    const lost = cleanNameLost(state, scratch.shelf);
+    if (lost) {
+      if (state.ward.cleanMonths > 0) state.month.cleanNameLost = lost;
+      state.ward.cleanMonths = 0;
+    } else if (scratch.shelf === 'clean') {
+      state.ward.cleanMonths += 1;
+    }
   },
 };
+
+/**
+ * Why this month ends a clean name, or null if it does not: the bottle was blamed (a death the
+ * ward lays at its door, a jury's verdict, an envelope found out), or a bottle the careful
+ * households do not trust was on sale (see `TurnScratch.shelf`). A month with nothing on sale
+ * neither adds to the name nor ends it.
+ */
+export function cleanNameLost(state: GameState, shelf: TurnScratch['shelf']): CleanNameLost | null {
+  for (const n of state.month.news) {
+    if (n.kind === 'death') {
+      const d = state.deaths.find((x) => x.id === n.deathId);
+      if (d && d.productImplicated && blamedOnTheBottle(d)) return 'blamed';
+    } else if (n.kind === 'inquest' && n.outcome === 'implicated') return 'blamed';
+    else if (n.kind === 'bribe_exposed') return 'blamed';
+  }
+  return shelf === 'narcotic' ? 'narcotic' : shelf === 'label' ? 'label' : null;
+}
 
 /** What the ward remembers, as the paper could print it (see `Observation.wardRemembers`). */
 export interface WardRemembers {
@@ -116,6 +146,11 @@ export interface WardRemembers {
   verdicts: number;
   /** Times the Board of Health carried the bottles away. */
   seizures: number;
+  /**
+   * Families of regulars who crave the bottle who came to the door about it in those months (round
+   * 11: `body.familyComplaint`): the habit the ward has seen.
+   */
+  familyComplaints: number;
 }
 
 export function wardRemembers(state: GameState, content: ContentPack): WardRemembers {
@@ -127,8 +162,11 @@ export function wardRemembers(state: GameState, content: ContentPack): WardRemem
     strangerDeaths: 0,
     verdicts: 0,
     seizures: 0,
+    familyComplaints: 0,
   };
   const since = state.meta.turn - months + 1;
+  for (const e of state.ledger) if (e.turn >= since) out.familyComplaints += e.familyComplaints;
+  if (state.meta.status === 'running') out.familyComplaints += state.month.familyComplaints;
   const news = [
     ...state.ledger.filter((e) => e.turn >= since).flatMap((e) => e.news),
     ...(state.meta.status === 'running' ? state.month.news : []),

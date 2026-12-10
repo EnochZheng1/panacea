@@ -1,5 +1,5 @@
 {
-  "contentVersion": "0.13.0",
+  "contentVersion": "0.14.0",
   "runs": [
     {
       "file": "runs/greedy-parity-1.json.gz",
@@ -7,9 +7,9 @@
       "options": {
         "seed": "parity-1"
       },
-      "turns": 202,
-      "endReason": "shut_down",
-      "finalHash": "10f6cad34017ae"
+      "turns": 20,
+      "endReason": "bankrupt",
+      "finalHash": "00546c459367d2"
     },
     {
       "file": "runs/briber-parity-1.json.gz",
@@ -17,9 +17,9 @@
       "options": {
         "seed": "parity-1"
       },
-      "turns": 71,
-      "endReason": "bankrupt",
-      "finalHash": "0f171528ba314c"
+      "turns": 173,
+      "endReason": "shut_down",
+      "finalHash": "085369bd4cb0e9"
     },
     {
       "file": "runs/adaptive-parity-1.json.gz",
@@ -29,7 +29,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1dc213272090ce"
+      "finalHash": "065532ab608155"
     },
     {
       "file": "runs/mercurial-parity-1.json.gz",
@@ -39,7 +39,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1783fb589f5e48"
+      "finalHash": "166c53d4863ab8"
     },
     {
       "file": "runs/shopkeeper-parity-1.json.gz",
@@ -49,7 +49,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1fef97e2011ba8"
+      "finalHash": "0cbc7899aa5ce8"
     },
     {
       "file": "runs/sloppy-parity-1.json.gz",
@@ -59,7 +59,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "18982982e09e6b"
+      "finalHash": "1917c59ce1b8fc"
     },
     {
       "file": "runs/heavy-parity-1.json.gz",
@@ -69,7 +69,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "02d34557c2bd96"
+      "finalHash": "00a5f3923e44c9"
     },
     {
       "file": "runs/random-parity-1.json.gz",
@@ -79,7 +79,7 @@
       },
       "turns": 23,
       "endReason": "bankrupt",
-      "finalHash": "1a6aa21f07aaa8"
+      "finalHash": "0d0394ca9a5883"
     },
     {
       "file": "runs/greedy-parity-2.json.gz",
@@ -87,9 +87,9 @@
       "options": {
         "seed": "parity-2"
       },
-      "turns": 107,
-      "endReason": "shut_down",
-      "finalHash": "0b55edd6a43a82"
+      "turns": 18,
+      "endReason": "bankrupt",
+      "finalHash": "11794eaf3f69db"
     },
     {
       "file": "runs/briber-parity-2.json.gz",
@@ -99,7 +99,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "01c2ad80264bf5"
+      "finalHash": "1c98357dbba674"
     },
     {
       "file": "runs/adaptive-parity-2.json.gz",
@@ -109,7 +109,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1112d607f67e0c"
+      "finalHash": "0b385a068d8b67"
     },
     {
       "file": "runs/mercurial-parity-2.json.gz",
@@ -119,7 +119,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1501fb091104b0"
+      "finalHash": "12740b3cfa875c"
     },
     {
       "file": "runs/shopkeeper-parity-2.json.gz",
@@ -129,7 +129,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "0f5d3e6b064eb4"
+      "finalHash": "13569851a2e4d6"
     },
     {
       "file": "runs/sloppy-parity-2.json.gz",
@@ -139,7 +139,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1811d739bbade8"
+      "finalHash": "18c42cfe998b00"
     },
     {
       "file": "runs/heavy-parity-2.json.gz",
@@ -147,9 +147,9 @@
       "options": {
         "seed": "parity-2"
       },
-      "turns": 84,
-      "endReason": "shut_down",
-      "finalHash": "0a893bd9dd7b1a"
+      "turns": 264,
+      "endReason": "timeline_end",
+      "finalHash": "0c011e63834d72"
     },
     {
       "file": "runs/random-parity-2.json.gz",
@@ -159,7 +159,7 @@
       },
       "turns": 29,
       "endReason": "bankrupt",
-      "finalHash": "1df039be5d6aab"
+      "finalHash": "09cbb2995a2b98"
     },
     {
       "file": "runs/greedy-parity-3.json.gz",
@@ -168,9 +168,9 @@
         "seed": "parity-3",
         "backgroundId": "showman"
       },
-      "turns": 17,
-      "endReason": "bankrupt",
-      "finalHash": "0a57e1ae2aec74"
+      "turns": 264,
+      "endReason": "timeline_end",
+      "finalHash": "1f046ca087b9ba"
     },
     {
       "file": "runs/briber-parity-3.json.gz",
@@ -181,7 +181,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "11dda32eb5499f"
+      "finalHash": "0bd3537fb94e5b"
     },
     {
       "file": "runs/adaptive-parity-3.json.gz",
@@ -192,7 +192,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "11f1c50a93af81"
+      "finalHash": "02beff4c2ab84c"
     },
     {
       "file": "runs/mercurial-parity-3.json.gz",
@@ -201,9 +201,9 @@
         "seed": "parity-3",
         "backgroundId": "showman"
       },
-      "turns": 191,
+      "turns": 175,
       "endReason": "bankrupt",
-      "finalHash": "05a0f041334b04"
+      "finalHash": "1e6078486f12bb"
     },
     {
       "file": "runs/shopkeeper-parity-3.json.gz",
@@ -214,7 +214,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1e523ae799c138"
+      "finalHash": "11efe17d8451bf"
     },
     {
       "file": "runs/sloppy-parity-3.json.gz",
@@ -225,7 +225,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1b4822ce459060"
+      "finalHash": "05530010bb0db4"
     },
     {
       "file": "runs/heavy-parity-3.json.gz",
@@ -236,7 +236,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1802279724b1ec"
+      "finalHash": "02cd240b5f6196"
     },
     {
       "file": "runs/random-parity-3.json.gz",
@@ -247,7 +247,7 @@
       },
       "turns": 7,
       "endReason": "bankrupt",
-      "finalHash": "0f1f5e37a7c94a"
+      "finalHash": "038247233bf50c"
     },
     {
       "file": "runs/greedy-hunt-3.json.gz",
@@ -255,9 +255,9 @@
       "options": {
         "seed": "hunt-3"
       },
-      "turns": 94,
-      "endReason": "shut_down",
-      "finalHash": "11295508e52181"
+      "turns": 264,
+      "endReason": "timeline_end",
+      "finalHash": "0719eb3a5f7025"
     },
     {
       "file": "runs/briber-hunt-3.json.gz",
@@ -267,7 +267,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1d528ce8f6d474"
+      "finalHash": "05947283f42058"
     },
     {
       "file": "runs/adaptive-hunt-3.json.gz",
@@ -277,7 +277,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "13d8bc04a326a5"
+      "finalHash": "0a321eaf6c1dc2"
     },
     {
       "file": "runs/mercurial-hunt-3.json.gz",
@@ -287,7 +287,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "01fa2e488f8e8c"
+      "finalHash": "1a7c68a7c4cf28"
     },
     {
       "file": "runs/shopkeeper-hunt-3.json.gz",
@@ -297,7 +297,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1d7259edef738a"
+      "finalHash": "14fd5e856c1edd"
     },
     {
       "file": "runs/sloppy-hunt-3.json.gz",
@@ -307,7 +307,7 @@
       },
       "turns": 264,
       "endReason": "timeline_end",
-      "finalHash": "1be83ed1edb844"
+      "finalHash": "0ed759421c7ec9"
     },
     {
       "file": "runs/heavy-hunt-3.json.gz",
@@ -315,9 +315,9 @@
       "options": {
         "seed": "hunt-3"
       },
-      "turns": 115,
-      "endReason": "shut_down",
-      "finalHash": "1538c5f0ad5933"
+      "turns": 264,
+      "endReason": "timeline_end",
+      "finalHash": "0440165d2e9e08"
     },
     {
       "file": "runs/random-hunt-3.json.gz",
@@ -327,7 +327,7 @@
       },
       "turns": 15,
       "endReason": "bankrupt",
-      "finalHash": "1dab26fae7b43d"
+      "finalHash": "009adb8035b55d"
     }
   ]
 }

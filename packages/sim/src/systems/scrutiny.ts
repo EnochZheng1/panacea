@@ -4,7 +4,7 @@ import { adjust } from '../core/ledger.ts';
 import type { Rng } from '../core/rng.ts';
 import type { DeathCause, DeathRecord, GameState, InquestOutcome, Phase } from '../core/index.ts';
 import { claimBoldness, analyzeFormula, promisesCure } from './formula.ts';
-import { reportedCauseOf } from './ward.ts';
+import { blamedOnTheBottle, reportedCauseOf } from './ward.ts';
 
 /**
  * Scrutiny: heat, deaths and coroner's inquests.
@@ -115,7 +115,7 @@ export function bribeCostCents(state: GameState, content: ContentPack): number {
     content.config.scrutiny;
   const raw =
     bribeBaseCents *
-    (1 + bribeRisePerBribe * state.scrutiny.bribesPaid) *
+    (1 + bribeRisePerBribe * envelopesKnown(state, content)) *
     (1 + state.scrutiny.heat / bribeHeatDoubling);
   const asked = Math.max(500, Math.round(raw / 500) * 500);
   const last = state.scrutiny.lastBribeCents;
@@ -123,8 +123,17 @@ export function bribeCostCents(state: GameState, content: ContentPack): number {
 }
 
 /**
+ * How many fees the coroner reckons the shop has paid (round 11): his own, and `envelopeShare` of
+ * each envelope a letter's official has had (see `GameState.scrutiny.envelopes`). His price rises
+ * with it.
+ */
+export const envelopesKnown = (state: GameState, content: ContentPack): number =>
+  state.scrutiny.bribesPaid + content.config.scrutiny.envelopeShare * state.scrutiny.envelopes;
+
+/**
  * Chance that a bribe offered now comes out: the coroner's clerk talks. Every fee already paid is
- * one more that someone knows about, and a notorious name is worth more to a talker.
+ * one more that someone knows about (his own, and less so every envelope a letter's official has
+ * had), and a notorious name is worth more to a talker.
  */
 export function bribeExposureChance(state: GameState, content: ContentPack): number {
   const cfg = content.config.scrutiny;
@@ -132,9 +141,52 @@ export function bribeExposureChance(state: GameState, content: ContentPack): num
     cfg.bribeExposureMax,
     cfg.bribeExposureBase +
       state.scrutiny.bribesPaid * cfg.bribeExposurePerBribe +
+      state.scrutiny.envelopes * cfg.bribeExposurePerEnvelope +
       state.player.notoriety * cfg.bribeExposurePerNotoriety,
   );
 }
+
+/** The capability that holds what the shop pays a month to men who have had an envelope. */
+export const GRAFT_CAPABILITY = 'graft_cents';
+
+/**
+ * What a man who has had an envelope of `feeCents` comes back for, a month: `retainerShare` of
+ * it, at least `retainerMinCents` and at most `retainerMaxCents` (0 if retainers are off).
+ */
+export function retainerCents(feeCents: number, content: ContentPack): number {
+  const { retainerShare, retainerMinCents, retainerMaxCents, retainerMonths } =
+    content.config.scrutiny;
+  if (retainerShare <= 0 || retainerMonths <= 0 || feeCents <= 0) return 0;
+  return Math.min(
+    retainerMaxCents,
+    Math.max(retainerMinCents, Math.round(feeCents * retainerShare)),
+  );
+}
+
+/**
+ * An envelope has been paid (round 11): its man comes back, for `retainerCents` a month through
+ * this month and the `retainerMonths` − 1 after it, paid with the rent (`expensesPhase`).
+ */
+export function takeRetainer(state: GameState, content: ContentPack, feeCents: number): void {
+  const cents = retainerCents(feeCents, content);
+  if (cents <= 0) return;
+  const caps = state.player.capabilities;
+  caps[GRAFT_CAPABILITY] = (caps[GRAFT_CAPABILITY] ?? 0) + cents;
+  state.player.timedCapabilities.push({
+    id: GRAFT_CAPABILITY,
+    delta: cents,
+    expiresTurn: state.meta.turn + content.config.scrutiny.retainerMonths,
+  });
+}
+
+/**
+ * What an envelope found out now would add to the suspicion: `exposedHeat`, and
+ * `exposedHeatPerEnvelope` for every envelope paid before it (the whole book is read out).
+ */
+export const exposureHeat = (state: GameState, content: ContentPack): number =>
+  content.config.scrutiny.exposedHeat +
+  content.config.scrutiny.exposedHeatPerEnvelope *
+    (state.scrutiny.bribesPaid + state.scrutiny.envelopes);
 
 /**
  * The detectability at which the coroner's chemist neither helps nor hurts a proprietor who
@@ -143,6 +195,18 @@ export function bribeExposureChance(state: GameState, content: ContentPack): num
 export const CHEMIST_NEUTRAL_DETECTABILITY = 5;
 /** The reply that suits the bottle is always at least this much likelier to clear you. */
 export const INQUEST_REPLY_GAP = 0.1;
+/**
+ * What the chemist's analysis moves the jury by, for each point of detectability over or under
+ * the neutral bottle (round 11: 0.08, was 0.05): a proprietor's word clears a mild bottle more
+ * surely.
+ */
+export const CHEMIST_PER_DETECTABILITY = 0.08;
+/**
+ * A death the remedy only hastened (it did not look like the bottle's work: no overdose, no
+ * wasting) is one the bottle had little part in: a proprietor who testifies for a mild bottle is
+ * named with this share of the chance otherwise (round 11).
+ */
+export const HASTENED_SHARE = 0.5;
 
 /**
  * Probability the jury blames your medicine.
@@ -182,13 +246,23 @@ export function implicationChance(
       state.scrutiny.timesImplicated * 0.03;
     lo = 0.05;
     hi = 0.95;
-    chemist = record.detectability * 0.05 - 0.25;
+    chemist = (record.detectability - CHEMIST_NEUTRAL_DETECTABILITY) * CHEMIST_PER_DETECTABILITY;
   }
   const suits = testify === testimonySuits;
   let p = raw;
   if (testify) p += testimonySuits ? Math.min(chemist, -gap) : Math.max(chemist, gap);
   // only testimony shows the chemist a mis-measured batch
   if (testify && record.productImplicated && record.badBatch) p += 0.2;
+  // a mild bottle that only hastened a death that looked natural: its proprietor's word is taken
+  if (
+    testify &&
+    testimonySuits &&
+    record.productImplicated &&
+    !record.badBatch &&
+    !blamedOnTheBottle(record)
+  ) {
+    p *= HASTENED_SHARE;
+  }
   return suits ? Math.min(hi - 2 * gap, Math.max(lo, p)) : Math.min(hi, Math.max(lo + gap, p));
 }
 
@@ -219,12 +293,15 @@ export function resolveInquest(
     const cost = bribeCostCents(state, content);
     if (cost > state.player.cashCents) return 'not enough cash for the coroner';
     const exposure = bribeExposureChance(state, content);
+    const exposed = exposureHeat(state, content);
     adjust(state, 'cash', -cost, CAUSES.bribe, record.id);
     state.scrutiny.bribesPaid += 1;
     state.scrutiny.lastBribeCents = cost;
+    // his clerk will call again, whatever comes of it
+    takeRetainer(state, content, cost);
     if (rng.chance(exposure)) {
       // the money is gone, and the jury hears where it went: worse than any verdict
-      implicate(cfg.exposedHeat, cfg.exposedReputation, cfg.exposedNotoriety);
+      implicate(exposed, cfg.exposedReputation, cfg.exposedNotoriety);
       state.month.news.push({ kind: 'bribe_exposed', deathId: record.id });
       outcome = 'implicated';
     } else {

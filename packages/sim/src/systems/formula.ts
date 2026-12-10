@@ -153,6 +153,43 @@ export function promiseShortfall(
   return Math.min(promised, Math.max(0, promised - relief)) + cure * patience;
 }
 
+/**
+ * The claim on a label that most disappointed a buyer with this complaint (round 11): the one
+ * with the largest part in `promiseShortfall` (a cure's whole promise as it has come due; an
+ * ordinary claim's share of what the bottle fell short), the first on the label on a tie. Null
+ * if no claim fell short.
+ */
+export function worstPromise(
+  claims: readonly string[],
+  ailmentId: string,
+  relief: number,
+  months: number,
+  content: ContentPack,
+): { claimId: string; shortfall: number } | null {
+  const { promiseShare, cureShare, curePatience } = content.config.market;
+  let promised = 0;
+  for (const id of claims) {
+    const claim = content.byId.claims.get(id);
+    if (!claim || claim.cures) continue;
+    if (claim.ailments.length > 0 && !claim.ailments.includes(ailmentId)) continue;
+    promised += promiseShare * claim.appeal;
+  }
+  const short = promised > 0 ? Math.min(promised, Math.max(0, promised - relief)) / promised : 0;
+  const patience = curePatience > 0 ? Math.min(1, Math.max(0, months) / curePatience) : 1;
+  let worst: { claimId: string; shortfall: number } | null = null;
+  for (const id of claims) {
+    const claim = content.byId.claims.get(id);
+    if (!claim) continue;
+    if (claim.ailments.length > 0 && !claim.ailments.includes(ailmentId)) continue;
+    const shortfall = claim.cures
+      ? cureShare * claim.appeal * patience
+      : promiseShare * claim.appeal * short;
+    if (shortfall > 0 && (!worst || shortfall > worst.shortfall))
+      worst = { claimId: id, shortfall };
+  }
+  return worst;
+}
+
 /** A complaint that kills (its `mortalityMultiplier` is over 1): the consumption, a teething fever. */
 const isDeadly = (ailmentId: string, content: ContentPack): boolean =>
   (content.byId.ailments.get(ailmentId)?.mortalityMultiplier ?? 1) > 1;

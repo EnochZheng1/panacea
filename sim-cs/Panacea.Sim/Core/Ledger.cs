@@ -94,6 +94,10 @@ public static class Ledger
             TurnedAwayByPrice = m.TurnedAwayByPrice,
             RefusedNarcotic = m.RefusedNarcotic,
             Disappointed = m.Disappointed,
+            DisappointedRegulars = m.DisappointedRegulars,
+            FamilyComplaints = m.FamilyComplaints,
+            CleanMonths = state.Ward.CleanMonths,
+            CleanNameLost = m.CleanNameLost,
             Callers = m.Callers,
             Wholesale = m.Wholesale,
             Post = m.Post,
@@ -137,6 +141,11 @@ public sealed class TurnScratch
     /// <summary>One-off walk-in purchases (anonymous drinkers).</summary>
     public List<(string SegmentId, string AilmentId, Bought Bought)> WalkIns { get; } = new();
     public int AdVisitors { get; set; }
+    /// <summary>
+    /// What was on sale when the counter opened this month, for the clean name (<see cref="Shelves"/>):
+    /// nothing, only bottles the careful households trust, or a bottle they do not.
+    /// </summary>
+    public string Shelf { get; set; } = Shelves.Bare;
 }
 
 /// <summary>What every turn phase receives.</summary>

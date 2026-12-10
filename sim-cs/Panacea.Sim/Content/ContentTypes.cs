@@ -630,6 +630,20 @@ public sealed class WalkInsConfig
     public double NotorietyCap { get; init; }
 }
 
+/// <summary>
+/// A clean name (round-11 balance; schemas.ts trust): the honest shop's own return. A month is clean
+/// when every bottle on sale was one the careful households trust and nothing was laid at the
+/// bottle's door; WardState.CleanMonths counts them in a row. The shop's trust is
+/// min(1, cleanMonths / Months).
+/// </summary>
+public sealed class TrustConfig
+{
+    /// <summary>Clean months in a row to the whole of the name.</summary>
+    public double Months { get; init; }
+    /// <summary>Each regular pleased with the shop sends CallersPerRegular × trust callers a month ("families").</summary>
+    public double CallersPerRegular { get; init; }
+}
+
 public sealed class MarketConfig
 {
     public double WillingnessBase { get; init; }
@@ -685,6 +699,11 @@ public sealed class MarketConfig
     /// worth CleanAppeal more, as a claim on its label would be.
     /// </summary>
     public double WaryHabit { get; init; }
+    /// <summary>
+    /// The careful households learn what the ward says (round 11): the habit they will not take
+    /// falls to WaryHabit × (1 − WaryMemory × the ward's memory / 100).
+    /// </summary>
+    public double WaryMemory { get; init; }
     public double CleanAppeal { get; init; }
     public double WaryBoldness { get; init; }
     /// <summary>
@@ -739,6 +758,12 @@ public sealed class BodyConfig
     /// mild loses this share of the dependency a month.
     /// </summary>
     public double WeaningDecay { get; init; }
+    /// <summary>
+    /// The habit shows (round 11): a craving regular's family complains each month with chance
+    /// FamilyComplaint × the habit they took × their dependency, at most FamilyComplaintMax.
+    /// </summary>
+    public double FamilyComplaint { get; init; }
+    public double FamilyComplaintMax { get; init; }
     public double LoadDecay { get; init; }
     public double LoadSafe { get; init; }
     public double LoadHarm { get; init; }
@@ -778,6 +803,23 @@ public sealed class ScrutinyConfig
     /// </summary>
     public double BribeExposureBase { get; init; }
     public double BribeExposurePerBribe { get; init; }
+    /// <summary>
+    /// Envelopes (round 11): a reply to a letter that pays an official counts EnvelopeShare of a
+    /// coroner's fee towards his price, and adds BribeExposurePerEnvelope to the chance his own
+    /// envelope comes out.
+    /// </summary>
+    public double EnvelopeShare { get; init; }
+    public double BribeExposurePerEnvelope { get; init; }
+    /// <summary>
+    /// A man who has been paid comes back: RetainerShare of the envelope a month (at least
+    /// RetainerMinCents, at most RetainerMaxCents) for RetainerMonths months.
+    /// </summary>
+    public double RetainerShare { get; init; }
+    public long RetainerMinCents { get; init; }
+    public long RetainerMaxCents { get; init; }
+    public int RetainerMonths { get; init; }
+    /// <summary>An envelope found out: this much more suspicion for every envelope paid before it.</summary>
+    public double ExposedHeatPerEnvelope { get; init; }
     public double BribeExposurePerNotoriety { get; init; }
     public double BribeExposureMax { get; init; }
     public required IReadOnlyList<string> BenignVerdicts { get; init; }
@@ -824,6 +866,8 @@ public sealed class WardConfig
     public double PerSeizure { get; init; }
     /// <summary>A customer died of what the label claimed to cure.</summary>
     public double PerBrokenPromise { get; init; }
+    /// <summary>A craving regular's family complained of the bottle (BodyConfig.FamilyComplaint).</summary>
+    public double PerFamilyComplaint { get; init; }
     /// <summary>At a memory of 100, strangers at the counter buy this much less often…</summary>
     public double WalkInLoss { get; init; }
     /// <summary>…come back as regulars this much less often…</summary>
@@ -860,6 +904,7 @@ public sealed class Config
     public int MaxRegulars { get; init; }
     public int MaxClaimsPerFormula { get; init; }
     public required WalkInsConfig WalkIns { get; init; }
+    public required TrustConfig Trust { get; init; }
     public required MarketConfig Market { get; init; }
     public required AdvertisingConfig Advertising { get; init; }
     public required BatchesConfig Batches { get; init; }

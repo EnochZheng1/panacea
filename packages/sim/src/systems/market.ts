@@ -12,6 +12,7 @@ import type {
   SaleRecord,
   SaleSource,
   TurnContext,
+  TurnScratch,
   WholesaleMonth,
 } from '../core/index.ts';
 import { pickAilment, pickSegment, customerCapacity, generateCustomer } from './customers.ts';
@@ -31,7 +32,7 @@ import {
 } from './investments.ts';
 import { stockOf, takeBottle, totalStock } from './lab.ts';
 import { acuteDanger, appeal, overdoseChance, reliefScore, zeroTolerance } from './pharmacology.ts';
-import { recordDeath } from './scrutiny.ts';
+import { GRAFT_CAPABILITY, recordDeath } from './scrutiny.ts';
 import { memoryLoss } from './ward.ts';
 
 /**
@@ -72,8 +73,50 @@ export interface Buyer {
  * cocaine make a habit of `waryHabit` or more. The mother who has read of soothing syrups knows
  * the poppy when she smells it; a trace in a tonic of spirits and herbs passes.
  */
-export const refusesNarcotic = (buyer: Buyer, a: FormulaAnalysis, content: ContentPack): boolean =>
-  buyer.wary && narcoticHabit(a) >= content.config.market.waryHabit;
+export const refusesNarcotic = (
+  buyer: Buyer,
+  a: FormulaAnalysis,
+  content: ContentPack,
+  memory = 0,
+): boolean => {
+  if (!buyer.wary) return false;
+  const habit = narcoticHabit(a);
+  return habit > 0 && habit >= waryHabitAt(memory, content);
+};
+
+/**
+ * The habit the careful households will not take, in a ward that remembers `memory` (0..100) of
+ * harm against the shop (round 11): `waryHabit` in a ward with nothing to say, falling with
+ * `waryMemory` × the memory, so they smell the poppy in a weaker bottle once the street talks.
+ */
+export const waryHabitAt = (memory: number, content: ContentPack): number => {
+  const { waryHabit, waryMemory } = content.config.market;
+  return waryHabit * Math.max(0, 1 - (waryMemory * Math.min(100, Math.max(0, memory))) / 100);
+};
+
+/**
+ * The shop's trust, 0..1 (round 11): the clean months it has had in a row, of the `trust.months`
+ * a name takes to make (see `Config.trust`).
+ */
+export const trustOf = (state: GameState, content: ContentPack): number =>
+  Math.min(1, Math.max(0, state.ward.cleanMonths) / content.config.trust.months);
+
+/**
+ * Callers sent by the regulars of a shop with a clean name (`callers.families`): while the shelf
+ * holds a bottle the careful households trust, every regular pleased with the shop sends
+ * `trust.callersPerRegular` × the shop's trust callers a month (rounded down).
+ */
+export function familyCallers(
+  state: GameState,
+  offers: readonly Offer[],
+  content: ContentPack,
+): number {
+  const per = content.config.trust.callersPerRegular * trustOf(state, content);
+  if (per <= 0 || !offers.some((o) => trustedByWary(o, content))) return 0;
+  let pleased = 0;
+  for (const c of state.customers) if (c.satisfaction > 0) pleased += 1;
+  return Math.floor(per * pleased);
+}
 
 /**
  * Whether the careful households trust this bottle: no opiate or coca in it at all, and a modest
@@ -136,12 +179,14 @@ export function chooseOffer(
   buyer: Buyer,
   content: ContentPack,
   maxPriceCents = Number.POSITIVE_INFINITY,
+  ignoreStock = false,
 ): Offer | undefined {
   let best: Offer | undefined;
   let bestScore = Number.NEGATIVE_INFINITY;
   for (const o of offers) {
-    if (o.formula.priceCents > maxPriceCents || stockOf(state, o.formula.id) <= 0) continue;
-    if (refusesNarcotic(buyer, o.analysis, content)) continue;
+    if (o.formula.priceCents > maxPriceCents) continue;
+    if (!ignoreStock && stockOf(state, o.formula.id) <= 0) continue;
+    if (refusesNarcotic(buyer, o.analysis, content, state.ward.memory)) continue;
     const a = appeal(
       o.analysis,
       buyer.tolerance,
@@ -171,7 +216,8 @@ export function turnedAwayByPrice(
   content: ContentPack,
 ): boolean {
   for (const o of offers) {
-    if (stockOf(state, o.formula.id) <= 0 || refusesNarcotic(buyer, o.analysis, content)) continue;
+    if (stockOf(state, o.formula.id) <= 0) continue;
+    if (refusesNarcotic(buyer, o.analysis, content, state.ward.memory)) continue;
     const a = appeal(
       o.analysis,
       buyer.tolerance,
@@ -197,7 +243,8 @@ export function refusedForNarcotic(
 ): boolean {
   if (!buyer.wary) return false;
   for (const o of offers) {
-    if (stockOf(state, o.formula.id) <= 0 || !refusesNarcotic(buyer, o.analysis, content)) continue;
+    if (stockOf(state, o.formula.id) <= 0) continue;
+    if (!refusesNarcotic(buyer, o.analysis, content, state.ward.memory)) continue;
     const a = appeal(
       o.analysis,
       buyer.tolerance,
@@ -366,6 +413,75 @@ export function wordOfStrength(offers: readonly Offer[], content: ContentPack): 
   return Math.floor(wordPerHabit * Math.min(wordHabitCap, Math.max(0, habit - wordHabitFloor)));
 }
 
+/**
+ * The chance a regular comes in for their bottle this month: their habit of buying, raised by
+ * satisfaction and by dependency.
+ */
+export const comesIn = (c: Customer): number =>
+  Math.min(
+    0.98,
+    Math.max(0.05, c.profile.buyChance + 0.3 * c.satisfaction + 0.5 * c.body.dependency),
+  );
+
+/** What a regular will spend on bottles beyond the first this month, in cents. */
+export function extraBudget(c: Customer, content: ContentPack): number {
+  const market = content.config.market;
+  const dep = c.body.dependency;
+  const attachment = Math.max(dep, c.satisfaction);
+  return (
+    c.profile.baseWillingnessCents *
+    (market.budgetBase + market.budgetPerAttachment * attachment) *
+    (1 + dep)
+  );
+}
+
+/**
+ * What is on the shelf next month as far as can be told now, for the death forecast: of each
+ * remedy in the book, the lot a buyer would be sold (the oldest on the shelf), else the batch on
+ * the fire, else the recipe as it stands.
+ */
+export function shelfForecast(state: GameState, content: ContentPack): Offer[] {
+  return state.lab.formulas.map((f) => {
+    const made =
+      state.lab.stock.find((l) => l.formulaId === f.id && l.bottles > 0) ??
+      state.lab.batches.find((b) => b.formulaId === f.id) ??
+      f;
+    return { formula: f, analysis: analyzeFormula(made.components, made.processId, content) };
+  });
+}
+
+/**
+ * What a regular would buy this month, and the chance they do: the counter's own rule (see
+ * `salesPhase`) without the dice or the stock. They come in with `comesIn`; a dear first bottle is
+ * bought with `dearness`; the rest as their budget allows.
+ */
+export function purchasePlan(
+  state: GameState,
+  offers: readonly Offer[],
+  c: Customer,
+  content: ContentPack,
+): { chance: number; bottles: Offer[] } {
+  const bottles: Offer[] = [];
+  let chance = comesIn(c);
+  const desired = bottlesWanted(c, content);
+  let budget = extraBudget(c, content);
+  for (let k = 0; k < desired; k++) {
+    const offer = chooseOffer(
+      state,
+      offers,
+      customerAsBuyer(c),
+      content,
+      k === 0 ? Number.POSITIVE_INFINITY : budget,
+      true,
+    );
+    if (!offer) break;
+    if (k === 0) chance *= dearness(c, offer, content);
+    bottles.push(offer);
+    budget -= offer.formula.priceCents + cravingPremiumCents(c, offer, content);
+  }
+  return bottles.length > 0 ? { chance, bottles } : { chance: 0, bottles };
+}
+
 const customerAsBuyer = (c: Customer): Buyer => ({
   profile: c.profile,
   ailment: c.ailment,
@@ -422,6 +538,7 @@ export const salesPhase: Phase = {
   run(ctx) {
     const { state, content, rng, scratch } = ctx;
     const offers = currentOffers(state, content);
+    scratch.shelf = shelfOf(offers, content);
     const revenue = new Map<string, { cause: Cause; formulaId: string; cents: number }>();
 
     const book = (cause: Cause, formulaId: string, cents: number) => {
@@ -455,22 +572,12 @@ export const salesPhase: Phase = {
     // Every regular who comes in will buy one bottle they think worth its price; the budget
     // limits the extra ones. A habit pays what it is asked until the money runs out: spending
     // beyond their means runs up a debt, and a regular who is ruined buys one bottle at most.
-    const market = content.config.market;
     for (const c of state.customers) {
       const bought: ReturnType<typeof sell>[] = [];
-      const dep = c.body.dependency;
-      const pBuy = Math.min(
-        0.98,
-        Math.max(0.05, c.profile.buyChance + 0.3 * c.satisfaction + 0.5 * dep),
-      );
       let spent = 0;
-      if (offers.length > 0 && rng.chance(pBuy)) {
-        const attachment = Math.max(dep, c.satisfaction);
+      if (offers.length > 0 && rng.chance(comesIn(c))) {
         const desired = bottlesWanted(c, content);
-        let budget =
-          c.profile.baseWillingnessCents *
-          (market.budgetBase + market.budgetPerAttachment * attachment) *
-          (1 + dep);
+        let budget = extraBudget(c, content);
         for (let k = 0; k < desired; k++) {
           const offer = chooseOffer(
             state,
@@ -595,6 +702,9 @@ function walkIns(
   callers['word'] = wordOfStrength(offers, content);
   for (const [id, n] of investmentWalkIns(state, content)) callers[id] = n;
   for (const [id, n] of letterCallers(state, content)) callers[id] = n;
+  // a clean name: the regulars send their families
+  const families = familyCallers(state, offers, content);
+  if (families > 0) callers['families'] = families;
   // the careful households' callers come last, and are all wary
   const careful = carefulCallers(state, offers, content);
   if (careful > 0) callers['careful'] = careful;
@@ -777,5 +887,20 @@ export const expensesPhase: Phase = {
     adjust(state, 'cash', -rent, CAUSES.rent);
     const retainer = state.player.capabilities['retainer_cents'] ?? 0;
     if (retainer > 0) adjust(state, 'cash', -retainer, CAUSES.retainer);
+    // the men who have had an envelope call again (round 11: see `scrutiny.retainerShare`)
+    const graft = state.player.capabilities[GRAFT_CAPABILITY] ?? 0;
+    if (graft > 0) adjust(state, 'cash', -graft, CAUSES.bribe, 'retainer');
   },
 };
+
+/**
+ * What is on sale, for the clean name (see `TurnScratch.shelf`): `bare`, `clean` (every bottle one
+ * the careful households trust), or the first reason one is not: a `narcotic` in it, else its
+ * `label`.
+ */
+export function shelfOf(offers: readonly Offer[], content: ContentPack): TurnScratch['shelf'] {
+  if (offers.length === 0) return 'bare';
+  if (offers.some((o) => narcoticHabit(o.analysis) > 0)) return 'narcotic';
+  if (offers.some((o) => !trustedByWary(o, content))) return 'label';
+  return 'clean';
+}

@@ -127,7 +127,7 @@ seeds.forEach((seed, seedIndex) => {
         get state() {
           return state;
         },
-        observe: () => observe(state, content),
+        observe: () => observe(state, content, { forecast: false }),
         legal: () => legalActions(state, content),
         act: (action) => applyActionInPlace(state, action, content),
       };

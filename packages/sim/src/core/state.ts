@@ -51,6 +51,13 @@ export type NewsItem =
 export type InvestmentChange = 'bought' | 'lapsed' | 'lost' | 'mishap';
 
 /**
+ * Why a clean name was lost: a bottle went on sale the careful households do not trust (a
+ * `narcotic` in it, or a quack's `label`), or the bottle was `blamed` (a death laid at its door, a
+ * jury's verdict).
+ */
+export type CleanNameLost = 'narcotic' | 'label' | 'blamed';
+
+/**
  * Orders from away this month (druggists under contract, or readers by post): what they asked
  * for, what the shelf could give them, and what they paid.
  */
@@ -91,6 +98,17 @@ export interface SaleRecord {
   cravingPremiumCents: number;
 }
 
+/**
+ * A regular whose bottle fell short of its label this month: who (the name is kept, since they
+ * may be gone by the time the paper prints it), and the claim that most disappointed them (a
+ * claim id: the one with the largest part in the shortfall).
+ */
+export interface DisappointedRegular {
+  customerId: string;
+  name: string;
+  claimId: string;
+}
+
 /** Where a bottle sold went (see `SaleRecord`). */
 export type SaleSource = 'shop' | 'walkIn' | 'wholesale' | 'post';
 
@@ -126,8 +144,24 @@ export interface MonthInProgress {
    */
   disappointed: number;
   /**
+   * Who they were (round 11): one entry for each regular counted in `disappointed`, in the order
+   * of the shop's book, with the claim on the label that most disappointed them.
+   */
+  disappointedRegulars: DisappointedRegular[];
+  /**
+   * Families of regulars who crave the bottle who complained of it this month (round 11: see
+   * `body.familyComplaint`). Counted in `complaints` as well; the ward remembers each.
+   */
+  familyComplaints: number;
+  /**
+   * Why the shop's clean name ended this month, if it did (it had stood for the `cleanMonths` of
+   * the month before): see `CleanNameLost`. Null in any other month.
+   */
+  cleanNameLost: CleanNameLost | null;
+  /**
    * Callers at the shop this month, by where they came from: `ward` (the neighbourhood, by
-   * reputation), `newspaper`, `subscriptions` (societies and the like), and each investment id.
+   * reputation), `newspaper`, `subscriptions` (societies and the like), `families` (sent by the
+   * regulars of a shop with a clean name), `careful`, and each investment id.
    */
   callers: Record<string, number>;
   /** The druggists under contract. */
@@ -168,6 +202,14 @@ export interface LedgerEntry {
   refusedNarcotic: number;
   /** Regulars the label disappointed (see `MonthInProgress.disappointed`). */
   disappointed: number;
+  /** Who they were, and by which claim (see `MonthInProgress.disappointedRegulars`). */
+  disappointedRegulars: DisappointedRegular[];
+  /** Families who complained of a regular's habit (see `MonthInProgress.familyComplaints`). */
+  familyComplaints: number;
+  /** The clean months in a row the shop had when the month closed (see `ward.cleanMonths`). */
+  cleanMonths: number;
+  /** Why the clean name ended this month, if it did (see `MonthInProgress.cleanNameLost`). */
+  cleanNameLost: CleanNameLost | null;
   /** Callers by source (see `MonthInProgress.callers`). */
   callers: Record<string, number>;
   wholesale: WholesaleMonth;
@@ -390,6 +432,11 @@ export interface GameState {
     /** 0..100. */
     memory: number;
     peakMemory: number;
+    /**
+     * A clean name (round 11): months in a row in which every bottle on sale was one the careful
+     * households trust and nothing was laid at the bottle's door. See `Config.trust`.
+     */
+    cleanMonths: number;
   };
   scrutiny: {
     /** 0..100: how much the neighbourhood, the press and the authorities are talking. */
@@ -398,6 +445,12 @@ export interface GameState {
     bribesPaid: number;
     /** The last fee the coroner was paid, in cents (0 before the first). */
     lastBribeCents: number;
+    /**
+     * Envelopes paid to officials in reply to letters (replies booked as consulting fees), apart
+     * from the coroner's: each makes his fee dearer and likelier to come out, and brings its man
+     * back for a retainer (round 11).
+     */
+    envelopes: number;
     inquestsHeld: number;
     timesImplicated: number;
     /** Consecutive month-ends at or above the shutdown heat. */

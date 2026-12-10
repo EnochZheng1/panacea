@@ -105,7 +105,7 @@ public static class Scrutiny
     public static long BribeCostCents(GameState state, ContentPack content)
     {
         var cfg = content.Config.Scrutiny;
-        double raw = cfg.BribeBaseCents * (1 + cfg.BribeRisePerBribe * state.Scrutiny.BribesPaid) *
+        double raw = cfg.BribeBaseCents * (1 + cfg.BribeRisePerBribe * EnvelopesKnown(state, content)) *
             (1 + state.Scrutiny.Heat / cfg.BribeHeatDoubling);
         long asked = Math.Max(500, (long)JsMath.Round(raw / 500) * 500);
         long last = state.Scrutiny.LastBribeCents;
@@ -121,8 +121,57 @@ public static class Scrutiny
         var cfg = content.Config.Scrutiny;
         return Math.Min(cfg.BribeExposureMax,
             cfg.BribeExposureBase + state.Scrutiny.BribesPaid * cfg.BribeExposurePerBribe +
+            state.Scrutiny.Envelopes * cfg.BribeExposurePerEnvelope +
             state.Player.Notoriety * cfg.BribeExposurePerNotoriety);
     }
+
+    /// <summary>
+    /// How many fees the coroner reckons the shop has paid (scrutiny.ts envelopesKnown, round 11):
+    /// his own, and EnvelopeShare of each envelope a letter's official has had.
+    /// </summary>
+    public static double EnvelopesKnown(GameState state, ContentPack content) =>
+        state.Scrutiny.BribesPaid + content.Config.Scrutiny.EnvelopeShare * state.Scrutiny.Envelopes;
+
+    /// <summary>The capability that holds what the shop pays a month to men who have had an envelope.</summary>
+    public const string GraftCapability = "graft_cents";
+
+    /// <summary>
+    /// What a man who has had an envelope of <paramref name="feeCents"/> comes back for, a month
+    /// (scrutiny.ts retainerCents): RetainerShare of it, at least RetainerMinCents and at most
+    /// RetainerMaxCents (0 if retainers are off).
+    /// </summary>
+    public static long RetainerCents(long feeCents, ContentPack content)
+    {
+        var cfg = content.Config.Scrutiny;
+        if (cfg.RetainerShare <= 0 || cfg.RetainerMonths <= 0 || feeCents <= 0) return 0;
+        return Math.Min(cfg.RetainerMaxCents, Math.Max(cfg.RetainerMinCents, (long)JsMath.Round(feeCents * cfg.RetainerShare)));
+    }
+
+    /// <summary>
+    /// An envelope has been paid (scrutiny.ts takeRetainer, round 11): its man comes back, for
+    /// <see cref="RetainerCents"/> a month through this month and the RetainerMonths − 1 after it.
+    /// </summary>
+    public static void TakeRetainer(GameState state, ContentPack content, long feeCents)
+    {
+        long cents = RetainerCents(feeCents, content);
+        if (cents <= 0) return;
+        var caps = state.Player.Capabilities;
+        caps[GraftCapability] = caps.GetOr(GraftCapability, 0) + (int)cents;
+        state.Player.TimedCapabilities.Add(new TimedCapability
+        {
+            Id = GraftCapability,
+            Delta = (int)cents,
+            ExpiresTurn = state.Meta.Turn + content.Config.Scrutiny.RetainerMonths,
+        });
+    }
+
+    /// <summary>
+    /// What an envelope found out now would add to the suspicion (scrutiny.ts exposureHeat):
+    /// ExposedHeat, and ExposedHeatPerEnvelope for every envelope paid before it.
+    /// </summary>
+    public static double ExposureHeat(GameState state, ContentPack content) =>
+        content.Config.Scrutiny.ExposedHeat +
+        content.Config.Scrutiny.ExposedHeatPerEnvelope * (state.Scrutiny.BribesPaid + state.Scrutiny.Envelopes);
 
     /// <summary>
     /// The detectability at which the coroner's chemist neither helps nor hurts a proprietor who
@@ -131,6 +180,17 @@ public static class Scrutiny
     public const double ChemistNeutralDetectability = 5;
     /// <summary>The reply that suits the bottle is always at least this much likelier to clear you.</summary>
     public const double InquestReplyGap = 0.1;
+    /// <summary>
+    /// What the chemist's analysis moves the jury by, for each point of detectability over or under
+    /// the neutral bottle (round 11: 0.08, was 0.05): a proprietor's word clears a mild bottle more surely.
+    /// </summary>
+    public const double ChemistPerDetectability = 0.08;
+    /// <summary>
+    /// A death the remedy only hastened (no overdose, no wasting) is one the bottle had little part
+    /// in: a proprietor who testifies for a mild bottle is named with this share of the chance
+    /// otherwise (round 11).
+    /// </summary>
+    public const double HastenedShare = 0.5;
 
     /// <summary>
     /// Probability the jury blames your medicine. Approach: "testify" or "silent". Testifying puts
@@ -166,13 +226,16 @@ public static class Scrutiny
                 state.Scrutiny.TimesImplicated * 0.03;
             lo = 0.05;
             hi = 0.95;
-            chemist = record.Detectability * 0.05 - 0.25;
+            chemist = (record.Detectability - ChemistNeutralDetectability) * ChemistPerDetectability;
         }
         bool suits = testify == testimonySuits;
         double p = raw;
         if (testify) p += testimonySuits ? Math.Min(chemist, -gap) : Math.Max(chemist, gap);
         // only testimony shows the chemist a mis-measured batch
         if (testify && record.ProductImplicated && record.BadBatch) p += 0.2;
+        // a mild bottle that only hastened a death that looked natural: its proprietor's word is taken
+        if (testify && testimonySuits && record.ProductImplicated && !record.BadBatch && !WardSystem.BlamedOnTheBottle(record))
+            p *= HastenedShare;
         return suits
             ? Math.Min(hi - 2 * gap, Math.Max(lo, p))
             : Math.Min(hi, Math.Max(lo + gap, p));
@@ -202,13 +265,16 @@ public static class Scrutiny
             long cost = BribeCostCents(state, content);
             if (cost > state.Player.CashCents) return "not enough cash for the coroner";
             double exposure = BribeExposureChance(state, content);
+            double exposed = ExposureHeat(state, content);
             Ledger.Adjust(state, Metrics.Cash, -cost, Causes.Bribe, record.Id);
             state.Scrutiny.BribesPaid += 1;
             state.Scrutiny.LastBribeCents = cost;
+            // his clerk will call again, whatever comes of it
+            TakeRetainer(state, content, cost);
             if (rng.Chance(exposure))
             {
                 // the money is gone, and the jury hears where it went: worse than any verdict
-                Implicate(cfg.ExposedHeat, cfg.ExposedReputation, cfg.ExposedNotoriety);
+                Implicate(exposed, cfg.ExposedReputation, cfg.ExposedNotoriety);
                 state.Month.News.Add(new BribeExposedNews(record.Id));
                 outcome = InquestStates.Implicated;
             }

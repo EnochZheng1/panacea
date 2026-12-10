@@ -93,6 +93,9 @@ public partial class CounterDressing : Control
 	private readonly List<string> _cards;
 	/// <summary>Room kept clear at the right for AT THE COUNTER and its line.</summary>
 	public float ClearRight = 310f;
+	/// <summary>Stretches of the wall the cards hang clear of: where something stands as high as they
+	/// hang (Death, a head taller than anyone, once the deaths begin; a printer's cut number).</summary>
+	public readonly List<(float From, float To)> Keep = new();
 
 	private static readonly Dictionary<string, string> CardFor = new()
 	{
@@ -149,17 +152,32 @@ public partial class CounterDressing : Control
 		// (a second row, if the first is full, hangs lower, half behind the tallest hats)
 		var x = left;
 		var top = 8f;
+		// (their woodtype grows with the text size, as every ticket's does)
+		var size = LargePrint.Wood(10);
+		var high = size + 8f;
 		foreach (var card in _cards)
 		{
-			var size = 10;
 			var tw = Print.Rye.GetStringSize(card, HorizontalAlignment.Left, -1, size).X;
-			var r = new Rect2(x, top, tw + 14, 18);
+			Rect2 At() => new(x, top, tw + 14, high);
+			// past whatever stands as high as the cards hang (only the top row: the second hangs lower, behind the hats, by design)
+			void Clear()
+			{
+				if (top > 8f) return;
+				for (var again = true; again;)
+				{
+					again = false;
+					foreach (var (from, to) in Keep)
+						if (x < to && x + tw + 14 > from) { x = to + 4; again = true; }
+				}
+			}
+			Clear();
+			var r = At();
 			if (r.End.X > right)
 			{
 				if (top > 8f) break;
-				top = 30f;
+				top = 12f + high;
 				x = left + 40;
-				r = new Rect2(x, top, tw + 14, 18);
+				r = At();
 			}
 			DrawRect(r, Print.Paper);
 			DrawRect(r, new Color(ink, 0.7f), false, 1.2f);

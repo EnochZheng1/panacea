@@ -99,6 +99,28 @@ public partial class TypeCheck : Node
 			}
 			if (i.C is RichTextLabel { FitContent: false, ScrollActive: false } r && r.GetContentHeight() > i.R.Size.Y + 2)
 				Problem($"rich text cut short: \"{Short(i.Text)}\" needs {r.GetContentHeight()} px, has {i.R.Size.Y:0}");
+			// a ticket whose words are wider than the ticket (one line; a ticket that wraps is as tall as it needs)
+			if (i.C is Button { AutowrapMode: TextServer.AutowrapMode.Off } b && b.Text.Length > 0)
+			{
+				var widest = b.Text.Split('\n').Max(line => b.GetThemeFont("font").GetStringSize(line, HorizontalAlignment.Left, -1, i.Size).X);
+				if (widest > b.Size.X + 1) Problem($"ticket cut: \"{Short(i.Text)}\" needs {widest:0} px, has {b.Size.X:0}");
+			}
+			// a ticket or a line run past the edge of the scroll it is printed in, which scrolls down but not sideways
+			for (var p = i.C.GetParent(); p is Control pc; p = p.GetParent())
+				if (pc is ScrollContainer { HorizontalScrollMode: ScrollContainer.ScrollMode.Disabled } sc)
+				{
+					var full = i.C.GetGlobalRect();
+					if (full.End.X > sc.GetGlobalRect().End.X + 2 && full.Size.Y > 0) Problem($"past the edge of its drawer: \"{Short(i.Text)}\" {full} in {sc.GetGlobalRect()}");
+					break;
+				}
+		}
+		// the tickets and tabs: the smallest, and any still under the woodtype floor for the size
+		var tickets = onScreen.Where(i => i.C is Button).OrderBy(i => i.Size).ToList();
+		if (tickets.Count > 0)
+		{
+			var floor = LargePrint.Wood(1);
+			var under = tickets.Where(i => i.C.GetThemeFont("font") == Print.Rye && i.Size < floor).ToList();
+			GD.Print($"TYPECHECK   {tickets.Count} tickets, smallest {tickets[0].Size}px \"{Short(tickets[0].Text)}\"; under the floor of {floor}px: {under.Count}{(under.Count > 0 ? " (" + string.Join(", ", under.Take(6).Select(i => $"\"{Short(i.Text)}\" {i.Size}px")) + ")" : "")}");
 		}
 		// two lines of type over each other, where a container laid them out
 		for (var a = 0; a < onScreen.Count; a++)

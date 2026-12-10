@@ -233,6 +233,8 @@ public sealed class SimGame : IGame
 			Reputation = o.Reputation,
 			Heat = o.Heat,
 			Notoriety = o.Notoriety,
+			CleanMonths = o.CleanMonths, TrustMonths = o.TrustMonths, FamilyCallers = o.FamilyCallers,
+			BribesPaid = o.BribesPaid, Envelopes = o.Envelopes, GraftCents = o.GraftCents, WaryHabit = o.WaryHabit,
 			StillsFree = o.StillsFree,
 			Stills = o.Stills,
 			StillBottles = o.StillBottles,
@@ -262,7 +264,12 @@ public sealed class SimGame : IGame
 				DrugClass = ing?.DrugClass ?? "",
 			});
 		}
-		foreach (var p in o.Processes) d.Processes.Add((p, _content.Text($"process.{p}.name")));
+		foreach (var p in o.Processes)
+		{
+			d.Processes.Add((p, _content.Text($"process.{p}.name")));
+			d.ProcessNotes[p] = _content.Text($"process.{p}.description");
+		}
+		d.WaryBoldness = _content.Config.Market.WaryBoldness;
 		foreach (var c in o.Claims)
 		{
 			d.Claims.Add((c, _content.Text($"claim.{c}.name")));
@@ -275,6 +282,7 @@ public sealed class SimGame : IGame
 				Id = c.Id, Name = c.Name, Segment = c.Segment, Ailment = _content.Text($"ailment.{c.Ailment}.name"),
 				Infant = c.Consumer == "infant", Looks = c.Looks, Mood = c.Mood, Craving = c.Craving, Withdrawal = c.Withdrawal, Weaning = c.Weaning, Ruined = c.Ruined,
 				MonthsAsCustomer = c.MonthsAsCustomer, BottlesLastMonth = c.BottlesLastMonth,
+				DeathRisk = c.DeathRisk, BottleRisk = c.DeathRiskFromBottle,
 			});
 		}
 		foreach (var f in o.Formulas)
@@ -289,6 +297,7 @@ public sealed class SimGame : IGame
 				MaxBrewable = maxBrew.GetValueOrDefault(f.Id),
 				ClaimIds = f.Claims.ToList(),
 				Properties = Props(f.Properties),
+				Trusted = f.Trusted,
 				Components = _state.Lab.Formulas.First(x => x.Id == f.Id).Components.Select(c => (c.IngredientId, c.Amount)).ToList(),
 				ProcessId = _state.Lab.Formulas.First(x => x.Id == f.Id).ProcessId,
 				SoldLastMonth = _soldCost.TryGetValue(f.Id, out var sold) ? sold.Bottles : 0,
@@ -649,6 +658,10 @@ public sealed class SimGame : IGame
 			f.TurnedAwayByPrice = report.TurnedAwayByPrice;
 			f.RefusedNarcotic = report.RefusedNarcotic;
 			f.Disappointed = report.Disappointed;
+			f.DisappointedBy = report.DisappointedRegulars.Select(x => (x.Name, _content.Text($"claim.{x.ClaimId}.name"))).ToList();
+			f.FamilyComplaints = report.FamilyComplaints;
+			f.CleanNameLost = report.CleanNameLost;
+			f.CleanMonthsBefore = _state.Ledger.Count > 1 ? _state.Ledger[^2].CleanMonths : 0;
 			// money laid out rather than lost to trade: ventures (a letter's outlay is booked as one), bribes, retainers; not trade given up to answer a letter
 			f.InvestedCents = -(long)Math.Round(report.Deltas.Where(x => x.Metric == "cash" && x.Amount < 0
 				&& x.Cause is "expense.investment" or "expense.bribe" or "expense.retainer").Sum(x => x.Amount));

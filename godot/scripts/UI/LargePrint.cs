@@ -10,9 +10,9 @@ namespace Panacea.UI;
 /// type is set no smaller than a floor, wherever its frame has room (see the fitting below). The
 /// small print the player acts on (the counter cards' health, the works' suspicion, the drawers'
 /// sub-labels, the jars' prices) is IM Fell at 11–13 px, which is 5 px of x-height; the floors give
-/// it 1.5 and 1.7 times that. Type already above
-/// the floor is left alone, and so are the woodtype capitals (Rye), whose 11 px is already taller
-/// than the floor's x-height: the page keeps its shape and its buttons their widths.
+/// it 1.5 and 1.7 times that. The woodtype (Rye) has a floor of its own, so every ticket, tab and
+/// slug grows with the setting too: its 11 px capitals stood 8 px tall beside 9 px of lowercase.
+/// Type already above its floor is left alone.
 ///
 /// The rule is applied to every Label, Button and RichTextLabel as it enters the scene
 /// tree (<see cref="Attach"/>), so every screen and drawer gets it however it was built, and to
@@ -34,9 +34,11 @@ public static class LargePrint
 	/// em, so 17 px gives about 7.5 px of x-height (1.5 times the regular 5 px) and 19 px about 8.5.</summary>
 	private static readonly int[] Floors = { 0, 17, 19 };
 
-	/// <summary>The smallest woodtype at each level: none. Rye's capitals at its smallest size (11 px) already stand
-	/// 8.4 px tall, above the floors' x-height, and a wider ticket would widen its row and squeeze the proof.</summary>
-	private static readonly int[] WoodFloors = { 0, 0, 0 };
+	/// <summary>The smallest woodtype at each level. Rye's capitals are 0.76 em: 13 px gives 10 px of
+	/// capital and 15 px gives 11.4, a little over the x-height of the IM Fell beside it (7.7 and 8.6 px),
+	/// so a ticket is never the smallest thing on the page. The rows of tickets are laid out for it
+	/// (two rows of drawer tabs, the type case in a drawer of its own).</summary>
+	private static readonly int[] WoodFloors = { 0, 13, 15 };
 
 	public static readonly string[] Names = { "REGULAR", "LARGE", "LARGER" };
 
@@ -45,6 +47,10 @@ public static class LargePrint
 	public static int Size(int designed) => Level == 0 ? designed : Math.Max(designed, Floors[Level]);
 
 	private static int WoodSize(int designed) => Level == 0 ? designed : Math.Max(designed, WoodFloors[Level]);
+
+	/// <summary>The size to set woodtype (Rye) at, given the size it was designed at: for woodtype drawn
+	/// by hand, and for measuring a ticket before it is built.</summary>
+	public static int Wood(int designed) => WoodSize(designed);
 
 	/// <summary>One of three values by the text size: as designed, LARGE, LARGER. For type a screen sizes
 	/// itself (woodtype, which the floors leave alone, on a card that must grow with the rest).</summary>
@@ -69,12 +75,15 @@ public static class LargePrint
 
 	private static SceneTree? _tree;
 
-	/// <summary>Hooks the tree, so each control entering it is set at the current level.</summary>
+	/// <summary>Hooks the tree, so each control entering it is set at the current level; and with it the
+	/// keyboard's aids (the focus mark, the notes for the control in hand, the keys that scroll), which
+	/// reach every screen and drawer the same way.</summary>
 	public static void Attach(SceneTree tree)
 	{
 		if (_tree == tree) return;
 		_tree = tree;
 		tree.NodeAdded += Apply;
+		KeyboardAid.Attach(tree);
 	}
 
 	public static void SetLevel(int level)
@@ -101,6 +110,13 @@ public static class LargePrint
 	{
 		switch (n)
 		{
+			// the engine's own tooltip: set to a readable measure before it is sized and placed
+			case Label tip when tip.ThemeTypeVariation == "TooltipLabel":
+				KeyboardAid.WrapTooltip(tip);
+				break;
+			case ScrollContainer sc:
+				KeyboardAid.Watch(sc);
+				break;
 			case RichTextLabel r:
 				for (var i = 0; i < RichSizes.Length; i++) Set(r, RichSizes[i], RichFonts[i]);
 				break;
@@ -210,7 +226,7 @@ public static class LargePrint
 				continue;
 			}
 			if (!c.IsVisibleInTree() || !Boosted(c)) continue;
-			if (Trimmed(c)) shrink.Add(c);
+			if (Trimmed(c) || Overflows(c)) shrink.Add(c);
 			foreach (var f in FramesOf(c)) frames.Add(f);
 			for (var p = c.GetParent(); p is Control and not ScrollContainer; p = p.GetParent())
 				if (p is HBoxContainer h) { rows.Add(h); break; }
@@ -258,6 +274,26 @@ public static class LargePrint
 		foreach (var c in shrink) Step(c);
 		// settle within a few frames; a frame that changes nothing ends it
 		if ((shrink.Count > 0 || held) && ++_passes < 24) Queue();
+	}
+
+	/// <summary>
+	/// A drawer scrolls down, never sideways: a ticket or a line set larger that has made its row
+	/// wider than the drawer (a long ticket in THE STILL, a row of marks on the order blank) would be
+	/// cut off at the right edge. True for type in a row that is at its narrowest and still runs past
+	/// the edge of the scroll it is printed in.
+	/// </summary>
+	private static bool Overflows(Control c)
+	{
+		ScrollContainer? frame = null;
+		for (var p = c.GetParent(); p is Control pc; p = p.GetParent())
+			if (pc is ScrollContainer { HorizontalScrollMode: ScrollContainer.ScrollMode.Disabled } sc) { frame = sc; break; }
+		if (frame == null) return false;
+		var edge = frame.GetGlobalRect().End.X + 2;
+		if (c.GetGlobalRect().End.X > edge && c.GetCombinedMinimumSize().X >= c.Size.X - 0.5f) return true;
+		for (var p = c.GetParent(); p is Control pc && pc != frame; p = p.GetParent())
+			if (pc is HBoxContainer or GridContainer or HFlowContainer && pc.GetGlobalRect().End.X > edge && pc.GetCombinedMinimumSize().X >= pc.Size.X - 0.5f)
+				return true;
+		return false;
 	}
 
 	/// <summary>The frames a control is printed in: its clipping frame, and a box set by hand at a fixed place.</summary>

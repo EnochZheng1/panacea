@@ -195,7 +195,7 @@ public static class Print
 		// a ticket that cannot be pressed is never inked: outlined with a hairline, whatever its kind.
 		// Its words stay dark enough to read (about 7:1 on the paper; at 0.6 the thin woodtype
 		// measured 2.5:1), and the screen prints why it is shut, beside it
-		b.AddThemeColorOverride("font_disabled_color", new Color(Ink, 0.78f));
+		b.AddThemeColorOverride("font_disabled_color", new Color(Ink, 0.86f));
 		StyleBoxFlat Make(Color fill, Color border, int width)
 		{
 			var st = Box(fill, border, width, 6);
@@ -207,14 +207,51 @@ public static class Print
 		b.AddThemeStyleboxOverride("hover", Make(solid ? new Color("3a3434") : new Color("dcd8ce"), Ink, 3));
 		b.AddThemeStyleboxOverride("pressed", Make(fg, Ink, 3));
 		b.AddThemeStyleboxOverride("hover_pressed", Make(fg, Ink, 3));
-		b.AddThemeStyleboxOverride("disabled", Make(Paper, new Color(Ink, 0.5f), 1));
+		// (its hairline is dark enough to find: at half ink the rule of a shut "−" on the order blank
+		// measured 1.7:1 against the paper; at three quarters it is over 4.5:1)
+		b.AddThemeStyleboxOverride("disabled", Make(Paper, new Color(Ink, 0.76f), 1));
 		Anim.LiftOnHover(b);
 		b.MouseEntered += () => { if (!b.Disabled) Sfx.Play("tick", -14f, 0.15f); };
 		if (sound != null) b.Pressed += () => Sfx.Play(sound);
+		// the keyboard's place is marked the same way round every control, over everything, by
+		// KeyboardAid (a heavy rule and a fist): the ticket itself keeps a plain second rule under it
 		var focus = Make(new Color(0, 0, 0, 0), Ink, 2);
-		focus.ExpandMarginLeft = focus.ExpandMarginRight = focus.ExpandMarginTop = focus.ExpandMarginBottom = 4;
+		focus.ExpandMarginLeft = focus.ExpandMarginRight = focus.ExpandMarginTop = focus.ExpandMarginBottom = 3;
 		b.AddThemeStyleboxOverride("focus", focus);
 		return b;
+	}
+
+	/// <summary>
+	/// Puts a scroll back where the player left it when the slip it is on is set again under the
+	/// hand (a claim set, a letter answered), and reports where it is moved to afterwards. The place
+	/// is restored once the matter has been laid out and is long enough to scroll that far: set any
+	/// sooner, the scroll is clamped to what little there is and the list jumps back towards its top.
+	/// </summary>
+	public static void KeepScroll(ScrollContainer sc, int at, Action<int> moved)
+	{
+		var bar = sc.GetVScrollBar();
+		// held where it was for a few frames, while the slip is laid out round it: its matter grows to
+		// its full length and its frame settles to its height over two or three, and a place restored
+		// once, too soon, is clamped to whatever there was to scroll at that moment
+		var holding = at > 0 ? 6 : 0;
+		SceneTree? tree = null;
+		void Frame()
+		{
+			if (!GodotObject.IsInstanceValid(sc) || !sc.IsInsideTree()) { tree!.ProcessFrame -= Frame; return; }
+			var want = (int)Math.Min(at, Math.Max(0, bar.MaxValue - bar.Page));
+			if (sc.ScrollVertical != want) sc.ScrollVertical = want;
+			if (--holding > 0) return;
+			tree!.ProcessFrame -= Frame;
+			// (shorter than it was: as far as it runs)
+			if (want != at) moved(want);
+		}
+		sc.Ready += () =>
+		{
+			if (holding <= 0) return;
+			tree = sc.GetTree();
+			tree.ProcessFrame += Frame;
+		};
+		bar.ValueChanged += v => { if (holding <= 0) moved((int)v); };
 	}
 
 	/// <summary>A thin paper-white scrollbar that suits the black table.</summary>
@@ -278,6 +315,43 @@ public static class Print
 	{
 		b.Disabled = !live;
 		b.FocusMode = live ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
+	}
+
+	private static readonly Dictionary<string, WeakReference<Control>> _groupHome = new();
+
+	/// <summary>
+	/// Makes a control one of a group that is a single stop for Tab (the jars of the drug shelf, which
+	/// the arrows walk): Tab passes the rest of the group, and coming back to it lands on the member
+	/// last in hand.
+	/// </summary>
+	public static void Group(Control c, string group)
+	{
+		c.SetMeta("tab_group", group);
+		c.FocusEntered += () => _groupHome[group] = new WeakReference<Control>(c);
+	}
+
+	/// <summary>
+	/// Moves the keyboard to the next or the previous stop under a root, in reading order and round
+	/// again at the ends, passing shut tickets and treating a group as one stop. False if there is
+	/// nowhere to go.
+	/// </summary>
+	public static bool Step(Control root, Control? owner, bool next)
+	{
+		var items = Focusables(root).Where(c => !(c is BaseButton { Disabled: true })).ToList();
+		if (items.Count == 0) return false;
+		static string? G(Control c) => c.HasMeta("tab_group") ? (string)c.GetMeta("tab_group") : null;
+		int Move(int i) => (i + (next ? 1 : -1) + items.Count) % items.Count;
+		var at = owner == null ? -1 : items.IndexOf(owner);
+		var to = at < 0 ? (next ? 0 : items.Count - 1) : Move(at);
+		var from = at >= 0 ? G(items[at]) : null;
+		if (from != null)
+			for (var n = 0; n < items.Count && G(items[to]) == from; n++) to = Move(to);
+		if (G(items[to]) is { } g && g != from)
+			to = _groupHome.TryGetValue(g, out var w) && w.TryGetTarget(out var home) && GodotObject.IsInstanceValid(home) && items.Contains(home)
+				? items.IndexOf(home)
+				: items.FindIndex(c => G(c) == g);
+		items[to].GrabFocus();
+		return true;
 	}
 
 	public static List<Control> Focusables(Control root)

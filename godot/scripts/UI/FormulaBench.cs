@@ -46,6 +46,67 @@ public partial class FormulaBench : HBoxContainer
 		foreach (var (id, oz) in f.Components) { _recipe[id] = oz; _order.Add(id); }
 	}
 
+	// ---------- the glass, kept ----------
+
+	/// <summary>
+	/// What stands in the glass when it is not what the book has: kept while the book is shut and the
+	/// bench set again, so a mixture half poured is still there when the book is opened, and the
+	/// proof can say that it is not yet entered. (It is not in the save: the proof's note says so.)
+	/// </summary>
+	private sealed class Draft
+	{
+		public IGame Game = null!;
+		public string? Editing;
+		public string Name = "";
+		public long Price;
+		public string Process = "";
+		public Dictionary<string, double> Recipe = new();
+		public List<string> Order = new();
+	}
+
+	private static Draft? _draft;
+
+	private static Draft? DraftFor(IGame game)
+	{
+		if (_draft == null || !ReferenceEquals(_draft.Game, game)) return null;
+		// (a remedy that is no longer in the book, in another game begun on the same table)
+		if (_draft.Editing != null && game.Desk().Formulas.All(f => f.Id != _draft.Editing)) return null;
+		return _draft;
+	}
+
+	/// <summary>True when the glass holds something that is not the recipe the book has for the remedy on the page.</summary>
+	private bool Differs(DeskModel d)
+	{
+		var glass = Recipe();
+		if (glass.Count == 0) return false;
+		var f = d.Formulas.FirstOrDefault(x => x.Id == _editing);
+		// a new remedy on a blank page: not entered until it is entered (the first of all has the proof's own note)
+		if (f == null) return d.Formulas.Count > 0;
+		if (f.ProcessId != _process) return true;
+		var book = f.Components.Where(c => c.Ounces > 0).ToDictionary(c => c.IngredientId, c => c.Ounces);
+		return book.Count != glass.Count || glass.Any(g => !book.TryGetValue(g.Item1, out var oz) || Math.Abs(oz - g.Item2) > 1e-6);
+	}
+
+	private void KeepDraft(DeskModel d)
+	{
+		_draft = Differs(d)
+			? new Draft { Game = _game, Editing = _editing, Name = _name, Price = _price, Process = _process, Recipe = new Dictionary<string, double>(_recipe), Order = new List<string>(_order) }
+			: null;
+	}
+
+	/// <summary>
+	/// For the proof's notes: a sentence when a mixture stands in the glass that has not been entered
+	/// in the book (poured, and the book shut or the shop about to be), else null.
+	/// </summary>
+	public static string? Unentered(IGame game)
+	{
+		if (DraftFor(game) is not { } draft) return null;
+		var name = game.Desk().Formulas.FirstOrDefault(f => f.Id == draft.Editing)?.Name;
+		return name != null
+			? $"The glass in the FORMULA book is not the recipe of {name}: what you poured is not entered. Open FORMULA and press CHANGE THE RECIPE to enter it, or EMPTY THE GLASS. The still brews the recipe in the book, and the glass is not kept when the shop is shut."
+			: "A new remedy stands in the glass in the FORMULA book, not yet entered. Open FORMULA and ENTER IT IN THE BOOK; the glass is not kept when the shop is shut.";
+	}
+
 	public FormulaBench(IGame game)
 	{
 		_game = game;
@@ -55,7 +116,17 @@ public partial class FormulaBench : HBoxContainer
 		AddThemeConstantOverride("separation", 10);
 		var d = game.Desk();
 		var f = d.Formulas.FirstOrDefault(x => x.Id == _lastOpened) ?? d.Formulas.FirstOrDefault();
-		if (f != null) Load(f);
+		if (DraftFor(game) is { } draft)
+		{
+			// the glass as it was left
+			_editing = draft.Editing;
+			if (draft.Editing != null) _lastOpened = draft.Editing;
+			_name = draft.Name;
+			_price = draft.Price;
+			_process = draft.Process;
+			foreach (var id in draft.Order) { _order.Add(id); _recipe[id] = draft.Recipe.GetValueOrDefault(id); }
+		}
+		else if (f != null) Load(f);
 		else
 		{
 			// a plain starting mixture with room left in the bottle for whatever you add
@@ -65,11 +136,11 @@ public partial class FormulaBench : HBoxContainer
 		_glass.Capacity = d.BottleCapacityOunces;
 		// at the larger sizes the glass is wider, so its labels are never cut ("Valerian Roo"), and
 		// a little shorter, with the name, the price and the book's buttons under it
-		_glass.CustomMinimumSize = new Vector2(LargePrint.Pick(196, 280, 300), LargePrint.Pick(430, 330, 320));
+		_glass.CustomMinimumSize = new Vector2(GlassWidth, LargePrint.Pick(430, 330, 320));
 		_actions = new VBoxContainer();
 		_actions.AddThemeConstantOverride("separation", 4);
 
-		AddChild(Print.Slip(ShelfColumn(d), 8, Large ? 300 : 282));
+		AddChild(Print.Slip(ShelfColumn(d), 8, ShelfWidth));
 		var mid = new VBoxContainer();
 		mid.AddThemeConstantOverride("separation", 4);
 		mid.AddChild(Print.Label("THE GLASS", Print.Rye, 18, HorizontalAlignment.Center));
@@ -97,13 +168,15 @@ public partial class FormulaBench : HBoxContainer
 		var v = new VBoxContainer();
 		v.AddThemeConstantOverride("separation", 6);
 		v.AddChild(Print.Label("THE DRUG SHELF", Print.Rye, 18, HorizontalAlignment.Center));
-		var how = Print.Body("[i]Click a jar to pour ½ oz (dear drugs by the ⅛); Shift for half. Right-click takes it back.[/i]", 13, centre: true);
-		how.TooltipText = "By keyboard: the arrows walk the shelf, Enter pours, Backspace takes it back.";
-		v.AddChild(how);
+		// (the measures in words: the face's ½ and ⅛ are too small to tell apart at this size)
+		v.AddChild(Print.Body("[i]Click a jar to pour half an ounce (dear drugs by the eighth); Shift for half that. Right-click takes it back.[/i]", 13, centre: true));
+		// the keyboard's way, printed as the mouse's is (it was only in a tooltip, which the keyboard never raised)
+		v.AddChild(Print.Body("[i]By keyboard: the arrows walk the shelf; Enter pours, H pours half a measure, Backspace takes it back. The − and + keys change the price.[/i]", 13, centre: true));
 		// the shelf scrolls inside its own frame, which ends inside the drawer: what is below says so
 		var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 200) };
 		Print.QuietScrollbar(scroll);
-		_shelf = new GridContainer { Columns = Large ? 2 : 3, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		// three jars to a row at every size, so a jar is in the same place on the shelf whatever the text size
+		_shelf = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		_shelf.AddThemeConstantOverride("h_separation", 6);
 		_shelf.AddThemeConstantOverride("v_separation", 6);
 		scroll.AddChild(_shelf);
@@ -118,13 +191,7 @@ public partial class FormulaBench : HBoxContainer
 			more.Text = below ? "more jars below ▼ (scroll)" : bar.MaxValue - bar.Page > 4 ? "▲ the top of the shelf above" : "";
 		}
 		scroll.GetVScrollBar().Changed += ShowMore;
-		scroll.GetVScrollBar().ValueChanged += _ =>
-		{
-			ShowMore();
-			// a jar's tooltip does not stay floating over the jar that has scrolled under it
-			var at = GetViewport().GetMousePosition();
-			Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at });
-		};
+		scroll.GetVScrollBar().ValueChanged += _ => ShowMore();
 		BuildShelf(d);
 		return v;
 	}
@@ -172,8 +239,14 @@ public partial class FormulaBench : HBoxContainer
 		_ => i.Id is "calomel" or "acetanilide" or "aspirin" ? "wc_pills" : "wc_bottle_panacea",
 	};
 
-	/// <summary>The jars' width: three to a row as designed, two at the larger sizes, so a name never breaks mid-word.</summary>
-	private static float JarWidth => Large ? 128f : 84f;
+	/// <summary>The jars' width: wider at the larger sizes, so a name never breaks mid-word.</summary>
+	private static float JarWidth => Large ? 126f : 84f;
+
+	/// <summary>The shelf's slip: three jars across, their gaps, the scrollbar and the slip's margins.</summary>
+	private static int ShelfWidth => Large ? (int)(3 * JarWidth) + 12 + 10 + 32 : 282;
+
+	/// <summary>The glass at each size: wider at the larger ones, so its labels are never cut ("Valerian Roo").</summary>
+	private static int GlassWidth => LargePrint.Pick(196, 280, 300);
 
 	private JarView Jar(IngredientRow i)
 	{
@@ -183,6 +256,10 @@ public partial class FormulaBench : HBoxContainer
 		var line = Mathf.Ceil(Print.Fell.GetHeight(px)) - 2;
 		var box = new PanelContainer { CustomMinimumSize = new Vector2(JarWidth, 54 + 4 * line + 10), MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.All };
 		jv.Box = box;
+		// the shelf is one stop for Tab, and the arrows walk it as a shelf: across a row, and up and
+		// down a column (they are the jar's own, not the drawer's reading order)
+		Print.Group(box, "jars");
+		box.SetMeta("arrows", true);
 		// the keyboard's jar is ruled heavily, not one pixel more
 		box.FocusEntered += () => box.AddThemeStyleboxOverride("panel", jv.Ring);
 		box.FocusExited += () => box.AddThemeStyleboxOverride("panel", jv.Plain);
@@ -222,9 +299,61 @@ public partial class FormulaBench : HBoxContainer
 			{
 				if (k.Keycode == Key.Backspace || (k.Keycode == Key.Enter && k.ShiftPressed)) { Add(id, -unit); box.AcceptEvent(); }
 				else if (k.Keycode is Key.Enter or Key.KpEnter or Key.Space) { Add(id, unit); box.AcceptEvent(); }
+				// half a measure without a chord (Shift and Enter together are hard on some hands)
+				else if (k.Keycode == Key.H) { Add(id, unit / 2); box.AcceptEvent(); }
+				else
+				{
+					var dx = e.IsActionPressed("ui_right", true) ? 1 : e.IsActionPressed("ui_left", true) ? -1 : 0;
+					var dy = e.IsActionPressed("ui_down", true) ? 1 : e.IsActionPressed("ui_up", true) ? -1 : 0;
+					if (dx != 0 || dy != 0) { Walk(id, dx, dy); box.AcceptEvent(); }
+				}
 			}
 		};
 		return jv;
+	}
+
+	/// <summary>
+	/// The arrows on the shelf: left and right along the row (and on to the next row at its end), up
+	/// and down the column. Up from the top row and down from the bottom one leave the shelf for the
+	/// stop before it and the stop after it.
+	/// </summary>
+	private void Walk(string id, int dx, int dy)
+	{
+		var jars = _shelf.GetChildren().OfType<Control>().ToList();
+		var at = jars.IndexOf(_jars[id].Box);
+		if (at < 0) return;
+		var cols = Math.Max(1, _shelf.Columns);
+		var to = at + dx + dy * cols;
+		var rows = (jars.Count + cols - 1) / cols;
+		// down from the row above a short last row: to its last jar
+		if (dy > 0 && to >= jars.Count && at / cols < rows - 1) to = jars.Count - 1;
+		if (to >= 0 && to < jars.Count) { jars[to].GrabFocus(); return; }
+		// off the shelf: on to the drawer's next stop, or back to the one before
+		var root = GetParent()?.GetParent() as Control ?? this;
+		Print.Step(root, jars[at], next: to >= jars.Count);
+	}
+
+	/// <summary>The − and + keys change the price from anywhere in the book (but not while a name is being typed).</summary>
+	public override void _Input(InputEvent e)
+	{
+		if (e is not InputEventKey { Pressed: true } k || !IsVisibleInTree()) return;
+		if (GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit) return;
+		var step = k.Keycode is Key.Minus or Key.KpSubtract || k.Unicode == '-' ? -5 : k.Keycode is Key.Plus or Key.Equal or Key.KpAdd || k.Unicode == '+' ? 5 : 0;
+		if (step == 0) return;
+		StepPrice(step, keepFocus: false);
+		GetViewport().SetInputAsHandled();
+	}
+
+	private void StepPrice(int s, bool keepFocus)
+	{
+		var editing = _game.Desk().Formulas.FirstOrDefault(f => f.Id == _editing);
+		if (editing != null) _note = _game.SetPrice(editing.Id, Math.Max(1, editing.PriceCents + s));
+		else _price = Math.Max(1, _price + s);
+		Sfx.Play("ticket");
+		// the keyboard stays on the button, so the next press steps the price again
+		if (keepFocus) _focusPrice = s;
+		Refresh();
+		Changed?.Invoke();
 	}
 
 	/// <summary>What the jar says and how it is inked: what is in the glass, its price, its stock.</summary>
@@ -241,13 +370,13 @@ public partial class FormulaBench : HBoxContainer
 		// the shelf is not the product: jars are printed in plain ink; green only once poured
 		if (jv.Img != null && (first || (jv.Img.Material == null) != on))
 			jv.Img.Material = on ? null : new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/ink_only.gdshader") };
-		jv.Sub.Text = on ? $"{inGlass:0.###} oz in the glass" : (i.Free ? "free" : $"{OrderForm.PerOunce(i.CostPerOunce)}/oz" + (i.CostPerOunceCents >= 200 ? " · by the ⅛" : ""));
+		jv.Sub.Text = on ? $"{inGlass:0.###} oz in the glass" : (i.Free ? "free" : $"{OrderForm.PerOunce(i.CostPerOunce)}/oz" + (i.CostPerOunceCents >= 200 ? " · by the eighth" : ""));
 		var unit = i.CostPerOunceCents >= 200 ? 0.125 : 0.5;
-		var unitText = unit < 0.5 ? "⅛ oz" : "½ oz";
-		var fineText = unit < 0.5 ? "1/16 oz" : "¼ oz";
+		var unitText = unit < 0.5 ? "an eighth of an ounce" : "half an ounce";
+		var fineText = unit < 0.5 ? "a sixteenth" : "a quarter";
 		// the tooltip is the jar's own, said afresh with each pour (never another jar's)
 		jv.Box.TooltipText = (i.Free ? (i.Id == "water" ? $"{i.Name}: free, from the pump, and always on hand." : $"{i.Name}: free, and always on hand.") : $"{i.Name}: {OrderForm.PerOunce(i.CostPerOunce)} the ounce, {i.OnHand:0.#} oz on hand.")
-			+ $"\n{i.Description}\nClick or Enter: pour {unitText} (Shift: {fineText}). Right-click or Backspace: take it back.";
+			+ $"\n{i.Description}\nClick or Enter: pour {unitText} (with Shift, or the H key: {fineText}). Right-click or Backspace: take it back.";
 	}
 
 	/// <summary>Dev: pours the given ingredients one by one, for recordings.</summary>
@@ -301,11 +430,14 @@ public partial class FormulaBench : HBoxContainer
 	private Control AssayColumn(DeskModel d)
 	{
 		var v = new VBoxContainer();
-		v.AddThemeConstantOverride("separation", 3);
+		// (a pixel closer at the regular size: the column was three pixels taller than the drawer, and
+		// the wheel, run off the end of the shelf, moved the whole book and its buttons by that much)
+		v.AddThemeConstantOverride("separation", Large ? 3 : 2);
 		var assayHead = Print.Label("THE ASSAY", Print.Rye, 18, HorizontalAlignment.Center);
-		// "assay": a chemist's analysis of what is in the bottle and what it does
-		assayHead.TooltipText = "The assay: a chemist's reading of the mixture, what it does to whoever takes it and what a test would find in it.";
-		assayHead.MouseFilter = MouseFilterEnum.Pass;
+		// "assay": a chemist's analysis of what is in the bottle and what it does. A stop for the
+		// keyboard, whose note says what every reading is (the mouse has each gauge's own)
+		KeyboardAid.Explain(assayHead, "The assay: a chemist's reading of the mixture, what it does to whoever takes it and what a test would find in it.");
+		KeyboardAid.Note(assayHead, assayHead.TooltipText + "\n" + string.Join("\n", Order.Select(o => Help.GetValueOrDefault(o.Key, ""))));
 		v.AddChild(assayHead);
 		v.AddChild(Print.Rule(2.5f, 1, 2));
 		foreach (var (key, label) in Order)
@@ -336,10 +468,13 @@ public partial class FormulaBench : HBoxContainer
 	{
 		var longest = "Perfectly safe and perfectly useless. The ward will say so. The spirit in it makes a slight habit: regulars grow fond of it, but none will come to crave it.";
 		// the assay's measure: the drawer's width less the shelf and the glass
-		var width = Large ? 1208f - 300f - 300f - 20f - 3 * 28f - 24f : 196f;
+		var width = Large ? AssayWidth : 196f;
 		var px = LargePrint.Size(14);
 		return Mathf.Ceil(Print.FellIt.GetMultilineStringSize(longest, HorizontalAlignment.Left, width, px).Y + px * 0.6f);
 	}
+
+	/// <summary>The assay's measure at the larger sizes: the table's width less the shelf, the glass and the slips' margins.</summary>
+	private static float AssayWidth => 1208f - 20f - ShelfWidth - (GlassWidth + 28f) - 36f - 8f;
 
 	private HFlowContainer _procs = null!;
 
@@ -349,13 +484,8 @@ public partial class FormulaBench : HBoxContainer
 		foreach (var (id, name) in d.Processes)
 		{
 			var b = Print.Button(name.ToUpperInvariant(), 11, solid: id == _process);
-			b.TooltipText = id switch
-			{
-				"simple_mix" => "Simple mixture: combine, shake and bottle. Nothing added to the cost.",
-				"steep" => "Steeping: the herbs stand a week in the spirit. A little more kick and calm (a tenth), and more bitter; 1c. more a bottle.",
-				"percolate" => "Percolation: spirit dripped slowly through the drugs in the glass percolator. A quarter more kick and calm, a tenth more habit, a little more bitter; 2c. more a bottle.",
-				_ => name,
-			};
+			// what the method does to the bottle, from the content's own description
+			b.TooltipText = d.ProcessNotes.TryGetValue(id, out var note) && note.Length > 0 ? $"{name}: {note}" : name;
 			var pid = id;
 			b.Pressed += () => { _process = pid; Refresh(); };
 			_procs.AddChild(b);
@@ -393,6 +523,11 @@ public partial class FormulaBench : HBoxContainer
 				? " [i]The spirit in it makes a slight habit: regulars grow fond of it, but none will come to crave it.[/i]"
 				: " [i]It makes a slight habit: regulars grow fond of it, but none will come to crave it.[/i]";
 
+		// a narcotic in the glass ends the clean name: the warning that matters most to an honest shop
+		if (p.Error == null && d.CleanMonths > 0
+			&& Recipe().Any(r => r.Item2 > 0 && d.Ingredients.FirstOrDefault(i => i.Id == r.Item1)?.DrugClass is "opiate" or "cocaine"))
+			_verdict.Text += $" [b]Entering this ends the clean name ({d.CleanMonths} month{(d.CleanMonths == 1 ? "" : "s")}):[/b] [i]the careful households will not have a narcotic in the house, and the families your regulars send will stop coming.[/i]";
+
 		foreach (var c in _actions.GetChildren()) { _actions.RemoveChild(c); c.QueueFree(); }
 		// one page in the book for each remedy, and a blank page for a new one
 		var deskNow = _game.Desk();
@@ -413,7 +548,8 @@ public partial class FormulaBench : HBoxContainer
 		}
 		var nameEdit = new LineEdit { Text = _name, SelectAllOnFocus = true, PlaceholderText = "Name your remedy", TooltipText = "The name on the label and in the Gazette. Choose with care: it cannot be changed once entered." };
 		nameEdit.AddThemeFontOverride("font", Print.Fell);
-		nameEdit.AddThemeFontSizeOverride("font_size", 15);
+		// (a text field is not a label: it is set at the text size here)
+		nameEdit.AddThemeFontSizeOverride("font_size", LargePrint.Size(15));
 		nameEdit.AddThemeColorOverride("font_color", Print.Ink);
 		nameEdit.AddThemeStyleboxOverride("normal", Print.Box(Print.Paper, Print.Ink, 1, 5));
 		// a field being typed in is ruled heavily, with a caret that shows
@@ -425,7 +561,9 @@ public partial class FormulaBench : HBoxContainer
 		nameEdit.CaretBlink = true;
 		nameEdit.TextChanged += t => _name = t;
 		var editing = d.Formulas.FirstOrDefault(f => f.Id == _editing);
+		// (a remedy on the shelf keeps its name: the field is not shown, and not left behind either)
 		if (editing == null) _actions.AddChild(nameEdit);
+		else nameEdit.QueueFree();
 		var shown = editing?.PriceCents ?? _price;
 		// say whose price the buttons change: the remedy on the shelf, or the one being entered
 		_actions.AddChild(Print.Label(editing != null ? $"{editing.Name}, on the shelf at:" : "The new remedy, to sell at:", Print.Fell, 15));
@@ -440,15 +578,7 @@ public partial class FormulaBench : HBoxContainer
 			b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 			b.TooltipText = editing != null ? $"Changes the price of {editing.Name} on the shelf, from this month." : "Changes the price the new remedy will be entered at.";
 			var s = step;
-			b.Pressed += () =>
-			{
-				if (editing != null) _note = _game.SetPrice(editing.Id, Math.Max(1, editing.PriceCents + s));
-				else _price = Math.Max(1, _price + s);
-				// the keyboard stays on the button, so the next press steps the price again
-				_focusPrice = s;
-				Refresh();
-				Changed?.Invoke();
-			};
+			b.Pressed += () => StepPrice(s, keepFocus: true);
 			if (step > 0) priceRow.AddChild(priceFig);
 			priceRow.AddChild(b);
 			if (_focusPrice == step)
@@ -464,9 +594,19 @@ public partial class FormulaBench : HBoxContainer
 			var away = _game.Facts.TurnedAwayByPrice;
 			var then = _game.Facts.Products.FirstOrDefault(x => x.Id == editing.Id)?.PriceCents;
 			var when = then is long c && _game.Facts.Products.Count == 1 ? $"At {EditionWriter.Money(c)} last month" : "Last month";
-			_actions.AddChild(Print.Label(away > 0
-				? $"{when}, {EditionWriter.Words(away)} asked the price and went away."
+			// a remedy entered this month was not on the shelf last month: nobody has been asked its price
+			_actions.AddChild(Print.Label(then == null ? "Entered this month: nobody has been asked its price yet."
+				: away > 0 ? $"{when}, {EditionWriter.Words(away)} asked the price and went away."
 				: $"{when}, nobody went away over the price.", Print.FellIt, 14));
+		}
+		// the glass is not the book: say so where the buttons are, while it differs
+		KeepDraft(d);
+		// (a line of its own that is always kept, so the buttons under it never move as the glass is poured)
+		if (editing != null)
+		{
+			var unentered = Print.Label(_draft != null ? "The glass is not yet entered." : "", Print.FellIt, 14, wrap: false);
+			unentered.CustomMinimumSize = new Vector2(0, Mathf.Ceil(Print.FellIt.GetHeight(LargePrint.Size(14))));
+			_actions.AddChild(unentered);
 		}
 		if (editing != null)
 		{
@@ -546,7 +686,7 @@ public partial class FormulaBench : HBoxContainer
 		private readonly Label _value;
 		private Tween? _t;
 		// the bar is longer when the assay has the width of the table
-		private static float Track => LargePrint.Pick(190f, 340f, 340f);
+		private static float Track => Large ? AssayWidth - 76f : 190f;
 		public string Help = "";
 
 		public Gauge(string label)

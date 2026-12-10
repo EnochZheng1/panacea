@@ -80,6 +80,13 @@ public sealed class PaperFacts
     public int RefusedNarcotic;
     /// <summary>Regulars the label promised more than the bottle did (less pleased with it for that).</summary>
     public int Disappointed;
+    /// <summary>Who the label disappointed this month, and by which claim, from the sim's ledger.</summary>
+    public List<(string Name, string Claim)> DisappointedBy = new();
+    /// <summary>Households who called at the shop this month about what the bottle has done to one of theirs.</summary>
+    public int FamilyComplaints;
+    /// <summary>Why the clean name ended this month ("narcotic", "label", "blamed"), or null; and the months it had stood.</summary>
+    public string? CleanNameLost;
+    public int CleanMonthsBefore;
     /// <summary>Inquests whose bought verdict came out this month.</summary>
     public List<PersonFact> Exposed = new();
     public List<(string Label, long Cents)> CashLines = new();

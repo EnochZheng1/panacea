@@ -4923,6 +4923,12 @@
     "OUT OF TOWN.—The Paterson coroner sat upon a millhand who had been dosing himself with a remedy from New-York. The jury could not agree on the remedy, but agreed on New-York."
   ],
   "callerSources": {
+    "families": [
+      "sent by your regulars, of their own families",
+      "brought by a regular, being family",
+      "on the word of a sister or a mother who buys here",
+      "of the regulars' own households"
+    ],
     "careful": [
       "sent by households that keep no narcotic in the house",
       "on the word of a careful mother",
@@ -8250,6 +8256,28 @@
     "Regulars who found the bottle did less than the label says: {n}.",
     "Taken at the label's word, and disappointed: {n}.",
     "Regulars the label promised more than the bottle did: {n}."
+  ],
+  "tradeFamilyComplaint": [
+    "One household called at the shop about what the bottle has done to one of its own.",
+    "A wife called at the counter this month, not to buy, about a husband who cannot leave the bottle alone.",
+    "One family came to the shop to ask what is in the bottle, having watched what it does."
+  ],
+  "tradeFamilyComplaints": [
+    "{n} households called at the shop about what the bottle has done to a husband, a wife or a mother.",
+    "{n} families came to the counter this month, not to buy; the stoops have their account of it by now.",
+    "Called at the shop about a relation who cannot leave the bottle alone: {n} households. The ward keeps count."
+  ],
+  "cleanNameLost_narcotic": [
+    "THE NAME ON THE STREET.—{n} months the regulars sent their own families to the shop. This month there is a narcotic in the bottle, and the careful households have smelt it.",
+    "A CLEAN NAME, SPENT.—For {n} months mothers sent their sisters to this counter. The bottle has something stronger in it now, and they send them elsewhere."
+  ],
+  "cleanNameLost_label": [
+    "THE NAME ON THE STREET.—{n} months the regulars sent their own families to the shop. This month the label promises a cure, and the ward has read such labels before.",
+    "A CLEAN NAME, SPENT.—{n} months of plain dealing, and now a label that cures what no bottle cures. The families who were sent here are sent no longer."
+  ],
+  "cleanNameLost_blamed": [
+    "THE NAME ON THE STREET.—{n} months the regulars sent their own families to the shop. A death has been laid at the bottle's door, and nobody sends a sister to that door.",
+    "A CLEAN NAME, SPENT.—{n} months without a word against the bottle, and this month a word that will not be unsaid. The families stay away."
   ],
   "tradeRefusedNarcotic": [
     "Callers who read the label and would not have a narcotic in the house: {n}.",

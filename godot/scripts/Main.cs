@@ -133,6 +133,7 @@ public partial class Main : Control
 
 		var play = int.Parse(Arg("--play", "0"));
 		Autoplay.AdCents = long.Parse(Arg("--ads", "300"));
+		Autoplay.Modest = args.Contains("--modest");
 		Autoplay.Laudanum = double.Parse(Arg("--dose", "0.25"), System.Globalization.CultureInfo.InvariantCulture);
 		for (var i = 0; i < play && !_game.Ended; i++) Autoplay.OneMonth(_game);
 		ShowEdition();
@@ -1029,6 +1030,8 @@ public static class Autoplay
 	/// <summary>Ounces of laudanum per bottle in the scripted recipe (--dose).</summary>
 	public static double Laudanum = 0.25;
 	public static long AdCents = 300;
+	/// <summary>Dev (--modest): the scripted proprietor sets only a modest claim, so a narcotic-free game keeps a clean name.</summary>
+	public static bool Modest;
 
 	private static (string, double)[] Recipe(double capacity) =>
 		new (string, double)[] { ("grain_alcohol", 2), ("sugar_syrup", 1), ("peppermint_oil", 0.5), ("laudanum", Laudanum), ("water", capacity - 3.5 - Laudanum) };
@@ -1053,7 +1056,8 @@ public static class Autoplay
 		var f = d.Formulas[0];
 		if (f.ClaimIds.Count == 0)
 		{
-			var claims = d.Claims.Select(c => c.Id).Where(c => c is "soothes_nerves" or "cures_consumption").ToList();
+			// the usual scripted proprietor promises a cure; --modest keeps a label the careful households trust
+			var claims = d.Claims.Select(c => c.Id).Where(c => c is "soothes_nerves" || !Modest && c is "cures_consumption").ToList();
 			Try("claims", game.SetClaims(f.Id, claims));
 		}
 		if (d.CanAdvertise && d.AdSpendCents != AdCents) Try("ads", game.SetAdSpend(AdCents));

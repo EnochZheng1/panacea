@@ -46,6 +46,20 @@ public sealed class DeskModel
 	public double Heat;
 	/// <summary>How well known the shop is ("better known +1" in a letter): a bought verdict is likelier to come out.</summary>
 	public double Notoriety;
+	/// <summary>The clean name: months in a row of clean trade, the months that make the name (12), and the callers the regulars' families would send this month because of it.</summary>
+	public int CleanMonths;
+	public double TrustMonths;
+	public int FamilyCallers;
+	/// <summary>Envelopes: fees the coroner has had, envelopes paid in reply to letters, and what the men who had them call for a month now.</summary>
+	public int BribesPaid;
+	public int Envelopes;
+	public long GraftCents;
+	/// <summary>The habit at which the careful households refuse a bottle, as the ward's memory stands.</summary>
+	public double WaryHabit;
+	/// <summary>The most a label's claims may weigh (their boldness, summed) and the bottle keep the clean name.</summary>
+	public double WaryBoldness;
+	/// <summary>What each method of making does to the bottle, in a plain line, by process id.</summary>
+	public Dictionary<string, string> ProcessNotes = new();
 	public int StillsFree;
 	/// <summary>Stills the shop has, and the most bottles one makes a batch.</summary>
 	public int Stills;
@@ -150,6 +164,10 @@ public sealed class Regular
 	public bool Weaning;
 	/// <summary>Has spent beyond their means on the bottle: one bottle at most, and the family complains.</summary>
 	public bool Ruined;
+	/// <summary>The chance this regular dies next month with the bottle now on the shelf (0..1), as the month itself works it out; -1 when the game does not say.</summary>
+	public double DeathRisk = -1;
+	/// <summary>The part of <see cref="DeathRisk"/> that is the bottle's doing (0 for a remedy that does them no harm).</summary>
+	public double BottleRisk;
 	public int MonthsAsCustomer;
 	public int BottlesLastMonth;
 }
@@ -184,6 +202,8 @@ public sealed class FormulaRow
 	public int Stock;
 	public int MaxBrewable;
 	public List<string> ClaimIds = new();
+	/// <summary>A bottle the clean name survives: no narcotic in it and a modest label.</summary>
+	public bool Trusted;
 	public Dictionary<string, double> Properties = new();
 	public List<(string IngredientId, double Ounces)> Components = new();
 	public string ProcessId = "simple_mix";

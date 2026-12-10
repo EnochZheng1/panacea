@@ -476,6 +476,10 @@ public sealed partial class EditionWriter
             trade.Blocks.Add(new Block { Text = Frame("tradeDisappointed", ("n", Words(f.Disappointed))), Clip = PromiseClip(f) });
         if (f.RefusedNarcotic > 0)
             trade.Blocks.Add(new Block { Text = Frame("tradeRefusedNarcotic", ("n", Words(f.RefusedNarcotic))), Clip = books });
+        if (f.FamilyComplaints > 0)
+            trade.Blocks.Add(new Block { Text = Frame(f.FamilyComplaints == 1 ? "tradeFamilyComplaint" : "tradeFamilyComplaints", ("n", Cap(Words(f.FamilyComplaints)))), Clip = books });
+        if (f.CleanNameLost is { } lost && f.CleanMonthsBefore >= 3 && _copy.TryGetProperty("cleanNameLost_" + lost, out _))
+            trade.Blocks.Add(new Block { Text = Frame("cleanNameLost_" + lost, ("n", Cap(Words(f.CleanMonthsBefore)))), Clip = books });
         if (TillFlat(f) is { } flat) trade.Blocks.Add(new Block { Lead = "WHERE THE MONEY WENT.—", Text = flat, Clip = books });
         if (!f.FirstEdition && f.CashLines.Count > 0)
         {
@@ -2006,7 +2010,16 @@ public sealed partial class EditionWriter
             : $"{Cap(Words(n))} regulars found this month that the bottle did less for their complaints than its label says.");
         static string Says(PromiseFact p) => List(p.Claims.Select(x => x.ToUpperInvariant()).ToList());
         static string For(PromiseFact p) => string.IsNullOrEmpty(p.Person.Ailment) ? "" : p.Person.Infant ? ", who buys for a teething infant" : $", who came for {p.Person.Ailment.ToLowerInvariant()}";
-        if (named != null)
+        if (f.DisappointedBy.Count > 0)
+        {
+            // the books name them, and the claim that let each down
+            foreach (var g in f.DisappointedBy.GroupBy(x => x.Claim).Take(4))
+            {
+                var names = g.Select(x => x.Name).Distinct().ToList();
+                c.Lines.Add($"{g.Key.ToUpperInvariant()}: {(names.Count > 5 ? string.Join(", ", names.Take(5)) + $", and {Words(names.Count - 5)} more" : List(names))}.");
+            }
+        }
+        else if (named != null)
         {
             foreach (var p in named.Take(5))
                 c.Lines.Add($"{p.Person.Name}{For(p)}: the label of {p.Product} says {Says(p)}.");

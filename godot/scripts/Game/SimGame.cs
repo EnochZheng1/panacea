@@ -63,7 +63,13 @@ public sealed class SimGame : IGame
 	}
 	public string? SetClaims(string formulaId, IReadOnlyList<string> claimIds) { Log(new[] { "claims", formulaId }.Concat(claimIds).ToArray()); return Do(new SetClaims(formulaId, claimIds.ToList())); }
 	public string? SetAdSpend(long cents) { Log("ads", cents.ToString(CultureInfo.InvariantCulture)); return Do(new SetAdSpend((int)cents)); }
-	public string? Brew(string formulaId, int bottles) { Log("brew", formulaId, bottles.ToString(CultureInfo.InvariantCulture)); return Do(new BrewBatch(formulaId, bottles)); }
+	public string? Brew(string formulaId, int bottles)
+	{
+		Log("brew", formulaId, bottles.ToString(CultureInfo.InvariantCulture));
+		var err = Do(new BrewBatch(formulaId, bottles));
+		if (err == null) NoteBatch(formulaId, bottles);
+		return err;
+	}
 	public string? Resolve(string instanceId, string choiceId) { Log("resolve", instanceId, choiceId); return Do(new ResolveEvent(instanceId, choiceId)); }
 	public string? Invest(string investmentId) { Log("invest", investmentId); return Do(new Invest(investmentId)); }
 
@@ -86,11 +92,15 @@ public sealed class SimGame : IGame
 	}
 
 	/// <summary>The game as a save: a small JSON document of the seed, a label for the title card, and the log.</summary>
-	public string SaveJson()
+	public string SaveJson() =>
+		System.Text.Json.JsonSerializer.Serialize(new SaveFile { Version = 1, Seed = _seed, Label = TitleLabel(), Ended = Ended, Log = _log });
+
+	/// <summary>The line the title card prints under CONTINUE, from the game as it stands: "March 1887 · $312.40 · 22 regulars".</summary>
+	public string TitleLabel()
 	{
+		if (Ended) return "The business is closed.";
 		var d = Desk();
-		var label = $"{new DateTime(d.Year, d.Month, 1).ToString("MMMM yyyy", CultureInfo.InvariantCulture)} · {EditionWriter.Money(d.CashCents)} · {d.Customers} regulars";
-		return System.Text.Json.JsonSerializer.Serialize(new SaveFile { Version = 1, Seed = _seed, Label = Ended ? "The business is closed." : label, Ended = Ended, Log = _log });
+		return $"{new DateTime(d.Year, d.Month, 1).ToString("MMMM yyyy", CultureInfo.InvariantCulture)} · {EditionWriter.Money(d.CashCents)} · {d.Customers} regulars";
 	}
 
 	public sealed class SaveFile
@@ -254,6 +264,8 @@ public sealed class SimGame : IGame
 				SoldLastMonth = _soldCost.TryGetValue(f.Id, out var sold) ? sold.Bottles : 0,
 				SoldUnitCostCents = _soldCost.TryGetValue(f.Id, out var sc) ? sc.UnitCents : null,
 			});
+			UsualBatch(d.Formulas[^1]);
+			OldRecipe(d.Formulas[^1]);
 		}
 		foreach (var b in o.BatchesInProgress)
 			d.Brewing.Add((o.Formulas.FirstOrDefault(f => f.Id == b.FormulaId)?.Name ?? b.FormulaId, b.Bottles));
@@ -293,8 +305,13 @@ public sealed class SimGame : IGame
 		foreach (var u in o.NextUnlocks) d.NextUnlocks.Add((_content.Text($"unlock.{u.Id}.name"), u.Progress));
 		foreach (var i in o.Investments)
 		{
+			var filled = i.WholesaleBottles != null || i.PostBottles != null ? OrderFormula() : null;
 			d.Investments.Add(new InvestmentRow
 			{
+				OrderFormulaName = filled?.Name,
+				OrderUnitCostCents = filled == null ? null : (long)Math.Ceiling(Lab.FormulaUnitCost(_state, filled.Components, filled.ProcessId, _content)),
+				OrderShelfPriceCents = filled?.PriceCents,
+				WholesaleMaxPriceCents = _content.Investments.FirstOrDefault(x => x.Id == i.Id)?.Wholesale?.MaxPriceCents,
 				Id = i.Id,
 				Name = _content.Text($"investment.{i.Id}.name"),
 				Description = _content.Text($"investment.{i.Id}.description"),
@@ -317,8 +334,78 @@ public sealed class SimGame : IGame
 		}
 		d.Supplier = CurrentSupplier();
 		d.StockOrderedCents = StockOrdered();
+		d.BottlesSoldLastMonth = _state.Ledger.Count > 0 ? _state.Ledger[^1].Sales.Sum(x => x.Bottles) : 0;
 		return d;
 	}
+
+	// ---------- the desk: the usual batch, and what is left of an old recipe ----------
+
+	/// <summary>By remedy: the last batch lit, and what one still held at the time. Kept as the fires are lit,
+	/// and so rebuilt on loading (every action is replayed).</summary>
+	private readonly Dictionary<string, (int Bottles, int Still)> _lastBatch = new();
+
+	private void NoteBatch(string formulaId, int bottles) =>
+		_lastBatch[formulaId] = (bottles, Machine.Observe(_state, _content).StillBottles);
+
+	/// <summary>The proprietor's usual batch of a remedy: the last one lit.</summary>
+	private void UsualBatch(FormulaRow row)
+	{
+		if (!_lastBatch.TryGetValue(row.Id, out var last)) return;
+		row.LastBatch = last.Bottles;
+		row.LastBatchFilledStill = last.Bottles >= last.Still;
+	}
+
+	/// <summary>
+	/// What is left of an earlier recipe: bottles on the shelf and on the fire that were brewed before the
+	/// recipe in the book was changed, and whether they hold a narcotic the book now leaves out (or holds
+	/// less of). The shop sells its oldest bottles first, so these are what the regulars get next.
+	/// </summary>
+	private void OldRecipe(FormulaRow row)
+	{
+		var now = _state.Lab.Formulas.FirstOrDefault(x => x.Id == row.Id);
+		if (now == null) return;
+		var gone = new List<string>();
+		var stronger = new List<string>();
+		void Note(IReadOnlyList<FormulaComponent> was)
+		{
+			foreach (var c in was.Where(c => c.Amount > 0))
+			{
+				if (!_content.ById.Ingredients.TryGetValue(c.IngredientId, out var ing) || ing.DrugClass is not (DrugClasses.Opiate or DrugClasses.Cocaine)) continue;
+				var has = now.Components.Where(x => x.IngredientId == c.IngredientId).Sum(x => x.Amount);
+				var name = _content.Text($"ingredient.{c.IngredientId}.name").ToLowerInvariant();
+				var list = has <= 1e-9 ? gone : c.Amount > has + 1e-9 ? stronger : null;
+				if (list != null && !list.Contains(name)) list.Add(name);
+			}
+		}
+		foreach (var lot in _state.Lab.Stock.Where(l => l.FormulaId == row.Id && l.Bottles > 0 && !SameRecipe(l.Components, l.ProcessId, now)))
+		{
+			row.OldRecipeStock += lot.Bottles;
+			Note(lot.Components);
+		}
+		foreach (var b in _state.Lab.Batches.Where(b => b.FormulaId == row.Id && b.Bottles > 0 && !SameRecipe(b.Components, b.ProcessId, now)))
+		{
+			row.OldRecipeBrewing += b.Bottles;
+			Note(b.Components);
+		}
+		row.OldRecipeNarcotics = gone;
+		row.OldRecipeStrongerIn = stronger.Where(x => !gone.Contains(x)).ToList();
+	}
+
+	private static bool SameRecipe(IReadOnlyList<FormulaComponent> was, string process, Formula now)
+	{
+		if (process != now.ProcessId) return false;
+		static Dictionary<string, double> Sum(IEnumerable<FormulaComponent> cs) =>
+			cs.Where(c => c.Amount > 0).GroupBy(c => c.IngredientId).ToDictionary(g => g.Key, g => g.Sum(c => c.Amount));
+		var a = Sum(was);
+		var b = Sum(now.Components);
+		return a.Count == b.Count && a.All(kv => b.TryGetValue(kv.Key, out var v) && Math.Abs(v - kv.Value) < 1e-9);
+	}
+
+	/// <summary>The remedy orders from away are filled with, as the sim chooses it: the one with most bottles
+	/// on the shelf (the first in the book while the shelf is bare).</summary>
+	private Formula? OrderFormula() =>
+		_state.Lab.Formulas.Count == 0 ? null
+			: _state.Lab.Formulas.Select((f, k) => (f, k)).OrderByDescending(x => Lab.StockOf(_state, x.f.Id)).ThenBy(x => x.k).First().f;
 
 	/// <summary>The house the shop buys from: Lehmann &amp; Stroud while their trial order's discount runs, else Hobart's.</summary>
 	private Supplier CurrentSupplier() =>

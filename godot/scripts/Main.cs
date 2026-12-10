@@ -57,6 +57,7 @@ public partial class Main : Control
 		HandleStopSignals();
 
 		var sfx = new Sfx();
+		_sfx = sfx;
 		AddChild(sfx);
 		Sfx.Loop("room", -16f, 1.5f);
 		_game = args.Contains("--fake") ? new FakeGame() : SimGame.Start(Arg("--seed", "gazette-1885"));
@@ -286,7 +287,10 @@ public partial class Main : Control
 		c.Rule();
 		c.Notice("A NOTE BEFORE THE SHOP OPENS",
 			"Panacea is a satire of the patent-medicine trade. It shows drug use and addiction, deaths (among them the deaths of infants) and the frauds the trade practised. The joke is on the sellers and the men who let them sell, never on the people they sold to.");
-		var label = SaveStore.Label();
+		// the caption under CONTINUE is read off the shop laid out behind the card, so the two can never
+		// disagree (a save written by an older edition of the game replays to its own figures, not to
+		// the line that edition left in the file); a save that cannot be laid out is not offered
+		var label = _backdropIsSave && _game is SimGame onTable ? onTable.TitleLabel() : _saveUnreadable ? null : SaveStore.Label();
 		var resumable = label != null && label != "The business is closed.";
 		if (resumable) c.Choice("☞  CONTINUE", ContinueSaved, label, solid: true);
 		c.Choice(_confirmNew ? "A NEW SHOP? PRESS AGAIN" : "A NEW SHOP", () =>
@@ -366,6 +370,9 @@ public partial class Main : Control
 	/// <summary>Whether the shop on the table is the one on the books (so CONTINUE has only to lift the card).</summary>
 	private bool _backdropIsSave;
 
+	/// <summary>The file on the disk could not be laid out as a shop: CONTINUE is not offered for it.</summary>
+	private bool _saveUnreadable;
+
 	/// <summary>Set when a save is laid out mid-month: CONTINUE then opens on the proof the player was
 	/// working, with last month's edition one press away; a save from a month's start opens on the edition.</summary>
 	private bool _landOnProof;
@@ -390,7 +397,16 @@ public partial class Main : Control
 		EditionWriter writer;
 		using (var f = FileAccess.Open("res://data/paper.en.json", FileAccess.ModeFlags.Read))
 			writer = new EditionWriter(f.GetAsText());
-		var loaded = SimGame.Load(json, facts => writer.Write(facts));
+		SimGame? loaded;
+		// a file that is not a save of this game (cut short, or from an edition whose log this one
+		// cannot follow) is left alone on the disk and not offered: the title page opens on a new shop
+		try { loaded = SimGame.Load(json, facts => writer.Write(facts)); }
+		catch (Exception e)
+		{
+			GD.PrintErr($"The save could not be laid out: {e.Message}");
+			loaded = null;
+		}
+		_saveUnreadable = loaded == null;
 		if (loaded == null) return false;
 		_writer = writer;
 		_game = loaded;
@@ -410,6 +426,7 @@ public partial class Main : Control
 	{
 		if (!_dev) SaveStore.Delete();
 		_backdropIsSave = false;
+		_saveUnreadable = false;
 		_landOnProof = false;
 		_inPlay = true;
 		_monthDelta = null;
@@ -549,6 +566,9 @@ public partial class Main : Control
 		if (!_pressing || !skip) return;
 		GetViewport().SetInputAsHandled();
 		_pressTween?.Kill();
+		// the run's own last step would have stopped the presses' noise: a skipped run must stop it too,
+		// or the press is heard running on under the next month
+		Sfx.StopLoop("press_loop", 0.3f);
 		_desk.Position = Vector2.Zero;
 		_desk.Modulate = Colors.White;
 		_edition.Show(_writer.Write(_game.Facts));
@@ -707,6 +727,8 @@ public partial class Main : Control
 			["formulas"] = new System.Text.Json.Nodes.JsonArray(d.Formulas.Select(x => (System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonObject
 			{
 				["name"] = x.Name, ["priceCents"] = x.PriceCents, ["unitCostCents"] = x.UnitCostCents, ["stock"] = x.Stock, ["claims"] = string.Join(",", x.ClaimIds),
+				// the usual batch, and what is left of an earlier recipe (on the shelf, on the fire, and the narcotic only it holds)
+				["lastBatch"] = x.LastBatch, ["oldRecipeStock"] = x.OldRecipeStock, ["oldRecipeBrewing"] = x.OldRecipeBrewing, ["oldRecipeNarcotics"] = string.Join(",", x.OldRecipeNarcotics),
 			}).ToArray()),
 			["lastEdition"] = new System.Text.Json.Nodes.JsonObject
 			{
@@ -842,12 +864,13 @@ public partial class Main : Control
 	private long? _monthDelta;
 
 	/// <summary>
-	/// The footer's pieces, most needed first; each with a shorter form (or null) and how readily it
-	/// is left out when the line is too long (0: never). The cash, the suspicion, the letters waiting
-	/// and the regulars are never left out: when the line is too long the decoration is shortened
-	/// first, then left out, and only then are the needed pieces set in their short forms.
+	/// The footer's pieces in the order they are printed: each in every form it can take, the fullest
+	/// first, and its turn to be shortened (the lowest first: the forms that lose nothing, the date
+	/// and "cash now", before the one that loses the suspicion's word). Nothing is ever left out: the
+	/// date, the cash, the suspicion, the letters waiting and the regulars are all there at every
+	/// size of type, abbreviated as far as the line needs.
 	/// </summary>
-	private readonly List<(string Text, int Drop, string? Short)> _statusParts = new();
+	private readonly List<(string[] Forms, int Turn)> _statusParts = new();
 
 	private void UpdateStatus(long? cash)
 	{
@@ -857,26 +880,33 @@ public partial class Main : Control
 		LabelledCut.Remedy = d.Formulas.FirstOrDefault()?.Name;
 		LabelledCut.PriceCents = d.Formulas.FirstOrDefault()?.PriceCents ?? 0;
 		var inv = System.Globalization.CultureInfo.InvariantCulture;
-		var month = new System.DateTime(d.Year, d.Month, 1).ToString("MMMM yyyy", inv);
+		var first = new System.DateTime(d.Year, d.Month, 1);
+		// "June 1885", "Jun. 1885", "Jun. ’85"
+		var month = new[] { first.ToString("MMMM yyyy", inv), first.ToString("MMM. yyyy", inv).Replace("May.", "May"), first.ToString("MMM. ’yy", inv).Replace("May.", "May") };
 		var parts = _statusParts;
 		parts.Clear();
-		var letters = d.Letters.Count == 0 ? null : $"{d.Letters.Count} letter{(d.Letters.Count == 1 ? "" : "s")} waiting";
-		var shortMonth = new System.DateTime(d.Year, d.Month, 1).ToString("MMM. yyyy", inv).Replace("May.", "May");
-		var lettersShort = d.Letters.Count == 0 ? null : $"{d.Letters.Count} letter{(d.Letters.Count == 1 ? "" : "s")}";
-		if (_pressing) parts.Add(("☞ Click, or press any key, to see the edition.", 0, null));
+		var n = d.Letters.Count;
+		var letters = n == 0 ? null : new[] { $"{n} letter{(n == 1 ? "" : "s")} waiting", $"{n} letter{(n == 1 ? "" : "s")}" };
+		var regulars = new[] { $"{d.Customers} regulars", $"{d.Customers} regulars", $"{d.Customers} reg." };
+		if (_pressing) parts.Add((new[] { "☞ Click, or press any key, to see the edition.", "☞ Click, or any key, for the edition." }, 0));
 		else if (_game.Ended)
 			parts.Add((_game.Facts.Career is { } c
-				? $"The business is closed after {(c.Months >= 24 ? $"{c.Months / 12} years" : $"{c.Months} months")}: {c.Bottles:N0} bottles sold, {c.Deaths} dead. The paper has the last word."
-				: "The business is closed. The paper has the last word.", 0, null));
+				? new[]
+				{
+					$"The business is closed after {(c.Months >= 24 ? $"{c.Months / 12} years" : $"{c.Months} months")}: {c.Bottles:N0} bottles sold, {c.Deaths} dead. The paper has the last word.",
+					$"Closed after {(c.Months >= 24 ? $"{c.Months / 12} years" : $"{c.Months} months")}: {c.Bottles:N0} bottles sold, {c.Deaths} dead.",
+				}
+				: new[] { "The business is closed. The paper has the last word.", "The business is closed." }, 0));
 		else if (_onDesk)
 		{
-			// at the bench: the money and the talk, which a drawer's letter may ask about, kept in view
-			// here on the black, where an open drawer never dims them; the month is on the proof's head
-			parts.Add((month, 1, shortMonth));
-			parts.Add(($"cash now {EditionWriter.Money(cash ?? d.CashCents)}", 0, $"cash {EditionWriter.Money(cash ?? d.CashCents)}"));
-			parts.Add(($"suspicion: {DeskView.Talk(d.Heat)} ({d.Heat:0} of 100)", 0, $"suspicion {d.Heat:0} of 100"));
-			if (letters != null) parts.Add((letters, 0, lettersShort));
-			parts.Add(($"{d.Customers} regulars", 0, null));
+			// at the bench: the month, the money and the talk, which a drawer's letter may ask about, kept
+			// in view here on the black, where an open drawer never dims them
+			var money = EditionWriter.Money(cash ?? d.CashCents);
+			parts.Add((month, 0));
+			parts.Add((new[] { $"cash now {money}", $"cash {money}", $"cash {money}" }, 1));
+			parts.Add((new[] { $"suspicion: {DeskView.Talk(d.Heat)} ({d.Heat:0} of 100)", $"suspicion {d.Heat:0} of 100", $"susp. {d.Heat:0} of 100" }, 3));
+			if (letters != null) parts.Add((letters, 2));
+			parts.Add((regulars, 4));
 		}
 		else
 		{
@@ -884,53 +914,48 @@ public partial class Main : Control
 			// figure, so it can never seem to disagree with the cash in hand after a month's spending
 			var f = _game.Facts;
 			var printed = f.FirstEdition ? EditionWriter.FirstSaturday(f.Year, f.Month) : EditionWriter.PublicationDate(f.Year, f.Month);
-			parts.Add(($"The Gazette of {printed.ToString("MMMM d", inv)}", 0, $"Gazette of {printed.ToString("MMM. d", inv).Replace("May.", "May")}"));
+			var day = printed.ToString("MMM. d", inv).Replace("May.", "May");
+			parts.Add((new[] { $"The Gazette of {printed.ToString("MMMM d", inv)}", $"Gazette of {day}", $"Paper of {day}" }, 0));
 			var closed = cash ?? f.CashCents;
 			var dm = _monthDelta ?? (f.FirstEdition ? (long?)null : f.CashCents - f.CashStartCents);
 			var books = dm is long m ? (m == 0 ? ", the books even" : $", the books {(m > 0 ? "up" : "down")} {EditionWriter.Money(Math.Abs(m))}") : "";
 			var since = cash == null ? d.CashCents - f.CashCents : 0;
-			if (since == 0) parts.Add(($"cash {EditionWriter.Money(closed)}{books}", 0, $"cash {EditionWriter.Money(closed)}"));
+			if (since == 0) parts.Add((new[] { $"cash {EditionWriter.Money(closed)}{books}", $"cash {EditionWriter.Money(closed)}" }, 3));
 			else
 			{
-				parts.Add(($"the books closed at {EditionWriter.Money(closed)}", 0, $"books closed at {EditionWriter.Money(closed)}"));
-				parts.Add(($"cash now {EditionWriter.Money(d.CashCents)}, {EditionWriter.Money(Math.Abs(since))} {(since < 0 ? "spent" : "taken")} since", 0, $"cash now {EditionWriter.Money(d.CashCents)}"));
+				parts.Add((new[] { $"the books closed at {EditionWriter.Money(closed)}", $"books closed at {EditionWriter.Money(closed)}", $"closed at {EditionWriter.Money(closed)}" }, 1));
+				parts.Add((new[] { $"cash now {EditionWriter.Money(d.CashCents)}, {EditionWriter.Money(Math.Abs(since))} {(since < 0 ? "spent" : "taken")} since", $"cash now {EditionWriter.Money(d.CashCents)}", $"cash {EditionWriter.Money(d.CashCents)}" }, 3));
 			}
-			parts.Add(($"now {month}", 1, $"now {shortMonth}"));
-			if (letters != null) parts.Add((letters, 0, lettersShort));
-			parts.Add(($"{d.Customers} regulars", 0, null));
+			parts.Add((month.Select(x => "now " + x).ToArray(), 0));
+			if (letters != null) parts.Add((letters, 2));
+			parts.Add((regulars, 4));
 		}
 		FitStatus();
 	}
 
 	/// <summary>
-	/// Sets the footer on one line. While it is too long: the decoration (the date) takes its short
-	/// form, then is left out; then the needed pieces take their short forms, one at a time from the
-	/// front. The cash, the suspicion, the letters waiting and the regulars always stay.
+	/// Sets the footer on one line. While it is too long, the pieces take their shorter forms, a
+	/// round at a time: every piece's second form (in the order of its turn) before any piece's third.
+	/// No piece is left out.
 	/// </summary>
 	private void FitStatus()
 	{
-		if (_status == null) return;
-		var keep = _statusParts.Select(p => (p.Text, p.Drop, p.Short)).ToList();
-		string Line() => string.Join(" · ", keep.Select(p => p.Text));
+		if (_status == null || _statusParts.Count == 0) return;
+		var parts = _statusParts;
+		var at = new int[parts.Count];
+		string Line() => string.Join(" · ", parts.Select((p, k) => p.Forms[Math.Min(at[k], p.Forms.Length - 1)]));
 		var room = _status.Size.X;
 		var font = _status.GetThemeFont("font");
 		var size = _status.GetThemeFontSize("font_size");
 		bool TooLong() => room > 1 && font.GetStringSize(Line(), HorizontalAlignment.Left, -1, size).X > room;
-		bool Shorten(Func<(string Text, int Drop, string? Short), bool> which, bool fromEnd = false)
-		{
-			var order = Enumerable.Range(0, keep.Count).Where(k => keep[k].Short != null && keep[k].Short != keep[k].Text && which(keep[k]));
-			foreach (var k in fromEnd ? order.Reverse() : order)
+		var order = Enumerable.Range(0, parts.Count).OrderBy(k => parts[k].Turn).ToList();
+		var rounds = parts.Max(p => p.Forms.Length) - 1;
+		for (var round = 0; round < rounds && TooLong(); round++)
+			foreach (var k in order)
 			{
-				keep[k] = (keep[k].Short!, keep[k].Drop, null);
-				return true;
+				if (!TooLong()) break;
+				if (at[k] == round && round + 1 < parts[k].Forms.Length) at[k]++;
 			}
-			return false;
-		}
-		// the decoration first: shortened, then left out
-		while (TooLong() && Shorten(p => p.Drop > 0, false)) { }
-		while (TooLong() && keep.Any(p => p.Drop > 0)) keep.Remove(keep.Where(p => p.Drop > 0).OrderByDescending(p => p.Drop).First());
-		// then the pieces that stay, in their short forms, the first (the date and the books' figure) first
-		while (TooLong() && Shorten(_ => true, false)) { }
 		var text = Line();
 		if (_status.Text != text) _status.Text = text;
 	}
@@ -972,7 +997,30 @@ public partial class Main : Control
 		_onTerm?.Dispose();
 		_onInt?.Dispose();
 		_onTerm = _onInt = null;
+		HushForExit();
 	}
+
+	/// <summary>
+	/// On the way out, the room's hum (and any other sound still running) is stopped by hand, and the
+	/// sound server given a moment to let go of it. Left to the engine, a player is only stopped as
+	/// it is deleted, and the server lets go of a stopped sound on its own thread, at its next mix;
+	/// the quit often beat it to it, and the log closed with "ObjectDB instances were leaked at exit"
+	/// (an AudioStreamWAV and its playback). A tenth of a second, once, as the game closes.
+	/// </summary>
+	private void HushForExit()
+	{
+		if (_sfx == null || !IsInstanceValid(_sfx)) return;
+		var any = false;
+		foreach (var p in Print.Descendants<AudioStreamPlayer>(_sfx))
+		{
+			any |= p.Playing || p.StreamPaused;
+			p.Stop();
+			p.Stream = null;
+		}
+		if (any) OS.DelayMsec(100);
+	}
+
+	private Sfx? _sfx;
 }
 
 /// <summary>A plain scripted proprietor, for screenshots and end-to-end smoke tests.</summary>

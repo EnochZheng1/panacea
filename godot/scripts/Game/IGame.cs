@@ -76,6 +76,10 @@ public sealed class DeskModel
 	public Supplier Supplier = Supplier.Hobart;
 	/// <summary>What the stock ordered this month cost, as the books record it (the free water is not an order).</summary>
 	public long StockOrderedCents;
+	/// <summary>Bottles sold in the month just closed, every remedy and every buyer: the figure the edition
+	/// on the table and BOOKS print (0 before the first press). Not <c>PaperFacts.SoldLastMonth</c>, which
+	/// is the month before that one.</summary>
+	public int BottlesSoldLastMonth;
 }
 
 /// <summary>A wholesale druggist: its letterhead, and the street the shop sends to.</summary>
@@ -114,6 +118,14 @@ public sealed class InvestmentRow
 	/// <summary>Orders by post (the almanac's readers): bottles a month, and what each brings.</summary>
 	public int? PostBottles;
 	public long? PostPriceCents;
+	/// <summary>Wholesale and post: the remedy such orders are filled with (the one the shop has most of on
+	/// the shelf), what a bottle of it costs to make by the recipe in the book, and its price on the shelf;
+	/// null when the shop has no remedy yet.</summary>
+	public string? OrderFormulaName;
+	public long? OrderUnitCostCents;
+	public long? OrderShelfPriceCents;
+	/// <summary>Wholesale: the most the druggists pay a bottle, whatever the label says.</summary>
+	public long? WholesaleMaxPriceCents;
 	/// <summary>What it still waits for, in words ("1,120 of 1,200 bottles sold"); empty once held.</summary>
 	public List<string> Progress = new();
 	/// <summary>Chance of an accident each month while held (a laboratory fire).</summary>
@@ -179,6 +191,22 @@ public sealed class FormulaRow
 	/// brewed to, at the prices when the paper went to press); null before any were sold.</summary>
 	public int SoldLastMonth;
 	public long? SoldUnitCostCents;
+	/// <summary>The size of the last batch of it lit (from the game's own record, so a loaded save has it too);
+	/// null before any was brewed. <see cref="LastBatchFilledStill"/>: that batch was all the still then held.</summary>
+	public int? LastBatch;
+	public bool LastBatchFilledStill;
+	/// <summary>Bottles on the shelf made to an earlier recipe than the one in the book now. The shop sells
+	/// its oldest bottles first, so these go over the counter before any of the new recipe.</summary>
+	public int OldRecipeStock;
+	/// <summary>Bottles on the fire that were lit to an earlier recipe (lit, then the recipe changed).</summary>
+	public int OldRecipeBrewing;
+	/// <summary>Narcotics (opiates, coca) in those old bottles that the recipe in the book now leaves out
+	/// altogether, by name ("laudanum"). While such bottles sell, nobody is weaned off them.</summary>
+	public List<string> OldRecipeNarcotics = new();
+	/// <summary>Narcotics those old bottles hold more of than the recipe in the book now (which still has some).</summary>
+	public List<string> OldRecipeStrongerIn = new();
+	/// <summary>True when bottles of an earlier recipe are on the shelf or on the fire.</summary>
+	public bool HasOldRecipe => OldRecipeStock + OldRecipeBrewing > 0;
 }
 
 public sealed class Letter

@@ -81,7 +81,9 @@ public partial class OrderForm : VBoxContainer
 			// billed as the books will record it: the house's price, discount and all, to the cent
 			var amount = i.Free ? 0 : i.OrderCents(oz);
 			total += amount;
-			var name = new Leader { Text = i.Name };
+			// a row with an order against it is marked three ways: a manicule before the article, the
+			// quantity boxed and washed where it is written in, and the amount at the end of the line
+			var name = new Leader { Text = oz > 0 ? "☞ " + i.Name : i.Name };
 			name.AddThemeFontOverride("font", Print.Fell);
 			name.AddThemeFontSizeOverride("font_size", 15);
 			name.AddThemeColorOverride("font_color", Print.Ink);
@@ -94,21 +96,44 @@ public partial class OrderForm : VBoxContainer
 			grid.AddChild(Print.Label(i.Free ? "the pump" : $"{i.OnHand:0.#} oz", Print.Fell, 14, HorizontalAlignment.Right, wrap: false));
 			var q = new HBoxContainer();
 			q.AddThemeConstantOverride("separation", 3);
-			// the quantity is written in, by hand, between the marks
-			var written = Print.Label(oz == 0 ? "" : $"{oz} oz", Print.FellIt, 16, HorizontalAlignment.Center, wrap: false);
-			written.CustomMinimumSize = new Vector2(62, 0);
+			// the quantity is written in, by hand, between the marks (made only for a row that has
+			// marks: a label made and never set on the form is never freed)
+			Label? written = null;
+			if (!i.Free)
+			{
+				written = Print.Label(oz == 0 ? "" : $"{oz} oz", Print.FellIt, 16, HorizontalAlignment.Center, wrap: false);
+				written.CustomMinimumSize = new Vector2(62, 0);
+			}
 			// the house sells nothing that comes free from the pump: no marks to make against it
 			if (i.Free) q.AddChild(Print.Label("not ordered", Print.FellIt, 13, HorizontalAlignment.Center, wrap: false));
 			foreach (var step in i.Free ? Array.Empty<int>() : new[] { -8, 8, 32 })
 			{
-				var b = Print.Button(step < 0 ? "−" : $"+{step}", 11, sound: "tick");
-				b.TooltipText = step < 0 ? "Strike out 8 oz" : $"{step} oz: {EditionWriter.Money(i.OrderCents(step))}";
+				var b = Print.Button(step < 0 ? "−8" : $"+{step}", 11, sound: "tick");
+				b.TooltipText = step < 0 ? (oz > 0 ? "Strike out 8 oz" : "Nothing is ordered of this yet: there is nothing to strike out.") : $"{step} oz: {EditionWriter.Money(i.OrderCents(step))}";
 				var id = i.Id; var s = step;
 				b.Pressed += () => { _order[id] = Math.Max(0, _order.GetValueOrDefault(id) + s); _note = null; Refresh(); };
-				if (step < 0) { Print.SetLive(b, oz > 0); q.AddChild(b); q.AddChild(written); }
+				if (step < 0)
+				{
+					Print.SetLive(b, oz > 0);
+					// with nothing to strike out the mark is not inked for pressing, but it is part of the
+					// printed blank and stays as readable as the rest of it (the sheet lies a little askew,
+					// which blurs a hairline: at one pixel and half ink it measured 1.7:1)
+					var off = Print.Box(Print.Paper, new Color(Print.Ink, 0.6f), 2, 6);
+					off.ContentMarginLeft = off.ContentMarginRight = 10;
+					off.ContentMarginTop = off.ContentMarginBottom = 4;
+					b.AddThemeStyleboxOverride("disabled", off);
+					b.AddThemeColorOverride("font_disabled_color", new Color(Print.Ink, 0.85f));
+					q.AddChild(b);
+					q.AddChild(written!);
+				}
 				else q.AddChild(b);
 			}
-			grid.AddChild(q);
+			// the cell is boxed and washed where a quantity is written in; the box is drawn round the
+			// cell without taking room in it, so the table is ruled the same with an order or without
+			var box = Print.Box(oz > 0 ? new Color(Print.Ink, 0.12f) : new Color(0, 0, 0, 0), oz > 0 ? Print.Ink : new Color(0, 0, 0, 0), 2, 0);
+			box.ExpandMarginLeft = box.ExpandMarginRight = 4;
+			box.ExpandMarginTop = box.ExpandMarginBottom = 1;
+			grid.AddChild(Print.Panel(q, box));
 			grid.AddChild(Print.Label(amount == 0 ? "" : EditionWriter.Money(amount), Print.FellIt, 15, HorizontalAlignment.Right, wrap: false));
 		}
 		v.AddChild(grid);

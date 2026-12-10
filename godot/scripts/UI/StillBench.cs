@@ -16,9 +16,13 @@ namespace Panacea.UI;
 public partial class StillBench : HBoxContainer
 {
 	private readonly IGame _game;
-	/// <summary>The batch marked for each remedy. Kept from month to month: the proprietor's usual
-	/// batch is the one he marked last time, not the house default.</summary>
+	/// <summary>The batch marked for each remedy this month, kept while the drawer is shut and opened again.
+	/// From month to month (and from one session to the next) the usual batch is the last one lit, which
+	/// the game itself remembers (<see cref="FormulaRow.LastBatch"/>), not the house default.</summary>
 	private static readonly Dictionary<string, int> _counts = new();
+	/// <summary>The shop and the month the marks belong to.</summary>
+	private static WeakReference? _countsFor;
+	private static int _countsTurn = -1;
 	/// <summary>The still's size when each remedy's batch was last marked: a batch marked full grows with a larger copper.</summary>
 	private static readonly Dictionary<string, int> _countCap = new();
 	private bool _focusFire;
@@ -59,6 +63,14 @@ public partial class StillBench : HBoxContainer
 	{
 		foreach (var c in _right.GetChildren()) { _right.RemoveChild(c); c.QueueFree(); }
 		var d = _game.Desk();
+		// a mark is this shop's and this month's: another shop, or a new month, starts from the usual batch
+		if (!ReferenceEquals(_countsFor?.Target, _game) || _countsTurn != d.Turn)
+		{
+			_counts.Clear();
+			_countCap.Clear();
+			_countsFor = new WeakReference(_game);
+			_countsTurn = d.Turn;
+		}
 		_still.Lit = d.Brewing.Count > 0;
 		_still.Stills = Math.Max(1, d.StillsFree + d.Brewing.Count);
 		_others.Set(_still.Stills - 1, Math.Max(0, d.Brewing.Count - 1));
@@ -87,13 +99,21 @@ public partial class StillBench : HBoxContainer
 		}
 
 		_right.AddChild(Print.Label(f.Name, Print.Rye, 20));
+		// bottles of an earlier recipe go over the counter before any of the new: said here, where the new is brewed
+		Control? OldRecipe() => MonthBook.OldRecipeNote(f, named: false) is { } old
+			? Print.Panel(Print.Body($"[b]THE OLD RECIPE.[/b] {Print.Escape(old)}", 14, justify: false), Print.Box(new Color(Print.Ink, 0.06f), Print.Ink, 1, 7))
+			: null;
 		if (d.StillsFree <= 0)
 		{
 			// every still is lit: one line, and what comes next
 			var lit = string.Join("; ", d.Brewing.Select(x => $"{x.Item2} bottles of {x.Item1}"));
 			_right.AddChild(Print.Body($"[i]Every still is on the fire ({Print.Escape(lit)}). The bottles will be on the shelf by press time; send the paper to press when you are ready.[/i]", 15, justify: false));
+			if (OldRecipe() is { } standing) _right.AddChild(standing);
 			return;
 		}
+		// at the head of the card, where it is read before the batch is marked (it changes only when the
+		// recipe does or the month turns, so the buttons below do not move under the hand)
+		if (OldRecipe() is { } oldNote) _right.AddChild(oldNote);
 		var stills = d.StillsFree == 1 ? "One still is free" : d.StillsFree == 2 ? "Two stills are free" : $"{Cap(EditionWriter.Words(d.StillsFree))} stills are free";
 		_right.AddChild(Print.Body($"[i]{stills} this month, {EditionWriter.Words(d.StillBottles)} bottles a batch at most. A batch is bottled by the time the paper goes to press.[/i]", 14, justify: false));
 		// the ladder: what the next still (or a larger copper) waits for
@@ -114,7 +134,10 @@ public partial class StillBench : HBoxContainer
 		// a still makes at most so many bottles a batch (48, or more with a larger copper)
 		var cap = Math.Max(1, d.StillBottles);
 		max = Math.Min(max, cap);
-		var want = Math.Clamp(_counts.GetValueOrDefault(f.Id, max > 0 ? Math.Min(24, max) : 24), 0, cap);
+		// the batch marked this month; else the proprietor's usual batch, which is the last one he lit
+		// (from the game's own record, so it is the same after a relaunch); else the house's two dozen
+		var usual = f.LastBatch is int last ? (f.LastBatchFilledStill ? cap : last) : (max > 0 ? Math.Min(24, max) : 24);
+		var want = Math.Clamp(_counts.GetValueOrDefault(f.Id, usual), 0, cap);
 		// a batch marked at the old still's fill is marked at the new one's when the copper grows
 		if (_countCap.TryGetValue(f.Id, out var wasCap) && wasCap < cap && want >= wasCap) want = cap;
 		_counts[f.Id] = want;

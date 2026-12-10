@@ -140,6 +140,35 @@ public partial class Prospectus : VBoxContainer
 		});
 	}
 
+	/// <summary>
+	/// For a contract that buys bottles (the druggists' orders, the almanac's post): what it pays a
+	/// bottle against what the bottle costs to make, said plainly. "Mark well" when every bottle sent
+	/// is sold at a loss, and what an order clears when it is not.
+	/// </summary>
+	public static System.Collections.Generic.IEnumerable<string> OrderMargins(InvestmentRow r)
+	{
+		if (r.OrderUnitCostCents is not long cost || r.OrderFormulaName is not { Length: > 0 } remedy) yield break;
+		string Month(long cents, int bottles) => $"about {EditionWriter.Money(Math.Abs(cents) * bottles)} a month at {EditionWriter.Words(bottles)} bottle{(bottles == 1 ? "" : "s")}";
+		foreach (var (pays, bottles, who, sent) in new[]
+		{
+			(r.WholesalePriceCents, r.WholesaleBottles, r.Id == "druggists_order" ? "The druggist pays" : "The druggists pay", "sent"),
+			(r.PostPriceCents, r.PostBottles, "The post pays", "posted"),
+		})
+		{
+			if (pays is not long price || bottles is not int n || n <= 0) continue;
+			var clear = price - cost;
+			var against = $"{who} {EditionWriter.Money(price)} a bottle for {remedy}, which costs {EditionWriter.Money(cost)} to make";
+			// a wholesale price is a part of the price on the label: say where a poor one comes from
+			var capped = r.WholesaleMaxPriceCents is long most && price >= most;
+			var label = r.OrderShelfPriceCents is not long shelf || price >= shelf ? ""
+				: capped ? $" (the label says {EditionWriter.Money(shelf)}; no more than this is paid, whatever the label says)"
+				: $" (the label says {EditionWriter.Money(shelf)}; a dearer label is paid more, and ordered less)";
+			if (clear < 0) yield return $"Mark well: {char.ToLowerInvariant(against[0])}{against[1..]}{label}. Every bottle {sent} loses {EditionWriter.Money(-clear)}, which is {Month(clear, n)}.";
+			else if (clear == 0) yield return $"Mark well: {char.ToLowerInvariant(against[0])}{against[1..]}{label}. Nothing is cleared on a bottle {sent}.";
+			else yield return $"{against}: {EditionWriter.Money(clear)} clear on every bottle {sent}, {Month(clear, n)}.";
+		}
+	}
+
 	private Control Notice(InvestmentRow r, DeskModel d, int index)
 	{
 		var v = new VBoxContainer();
@@ -165,12 +194,15 @@ public partial class Prospectus : VBoxContainer
 		if (r.HeatPerBoldness > 0) risks.Add("it prints your label's claims in ten thousand kitchens, so the bolder they are, the more suspicion it brings each month");
 		if (r.MishapChance is double mc && mc > 0) risks.Add($"about one month in {Math.Max(2, (int)Math.Round(1 / mc))} something catches fire");
 		if (brings.Count > 0) v.AddChild(Print.Label(EditionWriter.Set("It brings " + string.Join(", and ", brings) + "."), Print.FellIt, 14));
+		// what such an order clears, bottle by bottle: the price it pays against what the bottle costs to make
+		foreach (var line in OrderMargins(r)) v.AddChild(Print.Label(EditionWriter.Set(line), Print.FellIt, 14));
 		if (risks.Count > 0) v.AddChild(Print.Label("Mark well: " + string.Join("; ", risks) + ".", Print.FellIt, 14));
 		// a bigger copper or another still pays only once the stills the shop has are kept full
 		if (!r.Held && r.Id is "larger_copper" or "fourth_still" && d.Stills > 0 && !_game.Facts.FirstEdition)
 		{
 			var can = d.Stills * d.StillBottles;
-			var sold = _game.Facts.SoldLastMonth;
+			// the month just closed, as the paper on the table and BOOKS print it (PaperFacts.SoldLastMonth is the month before that one)
+			var sold = _game is SimGame ? d.BottlesSoldLastMonth : _game.Facts.Sales.Sum(x => x.Bottles);
 			if (sold < can * 0.85)
 				v.AddChild(Print.Label(EditionWriter.Set($"Mark well: your stills are not yet full. Last month the shop sold {EditionWriter.Words(sold)} bottle{(sold == 1 ? "" : "s")}, and the stills it has can make {EditionWriter.Words(can)}; this pays only once they are kept busy."), Print.FellIt, 14));
 		}

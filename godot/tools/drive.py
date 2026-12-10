@@ -3,6 +3,9 @@
 Usage: tools/drive.py PORT '[{"click":[640,400]},{"wait":500},{"shot":"/abs/a.png"}]'
        tools/drive.py PORT targets      (shortcut for [{"targets":true}])
        tools/drive.py PORT read | state
+Keys and clicks take modifiers, as fields or in the key's name:
+       tools/drive.py PORT '[{"key":"Tab","shift":true},{"key":"Shift+Enter"},{"click":[270,460],"shift":true}]'
+       tools/drive.py PORT '[{"focus":true}]'      (where the keyboard is, to check a Tab or a Shift+Tab)
 """
 import json, socket, sys
 

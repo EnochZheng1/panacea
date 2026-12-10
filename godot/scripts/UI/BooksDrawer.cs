@@ -24,28 +24,48 @@ public partial class BooksDrawer : VBoxContainer
 		Build();
 	}
 
-	private static readonly Dictionary<string, string> Plain = new()
+	/// <summary>
+	/// Every line of the cash book in plain words, by the way the money went: what follows the sum
+	/// when it came in, and what follows it when it went out. A head of account that is nearly always
+	/// one or the other (the letters, which cost in most months and bring a little in in some) has
+	/// both, so money taken in is never set down in the words of an expense.
+	/// </summary>
+	private static readonly Dictionary<string, (string In, string Out)> Plain = new()
 	{
-		["Sales to regulars"] = "from the regulars",
-		["Sales to walk-in customers"] = "from callers off the street",
-		["Sales to druggists out of town"] = "from the druggists out of town",
-		["Orders by post"] = "by post",
-		["Paid over the price by regulars who crave it"] = "paid over the price by regulars who crave it",
-		["Ingredient purchases"] = "drugs and stock from the wholesale house",
-		["Bottles, corks and labels"] = "bottles, corks and labels",
-		["Rent"] = "the rent",
-		["Newspaper advertising"] = "space in the Gazette",
-		["Upkeep of the ventures (rent, wages)"] = "the ventures' rent and wages",
-		["Letters answered"] = "what the letters cost",
-		["Trade given up to answer letters"] = "trade given up to answer letters",
+		["Sales to regulars"] = ("from the regulars", "returned to the regulars"),
+		["Sales to walk-in customers"] = ("from callers off the street", "returned to callers off the street"),
+		["Sales to druggists out of town"] = ("from the druggists out of town", "returned to the druggists out of town"),
+		["Orders by post"] = ("from orders by post", "returned on orders by post"),
+		["Paid over the price by regulars who crave it"] = ("paid over the price by regulars who crave it", "returned to regulars who crave it"),
+		["Ingredient purchases"] = ("back from the wholesale house", "for drugs and stock from the wholesale house"),
+		["Bottles, corks and labels"] = ("back on bottles, corks and labels", "for bottles, corks and labels"),
+		["Rent"] = ("of rent returned", "for the rent"),
+		["Newspaper advertising"] = ("back from the Gazette", "for space in the Gazette"),
+		["Upkeep of the ventures (rent, wages)"] = ("back from the ventures", "for the ventures' rent and wages"),
+		["Subscriptions and retainers"] = ("of subscriptions returned", "for subscriptions and retainers"),
+		["Consulting fees"] = ("of consulting fees returned", "in consulting fees"),
+		// the letters: a reply that brought money in (old glass sold, a debt paid) or one that cost it
+		["Letters answered"] = ("that the letters brought in", "that the letters cost"),
+		["Trade given up to answer letters"] = ("of trade the letters brought", "in trade given up to answer letters"),
 		// ventures taken up, and the letters' repairs, signs and fittings: whatever was laid out on the shop itself
-		["Outlays on the business"] = "outlays on the shop itself (ventures, repairs, signs)",
+		["Outlays on the business"] = ("back from outlays on the shop itself", "for outlays on the shop itself (ventures, repairs, signs)"),
+		["Accidents on the premises"] = ("recovered after an accident on the premises", "for accidents on the premises"),
+		["Current events"] = ("from the events of the day", "lost to the events of the day"),
+		["New capabilities"] = ("from the shop's new fittings", "for the shop's new fittings"),
 	};
 
 	/// <summary>The charges that fall due whether a bottle is sold or not.</summary>
 	public static readonly HashSet<string> Fixed = new() { "Rent", "Newspaper advertising", "Upkeep of the ventures (rent, wages)", "Subscriptions and retainers" };
 
-	private static string Say(string label) => Plain.TryGetValue(label, out var p) ? p : label.Length > 0 ? char.ToLowerInvariant(label[0]) + label[1..] : label;
+	/// <summary>A sum of the cash book in words: "$2.00 that the letters brought in", "$3.00 for the rent".
+	/// The words follow the sign of the sum, never the name of the account.</summary>
+	public static string Entry(string label, long cents)
+	{
+		var sum = EditionWriter.Money(Math.Abs(cents));
+		if (Plain.TryGetValue(label, out var p)) return $"{sum} {(cents >= 0 ? p.In : p.Out)}";
+		var plain = label.Length > 0 ? char.ToLowerInvariant(label[0]) + label[1..] : label;
+		return cents >= 0 ? $"{sum} taken in under “{plain}”" : $"{sum} paid out under “{plain}”";
+	}
 
 	private void Build()
 	{
@@ -71,8 +91,8 @@ public partial class BooksDrawer : VBoxContainer
 			var tookIn = ins.Sum(x => x.Cents);
 			var paid = -outs.Sum(x => x.Cents);
 			var net = tookIn - paid;
-			var text = $"The shop took in [b]{EditionWriter.Money(tookIn)}[/b]" + (ins.Count > 0 ? ": " + string.Join(", ", ins.Select(x => $"{EditionWriter.Money(x.Cents)} {Say(x.Label)}")) : "") + ". "
-				+ $"It paid out [b]{EditionWriter.Money(paid)}[/b]" + (outs.Count > 0 ? ": " + string.Join(", ", outs.Select(x => $"{EditionWriter.Money(-x.Cents)} for {Say(x.Label)}")) : "") + ". "
+			var text = $"The shop took in [b]{EditionWriter.Money(tookIn)}[/b]" + (ins.Count > 0 ? ": " + string.Join(", ", ins.Select(x => Print.Escape(Entry(x.Label, x.Cents)))) : "") + ". "
+				+ $"It paid out [b]{EditionWriter.Money(paid)}[/b]" + (outs.Count > 0 ? ": " + string.Join(", ", outs.Select(x => Print.Escape(Entry(x.Label, x.Cents)))) : "") + ". "
 				+ (net >= 0 ? $"The till was [b]{EditionWriter.Money(net)} up[/b] on the month." : $"The till was [b]{EditionWriter.Money(-net)} down[/b] on the month.");
 			// stock bought and not yet sold is still the shop's: say so when it explains a poor month
 			var stock = f.StockValueCents - f.StockValueStartCents;

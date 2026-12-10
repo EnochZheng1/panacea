@@ -169,8 +169,10 @@ public partial class FrontCard : Control
 			OnEscape?.Invoke();
 			return;
 		}
-		var next = e.IsActionPressed("ui_focus_next") || e.IsActionPressed("ui_down");
-		var prev = e.IsActionPressed("ui_focus_prev") || e.IsActionPressed("ui_up");
+		// matched exactly: Shift+Tab is the way back, and a loose match takes it for Tab as well
+		// (it walked the card forwards, as Tab does)
+		var prev = e.IsActionPressed("ui_focus_prev", exactMatch: true) || e.IsActionPressed("ui_up");
+		var next = !prev && (e.IsActionPressed("ui_focus_next", exactMatch: true) || e.IsActionPressed("ui_down"));
 		if (!next && !prev) return;
 		var live = _buttons.Where(b => !b.Disabled && b.IsVisibleInTree()).ToList();
 		if (live.Count == 0) return;

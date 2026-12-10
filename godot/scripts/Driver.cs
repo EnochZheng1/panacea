@@ -18,9 +18,13 @@ namespace Panacea;
 ///
 /// Actions: {"click":[x,y]} {"rclick":[x,y]} {"move":[x,y]} {"scroll":[x,y,steps]} (negative = up)
 /// {"key":"Escape"} {"type":"some text"} {"wait":ms} {"shot":"/abs/path.png"}
+/// Modifiers: a key or a click may be made with "shift", "ctrl", "alt" or "meta" held:
+/// {"key":"Tab","shift":true}, or in the key's name {"key":"Shift+Enter"}; {"click":[x,y],"shift":true}.
+/// The reply to a key names the key and the modifiers it was sent with.
 /// {"focus":true} where the keyboard focus is.
 /// {"targets":true} clickable things on screen: buttons, paper items, jars (text, tooltip, rect)
 /// {"read":true} visible text on screen with positions; {"state":true} the game as the player sees it.
+/// {"orphans":true} nodes made and never freed, by kind (what the log would call leaked at exit).
 /// </summary>
 public partial class Driver : Node
 {
@@ -117,8 +121,8 @@ public partial class Driver : Node
 		catch (Exception e) { Reply(new JsonObject { ["ok"] = false, ["error"] = "bad json: " + e.Message }); return; }
 		try
 		{
-			if (a["click"] is JsonArray c) { Click(P(c), MouseButton.Left); Reply(Ok()); }
-			else if (a["rclick"] is JsonArray rc) { Click(P(rc), MouseButton.Right); Reply(Ok()); }
+			if (a["click"] is JsonArray c) { Click(P(c), MouseButton.Left, Modifiers(a)); Reply(Ok()); }
+			else if (a["rclick"] is JsonArray rc) { Click(P(rc), MouseButton.Right, Modifiers(a)); Reply(Ok()); }
 			else if (a["move"] is JsonArray m) { Move(P(m)); Reply(Ok()); }
 			else if (a["scroll"] is JsonArray sc)
 			{
@@ -143,10 +147,30 @@ public partial class Driver : Node
 			}
 			else if (a["key"] is JsonNode k)
 			{
-				var code = OS.FindKeycodeFromString(k.GetValue<string>());
-				Input.ParseInputEvent(new InputEventKey { Keycode = code, PhysicalKeycode = code, Pressed = true });
-				Input.ParseInputEvent(new InputEventKey { Keycode = code, PhysicalKeycode = code, Pressed = false });
-				Reply(Ok());
+				// "Shift+Tab" in the key's own name, or the modifiers as fields: {"key":"Tab","shift":true}
+				var name = k.GetValue<string>();
+				var (shift, ctrl, alt, meta) = Modifiers(a);
+				var parts = name.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+				if (parts.Length > 1)
+				{
+					foreach (var mod in parts[..^1])
+						switch (mod.ToLowerInvariant())
+						{
+							case "shift": shift = true; break;
+							case "ctrl" or "control": ctrl = true; break;
+							case "alt": alt = true; break;
+							case "meta" or "cmd" or "super": meta = true; break;
+							default: throw new ArgumentException($"unknown modifier: {mod}");
+						}
+					name = parts[^1];
+				}
+				var code = OS.FindKeycodeFromString(name);
+				if (code == Key.None) throw new ArgumentException($"unknown key: {name}");
+				var held = Hold(shift, ctrl, alt, meta);
+				Input.ParseInputEvent(With(new InputEventKey { Keycode = code, PhysicalKeycode = code, Pressed = true }, shift, ctrl, alt, meta));
+				Input.ParseInputEvent(With(new InputEventKey { Keycode = code, PhysicalKeycode = code, Pressed = false }, shift, ctrl, alt, meta));
+				Release(held);
+				Reply(new JsonObject { ["ok"] = true, ["key"] = OS.GetKeycodeString(code), ["shift"] = shift, ["ctrl"] = ctrl, ["alt"] = alt, ["meta"] = meta });
 			}
 			else if (a["type"] is JsonNode t)
 			{
@@ -162,6 +186,7 @@ public partial class Driver : Node
 			else if (a.ContainsKey("targets")) Reply(new JsonObject { ["ok"] = true, ["targets"] = Targets() });
 			else if (a.ContainsKey("read")) Reply(new JsonObject { ["ok"] = true, ["text"] = ReadText() });
 			else if (a.ContainsKey("state")) Reply(new JsonObject { ["ok"] = true, ["state"] = _state?.Invoke() });
+			else if (a.ContainsKey("orphans")) Reply(new JsonObject { ["ok"] = true, ["orphans"] = Orphans() });
 			else Reply(new JsonObject { ["ok"] = false, ["error"] = "unknown action: " + line });
 		}
 		catch (Exception e) { Reply(new JsonObject { ["ok"] = false, ["error"] = e.Message }); }
@@ -176,12 +201,59 @@ public partial class Driver : Node
 		Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = new Vector2(1, 1) });
 	}
 
-	private static void Click(Vector2 at, MouseButton b)
+	private static void Click(Vector2 at, MouseButton b, (bool Shift, bool Ctrl, bool Alt, bool Meta) mods = default)
 	{
 		Move(at);
-		Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = b, Pressed = true, Position = at, GlobalPosition = at });
-		Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = b, Pressed = false, Position = at, GlobalPosition = at });
+		var held = Hold(mods.Shift, mods.Ctrl, mods.Alt, mods.Meta);
+		Input.ParseInputEvent(With(new InputEventMouseButton { ButtonIndex = b, Pressed = true, Position = at, GlobalPosition = at }, mods.Shift, mods.Ctrl, mods.Alt, mods.Meta));
+		Input.ParseInputEvent(With(new InputEventMouseButton { ButtonIndex = b, Pressed = false, Position = at, GlobalPosition = at }, mods.Shift, mods.Ctrl, mods.Alt, mods.Meta));
+		Release(held);
 	}
+
+	// ---------- modifier keys: {"key":"Tab","shift":true}, {"key":"Shift+Enter"}, {"click":[x,y],"shift":true} ----------
+
+	/// <summary>The modifiers an action asks to be held: "shift", "ctrl", "alt", "meta", each true or absent.</summary>
+	private static (bool Shift, bool Ctrl, bool Alt, bool Meta) Modifiers(JsonObject a)
+	{
+		bool Held(string mod) => a[mod] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+		return (Held("shift"), Held("ctrl"), Held("alt"), Held("meta"));
+	}
+
+	/// <summary>Marks an event as made with the modifiers held, as the keyboard would.</summary>
+	private static T With<T>(T e, bool shift, bool ctrl, bool alt, bool meta) where T : InputEventWithModifiers
+	{
+		e.ShiftPressed = shift;
+		e.CtrlPressed = ctrl;
+		e.AltPressed = alt;
+		e.MetaPressed = meta;
+		return e;
+	}
+
+	/// <summary>
+	/// A held modifier is a key too: it goes down before the key or click it modifies and comes up
+	/// after, as on a keyboard, so code that asks the keyboard itself (Input.IsKeyPressed) sees it
+	/// as well as code that reads the event's own flags.
+	/// </summary>
+	private static List<Key> Hold(bool shift, bool ctrl, bool alt, bool meta)
+	{
+		var keys = new List<Key>();
+		if (shift) keys.Add(Key.Shift);
+		if (ctrl) keys.Add(Key.Ctrl);
+		if (alt) keys.Add(Key.Alt);
+		if (meta) keys.Add(Key.Meta);
+		foreach (var key in keys) Input.ParseInputEvent(ModifierKey(key, true, keys));
+		return keys;
+	}
+
+	private static void Release(List<Key> keys)
+	{
+		for (var i = keys.Count - 1; i >= 0; i--) Input.ParseInputEvent(ModifierKey(keys[i], false, keys.Take(i).ToList()));
+	}
+
+	private static InputEventKey ModifierKey(Key key, bool down, List<Key> held) =>
+		With(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down },
+			held.Contains(Key.Shift) && (down || key != Key.Shift), held.Contains(Key.Ctrl) && (down || key != Key.Ctrl),
+			held.Contains(Key.Alt) && (down || key != Key.Alt), held.Contains(Key.Meta) && (down || key != Key.Meta));
 
 	private IEnumerable<Control> Visible()
 	{
@@ -229,6 +301,31 @@ public partial class Driver : Node
 			else if (c is LineEdit le)
 				list.Add(new JsonObject { ["kind"] = "text field", ["text"] = le.Text, ["rect"] = Rect(le.GetGlobalRect()) });
 		}
+		return list;
+	}
+
+	/// <summary>
+	/// Nodes made and never set in the tree (or taken out of it and not freed), by kind: what the log
+	/// would close on as "ObjectDB instances were leaked at exit". A count that grows each time a
+	/// screen is rebuilt is a leak; one that does not is something kept aside on purpose. (A debug
+	/// build's own list: empty in an exported game.)
+	/// </summary>
+	private static JsonArray Orphans()
+	{
+		var kinds = new Dictionary<string, (int Count, string Sample)>();
+		// (asked for by name: the typed call hands the ids back as 32-bit numbers, which they are not)
+		foreach (var id in ClassDB.ClassCallStatic("Node", "get_orphan_node_ids").AsGodotArray())
+		{
+			if (GodotObject.InstanceFromId(id.AsUInt64()) is not Node n || n.IsQueuedForDeletion()) continue;
+			// only the head of each orphaned branch: its children are orphans with it
+			if (n.GetParent() != null) continue;
+			var kind = n.GetType().Name;
+			var text = n switch { Button b => b.Text, Label l => l.Text, LineEdit e => e.Text, _ => TextIn(n) };
+			kinds[kind] = (kinds.TryGetValue(kind, out var k) ? k.Count + 1 : 1, text.Length > 60 ? text[..60] + "…" : text);
+		}
+		var list = new JsonArray();
+		foreach (var (kind, v) in kinds.OrderByDescending(x => x.Value.Count))
+			list.Add(new JsonObject { ["kind"] = kind, ["count"] = v.Count, ["text"] = v.Sample });
 		return list;
 	}
 

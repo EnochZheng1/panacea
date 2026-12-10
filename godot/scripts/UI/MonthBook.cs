@@ -75,8 +75,26 @@ public static class MonthBook
 			if (was != null && now != null && was != now)
 				dated.Add((Last(e => e[0] == "price" && e.Length > 1 && e[1] == id), $"Price of {Name(id)}: {EditionWriter.Money(was.Value)}, now {EditionWriter.Money(now.Value)}".TrimEnd('.') + "."));
 		}
-		foreach (var id in acts.Where(e => e[0] == "claims" && e.Length > 1).Select(e => e[1]).Distinct())
-			dated.Add((Last(e => e[0] == "claims" && e.Length > 1 && e[1] == id), $"The claims on {Name(id)} reset."));
+		// the claims: which were added and which struck since the month opened, by name, in the type
+		// case's own setting ("CURES CONSUMPTION !!!"); a claim set and struck again in the month is no change
+		foreach (var p in m.Formulas)
+		{
+			var was = f.Products.FirstOrDefault(x => x.Id == p.Id)?.ClaimNames ?? new List<string>();
+			var now = p.ClaimIds.Select(c => m.Claims.FirstOrDefault(x => x.Id == c).Name ?? c).ToList();
+			string Slug(string name)
+			{
+				var bold = m.ClaimBoldness.GetValueOrDefault(m.Claims.FirstOrDefault(x => x.Name == name).Id ?? "");
+				return name.ToUpperInvariant() + (bold >= 3 ? " !!!" : bold >= 1.5 ? " !!" : bold >= 1 ? " !" : "");
+			}
+			var added = now.Where(n => !was.Contains(n)).Select(Slug).ToList();
+			var struck = was.Where(n => !now.Contains(n)).Select(Slug).ToList();
+			if (added.Count == 0 && struck.Count == 0) continue;
+			var at = Last(e => e[0] == "claims" && e.Length > 1 && e[1] == p.Id);
+			var parts = new List<string>();
+			if (added.Count > 0) parts.Add($"{And(added)} added to the label of {p.Name}");
+			if (struck.Count > 0) parts.Add($"{And(struck)} struck from {(added.Count > 0 ? "it" : $"the label of {p.Name}")}");
+			dated.Add((at < 0 ? acts.Count : at, string.Join("; ", parts).TrimEnd('.') + "."));
+		}
 		if (acts.Any(e => e[0] == "ads") && m.AdSpendCents != f.AdSpendCents)
 		{
 			var t = AdSpace.Tiers[AdSpace.TierFor(m.AdSpendCents)];
@@ -115,6 +133,10 @@ public static class MonthBook
 			}
 		if (ordered > 0) dated.Add((Math.Max(0, First(e => e[0] == "buy" && e.Length > 1 && !(m.Ingredients.FirstOrDefault(i => i.Id == e[1])?.Free ?? false))), $"Stock ordered from {m.Supplier.Street}: {EditionWriter.Money(ordered)}".TrimEnd('.') + "."));
 
+		// not a thing done, but a thing standing: bottles of an earlier recipe that will be sold before the new
+		foreach (var p in m.Formulas)
+			if (OldRecipeNote(p, m.Formulas.Count > 1, brief: true) is { } old) dated.Add((acts.Count + 1, old));
+
 		var lines = dated.OrderBy(x => x.At).Select(x => x.Line).ToList();
 		var laid = f.CashCents - m.CashCents;
 		if (laid > 0) lines.Insert(0, $"Laid out so far: {EditionWriter.Money(laid)} ({EditionWriter.Money(f.CashCents)} when the month opened).");
@@ -123,6 +145,42 @@ public static class MonthBook
 	}
 
 	private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+	private static string And(IReadOnlyList<string> items) =>
+		items.Count <= 1 ? string.Concat(items) : string.Join(", ", items.Take(items.Count - 1)) + " and " + items[^1];
+
+	/// <summary>
+	/// What is left of an earlier recipe, in a sentence or two for THE STILL and THE MONTH SO FAR, or
+	/// null when every bottle is of the recipe in the book: "48 bottles of the old recipe are still on
+	/// the shelf and will sell first." With a narcotic the book now leaves out (or holds less of), it
+	/// says so, and what that means for the regulars who crave it.
+	/// </summary>
+	public static string? OldRecipeNote(FormulaRow p, bool named, bool brief = false)
+	{
+		if (!p.HasOldRecipe) return null;
+		var of = named ? $" of {p.Name}" : "";
+		static string B(int n) => $"{n} bottle{(n == 1 ? "" : "s")}";
+		var shelf = p.OldRecipeStock;
+		var fire = p.OldRecipeBrewing;
+		var line = shelf > 0 && fire > 0
+				? $"{B(shelf)} of the old recipe{of} {(shelf == 1 ? "is" : "are")} still on the shelf, and {fire} more on the fire {(fire == 1 ? "was" : "were")} lit to it: they will sell before any of the new."
+			: shelf > 0
+				? $"{B(shelf)} of the old recipe{of} {(shelf == 1 ? "is" : "are")} still on the shelf and will sell first."
+			: $"{B(fire)}{of} on the fire {(fire == 1 ? "was" : "were")} lit to the old recipe, and will sell before any of the new.";
+		var they = shelf + fire == 1 ? "It holds" : "They hold";
+		if (brief)
+		{
+			// the day-book's line: what is there, and the one fact that matters about it
+			if (p.OldRecipeNarcotics.Count > 0) line += $" {they} {And(p.OldRecipeNarcotics)}; the recipe in the book has none.";
+			else if (p.OldRecipeStrongerIn.Count > 0) line += $" {they} more {And(p.OldRecipeStrongerIn)} than the recipe in the book.";
+			return line;
+		}
+		if (p.OldRecipeNarcotics.Count > 0)
+			line += $" {they} {And(p.OldRecipeNarcotics)}, which the recipe in the book now leaves out: until {(shelf + fire == 1 ? "it is" : "they are")} sold, nobody is weaned off it, and the craving may still spread.";
+		else if (p.OldRecipeStrongerIn.Count > 0)
+			line += $" {they} more {And(p.OldRecipeStrongerIn)} than the recipe in the book now.";
+		return line;
+	}
 
 	// ---------- the books by the month ----------
 

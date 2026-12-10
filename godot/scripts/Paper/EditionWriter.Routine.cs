@@ -17,6 +17,9 @@ namespace Panacea.Paper;
 /// </summary>
 public sealed partial class EditionWriter
 {
+    /// <summary>When each paragraph of routine news was last made up, word for word.</summary>
+    private readonly Dictionary<string, int> _routineAt = new();
+
     /// <summary>A number from <paramref name="lo"/> to <paramref name="hi"/>, fixed by the seed, the edition and the key.</summary>
     private static int Roll(PaperFacts f, string key, int lo, int hi) =>
         hi <= lo ? lo : lo + (int)(Hash(f.Seed, f.Turn, key) % (uint)(hi - lo + 1));
@@ -64,13 +67,29 @@ public sealed partial class EditionWriter
         {
             var k = r.GetProperty(kind);
             Func<string, bool> cond = facts == null ? routineCond : c => facts(c) || routineCond(c);
-            var form = Pick(f, "routine." + kind + ".form", k.GetProperty("forms"), cond);
             // the Gazette's remark closes the item only if it has not been made in ten years, and
             // only as often as the list of remarks can bear over the game: a plain item is better
             // than a joke told twice
             var tail = k.TryGetProperty("tails", out var tails) ? PickSpared(f, "routine." + kind + ".tail", tails, cond) ?? "" : "";
             var all = new Dictionary<string, string>(given ?? new Dictionary<string, string>()) { ["tail"] = Slots(f, "routine." + kind + ".t", tail, k, given, cond) };
-            return Slots(f, "routine." + kind, form, k, all, cond).Replace("  ", " ").Trim();
+            // (a kind may say which plain sentence its remark stands in place of: the fire's outcome)
+            if (tail.Length > 0 && k.TryGetProperty("tailInsteadOf", out var instead)) all[instead.GetString() ?? ""] = "";
+            // the freshest way of setting it; and if, set that way, it comes out word for word a
+            // paragraph printed in the last ten years (a bill at the same house, without a remark),
+            // the next freshest
+            var formKey = "routine." + kind + ".form";
+            var tried = new HashSet<string>();
+            var form = "";
+            var text = "";
+            for (var attempt = 0; attempt < 4; attempt++)
+            {
+                form = Pick(f, attempt == 0 ? formKey : formKey + "#" + attempt, k.GetProperty("forms"), cond, tried);
+                text = Slots(f, "routine." + kind, form, k, all, cond).Replace("  ", " ").Trim();
+                if (!(_routineAt.TryGetValue(text, out var at) && at != f.Turn && f.Turn - at < LongGap)) break;
+            }
+            _memo[$"{f.Turn}:{formKey}"] = form;
+            _routineAt[text] = f.Turn;
+            return text;
         }
         var years = f.Year - 1885;
 
@@ -126,10 +145,13 @@ public sealed partial class EditionWriter
             if (fit.Count > 0) trades = fit;
         }
         Func<string, bool> caseCond = c => c == disposition || kinds.Contains(c) || (c == "female" && female);
+        // nobody the paper invents bears the surname of anyone the shop has known, living or dead (the
+        // pools hold no surname the ward's customers are drawn from; this covers a name however it came)
+        var taken = f.KnownNames.Select(n => SplitName(n).Surname).Where(n => n.Length > 0).ToHashSet();
         list.Add(Item("police", new Dictionary<string, string>
         {
             ["given"] = Pick(f, "routine.police.given." + origin + (female ? "f" : "m"), family.GetProperty(female ? "female" : "male")),
-            ["surname"] = Pick(f, "routine.police.surname." + origin, family.GetProperty("surnames")),
+            ["surname"] = Pick(f, "routine.police.surname." + origin, family.GetProperty("surnames"), null, taken),
             // the spouse in the dock's story, and what the prisoner was before the bottle
             ["spouse"] = female ? "husband" : "wife",
             ["spouseObject"] = female ? "him" : "her",
@@ -270,6 +292,19 @@ public sealed partial class EditionWriter
     /// <summary>A plain want of the day, as the classified column ran them between the Gazette's own.</summary>
     private string PlainWant(PaperFacts f, int i)
     {
+        // (a want that comes out word for word one printed in the last ten years is given another number)
+        var text = "";
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            text = PlainWant(f, i, attempt == 0 ? "" : "#" + attempt);
+            if (!(_routineAt.TryGetValue(text, out var at) && at != f.Turn && f.Turn - at < LongGap)) break;
+        }
+        _routineAt[text] = f.Turn;
+        return text;
+    }
+
+    private string PlainWant(PaperFacts f, int i, string again)
+    {
         var w = _copy.GetProperty("wantsRoutine");
         var form = Pick(f, "wantsRoutine.form" + i, w.GetProperty("forms"), RoutineCond(f));
         // the number is one the street has: Doyers street is two hundred feet long
@@ -281,8 +316,8 @@ public sealed partial class EditionWriter
         {
             ["street"] = street,
             ["street2"] = street2,
-            ["num"] = (numbered.Length > 0 ? HouseNumber(f, "want.no" + i, numbered) : Roll(f, "want.no" + i, 4, 340)).ToString(CultureInfo.InvariantCulture),
-            ["box"] = Roll(f, "want.box" + i, 11, 499).ToString(CultureInfo.InvariantCulture),
+            ["num"] = (numbered.Length > 0 ? HouseNumber(f, "want.no" + i + again, numbered) : Roll(f, "want.no" + i + again, 4, 340)).ToString(CultureInfo.InvariantCulture),
+            ["box"] = Roll(f, "want.box" + i + again, 11, 499).ToString(CultureInfo.InvariantCulture),
             ["age"] = Roll(f, "want.age" + i, 14, 17).ToString(CultureInfo.InvariantCulture),
         });
     }

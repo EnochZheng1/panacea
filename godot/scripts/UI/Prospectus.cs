@@ -201,7 +201,7 @@ public partial class Prospectus : VBoxContainer
 		if (!r.Held && r.Id is "larger_copper" or "fourth_still" && d.Stills > 0 && !_game.Facts.FirstEdition)
 		{
 			var can = d.Stills * d.StillBottles;
-			// the month just closed, as the paper on the table and BOOKS print it (PaperFacts.SoldLastMonth is the month before that one)
+			// the month just closed, as the paper on the table and BOOKS print it (PaperFacts.SoldMonthBefore is the month before that one)
 			var sold = _game is SimGame ? d.BottlesSoldLastMonth : _game.Facts.Sales.Sum(x => x.Bottles);
 			if (sold < can * 0.85)
 				v.AddChild(Print.Label(EditionWriter.Set($"Mark well: your stills are not yet full. Last month the shop sold {EditionWriter.Words(sold)} bottle{(sold == 1 ? "" : "s")}, and the stills it has can make {EditionWriter.Words(can)}; this pays only once they are kept busy."), Print.FellIt, 14));

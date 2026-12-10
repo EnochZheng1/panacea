@@ -956,7 +956,8 @@
           "from": 1900
         },
         "Returned belts are sold again as new, the proprietor finding no difference."
-      ]
+      ],
+      "to": 1899
     },
     {
       "head": "MRS. PRUDENCE WHITTLE'S VEGETABLE COMPOUND",
@@ -1063,7 +1064,8 @@
           "text": "Recommended by the Professor's brother, who is a physician, and by the Professor's sister, who is his bookkeeper.",
           "from": 1888
         }
-      ]
+      ],
+      "to": 1894
     },
     {
       "head": "THE ANTI-FAT CORDIAL",
@@ -1086,7 +1088,8 @@
           "text": "Sold also as a tonic for the thin, in a different bottle.",
           "from": 1893
         }
-      ]
+      ],
+      "to": 1899
     },
     {
       "head": "DR. ST. JOHN'S CONSUMPTION CURE",
@@ -1241,7 +1244,8 @@
           "text": "Now with the portrait of Texas Jack in his later years, the first having worn off the plate.",
           "from": 1898
         }
-      ]
+      ],
+      "to": 1897
     },
     {
       "head": "DR. HARTWELL'S CATARRH SNUFF",
@@ -1291,6 +1295,460 @@
         "Rub well in, and the Professor will rub it in further next week, from the same wagon."
       ],
       "to": 1898
+    },
+    {
+      "head": "MOTHER'S FRIEND SOOTHING SYRUP",
+      "mid": "FOR TEETHING INFANTS",
+      "body": "Sleep Guaranteed. No home with an infant should be without it, and no infant with it is heard from.",
+      "fines": [
+        "The label says what it does. It does not say what is in it, and has not been asked.",
+        "Mothers are advised to keep it from the older children, who have been found asleep beside the bottle.",
+        "The proprietors have never met a mother who complained. They do not go out much.",
+        "Sold in two sizes: the large, and the one that is finished by Thursday.",
+        {
+          "text": "The new law will ask what is in it; the proprietors are having a smaller label printed.",
+          "from": "1906-07"
+        }
+      ],
+      "cut": "wc_bottle_syrup"
+    },
+    {
+      "head": "TEMPERANCE BITTERS",
+      "mid": "PURELY MEDICINAL",
+      "body": "Endorsed by the Ladies' Temperance League. Dose: a wineglassful, hourly. Contains no whiskey whatever.",
+      "fines": [
+        "It contains no whiskey, the spirit in it being of another kind entirely.",
+        "Taken by clergymen of every denomination, several of whom have asked for it by the case.",
+        "The League endorsed it by letter, and has since asked for the letter back.",
+        "A deacon of Newark who took it for his stomach has not been to a saloon since, having no need.",
+        "Forty parts in the hundred are spirit; the rest is temperance."
+      ],
+      "cut": "wc_bottle_bitters"
+    },
+    {
+      "head": "THE LITTLE LIVER PILLS",
+      "mid": "PURELY VEGETABLE",
+      "body": "One at night. The liver is roused, the bile is moved, and the world looks different in the morning.",
+      "fines": [
+        "Purely vegetable, except the calomel.",
+        "Small enough for a child, though the proprietor does not say of what.",
+        "The world looks different in the morning, chiefly from the landing.",
+        "Sugar-coated, for those who would rather not know.",
+        "Forty in a box. Nobody has yet needed the fortieth."
+      ],
+      "cut": "wc_pills"
+    },
+    {
+      "head": "PROF. HORATIO PELL, PHRENOLOGIST",
+      "mid": "HEADS READ",
+      "body": "Characters Delineated, Careers Chosen, Marriages Advised. Fifty cents; with a chart, one dollar.",
+      "fines": [
+        "The Professor has never been wrong about a head that paid in advance.",
+        "Gentlemen are requested to remove the hat. Ladies are requested to remove the hair that is not their own.",
+        "The Professor finds Honesty largest in those who pay the dollar, and Caution in those who pay the fifty cents.",
+        "Infants' heads read at half price, their characters being half formed."
+      ],
+      "to": 1899
+    },
+    {
+      "head": "MADAME ZENOBIA, CLAIRVOYANT",
+      "mid": "THE SEVENTH DAUGHTER",
+      "body": "Tells the past, the future, and the whereabouts of absent husbands. Sittings daily. Ladies fifty cents.",
+      "fines": [
+        "Madame foresaw this advertisement.",
+        "Closed Tuesdays, for reasons Madame did not foresee.",
+        "Absent husbands located. A further fee is asked to leave them where they are.",
+        "Madame regrets that she cannot give the name of the winning horse, having an arrangement with the track.",
+        "The future told for fifty cents; the past, which is more trouble, for a dollar."
+      ]
+    },
+    {
+      "head": "DR. FENWICK'S OZONE INHALER",
+      "mid": "MOUNTAIN AIR AT HOME",
+      "body": "Breathe the air of the Adirondacks in your own parlor. Consumption, Catarrh and Asthma yield to it.",
+      "fines": [
+        "The air is drawn from the room, improved, and returned.",
+        "Dr. Fenwick has never been to the Adirondacks, the inhaler making the journey unnecessary.",
+        "Patients are asked to open a window before use, to let the ozone in.",
+        "Guaranteed to contain as much ozone as any inhaler sold, and several times as much as none."
+      ],
+      "from": 1888
+    },
+    {
+      "head": "DR. LEVERETT'S ELECTRIC HAIR BRUSH",
+      "mid": "THE BRAIN REFRESHED",
+      "body": "Cures Nervous Headache, Baldness and Falling Hair. Warranted to contain a magnet. One dollar.",
+      "fines": [
+        "The bristles are pure; the electricity is a figure of speech.",
+        "Not to be used on a wig, which it has been known to enliven.",
+        "The magnet is in the handle, where it can do no harm.",
+        "A compass is sent with each brush, to prove the magnet, and has pointed to the brush in every case."
+      ],
+      "to": 1895
+    },
+    {
+      "head": "THE GERMAN ELECTRO-MAGNETIC RING",
+      "mid": "RHEUMATISM DRAWN OUT",
+      "body": "Worn on the third finger, it draws the rheumatism down the arm and out at the hand. Two dollars.",
+      "fines": [
+        "The finger turns green, which is the rheumatism leaving.",
+        "Sufferers in both arms are advised to buy two.",
+        "Sold only by post, the proprietor having no shop and, at present, no fixed address.",
+        "It is neither German nor magnetic, but it is undeniably a ring."
+      ],
+      "to": 1898
+    },
+    {
+      "head": "OLD DR. PEASLEE'S WORM LOZENGES",
+      "mid": "CHILDREN CRY FOR THEM",
+      "body": "Pleasant to the taste. A child that is pale, fretful or fond of sweets should be treated at once.",
+      "fines": [
+        "Children cry for them, and afterward.",
+        "A child fond of sweets is fond of these, which is the whole of the treatment.",
+        "Old Dr. Peaslee is the trade name of two young men in Jersey City.",
+        "No worm has ever written to complain."
+      ]
+    },
+    {
+      "head": "PROF. DUNSTAN'S MEMORY SYSTEM",
+      "mid": "NEVER FORGET",
+      "body": "A name, a face or a debt. Taught by post in ten lessons. Clergymen, salesmen and witnesses improved.",
+      "fines": [
+        "The Professor regrets that several pupils have forgotten to pay.",
+        "Lesson the tenth is sent only to those who remember to ask for it.",
+        "The Professor can repeat the city directory backward, and has been asked not to.",
+        "Husbands taught to remember the anniversary, and wives, by a separate course, to forget the rest."
+      ],
+      "from": 1888
+    },
+    {
+      "head": "DR. CALDICOTT'S INVISIBLE EAR DRUMS",
+      "mid": "DEAFNESS OVERCOME",
+      "body": "The Deaf hear whispers. Worn in the ear, seen by nobody, felt by few. Book of testimonials free.",
+      "fines": [
+        "Testimonials shouted on request.",
+        "Invisible when worn, and frequently before.",
+        "A gentleman of Yonkers who heard his family for the first time in ten years has taken them out again.",
+        "The Doctor will be glad to answer letters, and asks correspondents not to call."
+      ],
+      "from": 1890
+    },
+    {
+      "head": "THE BELLWEATHER INSTITUTE",
+      "mid": "DRUNKENNESS CURED",
+      "body": "In three weeks, by the Double Chloride treatment. Private rooms. Graduates in every state.",
+      "fines": [
+        "Graduates are requested not to celebrate.",
+        "The cure is permanent in every case that does not return.",
+        "Several gentlemen have taken the course three times, and speak highly of it.",
+        "The Institute is a five minutes' walk from the depot and from nothing else."
+      ],
+      "from": 1891,
+      "to": 1900
+    },
+    {
+      "head": "THE BOWERY PAINLESS DENTAL PARLORS",
+      "mid": "TEETH WITHOUT PAIN",
+      "body": "Extracted with Vitalized Air, 25c. Full Sets, $5. Open Evenings and Sundays.",
+      "fines": [
+        "Painless to the operator, in every case.",
+        "The pain, if any, is the patient's own.",
+        "Full sets fitted while you wait, and refitted while you wait again.",
+        "Teeth extracted in error are replaced without charge, by others.",
+        "Gold fillings, $1. The gold is guaranteed to be of that color."
+      ]
+    },
+    {
+      "head": "MADAME FONTAINE'S HEALTH CORSET",
+      "mid": "THE FIGURE, AND THE SPINE",
+      "body": "Supports the Back, Improves the Form and Admits of Breathing. Recommended by physicians.",
+      "fines": [
+        "Breathing is not guaranteed in sizes under twenty inches.",
+        "Recommended by physicians, who see a great deal of its wearers.",
+        "Ladies who faint in it are asked to do so forward.",
+        "The steel is warranted not to rust, bend or relent."
+      ],
+      "to": 1895
+    },
+    {
+      "head": "THE HOME TURKISH BATH CABINET",
+      "mid": "SWEAT IT OUT",
+      "body": "Rheumatism, La Grippe and Obesity leave by the pores. In your own bedroom, for three cents a bath. Folds flat.",
+      "fines": [
+        "Folds flat, sometimes with the bather.",
+        "The head remains outside, where it can call for help.",
+        "A gentleman of Harlem is said to have lost ten pounds and the use of the bedroom.",
+        "Agents wanted. The last one may be seen, by appointment, in his cabinet."
+      ],
+      "from": 1896
+    },
+    {
+      "head": "DR. ENNIS'S GRIPPE SPECIFIC",
+      "mid": "LA GRIPPE",
+      "body": "Breaks up the Russian Influenza in a single night. Keep it in the house; the Grippe keeps no hours.",
+      "fines": [
+        "Breaks up the Grippe in a night, and the patient's rest with it.",
+        "Dr. Ennis took the Grippe himself last winter, and recovered, he says, in spite of everything.",
+        "Sold also, the remainder of the year, as a hay-fever specific.",
+        "The Doctor asks those who are cured to tell their friends, and those who are not to tell him."
+      ],
+      "from": 1890,
+      "to": 1900
+    },
+    {
+      "head": "OXIDINE: THE LIQUID OXYGEN",
+      "mid": "EVERY GERM KILLED",
+      "body": "The discovery of the century. It destroys the germ of every disease. Six bottles free to the sick.",
+      "fines": [
+        "The germs are killed. Inquiries after the patient should be addressed elsewhere.",
+        "Six bottles free to the sick; the seventh is where the proprietors come in.",
+        "A chemist who found it to be water and a little acid has been answered, in a full-page advertisement.",
+        "It cannot harm, the proprietors say, which is the most that has been proved of it.",
+        {
+          "text": "Under the new law the label will name what is in it, and the proprietors ask the public not to be discouraged.",
+          "from": "1906-07"
+        }
+      ],
+      "from": 1900
+    },
+    {
+      "head": "PROF. ELDRED, MAGNETIC HEALER",
+      "mid": "ABSENT TREATMENT",
+      "body": "Disease banished at any distance by the power of thought. One dollar the month, by post.",
+      "fines": [
+        "The Professor treats his absent patients at nine each evening. They are asked to sit still and think of the dollar.",
+        "No medicine, no instrument and no visit: nothing, in short, that could be shown to have failed.",
+        "The Professor's thoughts are sent to all parts of the Union, and to Canada at a small advance.",
+        "Patients who feel nothing are assured that this is the first sign."
+      ],
+      "from": 1898
+    },
+    {
+      "head": "BAUM & STRAUSS, CLOTHIERS",
+      "mid": "THE BOWERY, NEAR GRAND",
+      "body": "Gentlemen's Suits, $8. Overcoats, $6. Trousers pressed while you wait, behind a screen.",
+      "fines": [
+        "The suit is guaranteed to fit the gentleman it was made for.",
+        "Shrinkage is not the firm's affair after the first rain.",
+        "A second pair of trousers with every suit, for the gentleman who sits down.",
+        "Mourning suits at an hour's notice. The firm reads the deaths column of this paper.",
+        "The $8 suit is all wool, in the sense that some wool is in it."
+      ]
+    },
+    {
+      "head": "THE EXCELSIOR BUSINESS COLLEGE",
+      "mid": "YOUNG MEN!",
+      "body": "Bookkeeping, Penmanship and Commercial Arithmetic in twelve weeks. Day and evening. Positions found.",
+      "fines": [
+        "Positions are guaranteed. Salaries are not.",
+        "Graduates are keeping books in every state, and two in Sing Sing.",
+        "Penmanship taught in the Spencerian hand, which looks well on a note of hand.",
+        {
+          "text": "The type-writer is now taught, to young ladies, by a gentleman who learned it last month.",
+          "from": 1890
+        },
+        "Double entry taught in six weeks; single entry, for proprietors of remedies, in three."
+      ]
+    },
+    {
+      "head": "HALLET & CRANE PIANOS",
+      "mid": "A PIANO IN EVERY HOME",
+      "body": "$10 down and $6 a month. Stool and cover free. Old instruments taken in exchange.",
+      "fines": [
+        "Six dollars a month, for a period the firm will mention at the proper time.",
+        "The stool is free. The cover is free. The piano is not.",
+        "Removed without publicity if the payments lapse, usually at night.",
+        "A lady of Brooklyn has paid for hers in full, and the firm has framed the receipt."
+      ]
+    },
+    {
+      "head": "PROF. DE LACY'S DANCING ACADEMY",
+      "mid": "THE WALTZ IN SIX LESSONS",
+      "body": "Also the Polka, the Schottische and Deportment. Gentlemen fifty cents. Ladies free on Thursdays.",
+      "fines": [
+        "Gentlemen are requested to dance with the ladies and not with one another.",
+        "The Professor guarantees the waltz in six lessons and will say nothing of the seventh.",
+        "Deportment is taught at the door, by a large man.",
+        "Ladies are free on Thursdays, and so, it is noticed, are the gentlemen."
+      ],
+      "to": 1899
+    },
+    {
+      "head": "THE GLOBE DIME MUSEUM",
+      "mid": "OPEN TEN TO TEN",
+      "body": "The Bearded Lady, the Ossified Man, the Circassian Beauty, and a Lecture upon the Lungs. One dime.",
+      "fines": [
+        "The Ossified Man is no relation to the management.",
+        "The Lecture upon the Lungs is followed by the sale of a remedy for them, at which the doors are closed.",
+        "The Circassian Beauty is at home, on Sundays, in Hoboken.",
+        "Children in arms are admitted free and exhibited at the owner's risk.",
+        "The Bearded Lady begs to deny a report that she has shaved."
+      ],
+      "to": 1899
+    },
+    {
+      "head": "THE ARGUS PRIVATE DETECTIVE BUREAU",
+      "mid": "WE NEVER SLEEP MUCH",
+      "body": "Shadowing done. Evidence procured. Missing persons found. Strictly confidential. Night bell.",
+      "fines": [
+        "Missing persons found and, for a further fee, left where they are.",
+        "Evidence procured in every case, and in some cases before the event.",
+        "Strictly confidential. References from several of the best families, on application to their attorneys.",
+        "The Bureau's operatives may be known by their not looking like detectives, which they do very noticeably."
+      ]
+    },
+    {
+      "head": "THE VICTORIA SEWING MACHINE",
+      "mid": "$3 DOWN",
+      "body": "And fifty cents a week. Runs light, sews anything, lasts a lifetime. Instruction free at your home.",
+      "fines": [
+        "The machine is guaranteed for five years. The payments run for seven.",
+        "The agent who calls for the fifty cents is the same who gave the instruction, but in another humor.",
+        "Sews anything, the agent says, and has sewn his own thumb to prove it.",
+        "Taken back without a word if the payments stop, and sold again, with a word, as new."
+      ]
+    },
+    {
+      "head": "THE COMET SAFETY BICYCLE",
+      "mid": "THE WHEEL FOR THE MILLION",
+      "body": "$85, or by the week. Pneumatic tires. Lessons free to purchasers, in the academy or the street.",
+      "fines": [
+        "Lessons are free. Liniment is extra.",
+        "The wheel is guaranteed for a year; the rider, the firm regrets, cannot be.",
+        "Ladies' model, with a guard for the skirt and a pamphlet for the mother.",
+        "A physician of the city says the wheel will add ten years to life. Several pedestrians have found it otherwise."
+      ],
+      "from": 1891,
+      "to": 1900
+    },
+    {
+      "head": "THE BOWERY PHONOGRAPH PARLOR",
+      "mid": "HEAR IT FOR A NICKEL",
+      "body": "The Band, the Tenor, the Auctioneer and the Laughing Song, through the tube. Open until midnight.",
+      "fines": [
+        "The tubes are wiped daily, the management says, on Mondays.",
+        "The Tenor may be heard twice for a dime, which is once more than at the opera.",
+        "Patrons are asked not to answer the machine.",
+        "A sermon is kept for Sundays, and is the only cylinder in the house that is not worn out."
+      ],
+      "from": 1891,
+      "to": 1903
+    },
+    {
+      "head": "THE WONDERLAND MOVING-PICTURE HALL",
+      "mid": "FIVE CENTS",
+      "body": "The Train Robbery, the Fire Brigade and a Trip to the Seashore, thrown upon the sheet. Continuous.",
+      "fines": [
+        "The pictures flicker; the management says it is the eye.",
+        "The Train comes straight at the house. Ladies in the front row are asked to remain seated.",
+        "A professor at the piano plays the same piece for the Fire and the Seashore, faster.",
+        "Continuous from noon. A gentleman who came in at noon on Tuesday is thought to be there still."
+      ],
+      "from": 1904
+    },
+    {
+      "head": "DOLAN'S OYSTER & CHOP HOUSE",
+      "mid": "PARK ROW. NEVER CLOSED",
+      "body": "A Dozen Raw, 15c. A Stew, 20c. Chops and Steaks at all hours. Tables reserved for ladies.",
+      "fines": [
+        "The oysters are fresh in every month, the letter R notwithstanding.",
+        "Never closed, the key having been lost in 'seventy-nine.",
+        "Tables are reserved for ladies, and have been since the house opened, without result.",
+        "A remedy for the stew may be had of the druggist next door, who is Mr. Dolan's brother-in-law."
+      ]
+    },
+    {
+      "head": "THE BOWERY HATTER",
+      "mid": "DERBIES, $1.90",
+      "body": "Silk hats ironed, 25c. Your old hat blocked and cleaned while you wait bareheaded.",
+      "fines": [
+        "The $1.90 derby is the $3 derby of Broadway, the hatter says, with the Broadway taken out.",
+        "Hats left over thirty days are sold, generally back to the owner.",
+        "The hatter guarantees the fit of the hat and takes no responsibility for the head.",
+        "Mourning bands put on while you wait, at a reduction for the trade."
+      ]
+    },
+    {
+      "head": "UNCLE'S LOAN OFFICE",
+      "mid": "LIBERAL ADVANCES",
+      "body": "On Watches, Overcoats, Instruments and Wedding Rings. Private entrance for ladies. The Bowery.",
+      "fines": [
+        "Gentlemen who pledge the overcoat in April are advised to redeem it before the first frost, with the rest.",
+        "The private entrance for ladies is on the side street, where everybody knows it.",
+        "Unredeemed pledges are sold in the front window, labelled A Bargain, which for one party they were.",
+        "Uncle remembers every face, and is too much the gentleman to say so."
+      ]
+    },
+    {
+      "head": "CAPT. LEMUEL TUTT, PENSION ATTORNEY",
+      "mid": "SOLDIERS!",
+      "body": "You may be entitled to an increase. Widows, orphans and dependent fathers. No fee unless successful.",
+      "fines": [
+        "The Captain's own disability, incurred at some distance from the front, has been pensioned three times.",
+        "No fee unless successful; and the Captain is, in a matter of fees, generally successful.",
+        "The Captain served throughout the war, in Washington, where the need was greatest.",
+        "Claims rejected by the Bureau are filed again, under a new complaint, as often as the claimant has complaints."
+      ],
+      "to": 1899
+    },
+    {
+      "head": "THE PARAGON TYPE-WRITER",
+      "mid": "THE PEN SUPERSEDED",
+      "body": "Writes three times faster than the hand, and can be read afterward. Sold on trial. Ribbons extra.",
+      "fines": [
+        "Operators taught in a fortnight. Spelling is extra.",
+        "It can be read afterward, which the firm finds is not always what the writer wished.",
+        "Sold on trial. Several machines are now on their fourth trial.",
+        "A proprietor of remedies writes that it answers forty letters of the afflicted an hour, all alike."
+      ],
+      "from": 1888
+    },
+    {
+      "head": "THE TINTYPE GALLERY",
+      "mid": "FOUR FOR A QUARTER",
+      "body": "Likenesses while you wait. Groups, lodges and wedding parties. Infants taken instantaneously.",
+      "fines": [
+        "Infants are taken instantaneously, or as near to it as the infant allows.",
+        "The likeness is guaranteed. Whether it flatters is between the sitter and Providence.",
+        "Sitters are asked to keep still for the count of ten, and to keep the expression for the count of one.",
+        "A gentleman who complained that it did not look like him was shown the gentleman."
+      ],
+      "to": 1898
+    },
+    {
+      "head": "THE PRUDENT MUTUAL BURIAL SOCIETY",
+      "mid": "FIVE CENTS A WEEK",
+      "body": "Buries any member of the family, decently, with a carriage. The collector calls on Saturdays.",
+      "fines": [
+        "Claims are paid promptly upon proof of death, which the Society examines more closely than the physician did.",
+        "The collector calls on Saturdays, before the money can be spent on the living.",
+        "The Society has buried four thousand members and the hopes of several undertakers.",
+        "Members in arrears are reminded that the carriage is the first thing to go."
+      ]
+    },
+    {
+      "head": "THE EMPIRE CORRESPONDENCE SCHOOLS",
+      "mid": "RISE IN THE WORLD",
+      "body": "Be an Electrician, a Draughtsman or a Bookkeeper, by post, in your spare hours. Easy payments.",
+      "fines": [
+        "The diploma is sent on receipt of the last payment, and the positions, the Schools say, will follow it.",
+        "An electrician taught by post wired a house in Newark last month. The Schools point out that he had not finished the course.",
+        "Spare hours only are required, and those of the next three years.",
+        "The Schools have forty thousand pupils and one building, which the pupils are asked not to visit."
+      ],
+      "from": 1895
+    },
+    {
+      "head": "THE HYMEN CORRESPONDENCE BUREAU",
+      "mid": "WHY BE LONELY?",
+      "body": "Ladies and gentlemen of means and refinement introduced by letter. Descriptions free. Stamp for reply.",
+      "fines": [
+        "Photographs are returned if the gentleman is.",
+        "Every lady on the Bureau's books is described as of means, and every gentleman as of refinement; the Bureau does not say which has the better of it.",
+        "A widower of Troy has been introduced eleven times and asks the Bureau to persevere.",
+        "The Bureau takes no responsibility after the first letter, and very little before it."
+      ],
+      "from": 1887
     }
   ],
   "honours": {
@@ -1696,7 +2154,8 @@
             "ANOTHER MONTH IN THE RED; THE WHOLESALER SENDS A CLERK, AND THEN A LAWYER."
           ]
         ]
-      }
+      },
+      "cuts": ["wc_clerk_b", "wc_bottle_panacea"]
     },
     "dull": {
       "headline": [
@@ -1764,7 +2223,8 @@
             "A SECOND DULL MONTH; THE PROPRIETOR SPEAKS OF A NEW LABEL."
           ]
         ]
-      }
+      },
+      "cuts": ["wc_clerk_bust", "wc_proprietor", "wc_clerk_b", "wc_bottle_bitters"]
     },
     "nothing": {
       "headline": [
@@ -1797,7 +2257,8 @@
             "A SECOND MONTH WITHOUT A SALE; THE PROPRIETOR IS SEEN TALKING TO THE STILL."
           ]
         ]
-      }
+      },
+      "cuts": ["wc_bottle_panacea", "wc_clerk_bust"]
     },
     "growing": {
       "headline": [
@@ -1888,7 +2349,8 @@
             "{joined_upper} MORE OF THE WARD; THE STOOPS ARE SAID TO TALK OF LITTLE ELSE."
           ]
         ]
-      }
+      },
+      "cuts": ["wc_clerk_c", "wc_clerk_b"]
     },
     "losing": {
       "headline": [
@@ -1933,7 +2395,8 @@
             "{left_upper} MORE CALLERS STOP CALLING; THE PROPRIETOR STANDS IN THE DOORWAY AND WATCHES THEM GO BY."
           ]
         ]
-      }
+      },
+      "cuts": ["wc_clerk_bust", "wc_proprietor"]
     },
     "brisk": {
       "headline": [
@@ -2121,7 +2584,8 @@
             "{sold_upper} BOTTLES; THE BOY IS KEPT ON FOR SATURDAYS."
           ]
         ]
-      }
+      },
+      "cuts": ["@regular", "wc_clerk_c", "wc_clerk", "wc_clerk_b"]
     },
     "shortage": {
       "headline": [
@@ -2272,18 +2736,25 @@
             "AGAIN THE LAST BOTTLE GOES IN THE THIRD WEEK, AND AGAIN THE BELL RINGS FOR NOTHING."
           ]
         ]
-      }
+      },
+      "cuts": ["wc_clerk", "wc_clerk_b", "wc_proprietor"]
     },
     "record": {
       "headline": [
         "A RECORD MONTH ON MULBERRY STREET",
-        "THE BEST MONTH YET FOR {product_upper}",
+        {
+          "text": "THE BEST MONTH YET FOR {product_upper}",
+          "if": "ownrecord"
+        },
         "NEVER SO MANY BOTTLES SOLD",
         "THE SHOP'S BEST MONTH",
         "MORE BOTTLES THAN EVER",
         "A MONTH TO REMEMBER ON MULBERRY STREET",
         "THE BEST TRADE THE SHOP HAS SEEN",
-        "{product_upper} BREAKS ITS RECORD",
+        {
+          "text": "{product_upper} BREAKS ITS RECORD",
+          "if": "ownrecord"
+        },
         "NO MONTH LIKE IT"
       ],
       "cut": "wc_proprietor",
@@ -2354,8 +2825,14 @@
           "text": "The shop on Mulberry street has had its best month yet, and the proprietor his best hat. Asked the secret of his success, he said it was the purity of his preparations, and laughed for some time.",
           "if": "up"
         },
-        "Trade in {product} has never been brisker. Our reporter counted the callers on a single afternoon and lost count at forty; the proprietor did not, and will not say what it came to.",
-        "More bottles of {product} went over the counter this month than in any month since the shop opened. The proprietor attributes it to science; the ward, to the weather; the undertaker, to nothing he cares to say.",
+        {
+          "text": "Trade in {product} has never been brisker. Our reporter counted the callers on a single afternoon and lost count at forty; the proprietor did not, and will not say what it came to.",
+          "if": "ownrecord"
+        },
+        {
+          "text": "More bottles of {product} went over the counter this month than in any month since the shop opened. The proprietor attributes it to science; the ward, to the weather; the undertaker, to nothing he cares to say.",
+          "if": "ownrecord"
+        },
         "The proprietor of {product} has had his best month, and celebrated with a cigar and an increase in the price of nothing. His customers are reported grateful and, mostly, well.",
         {
           "text": "The proprietor of {product} closed the month with more bottles sold than ever and more money in the till, and walked to the bank in the middle of the street, where he could be seen.",
@@ -2369,14 +2846,21 @@
           "text": "A record month for bottles on Mulberry street, though the books do not show it, the money having gone into drugs, glass and corks for the months to come. The proprietor says the jars are as good as a bank.",
           "if": ["!up", "!outlay"]
         },
-        "The shop on Mulberry street sold more bottles of {product} this month than in any month before. The proprietor has framed the figure and hung it behind the counter, where the customers can see what they have done.",
+        {
+          "text": "The shop on Mulberry street sold more bottles of {product} this month than in any month before. The proprietor has framed the figure and hung it behind the counter, where the customers can see what they have done.",
+          "if": "ownrecord"
+        },
         "A record month at the shop on Mulberry street. The proprietor tells our reporter that he owes it all to his customers, and has raised nothing but his hopes.",
         {
           "text": "More bottles of {product} were sold this month than ever before, and the proprietor has the money to show for it, and has shown it, to the bank.",
-          "if": "up"
+          "if": ["up", "ownrecord"]
         },
-        "Never have so many bottles of {product} gone over the counter in a month. The proprietor's rivals sent a boy to buy one, to see what was in it, and the boy has come back a customer."
-      ]
+        {
+          "text": "Never have so many bottles of {product} gone over the counter in a month. The proprietor's rivals sent a boy to buy one, to see what was in it, and the boy has come back a customer.",
+          "if": "ownrecord"
+        }
+      ],
+      "cuts": ["wc_bottle_panacea", "wc_clerk_c"]
     },
     "dear": {
       "headline": [
@@ -2417,7 +2901,8 @@
           ]
         ]
       },
-      "raised": "The proprietor of {product} has put up his price to {price}, and his callers have put down their hats and left. He informs our reporter that a remedy cheaply sold is cheaply regarded, and that he would rather sell one bottle to a gentleman than three to the ward."
+      "raised": "The proprietor of {product} has put up his price to {price}, and his callers have put down their hats and left. He informs our reporter that a remedy cheaply sold is cheaply regarded, and that he would rather sell one bottle to a gentleman than three to the ward.",
+      "cuts": ["wc_clerk_bust", "wc_clerk_b", "wc_bottle_panacea"]
     },
     "remembers": {
       "headline": [
@@ -2516,7 +3001,8 @@
             }
           ]
         ]
-      }
+      },
+      "cuts": ["wc_mother", "wc_proprietor"]
     },
     "clean": {
       "headline": [
@@ -2628,7 +3114,8 @@
           "if": "!year"
         },
         "Asked by our reporter what was in {product}, the proprietor named every drug in it, which no other proprietor in the ward has been known to do. The ward has taken this for a confession, and buys it anyway."
-      ]
+      ],
+      "cuts": ["wc_mother", "wc_bottle_panacea", "wc_bottle_syrup"]
     }
   },
   "infantLead": [
@@ -5451,7 +5938,34 @@
         "SHIPPING.—The {line} steamer {ship} came up the Bay from {port} with {n} in the steerage, and the {ship2} from {port2} close behind her with {n2}. {tail}",
         "SHIPPING.—In port: the {ship}, from {port}, landing {n} steerage, and the {ship2}, from {port2}, landing {n2}. {tail}",
         "SHIPPING.—Among the week's arrivals were the {ship}, of the {line} line, from {port}, with {n} steerage, and the {ship2}, of the {line2}, from {port2}, with {n2}. {tail}",
-        "SHIPPING.—The {ship2} docked on {weekday} from {port2} with {n2} in the steerage, a day behind the {ship}, from {port}, which brought {n}. {tail}"
+        "SHIPPING.—The {ship2} docked on {weekday} from {port2} with {n2} in the steerage, a day behind the {ship}, from {port}, which brought {n}. {tail}",
+        "SHIPPING.—The {ship}, of the {line} line, from {port}, was at her pier on {weekday} with {n} steerage; the {ship2}, from {port2}, with {n2}, came in on the next tide. {tail}",
+        "ARRIVALS.—From {port}, the {line} steamer {ship}, with {n} in the steerage; from {port2}, the {ship2}, with {n2}. {tail}",
+        {
+          "text": "SHIPPING.—Castle Garden received {n} steerage passengers by the {ship}, from {port}, and {n2} by the {ship2}, from {port2}. {tail}",
+          "to": "1890-03"
+        },
+        {
+          "text": "SHIPPING.—The Barge Office passed {n} steerage passengers from the {ship}, of {port}, and {n2} from the {ship2}, of {port2}. {tail}",
+          "from": "1890-05",
+          "to": 1891
+        },
+        {
+          "text": "SHIPPING.—Ellis Island passed {n} steerage passengers from the {ship}, of {port}, and {n2} from the {ship2}, of {port2}. {tail}",
+          "from": 1892,
+          "to": "1897-05"
+        },
+        {
+          "text": "SHIPPING.—The new buildings on Ellis Island passed {n} steerage passengers from the {ship}, of {port}, and {n2} from the {ship2}, of {port2}. {tail}",
+          "from": 1901
+        },
+        "SHIPPING.—The {ship} was sighted off Fire Island on {weekday} and docked that evening from {port} with {n} steerage; the {ship2}, from {port2}, brought {n2}. {tail}",
+        "SHIPPING.—Two steamers of the week: the {ship}, {line}, {port}, {n} steerage; and the {ship2}, {line2}, {port2}, {n2}. {tail}",
+        "THE PORT.—The {line} line's {ship} landed {n} steerage passengers from {port} on {weekday}, and the {line2} line's {ship2} landed {n2} from {port2}. {tail}",
+        "SHIPPING.—{n} steerage passengers came up the Bay on {weekday} by the {ship}, from {port}, and {n2} more by the {ship2}, from {port2}. {tail}",
+        "SHIPPING.—The week brought the {ship} from {port}, with {n} in the steerage, and the {ship2} from {port2}, with {n2}. {tail}",
+        "ARRIVALS.—The {ship2}, {line2}, from {port2}, {n2} steerage, on {weekday}; and the {ship}, {line}, from {port}, {n}. {tail}",
+        "THE PORT.—Passed Quarantine on {weekday}: the {ship}, from {port}, {n} steerage; the {ship2}, from {port2}, {n2}. {tail}"
       ],
       "tails": [
         "The {ship2} brought forty cases of an English pill, which the Customs passed as harmless, having opened one.",
@@ -5516,7 +6030,17 @@
         "THE WEATHER.—The outlook, by {agency}: {forecast}. {tail}",
         "THE WEATHER.—{forecast_cap}, says {agency}. The glass stood at {temp} at noon on {weekday}. {tail}",
         "THE WEATHER.—The thermometer at Hudnut's stood at {temp} on {weekday}, and {agency} predicts {forecast}. {tail}",
-        "THE WEATHER.—{Agency} reports {temp} degrees at noon on {weekday}, and looks for {forecast}. {tail}"
+        "THE WEATHER.—{Agency} reports {temp} degrees at noon on {weekday}, and looks for {forecast}. {tail}",
+        "THE WEATHER.—{forecast_cap}. So says {agency}. {tail}",
+        {
+          "text": "THE WEATHER.—The flags on the Equitable Building on {weekday} signified {forecast}. {tail}",
+          "to": 1894
+        },
+        "PROBABILITIES.—{forecast_cap}; the glass at {temp} at noon on {weekday}. {tail}",
+        "THE WEATHER.—With the mercury at {temp} on {weekday}, {agency} holds out {forecast}. {tail}",
+        "THE WEATHER.—The word of {agency} for the week is {forecast}. {tail}",
+        "THE WEATHER.—The forecast is {forecast}, and the thermometer on {weekday} read {temp} at noon. {tail}",
+        "THE WEATHER.—Indications for the city: {forecast}. {tail}"
       ],
       "forecasts": {
         "1": [
@@ -5891,7 +6415,15 @@
         "SPORTING.—{Winner} took the game from {loser}{at} by {hi} runs to {lo}. {tail}",
         "SPORTING.—{Winner} won from {loser}{at}, {hi} to {lo}, before a large crowd. {tail}",
         "SPORTING.—The game{at} went to {winner}, who beat {loser} by {hi} to {lo}. {tail}",
-        "SPORTING.—{Winner} {hi}, {loser} {lo}: so the score stood at the end of the ninth{at}. {tail}"
+        "SPORTING.—{Winner} {hi}, {loser} {lo}: so the score stood at the end of the ninth{at}. {tail}",
+        "BASE BALL.—{Winner} {hi}, {loser} {lo}. {tail}",
+        "SPORTING.—{Winner} defeated {loser}{at} by a score of {hi} to {lo}. {tail}",
+        "THE DIAMOND.—{hi_cap} runs for {winner} and {lo} for {loser}{at}. {tail}",
+        "SPORTING.—{Winner} had the better of {loser}{at}, the score {hi} to {lo}. {tail}",
+        "SPORTING.—It was {winner} over {loser}{at}, {hi} to {lo}. {tail}",
+        "BASE BALL.—{Winner} sent {loser} home beaten{at}, {hi} to {lo}. {tail}",
+        "SPORTING.—At the close{at} the tally read: {winner} {hi}, {loser} {lo}. {tail}",
+        "THE DIAMOND.—{loser_cap} made {lo}{at} to {hi} for {winner}. {tail}"
       ],
       "tails": [
         "The losing pitcher had taken a tonic for his arm, and is said to have pitched with great confidence in the wrong direction.",
@@ -5983,7 +6515,14 @@
         "POLICE COURT.—{given} {surname}, who gave {possessive} age as {age} and {possessive} occupation as {trade}, was {sentence} for {offence}. {tail}",
         "POLICE COURT.—The first case at {court} on {weekday} was that of {given} {surname}, {trade}, for {offence}. {Pronoun} was {sentence}. {tail}",
         "POLICE COURT.—{given} {surname}, {trade}, {age}, was charged before {judge} at {court} with {offence}, and was {sentence}. {tail}",
-        "POLICE COURT.—For {offence}, {given} {surname}, {trade}, of {street}, was {sentence} by {judge} on {weekday}. {tail}"
+        "POLICE COURT.—For {offence}, {given} {surname}, {trade}, of {street}, was {sentence} by {judge} on {weekday}. {tail}",
+        "POLICE COURT.—{Judge} at {court} had before him on {weekday} {given} {surname}, {trade}, charged with {offence}; {pronoun} was {sentence}. {tail}",
+        "THE POLICE COURTS.—{given} {surname}, {trade}, of {street}, was before {judge} on {weekday} for {offence}, and was {sentence}. {tail}",
+        "POLICE COURT.—Charged with {offence}, {given} {surname}, {trade}, {age}, was {sentence} at {court} on {weekday}. {tail}",
+        "POLICE COURT.—{given} {surname}, of {street}, {trade} by occupation, answered at {court} to a charge of {offence} and was {sentence}. {tail}",
+        "POLICE COURT.—The docket at {court} on {weekday} included {given} {surname}, {age}, {trade}: {offence}. {Pronoun} was {sentence}. {tail}",
+        "THE POLICE COURTS.—{given} {surname}, {trade}, was arraigned at {court} on {weekday} for {offence}, and {sentence}. {tail}",
+        "POLICE COURT.—An officer of the precinct brought {given} {surname}, {trade}, {age}, to {court} on {weekday} for {offence}. {Pronoun} was {sentence}. {tail}"
       ],
       "tails": [
         {
@@ -6166,20 +6705,26 @@
           "surnames": [
             "Hagan",
             "Mulcahy",
-            "Brennan",
-            "Sullivan",
             "Donovan",
             "Quigley",
-            "Rafferty",
             "Cassidy",
-            "Costello",
-            "Murphy",
-            "Gallagher",
-            "Flanagan",
             "Doyle",
-            "Fitzgerald",
             "Mahoney",
-            "Keegan"
+            "Keegan",
+            "Gilhooly",
+            "Finnegan",
+            "McGuire",
+            "Dolan",
+            "Casey",
+            "Riordan",
+            "Tierney",
+            "Madigan",
+            "Foley",
+            "Geraghty",
+            "Lannigan",
+            "Corrigan",
+            "Scanlon",
+            "Driscoll"
           ]
         },
         {
@@ -6198,16 +6743,21 @@
           ],
           "female": ["Maria", "Rosa", "Concetta", "Carmela", "Giuseppina", "Angela", "Filomena"],
           "surnames": [
-            "Russo",
-            "Esposito",
-            "Romano",
-            "Ferrara",
-            "Lombardo",
-            "Marino",
+            "D'Amico",
             "Caruso",
-            "Greco",
-            "Ricci",
-            "De Luca"
+            "Bianchi",
+            "Colombo",
+            "Capuano",
+            "Gentile",
+            "Longo",
+            "Martino",
+            "Pellegrino",
+            "Sabatino",
+            "Testa",
+            "Vaccaro",
+            "Zito",
+            "Di Salvo",
+            "Marchetti"
           ]
         },
         {
@@ -6216,16 +6766,20 @@
           "male": ["Heinrich", "Fritz", "Wilhelm", "Karl", "August", "Hermann", "Otto", "Jacob"],
           "female": ["Gretchen", "Katharina", "Anna", "Wilhelmina", "Lena", "Elise"],
           "surnames": [
-            "Schmidt",
-            "Becker",
-            "Weiss",
-            "Hoffmann",
-            "Krause",
+            "Ziegler",
             "Meyer",
-            "Schneider",
-            "Bauer",
-            "Fischer",
-            "Wagner"
+            "Schroeder",
+            "Kuhn",
+            "Brandt",
+            "Engel",
+            "Haas",
+            "Vogt",
+            "Dietrich",
+            "Kessler",
+            "Lutz",
+            "Pfeiffer",
+            "Schaefer",
+            "Baumann"
           ]
         },
         {
@@ -6234,15 +6788,19 @@
           "male": ["Morris", "Isaac", "Abraham", "Samuel", "Louis", "Max", "Solomon", "Hyman"],
           "female": ["Rebecca", "Sarah", "Rachel", "Fanny", "Esther", "Bessie", "Rose"],
           "surnames": [
-            "Cohen",
-            "Levy",
-            "Rosen",
-            "Goldberg",
-            "Abrams",
-            "Greenbaum",
-            "Schwartz",
-            "Kaplan",
-            "Rabinowitz"
+            "Moskowitz",
+            "Blumenthal",
+            "Finkelstein",
+            "Lipschitz",
+            "Rosenthal",
+            "Feinberg",
+            "Wolfson",
+            "Margolis",
+            "Mendelsohn",
+            "Sachs",
+            "Tannenbaum",
+            "Jacobs",
+            "Epstein"
           ]
         },
         {
@@ -6250,19 +6808,48 @@
           "from": 1888,
           "male": ["Stanislaus", "Jan", "Josef", "Casimir", "Adam"],
           "female": ["Marianna", "Jadwiga", "Katarzyna", "Agnes"],
-          "surnames": ["Kowalski", "Nowak", "Wisniewski", "Kaminski", "Zielinski"]
+          "surnames": [
+            "Olszewski",
+            "Walczak",
+            "Nowicki",
+            "Zalewski",
+            "Kozlowski",
+            "Stachowiak",
+            "Wrobel",
+            "Sikorski"
+          ]
         },
         {
           "origin": "scandinavian",
           "male": ["Ole", "Lars", "Nils", "Hans", "Sven", "Olaf"],
           "female": ["Ingrid", "Karin", "Sigrid", "Hilda"],
-          "surnames": ["Olsen", "Larsen", "Hansen", "Johansen", "Nilsen", "Petersen"]
+          "surnames": [
+            "Knudsen",
+            "Amundsen",
+            "Christensen",
+            "Sandberg",
+            "Sorensen",
+            "Jensen",
+            "Mortensen",
+            "Thorsen"
+          ]
         },
         {
           "origin": "native",
           "male": ["William", "George", "Charles", "Henry", "Edward", "Frank"],
           "female": ["Emma", "Annie", "Lizzie", "Jennie", "Martha"],
-          "surnames": ["Smith", "Brown", "Jones", "Clark", "Miller", "Wilson", "Taylor"]
+          "surnames": [
+            "Jones",
+            "Hill",
+            "Miller",
+            "Baker",
+            "Carter",
+            "Davis",
+            "Morgan",
+            "Foster",
+            "Reed",
+            "Turner"
+          ]
         }
       ],
       "offences": [
@@ -6483,7 +7070,15 @@
         "THE MORTALITY.—{n} deaths in the city this week, the Board of Health reports, {consumption} of them of consumption. {tail}",
         "THE MORTALITY.—Last week's deaths in the city numbered {n}, the Health Department says; {under5} were of children under five. {tail}",
         "THE MORTALITY.—The week's return of deaths is {n}, of which consumption accounts for {consumption} and the children under five for {under5}. {tail}",
-        "VITAL STATISTICS.—Deaths last week, {n}; of children under five, {under5}. {tail}"
+        "VITAL STATISTICS.—Deaths last week, {n}; of children under five, {under5}. {tail}",
+        "THE MORTALITY.—The Registrar's figure for the week is {n} deaths, {under5} of them under five years of age. {tail}",
+        "VITAL STATISTICS.—The week: {n} deaths; consumption, {consumption}; children under five, {under5}. {tail}",
+        "THE DEATH RATE.—{n} deaths were reported in the city last week, {consumption} of them from consumption alone. {tail}",
+        "THE MORTALITY.—Of the {n} who died in the city last week, {under5} had not reached their fifth year. {tail}",
+        "THE HEALTH OF THE CITY.—Deaths for the week, {n}, by the Department's return; of consumption, {consumption}. {tail}",
+        "THE MORTALITY.—The city buried {n} last week, the Bureau of Vital Statistics reports, {under5} of them children under five and {consumption} of them consumptives. {tail}",
+        "THE DEATH RATE.—The weekly return: {n} deaths, of which {under5} were of children under five. {tail}",
+        "VITAL STATISTICS.—The Health Department counts {n} deaths for the week, and {consumption} of them from consumption. {tail}"
       ],
       "tails": [
         "No death was certified to a patent medicine, the register having no column for one.",
@@ -6549,7 +7144,19 @@
           "a rag shop",
           "a printing office",
           "a hay barn",
-          "a mattress factory"
+          "a mattress factory",
+          "a lodging-house",
+          "a tin shop",
+          "a stable in the rear",
+          "a cooper's shop",
+          "a second-hand furniture store",
+          "a varnish shop",
+          "a basement bakery",
+          "a paint store",
+          "a kindling-wood yard",
+          "a hat factory",
+          "a laundry",
+          "a trunk factory"
         ],
         "street": [
           "Mott street",
@@ -6584,7 +7191,79 @@
           "boys with matches",
           "an overheated stove",
           "spontaneous combustion in a pile of rags",
-          "a defective flue"
+          "a defective flue",
+          "a kerosene lamp that exploded",
+          "a candle left burning",
+          "hot ashes in a wooden barrel",
+          "a gas jet too near a curtain",
+          "a pot of fat on the stove",
+          "sparks from a neighboring chimney",
+          "a lighted cigar thrown into the sawdust",
+          "a plumber's furnace",
+          "a match dropped among shavings",
+          "an overturned glue pot",
+          "a leaking gas pipe",
+          "a child playing with a candle",
+          "a kettle of tar that boiled over",
+          "rats gnawing at matches",
+          {
+            "text": "a Christmas tree and its candles",
+            "months": [12, 1]
+          },
+          {
+            "text": "fire-crackers",
+            "months": [7]
+          },
+          {
+            "text": "an election-night bonfire too near the fence",
+            "months": [11]
+          },
+          {
+            "text": "crossed electric light wires",
+            "from": 1889
+          },
+          {
+            "text": "a gasoline stove",
+            "from": 1893
+          }
+        ],
+        "outcome": [
+          "Nobody was hurt.",
+          "The tenants above got out by the fire-escapes.",
+          "A fireman was cut about the hands by falling glass.",
+          "Two families on the floor above were taken down the ladders.",
+          "The stock was a total loss.",
+          "The loss is covered by insurance.",
+          "There was no insurance.",
+          "The building belongs to an estate.",
+          "The floors above were flooded.",
+          "The fire was confined to the one floor.",
+          "The house adjoining was scorched.",
+          "The occupants were at supper, and walked out.",
+          "An old woman on the top floor was carried down by a policeman.",
+          "The watchman gave the alarm.",
+          "The street was blocked for an hour and the cars stopped.",
+          "A dog gave the alarm by barking.",
+          "The cellar was full of water by morning.",
+          "The roof fell in at midnight; nobody was under it.",
+          "The upper floors were saved.",
+          "A child reported missing was found asleep at a neighbor's.",
+          "One fireman was overcome by smoke and revived on the sidewalk.",
+          "A second alarm was sent in, and was not needed.",
+          "The owner was away at the time.",
+          "Three families lost their bedding.",
+          {
+            "text": "The engines were delayed by the snow.",
+            "months": [12, 1, 2]
+          },
+          {
+            "text": "The hydrant at the corner was frozen, and the next one was used.",
+            "months": [12, 1, 2]
+          },
+          {
+            "text": "The tenants passed the night on the sidewalk, the weather being warm.",
+            "months": [6, 7, 8, 9]
+          }
         ]
       },
       "forms": [
@@ -6593,12 +7272,22 @@
         "FIRE.—The engines were called on {weekday} to {place} at No. {num} {street}, where {cause} had done ${damage} damage. {tail}",
         "FIRE.—Fire broke out in {place} at No. {num} {street} on {weekday} night, from {cause}, and did ${damage} damage before it was got under. {tail}",
         "FIRE.—An alarm from No. {num} {street} on {weekday} brought out three engines to {place}, where {cause} had started a blaze. Loss, ${damage}. {tail}",
-        "FIRE.—${damage} damage was done on {weekday} by a fire in {place} at No. {num} {street}. It was caused by {cause}. {tail}"
+        "FIRE.—${damage} damage was done on {weekday} by a fire in {place} at No. {num} {street}. It was caused by {cause}. {tail}",
+        "FIRE.—Fire was discovered on {weekday} in {place} at No. {num} {street}. It started from {cause}, and the loss is put at ${damage}. {outcome} {tail}",
+        "FIRES.—{cause_cap} set fire on {weekday} to {place} at No. {num} {street}. {outcome} The damage is ${damage}. {tail}",
+        "FIRE.—Two engines and a truck answered an alarm on {weekday} from {place} at No. {num} {street}. {outcome} Cause, {cause}; loss, ${damage}. {tail}",
+        "THE FIRE RECORD.—No. {num} {street}, {place}: damage ${damage}; cause, {cause}. {outcome} {tail}",
+        "FIRE.—The firemen had an hour's work on {weekday} at No. {num} {street}, where {place} took fire from {cause}. {outcome} Loss, ${damage}. {tail}",
+        "FIRE.—A policeman on post saw smoke coming from {place} at No. {num} {street} on {weekday} and turned in the alarm. {outcome} The fire, which began with {cause}, did ${damage} damage. {tail}",
+        "FIRES.—{place_cap} at No. {num} {street} was burned out on {weekday}. {outcome} The Fire Marshal lays it to {cause}, and puts the loss at ${damage}. {tail}",
+        "FIRE.—There was a fire on {weekday} in {place} at No. {num} {street}, of which the cause was {cause} and the cost ${damage}. {outcome} {tail}",
+        "THE FIRE RECORD.—{weekday}: {place} at No. {num} {street}; ${damage}. {outcome} {tail}",
+        "FIRE.—A blaze in {place} at No. {num} {street} on {weekday} was put out with a loss of ${damage}. It is laid to {cause}. {outcome} {tail}"
       ],
       "tails": [
         "A druggist across the street sold a remedy for smoke to the spectators, who had come out to get some.",
         "The firemen were given a tonic by a proprietor of the street, and are said to have put out the fire in half the time and the proprietor's cellar in the other half.",
-        "Nobody was hurt. A case of bitters in the rear room caught last, and burned longest, and brightest.",
+        "A case of bitters in the rear room caught last, and burned longest, and brightest.",
         "The insurance adjusters arrived before the engines, and the druggist next door before the adjusters.",
         {
           "text": "The tenants above were brought down the fire-escapes in their nightclothes, and a druggist sold them a remedy for the cold, at a reduction.",
@@ -6624,7 +7313,8 @@
         "The alarm box at the corner had been painted over with a notice for a cough syrup, and was found by feel.",
         "Two firemen overcome by the smoke were revived at a druggist's with a tonic and a bill, and were overcome again.",
         "The owner had been warned by the Department in March; he was warned, he says, about another building, which he also owns."
-      ]
+      ],
+      "tailInsteadOf": "outcome"
     },
     "amusements": {
       "venues": [
@@ -6940,7 +7630,14 @@
         "AMUSEMENTS.—This week {venue} has {bill}. {tail}",
         "AMUSEMENTS.—Standing room only at {venue}, where the attraction is {bill}. {tail}",
         "AMUSEMENTS.—{venue_cap} turned away {n} on {weekday} night from {bill}. {tail}",
-        "AMUSEMENTS.—The house at {venue} on {weekday} was {n} strong for {bill}. {tail}"
+        "AMUSEMENTS.—The house at {venue} on {weekday} was {n} strong for {bill}. {tail}",
+        "AMUSEMENTS.—{bill_cap}: that is the bill at {venue}. {tail}",
+        "THE THEATRES.—{venue_cap} is drawing the town with {bill}. {tail}",
+        "AMUSEMENTS.—The attraction at {venue} is {bill}, and {n} saw it on {weekday}. {tail}",
+        "THE STAGE.—On the boards at {venue}: {bill}. {tail}",
+        "AMUSEMENTS.—{venue_cap} announces for the week {bill}. {tail}",
+        "THE THEATRES.—{n} paid at the door of {venue} on {weekday} night to see {bill}. {tail}",
+        "AMUSEMENTS.—Those who went to {venue} on {weekday} saw {bill}. {tail}"
       ],
       "tails": [
         "A remedy for hoarseness is sold in the lobby, chiefly to the gallery.",
@@ -7129,7 +7826,18 @@
         "THE STREETS.—The driver of {vehicle} was arrested in {street} on {weekday} for running down {victim}, who was taken to {hospital} with {injury}. {tail}",
         "ACCIDENTS.—A fall from a fire-escape at No. {num} {street} on {weekday} sent {victim} to {hospital} with {injury}. {tail}",
         "ACCIDENTS.—{victim_cap} fell through an open coal-hole in front of No. {num} {street} on {weekday}, and was taken to {hospital} with {injury}. {tail}",
-        "ACCIDENTS.—A sign fell from a shop front at No. {num} {street} on {weekday} upon {victim}, who was taken to {hospital} with {injury}. {tail}"
+        "ACCIDENTS.—A sign fell from a shop front at No. {num} {street} on {weekday} upon {victim}, who was taken to {hospital} with {injury}. {tail}",
+        "ACCIDENTS.—{vehicle_cap} struck {victim} at a crossing in {street} on {weekday}. The surgeon at {hospital} found {injury}. {tail}",
+        "THE AMBULANCE CALLS.—To {street}, {weekday}: {victim}, run down by {vehicle}; {injury}; {hospital}. {tail}",
+        "STREET ACCIDENTS.—{victim_cap} stepped in front of {vehicle} in {street} on {weekday} and was taken to {hospital} with {injury}. {tail}",
+        "ACCIDENTS.—A scaffold gave way at No. {num} {street} on {weekday}, and {victim} who was passing was taken to {hospital} with {injury}. {tail}",
+        {
+          "text": "ACCIDENTS.—{victim_cap} slipped on the ice in {street} on {weekday} and was taken to {hospital} with {injury}. {tail}",
+          "months": [12, 1, 2]
+        },
+        "THE STREETS.—On {weekday} {victim} was thrown down by {vehicle} in {street}. {hospital_cap} reports {injury}. {tail}",
+        "ACCIDENTS.—A cellar door left open at No. {num} {street} on {weekday} cost {victim} {injury}, dressed at {hospital}. {tail}",
+        "ACCIDENTS.—The ambulance from {hospital} was called to {street} on {weekday} for {victim}, hurt by {vehicle}: {injury}. {tail}"
       ],
       "tails": [
         "A druggist on the corner dressed the injuries before the ambulance came, and sent the bill after it.",
@@ -7215,7 +7923,18 @@
         "THE BOARD OF HEALTH.—A case of {disease} was reported at No. {num} {street} on {weekday}, and the house was placarded. {tail}",
         "THE BOARD OF HEALTH.—The inspectors condemned {cans} pounds of decayed fruit and fish on the pushcarts of {street} on {weekday}. {tail}",
         "THE BOARD OF HEALTH.—The Board's vaccinators went through the tenements of {street} on {weekday} and vaccinated {families} households. {tail}",
-        "THE SANITARY POLICE.—A cellar at No. {num} {street}, let as a lodging at five cents the night, was cleared on {weekday} and its landlord summoned. {tail}"
+        "THE SANITARY POLICE.—A cellar at No. {num} {street}, let as a lodging at five cents the night, was cleared on {weekday} and its landlord summoned. {tail}",
+        "THE BOARD OF HEALTH.—The Board's chemist found the milk of a dealer in {street} one part in four water, and {quarts} quarts of it went into the sewer on {weekday}. {tail}",
+        "THE HEALTH DEPARTMENT.—{disease_cap} at No. {num} {street}: the house was placarded on {weekday} and the school notified. {tail}",
+        {
+          "text": "THE BOARD OF HEALTH.—The summer corps of physicians went through the tenements of {street} on {weekday} and found {families} sick children. {tail}",
+          "months": [7, 8]
+        },
+        "THE SANITARY POLICE.—{cans} pounds of meat unfit for food were seized at a stall in {street} on {weekday} and sent to the offal dock. {tail}",
+        "THE BOARD OF HEALTH.—The inspectors ordered the yard hydrant at No. {num} {street} repaired on {weekday}, {families} families having had no water for a week. {tail}",
+        "THE BOARD OF HEALTH.—A complaint of a foul cellar at No. {num} {street} was found true on {weekday}, and the owner given five days. {tail}",
+        "THE HEALTH DEPARTMENT.—The disinfecting corps fumigated the house No. {num} {street} on {weekday} after a case of {disease}. {tail}",
+        "THE BOARD OF HEALTH.—{families_cap} lodgers were found on {weekday} in a room for six at No. {num} {street}, and the keeper was summoned. {tail}"
       ],
       "tails": [
         "The landlord, who lives on Madison avenue, has not been told, the Board not having his address and the tenants not having his name.",
@@ -7296,7 +8015,16 @@
         "THE BUILDING DEPARTMENT.—A {stories}-story brick tenement with stores is to go up at No. {num} {street}, at a cost of ${cost}. {tail}",
         "REAL ESTATE.—The house No. {num} {street} has been sold for ${cost} to a buyer who will pull it down for a {stories}-story tenement. {tail}",
         "BUILDINGS.—Plans for a {stories}-story factory building at No. {num} {street}, to cost ${cost}, were filed on {workday}. {tail}",
-        "REAL ESTATE.—At the Exchange on {workday}, the tenement No. {num} {street}, {stories} stories, was knocked down for ${cost}. {tail}"
+        "REAL ESTATE.—At the Exchange on {workday}, the tenement No. {num} {street}, {stories} stories, was knocked down for ${cost}. {tail}",
+        "BUILDINGS.—The old frame house at No. {num} {street} is to come down for a {stories}-story tenement for {families} families; cost, ${cost}. {tail}",
+        "THE BUILDING DEPARTMENT.—Filed on {workday}: a {stories}-story brick tenement, No. {num} {street}, ${cost}. {tail}",
+        "REAL ESTATE.—The lot at No. {num} {street} changed hands on {workday} for ${cost}; a {stories}-story tenement will be put on it. {tail}",
+        "BUILDINGS.—A {stories}-story tenement with stores, for {families} families, is planned for No. {num} {street}, at ${cost}. {tail}",
+        "REAL ESTATE.—Sold on {workday}: the {stories}-story tenement No. {num} {street}, for ${cost}. {tail}",
+        "BUILDINGS.—Ground was broken on {workday} at No. {num} {street} for a {stories}-story tenement to house {families} families. The cost is put at ${cost}. {tail}",
+        "THE BUILDING DEPARTMENT.—A violation was filed on {workday} against the {stories}-story tenement at No. {num} {street}, for {families} families, the fire-escapes being blocked. {tail}",
+        "REAL ESTATE.—A builder has taken No. {num} {street} at ${cost} and will replace the house with one of {stories} stories. {tail}",
+        "BUILDINGS.—The Department on {workday} passed plans for a {stories}-story tenement at No. {num} {street}: {families} families, ${cost}. {tail}"
       ],
       "tails": [
         "The architect says each room will have a window, most of them on the air-shaft.",
@@ -7406,6 +8134,14 @@
         "A GREEN BOTTLE WAS FOUND NEAR THE BODY. THE CORONER HAS BEEN INFORMED.",
         "NO ONE HAS CLAIMED THE BODY; A BOTTLE OF A NEIGHBORHOOD REMEDY WAS IN THE POCKET.",
         "THE POLICE ASK FOR ANYONE WHO KNEW THE DECEASED; THE DRUGGISTS HAVE NOT COME FORWARD."
+      ]
+    ],
+    "anonymousInfant": [
+      ["An Infant Taken.", "A Small Coffin.", "A Stranger's Child."],
+      [
+        "THE CHILD OF A MOTHER WHOSE NAME THE WARD DOES NOT KNOW; A GREEN BOTTLE STOOD BY THE CRADLE.",
+        "THE MOTHER, A CALLER AT A SHOP OF THE NEIGHBORHOOD, GAVE NO NAME; THE CORONER HAS THE BOTTLE.",
+        "NOBODY IN THE HOUSE KNEW THE FAMILY; A BOTTLE OF A NEIGHBORHOOD REMEDY WAS ON THE MANTEL."
       ]
     ]
   },
@@ -7756,13 +8492,155 @@
       "A BOTTLE.—Larger than life.",
       "A BOTTLE.—By the Gazette's own artist.",
       "A BOTTLE.—Actual size, or nearly."
+    ],
+    "brisk@wc_clerk": [
+      "A CALLER.—With the money in his hand.",
+      "A CALLER.—Come for his second.",
+      "A CALLER.—Sent by a neighbor.",
+      "A REGULAR.—From a stock likeness.",
+      "A CALLER.—Waiting his turn."
+    ],
+    "brisk@wc_proprietor": [
+      "THE PROPRIETOR.—Wrapping.",
+      "THE PROPRIETOR.—Making change.",
+      "THE PROPRIETOR.—In good spirits.",
+      "THE PROPRIETOR.—Behind the counter, where he was all month."
+    ],
+    "shortage@wc_clerk": [
+      "A CALLER.—Told to come Tuesday.",
+      "A CALLER.—Come too late.",
+      "A CALLER.—Asking when.",
+      "A CALLER.—Shown the empty shelf.",
+      "A CALLER.—Not the first to be told."
+    ],
+    "shortage@wc_proprietor": [
+      "THE PROPRIETOR.—Apologizing.",
+      "THE PROPRIETOR.—Looking at the still.",
+      "THE PROPRIETOR.—With nothing to wrap.",
+      "THE PROPRIETOR.—Promising Tuesday."
+    ],
+    "growing@wc_clerk": [
+      "A NEW FACE AT THE COUNTER.",
+      "A CALLER.—Sent by a neighbor.",
+      "A CALLER.—Reading the label."
+    ],
+    "growing@wc_proprietor": [
+      "THE PROPRIETOR.—Learning the names.",
+      "THE PROPRIETOR.—Pleased to meet them."
+    ],
+    "record@wc_bottle_panacea": [
+      "A BOTTLE.—One of a great many.",
+      "A BOTTLE.—The month's last, and best paid for.",
+      "A BOTTLE.—From a long row of them.",
+      "A BOTTLE.—Counted with the rest."
+    ],
+    "record@wc_clerk": [
+      "A CALLER.—One of the forty.",
+      "A CALLER.—At the end of the queue.",
+      "A CALLER.—Counted twice, he says."
+    ],
+    "clean@wc_mother": [
+      "A MOTHER OF THE WARD.—From a stock likeness.",
+      "A MOTHER.—Who read the label.",
+      "A MOTHER.—With nothing to tell the Coroner.",
+      "A MOTHER OF MULBERRY STREET.—Satisfied."
+    ],
+    "clean@wc_bottle_panacea": [
+      "A BOTTLE.—Never in evidence.",
+      "A BOTTLE.—Unknown at the Morgue.",
+      "A BOTTLE.—With nothing to hide, the proprietor says.",
+      "A BOTTLE.—Not wanted by the chemist."
+    ],
+    "clean@wc_bottle_syrup": [
+      "WHAT HE LEAVES OUT.—A rival's bottle.",
+      "THE OTHER KIND.—From a rival's window.",
+      "A RIVAL'S BOTTLE.—For comparison.",
+      "NOT THE PROPRIETOR'S.—A bottle of the usual sort."
+    ],
+    "dull@wc_clerk_bust": [
+      "A CALLER.—Thinking it over.",
+      "A CALLER.—Still thinking.",
+      "A GENTLEMAN.—Who will come back, he says.",
+      "A CALLER.—Wondering about the price."
+    ],
+    "dull@wc_proprietor": [
+      "THE PROPRIETOR.—At the door.",
+      "THE PROPRIETOR.—Rearranging the window.",
+      "THE PROPRIETOR.—Blaming the weather.",
+      "THE PROPRIETOR.—Counting the bottles, not the money."
+    ],
+    "dull@wc_bottle_bitters": [
+      "A RIVAL'S BOTTLE.—Selling, it is said.",
+      "ACROSS THE STREET.—A rival's bottle.",
+      "WHAT THE WARD BOUGHT INSTEAD.—From a rival's window."
+    ],
+    "losing@wc_clerk_bust": [
+      "A FORMER CUSTOMER.—Thinking better of it.",
+      "A FORMER CUSTOMER.—Trying the dispensary.",
+      "A FORMER CUSTOMER.—With his mind made up."
+    ],
+    "losing@wc_proprietor": [
+      "THE PROPRIETOR.—Counting heads.",
+      "THE PROPRIETOR.—Missing a face or two.",
+      "THE PROPRIETOR.—Watching the door."
+    ],
+    "dear@wc_clerk_bust": [
+      "A CALLER.—Doing the sum.",
+      "A CALLER.—Who had not expected that.",
+      "A GENTLEMAN.—Feeling in his pocket."
+    ],
+    "dear@wc_bottle_panacea": [
+      "A BOTTLE.—At the price asked.",
+      "A BOTTLE.—Admired, and left on the shelf.",
+      "A BOTTLE.—Worth it, the proprietor says."
+    ],
+    "arrears@wc_clerk": [
+      "A CALLER.—From the wholesaler's.",
+      "A GENTLEMAN WITH A BILL.",
+      "A CALLER.—Not a customer."
+    ],
+    "arrears@wc_bottle_panacea": [
+      "A BOTTLE.—Not yet paid for.",
+      "A BOTTLE.—The wholesaler's, strictly speaking.",
+      "THE SECURITY.—A bottle."
+    ],
+    "nothing@wc_bottle_panacea": [
+      "A BOTTLE.—Still on the shelf.",
+      "A BOTTLE.—Undisturbed.",
+      "A BOTTLE.—As it stood all month."
+    ],
+    "nothing@wc_clerk_bust": [
+      "A PASSER-BY.—Who looked in.",
+      "THE WARD.—Considering.",
+      "A GENTLEMAN.—Who did not come in."
+    ],
+    "remembers@wc_mother": [
+      "A MOTHER, CROSSING THE ROAD.",
+      "A MOTHER OF THE WARD.—Who remembers.",
+      "A MOTHER.—Keeping the children from the window."
+    ],
+    "remembers@wc_proprietor": [
+      "THE PROPRIETOR.—As the ward sees him.",
+      "THE PROPRIETOR.—Talked of.",
+      "THE PROPRIETOR.—Behind an empty counter."
     ]
   },
   "captionsPlain": {
-    "wc_bottle_panacea": ["{product_upper}, {date}."],
-    "wc_proprietor": ["THE PROPRIETOR, {date}."],
-    "wc_clerk": ["AT THE COUNTER, {date}."],
-    "wc_death": ["MULBERRY STREET, {date}."]
+    "wc_bottle_panacea": [
+      "{product_upper}, {date}.",
+      "THE BOTTLE, {date}.",
+      "A BOTTLE OF {product_upper}, {date}."
+    ],
+    "wc_proprietor": [
+      "THE PROPRIETOR, {date}.",
+      "THE PROPRIETOR OF THE SHOP ON MULBERRY STREET, {date}."
+    ],
+    "wc_clerk": ["AT THE COUNTER, {date}.", "A CALLER AT THE SHOP, {date}."],
+    "wc_death": ["MULBERRY STREET, {date}."],
+    "wc_clerk_bust": ["A CALLER, {date}.", "A RESIDENT OF THE WARD, {date}."],
+    "wc_mother": ["A MOTHER OF THE WARD, {date}."],
+    "wc_bottle_syrup": ["A RIVAL'S BOTTLE, {date}."],
+    "wc_bottle_bitters": ["A RIVAL'S BOTTLE, {date}."]
   },
   "calendar": {
     "newyear": {
@@ -8278,5 +9156,142 @@
         "The Christmas trade in remedies was brisk, a bottle making, as one proprietor advertises, a present that can be given again."
       ]
     }
-  }
+  },
+  "tradeCraving": [
+    "Paid over the price by regulars who crave it: {money}.",
+    "Regulars who crave the bottle paid {money} over its price this month, to have one kept back.",
+    "Over and above the price on the shelf, from the regulars who cannot do without it: {money}.",
+    "The regulars who ask for it by name paid {money} above the shelf price, among them, to be sure of a bottle.",
+    "Besides the bottles at their price, {money} paid over it by regulars who crave the remedy."
+  ],
+  "deathAnonymousInfant": [
+    "UNKNOWN.—An infant, the child of {someone} whose name is not known in the ward, died in {street} on {weekday}. A green bottle stood by the cradle. The Coroner has been informed.",
+    "UNKNOWN.—On {weekday}, in {street}, an infant, name unknown, the child of {someone} lately come to the house. The neighbors did not know the family. A bottle was found on the mantel.",
+    {
+      "text": "UNKNOWN.—In its sleep, on {weekday}, an infant, the child of {someone} of {street} whose name nobody in the house could give. A bottle, green and nearly empty, was on the shelf.",
+      "if": "sedative"
+    },
+    "UNKNOWN.—An infant, name not known, the child of {someone}, died on {weekday} in a rear tenement in {street}. The mother had bought it a bottle of a neighborhood remedy the week before.",
+    "UNKNOWN.—The infant child of {someone}, a stranger to {street}, died there on {weekday}. Nobody could give the family's name. The physician took away a green bottle."
+  ],
+  "unknownInfantLead": [
+    "Nobody in the house could give the family's name; the mother had come to the street only lately. A green bottle, bought of a neighborhood shop for the child's teeth, stood on the mantel, and the physician has taken it away.",
+    "The mother is a stranger to the ward and gave the police no name that anyone knew. She had bought a bottle for the child at a shop in the neighborhood, as a caller, and the shop had not asked who she was.",
+    "The child was a few months old, the neighbors say, and its mother had been in the house a fortnight. A bottle of a remedy of the neighborhood was found by the cradle, a third gone."
+  ],
+  "noticesPlain": {
+    "almanac.bought": "IN THE TRADE.—The almanac of {product} is out again, dated {date}, and may be had at the shop and by post.",
+    "almanac.lapsed": "IN THE TRADE.—The almanac of {product} taken up a year ago ran out in {date}.",
+    "venture": "IN THE TRADE.—{venture}: {change}, {date}.",
+    "badBatch": "{place_upper}.—{bottles} bottles of {product} were found spoiled at the tasting in {date} and poured away, about {cost} of stock.",
+    "shutdown": "NOTICE.—The Board of Health's warning to the shop on Mulberry street stands, {date}: it will be closed {within}, unless the public complaint subsides.",
+    "stockSeized": "SEIZED.—{bottles} bottles of {product}, taken from the shop on Mulberry street by officers of the Board of Health, {date}.",
+    "adsLapsed": "TO ADVERTISERS.—The notice of the proprietor of {product} does not appear in the edition of {date}, the space not having been paid for."
+  },
+  "cleanWords": [
+    "A WORD AT THE PUMP.—A mother of Mott street, asked what she thought of the remedies of the ward, said there was one shop where she had read the label through and found nothing to keep from the children. It is on Mulberry street.",
+    "THE DISPENSARY.—The young doctor at the Centre street dispensary, who warns his patients off the bottles of the ward by name, was asked which he left off the list. He named one, and it is made on Mulberry street.",
+    "A grandmother of Elizabeth street says of {product} that it has never done her a great deal of good and never done her any harm, and that at her age she has learned which of the two to ask for.",
+    {
+      "text": "THE VISITING NURSE.—The nurse who goes among the tenements for the Settlement looks at the bottle on the shelf in every room she enters. She is said to pass over one label without a word, and the mothers have learned which.",
+      "from": 1894
+    },
+    "A NEIGHBOR'S WORD.—The grocer at the corner of Mulberry street, who hears everything, says he has heard nothing against the shop this month, and that in his experience of the street that is news.",
+    "A priest of the parish, asked about patent remedies, said he could recommend none and would warn against most; and afterward, in the vestry, was heard to except one.",
+    {
+      "text": "THE MIDWIFE.—A midwife of Hester street, who is sent for when the soothing syrups have done their work, says there is a shop on Mulberry street whose bottle she has never been sent for over. She does not say it does much. She says she has not been sent for.",
+      "if": "spotless"
+    },
+    "AT THE COUNTER.—A caller who asked the proprietor on {weekday} whether the remedy would hurt her was told no, and came back the next week to say he had been right. The proprietor is said to have been the more surprised of the two.",
+    "The undertaker of the ward, asked which shops he watches, gave our reporter a list. The shop on Mulberry street is not on it, and the undertaker says he bears it no ill will.",
+    "A WORD FOR THE SHOP.—\"I take it because my mother takes it, and she is still here to tell me to,\" says a young woman of Bayard street of {product}. The Gazette prints it without charge.",
+    {
+      "text": "THE CORONER'S CLERK.—The Coroner's clerk, who keeps an index of the labels that come before the juries, was asked to look under M, for Mulberry street. He looked, and closed the book, and said there was nothing under that head.",
+      "if": "spotless"
+    },
+    "A teacher of the Mott street school tells her mothers' meeting which bottles to throw out. The list is long. A mother who asked about the shop on Mulberry street was told she might keep that one.",
+    {
+      "text": "THE COUGH SEASON.—The ward is coughing, and buying for it. A woman of Baxter street, asked why she walked past two druggists to Mulberry street, said that the bottle there was the one she would not mind the children finding.",
+      "if": "cold"
+    },
+    {
+      "text": "THE HOT WEATHER.—In the weeks when the Health Department begs mothers to give the infants nothing that makes them quiet, a doctor of the summer corps was asked what they might give. He would name no remedy. He named a shop whose bottle, he said, at least did not belong on his list.",
+      "if": "summer"
+    },
+    {
+      "text": "NEW FACES.—A new caller at the shop on Mulberry street this month, asked what brought her, said a neighbor had told her nobody was the worse for the bottle. In this ward that is a testimonial.",
+      "if": "joined"
+    },
+    {
+      "text": "THE CAREFUL TRADE.—There are callers in the ward who read a label before they buy, and put down most of what they pick up. Several were seen this month to read the label on Mulberry street to the end, and buy.",
+      "if": "careful"
+    },
+    "THE LETTER-CARRIER.—The carrier on the Mulberry street route says the shop gets fewer letters from lawyers than any proprietor on his walk.",
+    "A PHYSICIAN'S NOD.—A physician of East Broadway, who does not speak to proprietors of remedies, was seen on {weekday} to nod to one, on Mulberry street. He explains that the man has cost him no patients, in either sense.",
+    "A Sister at the day nursery, who smells the infants' bottles as they come in of a morning and pours most of them out, says there is one she has stopped pouring.",
+    "AT THE PRECINCT.—The sergeant at the Elizabeth street station, asked whether the shop on Mulberry street gave him any trouble, had to be told which shop was meant.",
+    "A widow of Cherry street, who buried a husband on a rival's bitters, buys for herself on Mulberry street, and says she asked the proprietor outright what was in it, and was told.",
+    {
+      "text": "A YEAR ON.—A woman of Mott street who has taken {product} since the shop opened says she is no better and no worse, and that she has neighbors who cannot say as much of their bottles, and one who cannot say anything.",
+      "if": "year"
+    },
+    "THE WARD'S OPINION.—\"It is slow,\" says a carter of Baxter street of the remedy made on Mulberry street, \"but it is not the kind of slow you bury.\"",
+    "A boy who sweeps for a rival on the Bowery says his master keeps a bottle of the Mulberry street remedy in the back room, for his own family.",
+    {
+      "text": "THE SETTLEMENT.—The young ladies of the Settlement in Rivington street have made a list for the mothers' club of remedies not to be given to a child. It runs to two pages. The shop on Mulberry street is on neither.",
+      "from": 1890
+    },
+    {
+      "text": "AN HONEST ANSWER.—A caller asked the proprietor on Mulberry street whether his remedy would cure her. He is reported to have said that it would not hurt her, and to have sold the bottle anyway. She says it was the first true word she had had from the trade.",
+      "if": "modest"
+    },
+    {
+      "text": "The janitress of a tenement in {street}, who is called when a lodger does not answer the door, says she has learned to look at the bottle on the table before she sends for anyone. She has not yet found the shop's there.",
+      "if": "spotless"
+    },
+    "THE BARBER'S CHAIR.—A barber of Mulberry street, who hears the ward's opinion of every tradesman on the block, reports the proprietor of the shop spoken of as \"the quiet one,\" which he says is the best the street gives anybody.",
+    "A correspondent writes to ask whether the Gazette knows any harm of the remedy sold on Mulberry street. The Gazette, which would print it if it did, knows none.",
+    "FROM THE STOOPS.—The women on the stoops of Mulberry street, who know to the hour when a doctor's gig stops in the block and why, could not tell our reporter of one visit this month that they laid to the shop.",
+    "The agent of a burial society, who calls on the ward every Saturday and has a professional interest in what it drinks, says the families who buy on Mulberry street are the ones he expects to go on collecting from.",
+    "A CUSTOMER'S ACCOUNT.—\"I do not say it is a wonder,\" a longshoreman told our reporter of {product}. \"I say I am the same man after it that I was before it, and you cannot say that of them all.\"",
+    "THE DRUGGIST OPPOSITE.—A druggist of the ward, asked for his opinion of the shop on Mulberry street, said its proprietor would never be rich. Pressed for anything against him, he could add nothing.",
+    {
+      "text": "THE WINTER.—With every chest in the ward tight, the mothers of the rear houses compare bottles across the yard. One who buys on Mulberry street was heard to say hers might not be the strongest, but she had never had to shake the baby awake.",
+      "if": "cold"
+    },
+    {
+      "text": "A steward at Bellevue, who sees what the ambulance brings in with a bottle in its pocket, keeps the labels in a drawer. He turned the drawer out for our reporter. The Mulberry street label was not in it.",
+      "if": "spotless"
+    },
+    {
+      "text": "THE LANDLADY.—A boarding-house keeper of Madison street has forbidden three remedies at her table, after an experience with each. She permits {product}, and says she has had it in the house a year without sending for anyone.",
+      "if": "year"
+    },
+    "A COMPLIMENT.—A proprietor of the Bowery, speaking of his rival on Mulberry street, called him \"a man who will never make the papers.\" He meant it unkindly. The Gazette makes him this exception.",
+    {
+      "text": "THE MOTHERS' MEETING.—At a mothers' meeting in the Mission the talk came round to teething, and to bottles. A woman who gives her child the remedy from Mulberry street was asked whether it slept. She said it slept like a child, and woke like one.",
+      "if": "infants"
+    },
+    "Asked by our reporter for the worst he knew of the shop on Mulberry street, a rival's clerk thought for some time, and said the proprietor was slow to give credit.",
+    {
+      "text": "SLOW AND SURE.—The trade has a saying that an honest bottle is a year finding its customers and ten years keeping them. The shop on Mulberry street is said to be finding them.",
+      "if": "!year"
+    },
+    {
+      "text": "An old druggist of Grand street, forty years in the trade, says a shop that harms nobody is known by its second year and trusted by its third, and that he has seen it oftener than the young men think. He was speaking, he said, of no shop in particular, and looked toward Mulberry street.",
+      "if": "!year"
+    },
+    {
+      "text": "A NEW HOUSE.—The ward takes its time with a new shop. Our reporter asked on three stoops what was said of the one on Mulberry street, and was told on all three that nothing was said against it, and that the street would see.",
+      "if": "!year"
+    },
+    {
+      "text": "THE FIRST YEAR.—It is remarked in the trade that the proprietor on Mulberry street has been some months in business without once sending for his lawyer. The trade gives him another year to learn.",
+      "if": "!year"
+    },
+    {
+      "text": "WORD OF MOUTH.—A woman of Mulberry street who has bought at the shop since it opened has sent her sister-in-law, who has sent the family on the floor below. None of them, she says, was sent by the label.",
+      "if": ["!year", "joined"]
+    }
+  ]
 }

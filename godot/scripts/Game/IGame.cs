@@ -77,7 +77,7 @@ public sealed class DeskModel
 	/// <summary>What the stock ordered this month cost, as the books record it (the free water is not an order).</summary>
 	public long StockOrderedCents;
 	/// <summary>Bottles sold in the month just closed, every remedy and every buyer: the figure the edition
-	/// on the table and BOOKS print (0 before the first press). Not <c>PaperFacts.SoldLastMonth</c>, which
+	/// on the table and BOOKS print (0 before the first press). Not <c>PaperFacts.SoldMonthBefore</c>, which
 	/// is the month before that one.</summary>
 	public int BottlesSoldLastMonth;
 }

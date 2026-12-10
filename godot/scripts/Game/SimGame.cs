@@ -18,7 +18,32 @@ public sealed class SimGame : IGame
 	private readonly GameState _state;
 	private readonly string _seed;
 
-	public PaperFacts Facts { get; private set; }
+	private PaperFacts _facts = new();
+	/// <summary>
+	/// The facts of the edition last printed. Suspicion's movement in the month now under way
+	/// (<see cref="PaperFacts.HeatSoFar"/>) is brought up to date each time they are read, so the
+	/// proof can print what a letter answered this month has already done.
+	/// </summary>
+	public PaperFacts Facts
+	{
+		get
+		{
+			_facts.HeatMonthStart = _state.Month.StartHeat;
+			_facts.HeatSoFar = PaperFacts.RoundToMeter(HeatByCause(_state.Month.Deltas), _state.Month.StartHeat, _state.Scrutiny.Heat);
+			return _facts;
+		}
+		private set => _facts = value;
+	}
+
+	/// <summary>A month's movements of suspicion by cause, every cause the books record, in the order they first arose.</summary>
+	private List<(string Label, double Amount)> HeatByCause(IEnumerable<CausalDelta> deltas)
+	{
+		var lines = new List<(string Label, double Amount)>();
+		foreach (var g in deltas.Where(x => x.Metric == Metrics.Heat).GroupBy(x => x.Cause))
+			lines.Add((_content.Text($"cause.{g.Key}"), g.Sum(x => x.Amount)));
+		return lines;
+	}
+
 	public bool Ended => _state.Meta.Status != GameStatus.Running;
 
 	private SimGame(ContentPack content, GameState state, string seed)
@@ -160,6 +185,8 @@ public sealed class SimGame : IGame
 
 	/// <summary>Everyone ever seen at the counter, as last seen (the paper remembers them).</summary>
 	private readonly Dictionary<string, Regular> _known = new();
+	/// <summary>By regular's name: the remedy the shop last sold them, as of the last press.</summary>
+	private readonly Dictionary<string, string> _lastRemedy = new();
 	private bool _testimonialPrinted;
 	private string? _gratefulWriter;
 	/// <summary>Each remedy's price when the last edition went to press.</summary>
@@ -170,13 +197,16 @@ public sealed class SimGame : IGame
 		if (Ended) return;
 		Log("press");
 		foreach (var r in Desk().Regulars) _known[r.Name] = r;
+		// the remedy each regular last took, so a notice of one who leaves names the right bottle
+		foreach (var c in _state.Customers)
+			if (c.LastFormulaId is { } fid && _state.Lab.Formulas.Find(x => x.Id == fid)?.Name is { } remedy) _lastRemedy[c.Name] = remedy;
 		foreach (var p in Facts.Products) _lastPrice[p.Id] = p.PriceCents;
 		var before = Facts.Sales.Sum(x => x.Bottles);
 		var shelf = ShelfBeforePress();
 		var report = Sim.Game.EndTurnInPlace(_state, _content);
 		CostSold(shelf, report);
 		Facts = BuildFacts(report);
-		Facts.SoldLastMonth = before;
+		Facts.SoldMonthBefore = before;
 		// the best month before this one, from the books: a record is beaten, not just last month
 		Facts.BestSoldBefore = _state.Ledger.Take(Math.Max(0, _state.Ledger.Count - 1)).Select(e => e.Sales.Sum(x => x.Bottles)).DefaultIfEmpty(0).Max();
 	}
@@ -273,8 +303,10 @@ public sealed class SimGame : IGame
 		{
 			// an inquest into an infant names the infant, not the parent who bought the bottle
 			var dead = e.DeathId == null ? null : o.Deaths.FirstOrDefault(x => x.Id == e.DeathId);
-			var subject = string.IsNullOrWhiteSpace(e.SubjectName) || dead is { Anonymous: true } ? Unknown(dead?.Segment)
-				: dead is { Consumer: "infant" } ? $"the Infant of {e.SubjectName}" : e.SubjectName;
+			// an infant's inquest is the infant's, whether or not the mother gave her name
+			var nameless = string.IsNullOrWhiteSpace(e.SubjectName) || dead is { Anonymous: true };
+			var parent = nameless ? Unknown(dead?.Segment) : e.SubjectName;
+			var subject = dead is { Consumer: "infant" } ? $"the Infant of {parent}" : parent;
 			string Sub(string s) => s.Replace("{name}", subject ?? "a customer")
 				.Replace("{cost}", e.BribeCostCents is long c ? EditionWriter.Money(c) : "");
 			var letter = new Letter
@@ -461,6 +493,7 @@ public sealed class SimGame : IGame
 		// the remedy the house sold most of, as it stood at the end
 		var chief = _state.Lab.Formulas.OrderByDescending(x => _state.Ledger.Sum(e => e.Sales.Where(s => s.FormulaId == x.Id).Sum(s => s.Bottles))).FirstOrDefault();
 		if (chief == null) return c;
+		c.Chief = chief.Name;
 		static string Oz(double v) => v >= 1 ? $"{v:0.##} oz" : v >= 0.5 - 1e-9 ? "half an ounce" : v >= 0.25 - 1e-9 ? "a quarter-ounce" : v >= 0.125 - 1e-9 ? "an eighth of an ounce" : "a trace";
 		foreach (var comp in chief.Components)
 		{
@@ -596,6 +629,7 @@ public sealed class SimGame : IGame
 				PrevPriceCents = _lastPrice.TryGetValue(p.Id, out var lp) ? lp : null,
 				Stock = p.Stock,
 				ClaimNames = p.Claims.Select(c => _content.Text($"claim.{c}.name")).ToList(),
+				ClaimsCure = p.Claims.Any(c => _content.ById.Claims.TryGetValue(c, out var claim) && claim.Cures),
 				Kick = p.Properties.Kick,
 				Calm = p.Properties.Calm,
 				Habit = p.Properties.Habit,
@@ -627,9 +661,18 @@ public sealed class SimGame : IGame
 			var prior = _state.Ledger.Count >= 2 ? _state.Ledger[^2] : null;
 			if (prior != null && prior.Turn == report.Turn - 1)
 				f.TakingsLastMonthCents = prior.Deltas.Where(x => x.Metric == "cash").GroupBy(x => x.Cause).Select(g => (long)Math.Round(g.Sum(x => x.Amount))).Where(x => x > 0).Sum();
-			foreach (var g in report.Deltas.Where(x => x.Metric == "heat").GroupBy(x => x.Cause))
-				f.HeatLines.Add((_content.Text($"cause.{g.Key}"), g.Sum(x => x.Amount)));
+			// what moved suspicion, every cause, in whole points that add up to the meter's own
+			// movement over the month (rounded together, by largest remainder: never line by line)
+			f.HeatStart = report.HeatStart;
+			f.HeatExact = HeatByCause(report.Deltas);
+			f.HeatLines = PaperFacts.RoundToMeter(f.HeatExact, report.HeatStart, report.HeatEnd);
+			f.Promised = Promised(o);
 		}
+		// everyone the shop has known, so the paper's invented names never fall on one of them
+		foreach (var name in _known.Keys.Concat(o.Customers.Select(c => c.Name)).Concat(o.Deaths.Where(d => !d.Anonymous).Select(d => d.Name)))
+			if (!string.IsNullOrWhiteSpace(name)) f.KnownNames.Add(name);
+		if (report != null)
+			foreach (var l in report.News.OfType<CustomerLeftNews>()) f.KnownNames.Add(l.Name);
 
 		foreach (var i in o.Investments.Where(i => i.Held))
 			f.Held.Add((i.Id, _content.Text($"investment.{i.Id}.name"), i.MonthsLeft));
@@ -697,7 +740,7 @@ public sealed class SimGame : IGame
 
 		string FormulaName(string? id) => o.Formulas.FirstOrDefault(x => x.Id == id)?.Name ?? "Dr. ——'s remedy";
 		foreach (var s in report.Sales.GroupBy(s => s.FormulaId))
-			f.Sales.Add(new SaleFact(FormulaName(s.Key), s.Sum(x => x.Bottles), s.Sum(x => x.RevenueCents), s.Sum(x => x.ShopBottles + x.WalkInBottles)));
+			f.Sales.Add(new SaleFact(FormulaName(s.Key), s.Sum(x => x.Bottles), s.Sum(x => x.RevenueCents), s.Sum(x => x.ShopBottles + x.WalkInBottles), s.Sum(x => x.CravingPremiumCents)));
 
 		foreach (var n in report.News)
 		{
@@ -730,7 +773,7 @@ public sealed class SimGame : IGame
 					break;
 				}
 				case CustomerLeftNews l:
-					f.Left.Add(new LeftFact(Remembered(new PersonFact { Id = l.CustomerId, Name = l.Name, Female = IsFemale(l.Name) }), l.Reason));
+					f.Left.Add(new LeftFact(Remembered(new PersonFact { Id = l.CustomerId, Name = l.Name, Female = IsFemale(l.Name), Product = _lastRemedy.GetValueOrDefault(l.Name) }), l.Reason));
 					break;
 				case TimelineNews t:
 					f.Era.Add((_content.Text($"timeline.{t.Id}.headline"), _content.Text($"timeline.{t.Id}.body")));
@@ -756,6 +799,30 @@ public sealed class SimGame : IGame
 			}
 		}
 		return f;
+	}
+
+	/// <summary>
+	/// The regulars a label could have disappointed this month: each bought a bottle (the last they
+	/// bought, by the books) whose label makes a claim for their complaint, or for every complaint.
+	/// Read from the label, the complaint and the month's purchases only; how much good the bottle
+	/// did each of them stays with the silent partner.
+	/// </summary>
+	private List<PromiseFact> Promised(Observation o)
+	{
+		var list = new List<PromiseFact>();
+		foreach (var c in o.Customers.Where(c => c.BottlesLastMonth > 0))
+		{
+			var formula = _state.Customers.Find(x => x.Id == c.Id)?.LastFormulaId is { } fid ? _state.Lab.Formulas.Find(x => x.Id == fid) : null;
+			if (formula == null) continue;
+			var claims = formula.Claims.Select(id => _content.ById.Claims.TryGetValue(id, out var claim) ? claim : null)
+				.Where(claim => claim != null && (claim.Ailments.Count == 0 || claim.Ailments.Contains(c.Ailment))).ToList();
+			if (claims.Count == 0) continue;
+			// a claim to cure is never made good; it tells from a regular's second month (a regular who
+			// craves the bottle no longer reads the label, so of those the paper is not sure)
+			var cure = claims.Any(claim => claim!.Cures) && c.MonthsAsCustomer >= 2 && !c.Craving && !c.Withdrawal;
+			list.Add(new PromiseFact(Person(c), formula.Name, claims.Select(claim => _content.Text($"claim.{claim!.Id}.name")).ToList(), cure));
+		}
+		return list;
 	}
 
 	public static string Describe(Regular r)

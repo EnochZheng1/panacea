@@ -336,7 +336,6 @@ public partial class EditionView : ScrollContainer
 		var v = new VBoxContainer { CustomMinimumSize = new Vector2(width, 0) };
 		if (expand) v.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		v.AddThemeConstantOverride("separation", 8);
-		var m = new MarginContainer();
 		return v;
 	}
 

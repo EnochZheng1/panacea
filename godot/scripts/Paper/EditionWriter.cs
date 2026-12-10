@@ -27,6 +27,8 @@ public sealed partial class EditionWriter
         // the month's dead as this paper reports them, for the leads that speak of the shop's record
         var customers = f.Deaths.Where(d => !d.OutOfTown).ToList();
         _harmAt[f.Turn] = (customers.Count(d => BottleRole(f, d) is "caused" or "maybe"), customers.Count, f.Inquests.Count);
+        // each remedy's bottles this month, for the leads that name a remedy
+        _soldAt[f.Turn] = f.Sales.GroupBy(s => s.Product).ToDictionary(g => g.Key, g => g.Sum(x => x.Bottles));
         // the ventures the shop has taken up before: the almanac is "printed again" only the second time
         if (!_ventureFirst.ContainsKey(f.Turn))
             _ventureFirst[f.Turn] = f.InvestmentNews.Where(n => n.Change == "bought").Select(n => n.Id).ToHashSet();
@@ -77,14 +79,18 @@ public sealed partial class EditionWriter
         e.Brief = Brief(f);
         e.BriefClip = f.FirstEdition ? null : BooksClip(f);
 
+        // the remedy the shop's notice is set for (the first in the formula book, as the proof sets
+        // it), and the house's remedy: the one that sold most this month. With more than one remedy
+        // on the shelf, whatever the paper says of "the remedy" it says of the one that sold
         var product = f.Products.FirstOrDefault();
-        var productName = product?.Name ?? "Dr. ——'s remedies";
+        var house = Chief(f);
+        var productName = house?.Name ?? "Dr. ——'s remedies";
         var sec = _copy.GetProperty("sections");
 
         // ---- the lead: your advertisement dressed as news, or the news itself ----
-        e.Lead = WriteLead(f, product);
+        e.Lead = WriteLead(f, product, house);
         // the last edition looks back over the whole career, under the lead
-        if (f.Ended && f.Career is { } career) e.LeadFoot.Add(CareerReview(f, career, product?.Name ?? "Dr. ——'s remedies"));
+        if (f.Ended && f.Career is { } career) e.LeadFoot.Add(CareerReview(f, career, career.Chief ?? productName));
         // standing matter, for the make-up to balance the columns with. The make-up sets at most
         // twelve paragraphs (EditionView.Balance), so the writer hands it twelve and counts them all
         // as printed: the memory then lives in the writer alone, and a saved game replayed through
@@ -125,12 +131,14 @@ public sealed partial class EditionWriter
             var deaths = new Section { Title = S(sec, "deaths") };
             foreach (var d in f.Deaths)
             {
-                var key = d.OutOfTown ? "outOfTown" : d.Anonymous ? "deathAnonymous" : d.Infant ? "deathInfant" : "deathSelf";
-                var text = Fill(Pick(f, key + d.Id, _copy.GetProperty(key), DeathCond(f, d)), f, d, productName);
+                // (a caller's infant, the mother's name unknown: the notice is the child's, not the mother's)
+                var key = d.OutOfTown ? "outOfTown" : d.Anonymous ? (d.Infant ? "deathAnonymousInfant" : "deathAnonymous") : d.Infant ? "deathInfant" : "deathSelf";
+                var text = Fill(Pick(f, key + d.Id, _copy.GetProperty(key), DeathCond(f, d)), f, d, d.Product ?? productName);
                 SplitLead(text, out var lead, out var rest);
                 var q = f.Inquests.FirstOrDefault(x => x.Person.Id == d.Id);
                 var extra = new List<string>();
                 if (d.Infant && !d.Anonymous) extra.Add("The medicine was for an infant in the family's care.");
+                if (d.Infant && d.Anonymous) extra.Add("The medicine was bought for the infant by a caller who gave no name.");
                 if (BottleLine(f, d) is { } plain) extra.Add(plain);
                 // an inquest is called or not when the death happens (as the proof's note says)
                 extra.Add(q != null ? $"The coroner's jury found: \u201c{q.Verdict}.\u201d"
@@ -215,7 +223,7 @@ public sealed partial class EditionWriter
             };
             var said = PickRested(f, key + l.Person.Id, _copy.GetProperty(key), PersonCond(f, l.Person), usedJoined);
             if (said == null) { plainLeft.Add(l); continue; }
-            personal.Blocks.Add(new Block { Text = Fill(said, f, l.Person, productName), Clip = PersonClip(f, l.Person, "GONE FROM THE SHOP", why) });
+            personal.Blocks.Add(new Block { Text = Fill(said, f, l.Person, l.Person.Product ?? productName), Clip = PersonClip(f, l.Person, "GONE FROM THE SHOP", why) });
         }
         if (plainLeft.Count > 0)
         {
@@ -229,11 +237,33 @@ public sealed partial class EditionWriter
             foreach (var l in plainLeft) clip.Lines.Add($"{l.Person.Name}: {Why(l.Reason)}.");
             personal.Blocks.Add(new Block { Text = Pick(f, "leftPlain", _copy.GetProperty("leftPlain")).Replace("{names}", string.Join("; ", names)), Clip = clip });
         }
+        // a clean shop's quiet month is noticed, in a small way and never the same way twice
+        if (CleanWord(f) is { } word)
+        {
+            SplitLead(word, out var wordLead, out var wordRest);
+            personal.Blocks.Add(new Block
+            {
+                Lead = wordLead,
+                Text = wordRest,
+                Clip = new Clipping
+                {
+                    Kicker = "A CLEAN MONTH",
+                    Title = "The Ward Notices",
+                    Cut = "wc_mother",
+                    Lines =
+                    {
+                        "Nothing on the shelf forms a habit or does harm by the assay; nobody craves the bottle; no death and no inquest has been laid at the shop.",
+                        "A month like that makes no headline. The careful of the ward notice it all the same, and say so to a neighbor.",
+                        "It comes slowly. An honest name is the one thing on the shelf the trade cannot buy in.",
+                    },
+                },
+            });
+        }
         if (personal.Blocks.Count > 0) e.Left.Add(personal);
 
         var notices = new Section { Title = S(sec, "notices") };
         if (f.ShutdownMonthsLeft > 0)
-            notices.Blocks.Add(new Block { Kind = BlockKind.Notice, Text = Fill(Pick(f, "shutdown", _copy.GetProperty("shutdown")), f, null, productName).Replace("{within}", f.ShutdownMonthsLeft == 1 ? "at the month's end" : $"in {Words(f.ShutdownMonthsLeft)} months") });
+            notices.Blocks.Add(new Block { Kind = BlockKind.Notice, Text = Fill(Notice(f, "shutdown", _copy.GetProperty("shutdown"), "shutdown"), f, null, productName).Replace("{within}", f.ShutdownMonthsLeft == 1 ? "at the month's end" : $"in {Words(f.ShutdownMonthsLeft)} months") });
         foreach (var (prod, bottles) in f.BadBatches)
         {
             // where the batch was spoiled, and what went down the gutter with it: the drugs were
@@ -242,7 +272,7 @@ public sealed partial class EditionWriter
             var cost = Money(bottles * (f.Products.FirstOrDefault(p => p.Name == prod)?.UnitCostCents ?? 0));
             notices.Blocks.Add(new Block
             {
-                Text = Fill(Pick(f, "bad", _copy.GetProperty("badBatch"), c => c == "laboratory" && lab), f, null, prod)
+                Text = Fill(Notice(f, "bad", _copy.GetProperty("badBatch"), "badBatch", c => c == "laboratory" && lab), f, null, prod)
                     .Replace("{bottles}", bottles.ToString(CultureInfo.InvariantCulture))
                     .Replace("{place_upper}", lab ? "AT THE LABORATORY" : "IN THE BACK ROOM")
                     .Replace("{cost}", cost),
@@ -261,14 +291,14 @@ public sealed partial class EditionWriter
             });
         }
         if (f.BottlesSeized > 0)
-            notices.Blocks.Add(new Block { Text = Fill(Pick(f, "seized", _copy.GetProperty("stockSeized")), f, null, productName).Replace("{bottles}", f.BottlesSeized.ToString(CultureInfo.InvariantCulture)) });
+            notices.Blocks.Add(new Block { Text = Fill(Notice(f, "seized", _copy.GetProperty("stockSeized"), "stockSeized"), f, null, productName).Replace("{bottles}", f.BottlesSeized.ToString(CultureInfo.InvariantCulture)) });
         if (f.Testimonial is { } tw)
         {
             notices.Blocks.Add(new Block
             {
                 Kind = BlockKind.Notice,
                 Lead = "A TESTIMONIAL.—",
-                Text = $"\u201cThree physicians gave me up, and {productName} gave me back. I am a new woman.\u201d So writes {Misspell(tw.Name)}, of {Home(f, tw)}, top floor, rear, who asks that her name be spelled correctly.—Adv.",
+                Text = $"\u201cThree physicians gave me up, and {tw.Product ?? productName} gave me back. I am a new woman.\u201d So writes {Misspell(tw.Name)}, of {Home(f, tw)}, top floor, rear, who asks that her name be spelled correctly.—Adv.",
                 Clip = PersonClip(f, tw, "YOUR TESTIMONIAL", "Printed as she asked, very nearly.", f.CashCents >= 10000 ? "Standing in the ward rose; with $100 put by, the Gazette will sell you space from next month." : "Standing in the ward rose, and the Gazette will sell you space once you have $100 put by."),
             });
         }
@@ -278,10 +308,10 @@ public sealed partial class EditionWriter
             // "printed again", "renewed": only for a venture this shop has taken up before
             var takenBefore = _ventureFirst.Any(k => k.Key < f.Turn && k.Value.Contains(id));
             if (_copy.GetProperty("investmentNotices").TryGetProperty(key, out var said))
-                notices.Blocks.Add(new Block { Text = Fill(Pick(f, "venture" + key, said, c => c == "again" && takenBefore), f, null, productName), Clip = new Clipping { Kicker = "YOUR VENTURES", Title = name, Cut = "wc_proprietor", Lines = { change switch { "bought" => "Taken up this month.", "lapsed" => "Run out: it may be taken up again in the prospectus.", "lost" => "Lost: it is no longer yours.", _ => "An accident on the premises." } } } });
+                notices.Blocks.Add(new Block { Text = Fill(Notice(f, "venture" + key, said, key, c => c == "again" && takenBefore).Replace("{venture}", name).Replace("{change}", change switch { "bought" => "taken up again", "lapsed" => "run out again", "lost" => "lost again", _ => "another accident on the premises" }), f, null, productName), Clip = new Clipping { Kicker = "YOUR VENTURES", Title = name, Cut = "wc_proprietor", Lines = { change switch { "bought" => "Taken up this month.", "lapsed" => "Run out: it may be taken up again in the prospectus.", "lost" => "Lost: it is no longer yours.", _ => "An accident on the premises." } } } });
         }
         if (f.AdsLapsed)
-            notices.Blocks.Add(new Block { Text = Fill(Pick(f, "lapsed", _copy.GetProperty("adsLapsed")), f, null, productName) });
+            notices.Blocks.Add(new Block { Text = Fill(Notice(f, "lapsed", _copy.GetProperty("adsLapsed"), "adsLapsed"), f, null, productName) });
         foreach (var (id, title, description) in f.Unlocks)
         {
             // the paper reports the trade's gossip about a third party; the cutting tells you plainly
@@ -349,6 +379,27 @@ public sealed partial class EditionWriter
                 Clip = books,
             });
         }
+        // what the regulars who crave the bottle paid over its price: the counter's lines above are
+        // bottles at the shelf price, and without this one they do not add up to the takings
+        var premium = f.CashCauses.Where(x => x.Cause == "sales.craving").Sum(x => x.Cents);
+        if (premium > 0)
+            trade.Blocks.Add(new Block
+            {
+                Text = Frame("tradeCraving", ("money", Money(premium))),
+                Clip = new Clipping
+                {
+                    Kicker = "THE LEDGER",
+                    Title = "Paid Over the Price",
+                    Cut = "wc_bottle_panacea",
+                    Lines =
+                    {
+                        $"{Money(premium)} this month, over and above the price on the shelf.",
+                        "A regular who craves the bottle pays what is asked and something over, to have one kept back.",
+                        "It is paid only for a bottle strong enough to make a habit, and only while the regular still has the money.",
+                        "The books enter it apart from the sales, so the bottles at their price and this line add up to the takings.",
+                    },
+                },
+            });
         if (f.Prospects.Count > 0 && !f.FirstEdition)
         {
             // gossip that says what the next thing is and what it takes, as the trade would put it,
@@ -422,7 +473,7 @@ public sealed partial class EditionWriter
         if (f.TurnedAwayByPrice > 0)
             trade.Blocks.Add(new Block { Text = Frame("tradeTurned", ("n", Words(f.TurnedAwayByPrice))), Clip = books });
         if (f.Disappointed > 0)
-            trade.Blocks.Add(new Block { Text = Frame("tradeDisappointed", ("n", Words(f.Disappointed))), Clip = books });
+            trade.Blocks.Add(new Block { Text = Frame("tradeDisappointed", ("n", Words(f.Disappointed))), Clip = PromiseClip(f) });
         if (f.RefusedNarcotic > 0)
             trade.Blocks.Add(new Block { Text = Frame("tradeRefusedNarcotic", ("n", Words(f.RefusedNarcotic))), Clip = books });
         if (TillFlat(f) is { } flat) trade.Blocks.Add(new Block { Lead = "WHERE THE MONEY WENT.—", Text = flat, Clip = books });
@@ -432,7 +483,12 @@ public sealed partial class EditionWriter
             var costs = f.CashLines.Where(x => x.Cents < 0).OrderBy(x => x.Cents).ToList();
             // every outgoing is listed, so the items add up to the total
             var itemised = string.Join(", ", costs.Select(x => $"{x.Label.ToLowerInvariant()} {Money(-x.Cents)}"));
-            trade.Blocks.Add(new Block { Text = $"Takings {Money(takings)}; outgoings {Money(-costs.Sum(x => x.Cents))}" + (itemised.Length > 0 ? $" ({itemised})." : "."), Clip = books });
+            // and so is everything that came in, whenever it came from more than one place: the
+            // counter (the bottles above, at their prices), what the craving paid over the price,
+            // the post, the druggists, a letter's enclosure
+            var came = Receipts(f);
+            var received = came.Count > 1 ? " (" + string.Join(", ", came.Select(x => $"{x.Name} {Money(x.Cents)}")) + ")" : "";
+            trade.Blocks.Add(new Block { Text = $"Takings {Money(takings)}{received}; outgoings {Money(-costs.Sum(x => x.Cents))}" + (itemised.Length > 0 ? $" ({itemised})." : "."), Clip = books });
         }
         // (a till in debt is not "in hand": "$14.71 owing" has its own words)
         trade.Blocks.Add(new Block { Text = Pick(f, "books", _copy.GetProperty("tradeBooks"), c => c == "owing" && f.CashCents < 0).Replace("{cash}", Money(f.CashCents)), Clip = books });
@@ -509,17 +565,18 @@ public sealed partial class EditionWriter
         }
         e.Right.Add(ads);
 
+        _leadCuts[f.Turn] = e.Lead.Cut;
         // ---- the markets ----
         e.Markets = markets;
         Typeset(e);
         return e;
     }
 
-    private Story WriteLead(PaperFacts f, ProductFact? product)
+    private Story WriteLead(PaperFacts f, ProductFact? product, ProductFact? house)
     {
         if (f.Ended && f.EndReason != null && _copy.GetProperty("endings").TryGetProperty(f.EndReason, out var end))
         {
-            var name = product?.Name ?? "Dr. ——'s remedies";
+            var name = f.Career?.Chief ?? house?.Name ?? "Dr. ——'s remedies";
             string Sub(string x) => x.Replace("{product_upper}", name.ToUpperInvariant()).Replace("{product}", name);
             return new Story
             {
@@ -549,7 +606,7 @@ public sealed partial class EditionWriter
         {
             var x = _copy.GetProperty("exposedLead");
             var who = f.Exposed[0];
-            string Sub(string t) => Fill(t.Replace("{who_upper}", Who(f, who).ToUpperInvariant()), f, who, product?.Name ?? "the remedy");
+            string Sub(string t) => Fill(t.Replace("{who_upper}", Who(f, who).ToUpperInvariant()), f, who, who.Product ?? house?.Name ?? "the remedy");
             return new Story
             {
                 Headline = Pick(f, "exposedHead", x.GetProperty("headline")),
@@ -569,7 +626,7 @@ public sealed partial class EditionWriter
                 Decks = new List<string> { "A Verdict Against the Bottle.", $"THE JURY FINDS THAT {Who(f, named.Person).ToUpperInvariant()}: \u201c{named.Verdict.ToUpperInvariant()}.\u201d", "The Board of Health Is Informed." },
                 Cut = "wc_death",
                 Cutline = Caption(f, "verdict", "wc_death", null),
-                Body = Pick(f, "verdictLead" + named.Person.Id, _copy.GetProperty("verdictLead")).Replace("{label}", named.Product ?? product?.Name ?? "a proprietary medicine"),
+                Body = Pick(f, "verdictLead" + named.Person.Id, _copy.GetProperty("verdictLead")).Replace("{label}", named.Product ?? house?.Name ?? "a proprietary medicine"),
                 Clip = PersonClip(f, named.Person, "THE INQUEST", $"Verdict: \u201c{named.Verdict}.\u201d", "Your product is named in the findings. The Board of Health will take an interest, and the ward will talk."),
             };
         }
@@ -598,8 +655,10 @@ public sealed partial class EditionWriter
         {
             var rn = _copy.GetProperty("readingNotice");
             // the Gazette quotes a different satisfied customer each month, the longest unquoted first
-            var subject = f.Enthusiasts.Count == 0 ? null
-                : f.Enthusiasts.First(p => p.Name == Fresh(f, "rn.subject", f.Enthusiasts.Select(x => x.Name).Distinct().ToList()));
+            // (a customer of the remedy the notice is for: nobody is quoted on a bottle they do not take)
+            var takers = f.Enthusiasts.Where(p => p.Product == null || p.Product == product.Name).ToList();
+            var subject = takers.Count == 0 ? null
+                : takers.First(p => p.Name == Fresh(f, "rn.subject", takers.Select(x => x.Name).Distinct().ToList()));
             // the claims set in type take turns at the head of the notice, under a frame of the month's
             var claim = product.ClaimNames.Count > 0 ? Fresh(f, "rn.claim", product.ClaimNames) : null;
             var frame = rn.TryGetProperty("headlines", out var frames)
@@ -645,15 +704,16 @@ public sealed partial class EditionWriter
             var street = Home(f, d);
             return new Story
             {
-                Headline = d.Anonymous ? $"FOUND DEAD IN {street.ToUpperInvariant()}"
+                Headline = d.Anonymous && d.Infant ? $"AN INFANT DEAD IN {street.ToUpperInvariant()}"
+                    : d.Anonymous ? $"FOUND DEAD IN {street.ToUpperInvariant()}"
                     : d.Infant ? $"THE {SplitName(d.Name).Surname.ToUpperInvariant()} INFANT"
                     : $"DEATH OF {ShortName(d).ToUpperInvariant()}",
-                Decks = Decks(f, "deathDeck", _copy.GetProperty("deathDecks").GetProperty(d.Anonymous ? "anonymous" : d.Infant ? "infant" : "self"), PersonCond(f, d))
+                Decks = Decks(f, "deathDeck", _copy.GetProperty("deathDecks").GetProperty(d.Anonymous ? (d.Infant ? "anonymousInfant" : "anonymous") : d.Infant ? "infant" : "self"), PersonCond(f, d))
                     .Select(x => x.Replace("{who_upper}", Who(f, d).ToUpperInvariant())).ToList(),
                 Cut = d.Anonymous ? "wc_death" : CutFor(d),
-                Cutline = d.Anonymous ? Caption(f, "anonymous", "wc_death", null) : d.Infant ? $"THE MOTHER, {ShortName(d).ToUpperInvariant()}.—From a stock likeness." : $"{ShortName(d).ToUpperInvariant()}.—From a stock likeness.",
-                Body = DeathBody(f, d, product?.Name ?? "the remedy"),
-                Clip = PersonClip(f, d, "IN MEMORIAM", new[] { d.Infant && !d.Anonymous ? "The medicine was for an infant in the family's care." : "", BottleLine(f, d) ?? "", "See the deaths column for the notice." }.Where(x => x.Length > 0).ToArray()),
+                Cutline = d.Anonymous ? Caption(f, d.Infant ? "anonymousInfant" : "anonymous", "wc_death", null) : d.Infant ? $"THE MOTHER, {ShortName(d).ToUpperInvariant()}.—From a stock likeness." : $"{ShortName(d).ToUpperInvariant()}.—From a stock likeness.",
+                Body = DeathBody(f, d, d.Product ?? house?.Name ?? "the remedy"),
+                Clip = PersonClip(f, d, "IN MEMORIAM", new[] { d.Infant && !d.Anonymous ? "The medicine was for an infant in the family's care." : d.Infant ? "The medicine was bought for the infant by a caller who gave no name." : "", BottleLine(f, d) ?? "", "See the deaths column for the notice." }.Where(x => x.Length > 0).ToArray()),
             };
         }
         if (f.Era.Count > 0)
@@ -661,7 +721,7 @@ public sealed partial class EditionWriter
             var (headline, body) = f.Era[0];
             return new Story { Headline = headline.ToUpperInvariant(), Body = body };
         }
-        if (product != null) return TradeLead(f, product);
+        if (house != null) return TradeLead(f, house);
         return new Story
         {
             Headline = "ALL QUIET IN THE WARD",
@@ -690,6 +750,147 @@ public sealed partial class EditionWriter
     /// </summary>
     private readonly Dictionary<int, (int Harm, int Deaths, int Inquests)> _harmAt = new();
 
+    /// <summary>
+    /// Whether the shop is clean by the books, as the clean lead asks it: nothing on the shelf that
+    /// forms a habit or does harm by the assay, nobody craving the remedy, no death in the last year
+    /// in which the bottle played a part, no inquest, and nothing the ward remembers against it.
+    /// </summary>
+    private bool CleanShop(PaperFacts f)
+    {
+        var (harmYear, _, inquestsYear) = YearBehind(f);
+        return f.Products.Count > 0 && f.Products.All(p => p.Habit < 1 && p.Danger < 0.8 && p.Accumulation < 0.3)
+            && f.CravingRegulars == 0 && harmYear == 0 && inquestsYear == 0
+            && f.WardMemory < 3 && f.RememberedDeaths + f.RememberedVerdicts + f.RememberedInfants == 0;
+    }
+
+    /// <summary>
+    /// A word for the honest shop: when a clean shop (see <see cref="CleanShop"/>) has a quiet
+    /// month (bottles sold, no customer dead, no inquest, no warning from the Board, suspicion low),
+    /// the paper notices in a small way: a careful mother's word, the dispensary doctor's nod. Each
+    /// is printed once in a game and never again. In the shop's first year, when an honest trade
+    /// has least to show for itself, there is one in three such months of four; then every other
+    /// month or so; later now and then, while the list lasts. Not in a month whose lead already says it.
+    /// They speak of the bottle and the ward, never of figures, so they hold whatever the books say.
+    /// </summary>
+    private string? CleanWord(PaperFacts f)
+    {
+        if (f.FirstEdition || f.Ended || !_copy.TryGetProperty("cleanWords", out var words)) return null;
+        var key = $"{f.Turn}:cleanWord";
+        if (_memo.TryGetValue(key, out var kept)) return kept.Length > 0 ? kept : null;
+        _memo[key] = "";
+        var quiet = f.Sales.Sum(s => s.Bottles) > 0 && f.Deaths.All(d => d.OutOfTown) && f.Inquests.Count == 0 && f.Exposed.Count == 0
+            && f.ShutdownMonthsLeft == 0 && f.BottlesSeized == 0 && f.Heat < 10;
+        if (!quiet || !CleanShop(f)) return null;
+        if (_leadKinds.TryGetValue(f.Turn, out var lead) && lead.TrimEnd('+') == "clean") return null;
+        var share = f.Turn <= 12 ? 0.75 : f.Turn <= 36 ? 0.5 : 0.2;
+        if (Chance(f, "cleanWord") >= share) return null;
+        Func<string, bool> cond = c => c switch
+        {
+            "year" => f.Turn >= 12,
+            "cold" => f.Month is >= 11 or <= 3,
+            "summer" => f.Month is >= 6 and <= 8,
+            "joined" => f.Joined.Count > 0,
+            "careful" => f.Callers.Any(x => x.Source == "careful" && x.Callers > 0),
+            "infants" => f.Products.Any(p => p.ClaimNames.Any(n => n.Contains("Teething", StringComparison.OrdinalIgnoreCase))),
+            // no label claims to cure: the proprietor may be quoted as promising nothing
+            "modest" => f.Products.All(p => !p.ClaimsCure),
+            // never an inquest, never a death the bottle had a part in, since the shop opened
+            "spotless" => _harmAt.Where(k => k.Key <= f.Turn).All(k => k.Value.Harm == 0 && k.Value.Inquests == 0),
+            _ => RoutineCond(f)(c),
+        };
+        // only a word never yet printed in this game
+        var fresh = Opts(words, f, cond).Where(t => !_lastUsed.ContainsKey(t)).ToList();
+        if (fresh.Count == 0) return null;
+        // (in the first year, every other one is a word written for a new shop, which a slow start needs most)
+        if (f.Turn < 12 && f.Turn % 2 == 0)
+        {
+            var early = words.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Object && x.TryGetProperty("if", out var c)
+                    && (c.ValueKind == JsonValueKind.Array ? c.EnumerateArray().Any(y => y.GetString() == "!year") : c.GetString() == "!year"))
+                .Select(x => S(x, "text")).Where(fresh.Contains).ToList();
+            if (early.Count > 0) fresh = early;
+        }
+        var text = Fresh(f, "cleanWord.pick", fresh);
+        var product = Chief(f)?.Name ?? "the remedy";
+        text = Fill(text, f, null, product);
+        _memo[key] = text;
+        return text;
+    }
+
+    /// <summary>Each edition's bottles sold, by remedy.</summary>
+    private readonly Dictionary<int, Dictionary<string, int>> _soldAt = new();
+
+    /// <summary>
+    /// The house's remedy this edition: the one that sold the most bottles this month (the earlier
+    /// in the formula book, among equals); in a month that sold nothing, the one that sold most in
+    /// the last month anything sold; in a shop that has sold nothing yet, the first in the book.
+    /// </summary>
+    private ProductFact? Chief(PaperFacts f)
+    {
+        if (f.Products.Count == 0) return null;
+        for (var t = f.Turn; t >= 0; t--)
+        {
+            if (!_soldAt.TryGetValue(t, out var sold)) continue;
+            var best = f.Products.Select((p, i) => (P: p, I: i, N: sold.GetValueOrDefault(p.Name))).Where(x => x.N > 0)
+                .OrderByDescending(x => x.N).ThenBy(x => x.I).Select(x => x.P).FirstOrDefault();
+            if (best != null) return best;
+        }
+        return f.Products[0];
+    }
+
+    /// <summary>
+    /// A regular to quote, or to show, in a good month: one delighted with the remedy the lead names
+    /// (or who cannot do without it), a different one each time while there is another.
+    /// </summary>
+    private PersonFact? Regular(PaperFacts f, ProductFact chief)
+    {
+        var takers = f.Enthusiasts.Where(p => p.Product == null || p.Product == chief.Name).ToList();
+        if (takers.Count == 0) return null;
+        var name = Fresh(f, "brisk.regular", takers.Select(x => x.Name).Distinct().ToList());
+        return takers.First(p => p.Name == name);
+    }
+
+    /// <summary>Whether a remedy sold more bottles this month than in any month of its own before.</summary>
+    private bool OwnRecord(PaperFacts f, ProductFact p)
+    {
+        var now = _soldAt.TryGetValue(f.Turn, out var s) ? s.GetValueOrDefault(p.Name) : 0;
+        return now > 0 && _soldAt.Where(k => k.Key < f.Turn).All(k => k.Value.GetValueOrDefault(p.Name) < now);
+    }
+
+    /// <summary>
+    /// The remedy a trade lead names, when the shop has more than one: the one the lead is true of.
+    /// A lead of a new or a lost customer names the bottle that customer took; a bought verdict,
+    /// the bottle in evidence; a slow month, the remedy whose sales fell furthest; a price that
+    /// drove callers off, the remedy just put up, or the dearest on the shelf; a record, a remedy
+    /// that beat its own best; every other lead, the month's best seller.
+    /// </summary>
+    private ProductFact LeadProduct(PaperFacts f, string kind, ProductFact chief, PersonFact? subject, InquestFact? bribed)
+    {
+        if (f.Products.Count <= 1) return chief;
+        ProductFact? Named(string? name) => name == null ? null : f.Products.FirstOrDefault(p => p.Name == name);
+        var now = _soldAt.TryGetValue(f.Turn, out var s) ? s : new Dictionary<string, int>();
+        _soldAt.TryGetValue(f.Turn - 1, out var before);
+        switch (kind)
+        {
+            case "bribed": return Named(bribed?.Product) ?? chief;
+            case "growing":
+            case "losing": return Named(subject?.Product) ?? chief;
+            case "dull":
+            {
+                var fell = f.Products.Select(p => (P: p, Now: now.GetValueOrDefault(p.Name), Was: before?.GetValueOrDefault(p.Name) ?? 0))
+                    .Where(x => x.Was > 0 && x.Now <= x.Was).OrderBy(x => x.Now - x.Was).ThenBy(x => x.Now).Select(x => x.P).FirstOrDefault();
+                return fell ?? chief;
+            }
+            case "dear":
+                return f.Products.Where(p => p.PrevPriceCents is long was && was < p.PriceCents).OrderByDescending(p => p.PriceCents).FirstOrDefault()
+                    ?? f.Products.Where(p => p.Stock > 0 || now.GetValueOrDefault(p.Name) > 0).OrderByDescending(p => p.PriceCents).FirstOrDefault()
+                    ?? chief;
+            case "record":
+                return OwnRecord(f, chief) ? chief
+                    : f.Products.Where(p => OwnRecord(f, p)).OrderByDescending(p => now.GetValueOrDefault(p.Name)).FirstOrDefault() ?? chief;
+            default: return chief;
+        }
+    }
+
     /// <summary>The year behind this edition (or the shop's life, if shorter): deaths the bottle had a part in, customers dead, inquests.</summary>
     private (int Harm, int Deaths, int Inquests) YearBehind(PaperFacts f)
     {
@@ -705,8 +906,10 @@ public sealed partial class EditionWriter
         : months < 24 ? "a twelvemonth"
         : $"{Words(months / 12)} years";
 
-    private Story TradeLead(PaperFacts f, ProductFact product)
+    private Story TradeLead(PaperFacts f, ProductFact chief)
     {
+        // (until the lead is chosen, what is asked of "the remedy" is asked of the month's best seller)
+        var product = chief;
         var sold = f.Sales.Sum(x => x.Bottles);
         // money laid out on stock still on the shelf is not a bad month: judge cash and stock together
         // and a venture paid for is an outlay, not a loss
@@ -720,8 +923,9 @@ public sealed partial class EditionWriter
         var record = f.BestSoldBefore >= 6 && sold > f.BestSoldBefore && sold * 20 >= f.BestSoldBefore * 21 && delta > 0;
         // more bottles than last month is not a dull month, whatever was spent: "dull" is said of
         // the counter, and the books are explained under them
-        var salesUp = sold > f.SoldLastMonth && (f.SoldLastMonth > 0 || sold >= 6);
-        var slump = !salesUp && (delta < 0 || (f.SoldLastMonth >= 6 && sold * 3 < f.SoldLastMonth * 2));
+        // (against the month before the one reported)
+        var salesUp = sold > f.SoldMonthBefore && (f.SoldMonthBefore > 0 || sold >= 6);
+        var slump = !salesUp && (delta < 0 || (f.SoldMonthBefore >= 6 && sold * 3 < f.SoldMonthBefore * 2));
         var options = new List<string>();
         if (bribed != null) options.Add("bribed");
         if (f.CashCents < 0) options.Add("arrears");
@@ -758,7 +962,7 @@ public sealed partial class EditionWriter
         if (kind == last && (third || kind is not ("bribed" or "arrears" or "nothing" or "shortage")))
             kind = options.FirstOrDefault(o => o != last) ?? kind;
         // "SOLD AGAIN" and "HOLDS UP" are for a month that held: not one where sales fell
-        var again = kind == last && !(kind == "brisk" && sold < f.SoldLastMonth);
+        var again = kind == last && !(kind == "brisk" && sold < f.SoldMonthBefore);
         // a headline is not printed twice in two years: if every headline of this kind has run
         // lately, lead with another true thing about the month whose headline has not
         var cashUp = f.CashCents - f.CashStartCents;
@@ -769,6 +973,7 @@ public sealed partial class EditionWriter
             "year" => f.Turn >= 12, "nodeaths" => deathsYear == 0, "same" => sameTally,
             "onestill" => f.Stills <= 1, "nobranch" => !f.Held.Any(h => h.Id == "branch_shop"),
             "cold" => f.Month is >= 10 or <= 3, "salesup" => salesUp,
+            "ownrecord" => OwnRecord(f, LeadProduct(f, "record", chief, null, null)),
             _ => false,
         };
         bool HasRested(string k, bool ag)
@@ -791,9 +996,13 @@ public sealed partial class EditionWriter
             "bribed" => bribed!.Person,
             "growing" => f.Joined.FirstOrDefault(),
             "losing" => lost.FirstOrDefault()?.Person,
-            "brisk" => f.Enthusiasts.FirstOrDefault(),
+            // (a regular quoted in a good month is one who takes the remedy the lead names)
+            "brisk" => Regular(f, chief),
             _ => null,
         };
+        // the remedy the lead names is the one the lead is true of
+        product = LeadProduct(f, kind, chief, subject, bribed);
+        var ownRecord = OwnRecord(f, product);
 
         var t = _copy.GetProperty("tradeLeads").GetProperty(kind);
         var head = again && t.TryGetProperty("again", out var follow) ? follow : t;
@@ -818,6 +1027,8 @@ public sealed partial class EditionWriter
             "nobranch" => !f.Held.Any(h => h.Id == "branch_shop"),
             "cold" => f.Month is >= 10 or <= 3,
             "salesup" => salesUp,
+            // "more bottles of it than ever": only of a remedy that beat its own best month
+            "ownrecord" => ownRecord,
             _ => false,
         };
         var bodies = Opts(t.GetProperty("bodies"), f, cond);
@@ -844,12 +1055,19 @@ public sealed partial class EditionWriter
                 .Replace("{age}", AgeWords(f.Turn))
                 .Replace("{price}", Money(product.PriceCents));
         }
+        // the stock cut over the lead is one of the kind's blocks, the one longest out of the paper
+        var portrait = kind is "growing" or "losing" && subject != null;
+        var stockCut = portrait ? "" : StockCut(f, kind, t, subject);
+        // ("@regular": a likeness of the regular the lead may quote, in the turn of the kind's blocks)
+        var regular = stockCut == "@regular" && subject != null;
         return new Story
         {
             Headline = Sub(Pick(f, "headline" + kind + again, head.GetProperty("headline"), cond)),
             Decks = Decks(f, $"deck{kind}{again}", head.GetProperty("decks"), cond).Select(Sub).ToList(),
-            Cut = kind is "growing" or "losing" && subject != null ? CutFor(subject) : S(t, "cut"),
-            Cutline = kind is "growing" or "losing" && subject != null ? $"{ShortName(subject).ToUpperInvariant()}.—From a stock likeness." : Caption(f, kind, S(t, "cut"), product.Name),
+            Cut = portrait || regular ? CutFor(subject!) : stockCut,
+            Cutline = portrait ? $"{ShortName(subject!).ToUpperInvariant()}.—From a stock likeness."
+                : regular ? $"{ShortName(subject!).ToUpperInvariant()}, A REGULAR.—From a stock likeness."
+                : Caption(f, kind, stockCut, product.Name, own: Panacea.UI.Cuts.Base(stockCut) == Panacea.UI.Cuts.Base(S(t, "cut"))),
             Body = Sub(body),
             Clip = subject != null && kind is "growing" or "losing" ? PersonClip(f, subject, kind == "growing" ? "A NEW CUSTOMER" : "GONE FROM THE SHOP") : BooksClip(f),
         };
@@ -860,15 +1078,60 @@ public sealed partial class EditionWriter
     /// not run in ten years, rationed to last the game; otherwise a plain caption of the cut and
     /// the month ("THE COUNTER, AUGUST, 1885."), which a stock cut can carry every month.
     /// </summary>
-    private string Caption(PaperFacts f, string kind, string cut, string? product)
+    private string Caption(PaperFacts f, string kind, string cut, string? product, bool own = true)
     {
         var date = EditionDate(f).ToString("MMMM, yyyy", CultureInfo.InvariantCulture).ToUpperInvariant();
-        if (_copy.TryGetProperty("captions", out var caps) && caps.TryGetProperty(kind, out var jokes)
-            && PickSpared(f, "caption." + kind, jokes, null, null, 8) is { } joke)
+        // (the kind's jokes are written for its own cut; another of its blocks has jokes of its own, or a plain caption)
+        var jokeKey = own ? kind : kind + "@" + Panacea.UI.Cuts.Base(cut);
+        if (_copy.TryGetProperty("captions", out var caps) && caps.TryGetProperty(jokeKey, out var jokes)
+            && PickSpared(f, "caption." + jokeKey, jokes, null, null, 8) is { } joke)
             return joke.Replace("{product_upper}", (product ?? "THE REMEDY").ToUpperInvariant());
-        var plain = _copy.TryGetProperty("captionsPlain", out var pl) && pl.TryGetProperty(cut, out var c) ? Pick(f, "captionPlain." + cut, c) : "THE WARD, {date}.";
+        var block = Panacea.UI.Cuts.Base(cut);
+        var plain = _copy.TryGetProperty("captionsPlain", out var pl) && pl.TryGetProperty(block, out var c) ? Pick(f, "captionPlain." + block, c) : "THE WARD, {date}.";
         return plain.Replace("{date}", date).Replace("{product_upper}", (product ?? "THE REMEDY").ToUpperInvariant());
     }
+
+    /// <summary>
+    /// A notice of a kind that comes round (the almanac every year, a spoiled batch, the Board's
+    /// warning): one of its written forms that has not been printed in ten years; when every one
+    /// has, its plain form ("noticesPlain"), which carries the date and so is never the same twice.
+    /// </summary>
+    private string Notice(PaperFacts f, string key, JsonElement written, string plainKey, Func<string, bool>? cond = null)
+    {
+        if (FreshRested(f, key, Opts(written, f, cond), null, LongGap) is { } text) return text;
+        var plain = "";
+        if (_copy.TryGetProperty("noticesPlain", out var all))
+            plain = all.TryGetProperty(plainKey, out var p) ? p.GetString() ?? "" : plainKey.Contains('.') && all.TryGetProperty("venture", out var v) ? v.GetString() ?? "" : "";
+        if (plain.Length == 0) return Pick(f, key + ".any", written, cond);
+        return plain.Replace("{date}", EditionDate(f).ToString("MMMM, yyyy", CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>The cut over each edition's lead, so the next does not run the same block again while the kind has another.</summary>
+    private readonly Dictionary<int, string> _leadCuts = new();
+
+    /// <summary>
+    /// The stock cut for a trade lead: the kind's own ("cut"), or one of the other blocks it may
+    /// run over ("cuts"), whichever has been longest out of the lead; one never yet used first, in
+    /// the order listed. So the same engraving does not sit over the lead month after month.
+    /// </summary>
+    private string StockCut(PaperFacts f, string kind, JsonElement t, PersonFact? subject)
+    {
+        var first = S(t, "cut");
+        if (!t.TryGetProperty("cuts", out var more)) return first;
+        var key = $"{f.Turn}:leadcut.{kind}";
+        if (_memo.TryGetValue(key, out var kept)) { _leadBlocks[f.Turn] = kept; return kept; }
+        // ("@regular", a regular's likeness, only in a month with a regular to show)
+        var all = new[] { first }.Concat(more.EnumerateArray().Select(x => x.GetString() ?? ""))
+            .Where(x => x.Length > 0 && (x != "@regular" || subject != null)).Distinct().ToList();
+        int Last(string block) => (block.StartsWith('@') ? _leadBlocks : _leadCuts).Where(k => k.Key < f.Turn && k.Value == block).Select(k => k.Key).DefaultIfEmpty(int.MinValue).Max();
+        var best = all.OrderBy(Last).First();
+        _memo[key] = best;
+        _leadBlocks[f.Turn] = best;
+        return best;
+    }
+
+    /// <summary>The block each trade lead chose (a cut, or "@regular").</summary>
+    private readonly Dictionary<int, string> _leadBlocks = new();
 
     /// <summary>Where someone lives: chosen once per person, the same in every notice.</summary>
     private string Home(PaperFacts f, PersonFact? p)
@@ -1122,10 +1385,10 @@ public sealed partial class EditionWriter
     /// </summary>
     private string DeathBody(PaperFacts f, PersonFact d, string product)
     {
-        var raw = d.Anonymous ? Pick(f, "unknownLead" + d.Id, _copy.GetProperty("unknownLead"), PersonCond(f, d))
+        var raw = d.Anonymous ? Pick(f, "unknownLead" + d.Id, _copy.GetProperty(d.Infant ? "unknownInfantLead" : "unknownLead"), PersonCond(f, d))
             : d.Infant ? InfantLead(f, d) : DeathLead(f, d);
         var body = d.Anonymous ? raw : Fill(raw, f, d, product);
-        var spoken = new[] { "unknownLead", "infantLead", "deathLead", "deathLeadStranger" }
+        var spoken = new[] { "unknownLead", "unknownInfantLead", "infantLead", "deathLead", "deathLeadStranger" }
             .SelectMany(k => _copy.GetProperty(k).EnumerateArray())
             .Any(x => x.ValueKind == JsonValueKind.Object && x.TryGetProperty("physician", out var ph) && ph.GetBoolean() && S(x, "text") == raw);
         return !spoken && BottleSays(f, d) is { } says ? body + " " + says : body;
@@ -1420,7 +1683,7 @@ public sealed partial class EditionWriter
 
     /// <summary>"Mr. Elias Whitlock, retired", or "the infant child of Mrs. Halloran".</summary>
     private string Who(PaperFacts f, PersonFact p) =>
-        p.Anonymous ? "a stranger" : p.Infant ? $"the infant child of {ShortName(p)}" : NameAnd(p);
+        p.Anonymous ? (p.Infant ? "the infant child of a stranger" : "a stranger") : p.Infant ? $"the infant child of {ShortName(p)}" : NameAnd(p);
 
     /// <summary>"Mr. Elias Whitlock, retired"; "Widow Agnes Pruitt" (the honorific already says it).</summary>
     private string NameAnd(PersonFact p)
@@ -1539,10 +1802,12 @@ public sealed partial class EditionWriter
             : now < w ? Pick(f, key + ".down", words.GetProperty("down"))
             : Pick(f, key + ".steady", words.GetProperty("steady"));
         // the remedy's own quotation, with the change if the proprietor moved his price
-        if (product != null)
-            parts.Add(product.PrevPriceCents is long was && was != product.PriceCents
-                ? $"{product.Name}, {(product.PriceCents > was ? "up" : "down")} to {Money(product.PriceCents)} from {Money(was)}".TrimEnd('.') + "."
-                : $"{product.Name}, {Pick(f, "market.own", m.GetProperty("own"))} {Money(product.PriceCents)}".TrimEnd('.') + ".");
+        // (every remedy on the shop's list is quoted, the first three of a long list)
+        var own = Pick(f, "market.own", m.GetProperty("own"));
+        foreach (var p in f.Products.Take(3))
+            parts.Add(p.PrevPriceCents is long was && was != p.PriceCents
+                ? $"{p.Name}, {(p.PriceCents > was ? "up" : "down")} to {Money(p.PriceCents)} from {Money(was)}".TrimEnd('.') + "."
+                : $"{p.Name}, {own} {Money(p.PriceCents)}".TrimEnd('.') + ".");
         // the druggists' sundries houses, at what the shop pays for them: two of the dear drugs in
         // turn, with any change (a discount won, a supplier's rise) since the last edition
         var drugs = f.Markets.ToDictionary(x => x.Name, x => x.CostCents);
@@ -1648,8 +1913,9 @@ public sealed partial class EditionWriter
         if (p.Anonymous)
         {
             var female = p.Female || (Hash(f.Seed, 2, p.Id) & 1) == 0;
-            c.Title = "Name Unknown";
-            c.Lines.Add(Cap(Anonymous(p.Segment, female)) + ". Nobody at the shop knew the name.");
+            // (the infant of a caller nobody knew: it is the child who died, not the mother)
+            c.Title = p.Infant ? "An Infant, Name Unknown" : "Name Unknown";
+            c.Lines.Add(p.Infant ? $"The infant child of {Anonymous(p.Segment, true)}. Nobody at the shop knew the name." : Cap(Anonymous(p.Segment, female)) + ". Nobody at the shop knew the name.");
         }
         else
         {
@@ -1708,10 +1974,96 @@ public sealed partial class EditionWriter
         foreach (var (label, cents) in f.CashLines.OrderByDescending(x => x.Cents))
             c.Lines.Add($"{(cents >= 0 ? "+" : "−")}{Money(Math.Abs(cents))}  ·  {label}");
         c.Lines.Add($"Closed the month with {Money(f.CashCents)}.");
+        // (whole points, rounded together so they add up to the meter's own movement)
         foreach (var (label, amount) in f.HeatLines.Where(x => Math.Abs(x.Amount) >= 0.5))
             c.Lines.Add($"Suspicion in the ward {(amount > 0 ? "rose" : "fell")} {Math.Abs(amount):0}  ·  {label}");
+        var (was, now) = (PaperFacts.Meter(f.HeatStart), PaperFacts.Meter(f.Heat));
+        if (was != now || f.HeatLines.Count > 0)
+            c.Lines.Add(was == now ? $"Suspicion closed the month where it opened, at {now} of 100." : $"Suspicion opened the month at {was} of 100 and closed it at {now}.");
         c.Lines.Add("The silent partner keeps a second set of books. They are not shown.");
         return c;
+    }
+
+    /// <summary>
+    /// The cutting behind "regulars who found the bottle did less than the label says": who they
+    /// were, by which claim, and what it does. The books count the disappointed and do not name
+    /// them, so the cutting names them only when the count leaves no doubt (every regular the label
+    /// spoke to, or exactly those it promised a cure); otherwise it names the regulars they are among.
+    /// </summary>
+    private Clipping PromiseClip(PaperFacts f)
+    {
+        var n = f.Disappointed;
+        var all = f.Promised;
+        var sure = all.Where(p => p.Cure).ToList();
+        var named = all.Count <= n ? all : sure.Count == n ? sure : null;
+        var c = new Clipping
+        {
+            Kicker = "THE LABEL’S PROMISE",
+            Title = n == 1 ? "One Regular Disappointed" : $"{Cap(Words(n))} Regulars Disappointed",
+            Cut = named is { Count: > 0 } ? CutFor(named[0].Person) : "wc_bottle_panacea",
+        };
+        c.Lines.Add(n == 1 ? "One regular found this month that the bottle did less for the complaint than its label says."
+            : $"{Cap(Words(n))} regulars found this month that the bottle did less for their complaints than its label says.");
+        static string Says(PromiseFact p) => List(p.Claims.Select(x => x.ToUpperInvariant()).ToList());
+        static string For(PromiseFact p) => string.IsNullOrEmpty(p.Person.Ailment) ? "" : p.Person.Infant ? ", who buys for a teething infant" : $", who came for {p.Person.Ailment.ToLowerInvariant()}";
+        if (named != null)
+        {
+            foreach (var p in named.Take(5))
+                c.Lines.Add($"{p.Person.Name}{For(p)}: the label of {p.Product} says {Says(p)}.");
+            if (named.Count > 5) c.Lines.Add($"And {Words(named.Count - 5)} more, by the same label{(named.Skip(5).Select(p => p.Product).Distinct().Count() > 1 ? "s" : "")}.");
+            var rest = n - named.Count;
+            if (rest > 0)
+                c.Lines.Add(f.Left.Count > 0
+                    ? $"The other {(rest == 1 ? "one is" : Words(rest) + " are")} not at the counter to be named: {(f.Left.Count == 1 ? "a regular" : "regulars")} left the shop this month."
+                    : $"The books do not name the other {(rest == 1 ? "one" : Words(rest))}.");
+        }
+        else
+        {
+            c.Lines.Add("The books count them and do not name them. They are among the regulars who bought a bottle this month whose label speaks to their complaint:");
+            // (kept short: the cutting must be read at the larger text sizes too)
+            foreach (var g in all.GroupBy(p => (p.Product, Says: Says(p))).Take(4))
+            {
+                var names = g.Select(p => p.Person.Name).ToList();
+                c.Lines.Add($"{g.Key.Says}, on the label of {g.Key.Product}: {(names.Count > 4 ? string.Join(", ", names.Take(4)) + $", and {Words(names.Count - 4)} more" : List(names))}.");
+            }
+            if (sure.Count > 0 && sure.Count < n)
+                c.Lines.Add($"Of these, certainly {(sure.Count > 4 ? string.Join(", ", sure.Take(4).Select(p => p.Person.Name)) + " and others" : List(sure.Select(p => p.Person.Name).ToList()))}: a claim to cure is never made good.");
+        }
+        c.Lines.Add("What it does: a regular the label has let down is less pleased with the bottle that month. Let down month after month, they grumble, and at last they stop coming.");
+        var cures = all.Any(p => p.Cure);
+        c.Lines.Add("The remedy is a plainer claim, or a bottle that does more for the complaint."
+            + (cures ? " No bottle makes good a claim to cure, and it tells more with every month a regular takes it." : "")
+            + (f.Ended ? "" : " The claims are set on the proof."));
+        return c;
+    }
+
+    /// <summary>
+    /// Everything that came in over the month, in the paper's words and the books' figures, largest
+    /// first: the counter (regulars and callers, at the shelf price), what regulars who crave the
+    /// bottle paid over it, the post, the druggists out of town, and anything else the books took in
+    /// (a letter's enclosure). The items add up to the month's takings.
+    /// </summary>
+    private static List<(string Name, long Cents)> Receipts(PaperFacts f)
+    {
+        static string Name(string cause, string label) => cause switch
+        {
+            "sales.shop" or "sales.walk_in" => "over the counter",
+            "sales.craving" => "paid over the price by regulars who crave it",
+            "sales.post" => "by post",
+            "sales.wholesale" => "from the druggists out of town",
+            "event" => "by the letters answered",
+            _ => label.ToLowerInvariant(),
+        };
+        var list = new List<(string Name, long Cents)>();
+        for (var i = 0; i < f.CashCauses.Count && i < f.CashLines.Count; i++)
+        {
+            var (cause, cents) = f.CashCauses[i];
+            if (cents <= 0) continue;
+            var name = Name(cause, f.CashLines[i].Label);
+            var at = list.FindIndex(x => x.Name == name);
+            if (at >= 0) list[at] = (name, list[at].Cents + cents); else list.Add((name, cents));
+        }
+        return list.OrderByDescending(x => x.Cents).ToList();
     }
 
     private string Anonymous(string segment, bool female)

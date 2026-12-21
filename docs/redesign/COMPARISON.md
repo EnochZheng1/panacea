@@ -1,0 +1,39 @@
+# 1885 against the current opening
+
+The review said to go on with the redesign only if the slice clearly beat the game we have. Four simulated players
+played a year of each. They weren't told which was new. Two played the current game first, and two played it second.
+
+## What they said
+
+| Out of 10, current game → 1885 | Tycoon player | Story player | Casual player | Critic |
+| ------------------------------ | ------------- | ------------ | ------------- | ------ |
+| Wanted to go on                | 8 → 7         | 3 → 9        | 5 → 9         | 3 → 9  |
+| Cared about anybody            | 4 → 8         | 2 → 9        | 4 → 9         | 2 → 9  |
+| Would play on with             | current, just | 1885         | 1885          | 1885   |
+
+Three of the four chose 1885 without hesitating. Two said they would have given up on the current game in April or May.
+From memory, players of 1885 named seven to ten people and what had become of them.
+
+**The tycoon player narrowly preferred the current game.** Their reasons were good ones: nothing to buy after August,
+a debt that was no threat, kindness that was nearly free, and no word on why sales moved. They still called 1885 "the
+better single year".
+
+## What the current game does better
+
+All four said some of this, and the full redesign should keep it:
+
+- More to work out and buy: price, still, premises, payback.
+- A fuller newspaper, with funnier small advertisements.
+- Death at the counter, and consequences that follow a named person for months.
+
+## What was changed because of it
+
+- **The year remembers.** An inquest goes by the bottle that killed, not the one on the shelf now. Miss Haviland finds
+  out if her words were printed over opium. No story runs twice in the same words, and nobody dies twice.
+- **Wickedness pays, for a while.** Opium is cheaper. There is a wagon, a gilt sign and, in the end, the building to buy.
+- **Kindness costs.** The ward's hat only covers a small shortfall, after the till is emptied. Five new choices in the
+  autumn have no clean answer.
+- **The dead have names**, in the Book and at the end, and Death waits in the queue behind anyone the shop is killing.
+- **The shop says where its trade came from**, each morning: who came back, who read the notice, who was passing.
+- Four new woodcuts, and about twenty smaller corrections.
+

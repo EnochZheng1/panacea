@@ -41,3 +41,16 @@ jobs:
           name: balance-report
           path: balance-report.md
           if-no-files-found: ignore
+
+  year-1885:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Rules and writing of 1885
+        run: dotnet test sim-cs/Panacea.Slice.Tests -c Release
+      - name: Balance of 1885
+        run: dotnet run --project sim-cs/Panacea.Slice.Play -c Release -- 40

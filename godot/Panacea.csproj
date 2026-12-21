@@ -7,5 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../sim-cs/Panacea.Sim/Panacea.Sim.csproj" />
+    <!-- 1885: the first chapter of the redesign, played from its own scene -->
+    <ProjectReference Include="../sim-cs/Panacea.Slice/Panacea.Slice.csproj" />
   </ItemGroup>
 </Project>

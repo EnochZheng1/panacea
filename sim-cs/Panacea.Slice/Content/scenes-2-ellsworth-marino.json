@@ -45,7 +45,6 @@
       }
     ]
   },
-
   {
     "id": "e_dead1",
     "who": "ellsworth",
@@ -76,7 +75,8 @@
         "do": ["flag blamed_ellsworth", "talk -3", "trust ellsworth -5"],
         "reply": "“Two,” she says at once. She has been counting them. She will go on counting them."
       }
-    ]
+    ],
+    "cut": "wc_seamstress_b"
   },
   {
     "id": "e_dead2",
@@ -103,9 +103,9 @@
         "do": ["trust ellsworth 3", "name 4", "flag sat_ellsworth"],
         "reply": "They don’t say anything. After a time the old hand is over the young one, and the clock strikes something."
       }
-    ]
+    ],
+    "cut": "wc_seamstress_b"
   },
-
   {
     "id": "e_warn",
     "who": "ellsworth",
@@ -133,7 +133,6 @@
       }
     ]
   },
-
   {
     "id": "e_strong",
     "who": "ellsworth",
@@ -186,7 +185,6 @@
       }
     ]
   },
-
   {
     "id": "e_mild",
     "who": "ellsworth",
@@ -213,7 +211,6 @@
       }
     ]
   },
-
   {
     "id": "e_none",
     "who": "ellsworth",
@@ -238,7 +235,6 @@
       }
     ]
   },
-
   {
     "id": "e_summer",
     "who": "ellsworth",
@@ -272,7 +268,6 @@
       }
     ]
   },
-
   {
     "id": "e_shoes",
     "who": "ellsworth",
@@ -297,7 +292,6 @@
       }
     ]
   },
-
   {
     "id": "e_saw",
     "who": "ellsworth",
@@ -322,7 +316,6 @@
       }
     ]
   },
-
   {
     "id": "m1",
     "who": "marino",
@@ -368,7 +361,6 @@
       }
     ]
   },
-
   {
     "id": "m_clip",
     "who": "marino",
@@ -401,7 +393,6 @@
       }
     ]
   },
-
   {
     "id": "m2s",
     "who": "marino",
@@ -455,7 +446,6 @@
       }
     ]
   },
-
   {
     "id": "m2w",
     "who": "marino",
@@ -491,7 +481,6 @@
       }
     ]
   },
-
   {
     "id": "m3",
     "who": "marino",

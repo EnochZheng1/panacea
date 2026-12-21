@@ -68,6 +68,17 @@ public sealed partial class Game
         return true;
     }
 
+    /// <summary>What a bottle will do to a grown man, to somebody frail and to an infant, for the back room.</summary>
+    public static (string Man, string Frail, string Infant) Does(Remedy r)
+    {
+        var o = r.Opiate;
+        if (!r.Made) return ("", "", "");
+        var man = o >= 6 ? "It may stop him altogether." : o >= 4 ? "He will feel nothing, and be back on Friday." : o >= 2 ? "It stops the pain. He will want it again." : o >= 1 ? "It takes the edge off." : r.Has("coca") ? "He won’t feel tired until Thursday." : r.Sum(d => d.Cough) >= 3 ? "It eases his cough." : r.Has("spirit") ? "It warms him." : "It tastes of something.";
+        var frail = o >= 4 ? "She may not wake." : o >= 2 ? "She sleeps from the Tuesday." : o >= 1 ? "She sleeps." : r.Sum(d => d.Stomach) >= 3 ? "It settles her stomach." : r.Pours.GetValueOrDefault("spirit") >= 4 ? "She becomes talkative." : "It does her no harm.";
+        var infant = o >= 3 ? "It would kill him." : o >= 1 ? "He goes very quiet. A few of these would kill him." : r.Has("coca") ? "His heart goes like a bird’s." : r.Has("spirit") ? "It makes him merry, and then sick." : "He likes the sugar.";
+        return (man, frail, infant);
+    }
+
     public bool CanMix => S.Phase is Phase.Mix or Phase.Desk || S.Phase == Phase.Counter && S.At == 0 && !_midScene;
     private bool _midScene;
 
@@ -100,7 +111,7 @@ public sealed partial class Game
         {
             var p = P(c.Id);
             if (!p.Alive || p.Gone) continue;
-            var ready = C.Scenes.Where(x => x.Who == c.Id && !x.Follow && (x.Again || !S.Seen.Contains(x.Id)) && Holds(x.When));
+            var ready = C.Scenes.Where(x => x.Who == c.Id && !x.Follow && (!S.Seen.Contains(x.Id) || x.Again && S.Month - S.Shown.GetValueOrDefault(x.Id) >= (x.Who == "ellsworth" ? 1 : 4)) && Holds(x.When));
             // the people who last have one thing on their mind; strangers are whoever is passing
             if (c.Id != "stranger") { if (ready.FirstOrDefault() is { } s) found.Add(s); }
             else found.AddRange(ready.Select(x => (x, k: x.Must ? -1 : _rng.Next())).OrderBy(t => t.k).Select(t => t.x).Take(2));
@@ -237,6 +248,7 @@ public sealed partial class Game
     private void Enter(SceneDef s)
     {
         S.Seen.Add(s.Id);
+        S.Shown[s.Id] = S.Month;
         P(s.Who).Visits++;
         P(s.Who).LastVisit = S.Month;
         _midScene = true;

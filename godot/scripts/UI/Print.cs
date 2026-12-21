@@ -390,15 +390,16 @@ public static class Print
 	}
 
 	/// <summary>A thin ink scrollbar, for a scroll printed on the paper itself (a column of the proof).</summary>
-	public static void InkScrollbar(ScrollContainer sc)
+	public static void InkScrollbar(ScrollContainer sc, Color? ink = null)
 	{
+		var on = ink ?? Ink;
 		var bar = sc.GetVScrollBar();
-		var track = new StyleBoxFlat { BgColor = new Color(Ink, 0.07f) };
+		var track = new StyleBoxFlat { BgColor = new Color(on, 0.07f) };
 		track.ContentMarginLeft = track.ContentMarginRight = 2;
-		var grab = new StyleBoxFlat { BgColor = new Color(Ink, 0.5f) };
+		var grab = new StyleBoxFlat { BgColor = new Color(on, 0.5f) };
 		grab.SetCornerRadiusAll(3);
 		var hot = (StyleBoxFlat)grab.Duplicate();
-		hot.BgColor = new Color(Ink, 0.8f);
+		hot.BgColor = new Color(on, 0.8f);
 		bar.AddThemeStyleboxOverride("scroll", track);
 		bar.AddThemeStyleboxOverride("grabber", grab);
 		bar.AddThemeStyleboxOverride("grabber_highlight", hot);

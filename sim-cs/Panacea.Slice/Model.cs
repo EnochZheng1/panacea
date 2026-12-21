@@ -134,6 +134,8 @@ public sealed class State
     public int At { get; set; }
     public List<string> Walked { get; } = new();
     public int Asked { get; set; }
+    /// <summary>The month each scene was last played, so that nobody says the same thing twice in a season.</summary>
+    public Dictionary<string, int> Shown { get; } = new(StringComparer.Ordinal);
     public HashSet<string> Seen { get; } = new(StringComparer.Ordinal);
     /// <summary>News the counter made this month, for the paper.</summary>
     public List<string> News { get; } = new();

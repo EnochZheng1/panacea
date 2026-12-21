@@ -43,7 +43,6 @@
       }
     ]
   },
-
   {
     "id": "p_read",
     "who": "pell",
@@ -69,7 +68,6 @@
       }
     ]
   },
-
   {
     "id": "p2",
     "who": "pell",
@@ -113,7 +111,6 @@
       }
     ]
   },
-
   {
     "id": "p2c",
     "who": "pell",
@@ -133,7 +130,6 @@
       }
     ]
   },
-
   {
     "id": "p3",
     "who": "pell",
@@ -160,7 +156,6 @@
       }
     ]
   },
-
   {
     "id": "p4",
     "who": "pell",
@@ -194,7 +189,6 @@
       }
     ]
   },
-
   {
     "id": "t1",
     "who": "tuttle",
@@ -349,7 +343,6 @@
       }
     ]
   },
-
   {
     "id": "h1",
     "who": "haviland",
@@ -475,7 +468,6 @@
       }
     ]
   },
-
   {
     "id": "c1",
     "who": "hesselbach",
@@ -574,7 +566,6 @@
       }
     ]
   },
-
   {
     "id": "f1",
     "who": "feeney",
@@ -653,7 +644,6 @@
       }
     ]
   },
-
   {
     "id": "s_label",
     "who": "stranger",
@@ -755,7 +745,7 @@
     "id": "s_empty",
     "who": "stranger",
     "name": "A woman with a bottle",
-    "cut": "wc_mother_c",
+    "cut": "wc_widow_c",
     "when": "babies>=1",
     "must": true,
     "stage": "She puts an empty bottle on the counter. It has been washed.",
@@ -823,7 +813,6 @@
       }
     ]
   },
-
   {
     "id": "statement",
     "who": "pell",

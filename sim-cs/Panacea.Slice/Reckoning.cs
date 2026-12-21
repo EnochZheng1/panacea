@@ -58,19 +58,16 @@ public sealed partial class Game
 
     private string Became(Ad ad)
     {
-        if (ad.Quote is { } q && C.LineBy[q].By is { } by)
-        {
-            var key = $"became:{q}";
-            if (C.Copy.TryGetValue(key, out var own))
-                foreach (var f in own)
-                {
-                    var i = f.IndexOf("::", StringComparison.Ordinal);
-                    if (Holds(f[..i].Trim())) return Fill(f[(i + 2)..].Trim());
-                }
-            _ = by;
-        }
         var tier = ad.Dead > 0 ? "dead" : ad.Opiate >= 1 ? "habit" : ad.Lie ? "lie" : "true";
-        return Fill(C.Copy[$"became:{ad.Audience}:{tier}"][0]).Replace("{n}", Count(ad.Dead)).Replace("{N}", Cap(Count(ad.Dead))).Replace("{readers}", Count(ad.Readers)).Replace("{Readers}", Cap(Count(ad.Readers)));
+        var came = Fill(C.Copy[$"became:{ad.Audience}:{tier}"][0]).Replace("{n}", Count(ad.Dead)).Replace("{N}", Cap(Count(ad.Dead))).Replace("{readers}", Count(ad.Readers)).Replace("{Readers}", Cap(Count(ad.Readers)));
+        if (ad.Quote is { } q && C.Copy.TryGetValue($"became:{q}", out var own))
+            foreach (var f in own)
+            {
+                var i = f.IndexOf("::", StringComparison.Ordinal);
+                // whoever was quoted; and, if the notice has more than them to answer for, that as well
+                if (Holds(f[..i].Trim())) return Fill(f[(i + 2)..].Trim()) + (ad.Dead > 0 ? " " + came : "");
+            }
+        return came;
     }
 
     /// <summary>The statements the player may give.</summary>

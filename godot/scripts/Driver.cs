@@ -141,7 +141,7 @@ public partial class Driver : Node
 			{
 				// where the keyboard is: the focused control's kind, text and rectangle
 				var f = GetViewport().GuiGetFocusOwner();
-				var text = f switch { Button bt => bt.Text, Label lb => lb.Text, _ => f?.Name.ToString() ?? "" };
+				var text = f switch { Button bt => Caption(bt), Label lb => lb.Text, _ => f?.Name.ToString() ?? "" };
 				var r = f?.GetGlobalRect() ?? new Rect2();
 				Reply(new JsonObject { ["ok"] = true, ["focus"] = f?.GetClass() ?? "none", ["text"] = text, ["rect"] = new JsonArray((int)r.Position.X, (int)r.Position.Y, (int)r.Size.X, (int)r.Size.Y) });
 			}
@@ -289,13 +289,16 @@ public partial class Driver : Node
 		return s.Length > 160 ? s[..160] + "…" : s;
 	}
 
+	/// <summary>A button's words: its own, or those of the card drawn on it.</summary>
+	private static string Caption(Button b) => b.Text.Length > 0 || !b.HasMeta("card") ? b.Text : b.GetMeta("card").AsString();
+
 	private JsonArray Targets()
 	{
 		var list = new JsonArray();
 		foreach (var c in Visible())
 		{
 			if (c is Button b)
-				list.Add(new JsonObject { ["kind"] = "button", ["text"] = b.Text, ["disabled"] = b.Disabled, ["tooltip"] = b.TooltipText, ["rect"] = Rect(b.GetGlobalRect()) });
+				list.Add(new JsonObject { ["kind"] = "button", ["text"] = Caption(b), ["disabled"] = b.Disabled, ["tooltip"] = b.TooltipText, ["rect"] = Rect(b.GetGlobalRect()) });
 			else if (c.MouseDefaultCursorShape == Control.CursorShape.PointingHand)
 				list.Add(new JsonObject { ["kind"] = "clickable", ["text"] = TextIn(c), ["tooltip"] = c.TooltipText, ["rect"] = Rect(c.GetGlobalRect()) });
 			else if (c is LineEdit le)

@@ -223,7 +223,6 @@
       }
     ]
   },
-
   {
     "id": "b_none",
     "who": "bradford",
@@ -348,6 +347,120 @@
         "note": "No sale. It’s a fine night for it.",
         "do": ["habit pell -3", "trust pell 1", "name 2"],
         "reply": "He walks round it eleven times. He tells you about it for a month: there were boats."
+      }
+    ]
+  },
+  {
+    "id": "k_same2",
+    "who": "kraus",
+    "when": "month>=2 & kraus.habit>=3 & kraus.opiate>=1 & kraus.since<=2",
+    "again": true,
+    "stage": "He is leaning on the counter before you have the shutter up.",
+    "text": "“The foreman says I’m very steady lately. He means I don’t say anything.” Mr. Kraus considers this. “I dropped a tong on my thumb. I only found it at supper.”",
+    "sell": true,
+    "sellReply": "He puts it in the pocket with the other, which is empty.",
+    "choices": [
+      {
+        "id": "thumb",
+        "label": "See to the thumb",
+        "note": "No sale. A rag, and some spirit on it.",
+        "do": ["trust kraus 1", "habit kraus -1", "name 2"],
+        "reply": "“That stings,” says Mr. Kraus, and looks at it with interest."
+      }
+    ]
+  },
+  {
+    "id": "k_same3",
+    "who": "kraus",
+    "when": "month>=2 & kraus.habit>=3 & kraus.opiate>=1 & kraus.since<=2",
+    "again": true,
+    "stage": "He counts out two quarters, and then counts them again.",
+    "text": "“It used to do me till Friday,” says Mr. Kraus. “The bottles are getting smaller. My wife says they’re not. I said, then what is?”",
+    "sell": true,
+    "sellReply": "He has the cork out in the doorway.",
+    "choices": [
+      {
+        "id": "half",
+        "label": "Tell him what is getting smaller",
+        "note": "No sale. He asked.",
+        "do": ["habit kraus -2", "trust kraus 1"],
+        "reply": "“Me,” says Mr. Kraus, after a while. “That’s what she said.”"
+      }
+    ]
+  },
+  {
+    "id": "b_same2",
+    "who": "bradford",
+    "when": "month>=3 & bradford.habit>=3 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
+    "again": true,
+    "stage": "She has come out in one glove.",
+    "text": "“I had the loveliest talk with Mr. Bradford,” she says. “I told him all about you.” She counts the coins into your hand, and two of them are buttons. “He thinks you are a very clever man.”",
+    "sell": true,
+    "sellReply": "You say nothing about the buttons.",
+    "choices": [
+      {
+        "id": "talk",
+        "label": "Ask what else he said",
+        "note": "No sale, if you can keep her talking.",
+        "do": ["trust bradford 1", "habit bradford -2", "name 2"],
+        "reply": "She opens her mouth to tell you, and it has gone. She stays an hour, looking for it."
+      }
+    ]
+  },
+  {
+    "id": "b_same3",
+    "who": "bradford",
+    "when": "month>=3 & bradford.habit>=3 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
+    "again": true,
+    "stage": "She has forgotten that she was in on Tuesday.",
+    "text": "“I’ve let the parlor go,” says Mrs. Bradford. “A person only needs the one room. The clocks have all stopped, so it’s very peaceful.” She is looking at the shelf. “If it isn’t too much trouble.”",
+    "sell": true,
+    "sellReply": "It isn’t any trouble.",
+    "choices": [
+      {
+        "id": "wind",
+        "label": "Offer to come and wind them",
+        "note": "No sale. There are nineteen.",
+        "do": ["trust bradford 2", "habit bradford -2", "name 3"],
+        "reply": "You go on the Sunday. They all strike at different times. She laughs, and then she has to sit down."
+      }
+    ]
+  },
+  {
+    "id": "p_same2",
+    "who": "pell",
+    "when": "month>=2 & pell.habit>=3 & pell.opiate>=1 & pell.since<=2",
+    "again": true,
+    "stage": "He has come without his hat, and doesn’t appear to know it.",
+    "text": "“They’ve taken me off the deaths,” says Mr. Pell. “I left out a Mrs. Rosen. Her son came in with his hat in his hand and asked if there was a charge.” He holds out the money. “I do sleep, though.”",
+    "sell": true,
+    "sellReply": "“I sleep like anything,” says Mr. Pell.",
+    "choices": [
+      {
+        "id": "rosen",
+        "label": "Tell him to go and print her",
+        "note": "No sale. There is still time for the evening.",
+        "do": ["habit pell -3", "trust pell 1", "name 2"],
+        "reply": "She goes in on the Thursday: Rosen, Hannah, aged 61. He gives her a line more than she’d have paid for."
+      }
+    ]
+  },
+  {
+    "id": "p_same3",
+    "who": "pell",
+    "when": "month>=2 & pell.habit>=3 & pell.opiate>=1 & pell.since<=2",
+    "again": true,
+    "stage": "He has been standing outside for some time, under the impression that he was inside.",
+    "text": "“I had a sentence yesterday,” says Mr. Pell. “It was a good one. It had the whole street in it. I put it down somewhere to have a dose, and I’ve looked everywhere.”",
+    "sell": true,
+    "sellReply": "He pats his pockets on the way out, one after another.",
+    "choices": [
+      {
+        "id": "write",
+        "label": "Give him a pencil, and wait",
+        "note": "No sale. It may come back to him.",
+        "do": ["habit pell -3", "trust pell 2"],
+        "reply": "He writes eleven words, and crosses out nine. “That’s two,” says Mr. Pell. He is quite pink."
       }
     ]
   }

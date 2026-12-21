@@ -95,14 +95,13 @@
     "body": "For an hour on Christmas Eve Mulberry street was quite clean. A number of persons came out to look at it. Then the carts came through.",
     "cut": "wc_widow_b"
   },
-
   {
     "id": "death_thomas_bottle",
     "weight": 100,
     "head": "A CHILD IN MULBERRY STREET",
     "deck": "He Was Found Asleep.",
     "body": "Thomas Ellsworth, the infant son of a night porter, was found on Thursday not to have woken. There was a green bottle on the sill, and a spoon beside it, washed. His mother told the officer that he had been very good. The label is Dr. {dr}’s.",
-    "cut": "wc_mother"
+    "cut": "wc_death"
   },
   {
     "id": "death_thomas_feeney",
@@ -110,7 +109,7 @@
     "head": "A CHILD IN MULBERRY STREET",
     "deck": "He Was Found Asleep.",
     "body": "Thomas Ellsworth, the infant son of a night porter, was found on Thursday not to have woken. The bottle on the sill was one of Mr. Feeney’s. The mother says that she had tried another shop first.",
-    "cut": "wc_mother"
+    "cut": "wc_death"
   },
   {
     "id": "death_bradford_bottle",
@@ -174,7 +173,7 @@
     "head": "THE MOTHER ALSO",
     "deck": "It Was the Same Label.",
     "body": "Mrs. Prudence Ellsworth, whose infant son was reported in these columns, has been buried beside him. She was nineteen. A neighbor says she had told everyone that she was sleeping better.",
-    "cut": "wc_mother"
+    "cut": "wc_seamstress_b"
   },
   {
     "id": "death_ellsworth_feeney",
@@ -182,7 +181,7 @@
     "head": "THE MOTHER ALSO",
     "deck": "She Was Nineteen.",
     "body": "Mrs. Prudence Ellsworth, whose infant son was reported in these columns, has been buried beside him. There was a bottle of Feeney’s cordial. A neighbor says she had been to ask for something to make her sleep.",
-    "cut": "wc_mother"
+    "cut": "wc_seamstress_b"
   },
   {
     "id": "death_pell_bottle",
@@ -208,7 +207,6 @@
     "body": "A person known to several of our readers has died, in the usual way. There was a bottle by the bed.",
     "cut": "wc_death"
   },
-
   {
     "id": "dead_infants",
     "weight": 78,
@@ -233,7 +231,6 @@
     "body": "A person was found dead in the ward on Wednesday, with a bottle of Dr. {dr}’s, two-thirds gone. The remaining third has been claimed by a neighbor.",
     "cut": "wc_death"
   },
-
   {
     "id": "verdict_truth",
     "weight": 82,
@@ -266,7 +263,6 @@
     "body": "Coroner Hesselbach informs us that there will be no inquest in Mulberry street, the cause having been found, upon consideration, to be the heart. The Coroner was wearing a new hat.",
     "cut": "wc_oldman_c"
   },
-
   {
     "id": "kraus_coat",
     "weight": 44,
@@ -421,7 +417,6 @@
     "body": "On Christmas Eve the note on Dr. {dr}’s shop was paid out of an ice-handler’s hat. It isn’t known who began it. There was a button in it, and a German coin, and a tooth. Mr. Tuttle disputed the tooth.",
     "cut": "wc_longshoreman"
   },
-
   {
     "id": "crowd_mothers",
     "weight": 30,

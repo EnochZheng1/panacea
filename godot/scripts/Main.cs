@@ -23,6 +23,7 @@ public partial class Main : Control
 	private EditionView _edition = null!;
 	private ProofView _desk = null!;
 	private Button _nav = null!;
+	private static bool _yearOpened;
 	private ColorRect _press = null!;
 	private ColorRect _wood = null!;
 	private bool _onDesk;
@@ -30,6 +31,13 @@ public partial class Main : Control
 	public override void _Ready()
 	{
 		SetAnchorsPreset(LayoutPreset.FullRect);
+		// 1885, the first chapter of the redesigned game, has a scene of its own
+		if (OS.GetCmdlineUserArgs() is var given && !_yearOpened && given.Any(a => a == "--year" || a.StartsWith("--year-")))
+		{
+			_yearOpened = true;
+			Callable.From(() => GetTree().ChangeSceneToFile("res://scenes/Year.tscn")).CallDeferred();
+			return;
+		}
 		// the text-size setting reaches every control as it is built, on every screen and drawer
 		LargePrint.Attach(GetTree());
 		// tooltips are printed slips too
@@ -145,6 +153,7 @@ public partial class Main : Control
 		{
 			SaveStore.PathName = $"user://panacea-{profile}.save";
 			Settings.PathName = $"user://settings-{profile}.cfg";
+			Year1885.YearMain.Profile(profile);
 		}
 		if (!_dev)
 		{
@@ -302,6 +311,7 @@ public partial class Main : Control
 			NewShop(null);
 			CloseCard();
 		}, resumable ? (_confirmNew ? "The shop on the books will be lost." : null) : "Twenty years of the trade, from January 1885.", solid: !resumable);
+		c.Choice("1885: THE NEW GAME, A TRIAL", () => GetTree().ChangeSceneToFile("res://scenes/Year.tscn"), Year1885.YearMain.SavedLine() ?? "One year, twelve editions, about an hour.");
 		c.Choice("SETTINGS", () => ShowSettings(ShowTitle));
 		c.Choice("QUIT", () => GetTree().Quit());
 		ShowCard(c);

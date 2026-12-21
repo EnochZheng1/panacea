@@ -293,5 +293,62 @@
         "reply": "She picks him up very quickly, as if the floor were hot."
       }
     ]
+  },
+  {
+    "id": "k_same",
+    "who": "kraus",
+    "when": "month>=2 & kraus.habit>=3 & kraus.opiate>=1 & kraus.since<=2",
+    "again": true,
+    "stage": "He has the money out before the bell stops.",
+    "text": "“Same.”",
+    "sell": true,
+    "sellReply": "“Same,” he says again, at the door, by way of good morning.",
+    "choices": [
+      {
+        "id": "no",
+        "label": "Say you’d rather he didn’t",
+        "note": "No sale. He knows another shop.",
+        "do": ["trust kraus -1", "feeney kraus"],
+        "reply": "“Rather,” says Mr. Kraus. He tries the word over. He goes two doors down."
+      }
+    ]
+  },
+  {
+    "id": "b_same",
+    "who": "bradford",
+    "when": "month>=3 & bradford.habit>=3 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
+    "again": true,
+    "stage": "She has her bag open already.",
+    "text": "“Only the usual, Doctor. I shan’t keep you.” She used to stay a while. She looks at the shelf now, and not at the scales.",
+    "sell": true,
+    "sellReply": "She doesn’t button the glove again.",
+    "choices": [
+      {
+        "id": "chair",
+        "label": "Give her the chair instead",
+        "note": "She may go to Feeney. She may sit down.",
+        "do": ["flag chair", "habit bradford -2", "trust bradford 2", "name 3"],
+        "reply": "“Just for a minute,” says Mrs. Bradford. She is there at closing."
+      }
+    ]
+  },
+  {
+    "id": "p_same",
+    "who": "pell",
+    "when": "month>=2 & pell.habit>=3 & pell.opiate>=1 & pell.since<=2",
+    "again": true,
+    "stage": "There is ink on his collar. He hasn’t noticed.",
+    "text": "“I set a whole column upside down on Thursday,” says Mr. Pell, with a sort of wonder. “It didn’t seem to matter. I’ll have the same, if you don’t mind.”",
+    "sell": true,
+    "sellReply": "“What was I going to ask you?” says Mr. Pell.",
+    "choices": [
+      {
+        "id": "walk",
+        "label": "Send him to walk round the Battery instead",
+        "note": "No sale. It’s a fine night for it.",
+        "do": ["habit pell -3", "trust pell 1", "name 2"],
+        "reply": "He walks round it eleven times. He tells you about it for a month: there were boats."
+      }
+    ]
   }
 ]

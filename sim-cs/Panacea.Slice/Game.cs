@@ -106,9 +106,9 @@ public sealed partial class Game
             else found.AddRange(ready.Select(x => (x, k: x.Must ? -1 : _rng.Next())).OrderBy(t => t.k).Select(t => t.x).Take(2));
         }
         const int most = 4;
-        // those who must be seen come first; then whoever has stayed away longest; a stranger fills a gap
+        // those who must be seen come first; then whoever can't stay away; then whoever has been away longest; a stranger fills a gap
         var must = found.Where(x => x.Must).ToList();
-        var rest = found.Where(x => !x.Must && x.Who != "stranger").Select(x => (x, k: _rng.Next())).OrderBy(t => P(t.x.Who).Visits - S.Month * 0.01).ThenBy(t => t.k).Select(t => t.x).ToList();
+        var rest = found.Where(x => !x.Must && x.Who != "stranger").Select(x => (x, k: _rng.Next())).OrderBy(t => P(BodyOf(t.x.Who)).Habit >= 3 ? -1 : P(t.x.Who).LastVisit).ThenBy(t => t.k).Select(t => t.x).ToList();
         var chosen = must.Concat(rest).Take(most).ToList();
         chosen.AddRange(found.Where(x => x.Who == "stranger" && !x.Must).Take(most - chosen.Count));
         // the queue's order is the morning's own, but nobody who must be seen is last
@@ -238,6 +238,7 @@ public sealed partial class Game
     {
         S.Seen.Add(s.Id);
         P(s.Who).Visits++;
+        P(s.Who).LastVisit = S.Month;
         _midScene = true;
         foreach (var e in s.Do) Do(e);
     }

@@ -66,6 +66,7 @@ public sealed class Person
     /// <summary>Months they went to Feeney's instead.</summary>
     public int Feeney { get; set; }
     public int Visits { get; set; }
+    public int LastVisit { get; set; }
     public int DiedMonth { get; set; }
     /// <summary>"bottle", "feeney" or "illness".</summary>
     public string? DiedOf { get; set; }

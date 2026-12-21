@@ -76,7 +76,7 @@
   {
     "id": "k_bad",
     "who": "kraus",
-    "when": "kraus.habit>=8 & month>=4 & !f.kraus_clean",
+    "when": "kraus.habit>=7 & month>=4 & !f.kraus_clean",
     "stage": "He has no coat. It is not a day for having no coat.",
     "text": "“Two, this time. I’ve the money. Don’t look at me like that, I’ve the money. I sold the coat, what do I want with a coat? I don’t feel it.”",
     "sell": true,
@@ -161,7 +161,7 @@
   {
     "id": "k2s",
     "who": "kraus",
-    "when": "month>=2 & kraus.opiate>=2 & kraus.bottles>=1 & kraus.habit<8",
+    "when": "month>=2 & kraus.opiate>=2 & kraus.bottles>=1 & kraus.habit<7",
     "stage": "The cough comes in before he does, but it seems not to trouble him.",
     "text": "“It’s still there, the cough. I just don’t hear it. Slept straight through the baby Tuesday. My wife says, Karl, we haven’t got a baby. It was the one upstairs. Same again.”",
     "sell": true,
@@ -263,7 +263,7 @@
   {
     "id": "k4",
     "who": "kraus",
-    "when": "month>=7 & f.stood & kraus.habit<8",
+    "when": "month>=7 & f.stood & kraus.habit<7",
     "stage": "He leans on things now: the door, the counter, the scales.",
     "text": "“It’s healed crooked. I walked on it a month and never felt it, and it healed how I walked. They’ve put me on the tally. Boy’s work.” He looks at the shelf. “You wouldn’t have anything for crooked.”",
     "sell": true,

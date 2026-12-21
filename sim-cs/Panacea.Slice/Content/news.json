@@ -422,7 +422,7 @@
     "weight": 30,
     "head": "THE MOTHERS COME",
     "deck": "They Have Read Something.",
-    "body": "There was a line outside Dr. {dr}’s on Monday, of women with shawls, and it was very quiet. Each of them had the Gazette, folded to the same place. {headline}",
+    "body": "There was a line outside Dr. {dr}’s on Monday, of women with shawls, and it was very quiet. Each of them had the Gazette, folded to the same place: “{headline}”",
     "cut": "wc_mother_c"
   },
   {

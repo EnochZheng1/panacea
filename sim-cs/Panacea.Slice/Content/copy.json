@@ -279,5 +279,19 @@
     "f.bribed_pell :: Mr. Pell has your ten dollars. He has printed the receipt.",
     "f.confessed :: Mr. Pell wrote it down the way you told it. He has left out that you wept, if you did. He couldn’t be sure.",
     "month>=1 :: Mr. Pell has started a new book. He has put your name on the first page, and nothing under it yet."
+  ],
+  "personal": [
+    "Will the gentleman who took the wrong umbrella from Pfaff’s on Monday please take the right one? It is still raining.",
+    "E. Come home. The cat has been told everything.",
+    "To the lady in gray on the Third avenue cars. I have now ridden to Harlem eleven times. Kindly say where you get off.",
+    "Lost, on the Bowery, a set of teeth. Of no value to anybody but the owner, who can’t say so.",
+    "J. B. Your brother has sold the horse. Do not come home. Come home, but do not mention the horse.",
+    "A widower with a stove wishes to meet a lady with a view to the winter.",
+    "Found, a small boy, answers to Leo. Has eaten everything. Will the owner please be quick?",
+    "M. All is forgiven. Bring the key.",
+    "The party who has been leaving fish on the step at No. 40 is asked for the reason.",
+    "Wanted, by a respectable man, evenings, a place to sit.",
+    "To him who sent the letter with no name to it. It was meant for upstairs. They are very pleased.",
+    "P. I waited until six. I shall wait until six again tomorrow. After that I am going to Ohio."
   ]
 }

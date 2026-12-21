@@ -80,7 +80,7 @@ The game never says what the proprietor is after, owes or fears. After my five m
 
 ## What to keep
 
-- **The Gazette.** Reading what your choices did in a newspaper is original and works. All eleven rounds praise it.
+- **The Gazette.** Reading what your choices did in a newspaper is original and works.
 - **The writing and the research**: 180 letters, the news of each month, the ads.
 - **The woodcut art**, which is far better than its current size on screen lets anyone see.
 - **The simulation**: tolerance, craving, withdrawal, deaths that come later. It is tested, exact and replayable.

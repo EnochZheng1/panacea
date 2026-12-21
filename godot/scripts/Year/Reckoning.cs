@@ -135,8 +135,15 @@ public partial class ReckoningScreen : Control
 		var lies = G.S.Ads.Count(a => a.Lie || a.QuoteLie);
 		v.AddChild(Kit.Roman($"{Game.Cap(Game.Count(G.S.Books.Sum(b => b.Bottles)))} bottles. {Game.Cap(Game.Count(G.S.Ads.Count))} notices, {(lies == 0 ? "all of them so" : lies == G.S.Ads.Count ? "none of them so" : Game.Count(lies) + " of them not so")}. {(dead == 0 ? "Nobody died of it." : dead == 1 ? "One person died of it." : Game.Cap(Game.Count(dead)) + " people died of it.")}", 24, C));
 		v.AddChild(Kit.Roman(G.S.Flags.Contains("lost") ? $"Mr. Tuttle has the key. There was {Game.Money(G.S.Cash)} in the till." : $"The shop is nobody’s but yours. There is {Game.Money(G.S.Cash)} in the till.", 24, C));
-		sheet.AddChild(Kit.At(v, 190, 96, 900));
-		sheet.AddChild(Kit.At(Kit.Italic("This is the first chapter. The other twenty-one years are not written yet.", 20, C), 190, 586, 900));
+		sheet.AddChild(Kit.At(v, 190, 40, 900));
+		// the people who came in, those who are gone in gray
+		var x = 340f;
+		foreach (var (id, cut) in new[] { ("kraus", "wc_longshoreman"), ("bradford", "wc_widow"), ("ellsworth", G.P("thomas").Alive ? "wc_mother" : "wc_seamstress_b"), ("marino", "wc_seamstress"), ("pell", "wc_clerk") })
+		{
+			sheet.AddChild(Kit.Figure(cut, 196, new Vector2(x, 594), G.P(id).Alive ? 1f : 0.24f));
+			x += 150;
+		}
+		sheet.AddChild(Kit.At(Kit.Italic("This is the first chapter. The other twenty-one years are not written yet.", 20, C), 190, 608, 900));
 		var again = Kit.Lever("ANOTHER JANUARY ☞", 420, 64, _main.Again, 23);
 		again.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0));
 		sheet.AddChild(Kit.At(again, 200, 650, 420, 64));

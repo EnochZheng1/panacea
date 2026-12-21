@@ -39,12 +39,18 @@ public partial class FrontPage : Control
 		var i = p.City.IndexOf(".—", StringComparison.Ordinal);
 		left.AddChild(Kit.Wood(p.City[..i] + ".", 16, C));
 		left.AddChild(Kit.Roman(p.City[(i + 2)..], 19));
+		if (p.Items.Count < 2 && p.Dead.Count < 3)
+		{
+			left.AddChild(Print.Rule(1.4f, 0));
+			left.AddChild(Kit.Wood("PERSONAL.", 19, C));
+			left.AddChild(Kit.Italic(g.C.Copy["personal"][g.S.Month - 1], 20));
+		}
 		sheet.AddChild(Kit.At(left, 24, 72, 300));
 		sheet.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 338, 74, 2, 620));
 
 		// the lead
 		var mid = Kit.Column(8);
-		mid.AddChild(Kit.Wood(p.Head, p.Head.Length > 30 ? 36 : 44, C));
+		mid.AddChild(Kit.Wood(p.Head.ToUpperInvariant(), p.Head.Length > 30 ? 36 : 44, C));
 		if (p.Deck.Length > 0) mid.AddChild(Kit.Italic(p.Deck, 23, C));
 		if (p.Cut != null)
 		{
@@ -66,11 +72,11 @@ public partial class FrontPage : Control
 
 		// the till, on the black
 		var till = Kit.Column(0);
-		foreach (var line in p.Till) till.AddChild(Kit.Italic(line, 19, color: Print.Paper, wrap: false));
+		foreach (var line in p.Till) till.AddChild(Kit.Italic(line, p.Till.Count > 2 ? 17 : 19, color: Print.Paper, wrap: false));
 		var tl = main.TopLine("", dark: true);
 		tl.OffsetTop = 738; tl.OffsetLeft = 24; tl.OffsetRight = -1080;
 		AddChild(tl);
-		AddChild(Kit.At(till, 206, p.Till.Count > 2 ? 720 : 732, 620));
+		AddChild(Kit.At(till, 206, p.Till.Count > 2 ? 722 : 732, 620));
 		var on = Kit.Lever(g.S.Month == Game.LastMonth ? "THE LAST DAY OF THE YEAR ☞" : $"{Next(g)} ☞", 400, 58, () => { Sfx.Play("page"); g.Turn(); main.Show(); }, 21);
 		AddChild(Kit.At(on, 856, 730, 400, 58));
 		YearMain.Start(on);

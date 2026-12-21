@@ -57,7 +57,11 @@ public partial class Driver : Node
 		return d;
 	}
 
-	public override void _ExitTree() => _listener?.Stop();
+	public override void _ExitTree()
+	{
+		_listener?.Stop();
+		_client?.Close();
+	}
 
 	public override void _Process(double delta)
 	{

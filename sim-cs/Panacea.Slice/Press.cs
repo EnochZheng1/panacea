@@ -110,8 +110,11 @@ public sealed partial class Game
         return (audience, lie, quoteLie, belief, worn);
     }
 
+    /// <summary>What the till will stretch to. The smallest is always to be had, and settled out of the month's trade.</summary>
+    public bool CanAfford(int size) => size == 0 || S.Cash >= Sizes[size].Cents;
+
     public bool CanPrint(Copy c) =>
-        Remedy(c.Remedy) is { Made: true } && c.Size >= 0 && c.Size < Sizes.Length && S.Cash >= Sizes[c.Size].Cents
+        Remedy(c.Remedy) is { Made: true } && c.Size >= 0 && c.Size < Sizes.Length && CanAfford(c.Size)
         && Has(c.Headline, "headline") && Has(c.Claim, "claim") && (c.Quote == null || Has(c.Quote, "quote"));
 
     private bool Has(string id, string kind) => S.Lines.Contains(id) && C.LineBy[id].Kind == kind;

@@ -50,7 +50,7 @@ public partial class CounterScreen : Control
 			}
 		if (G.S.Flags.Contains("sign"))
 		{
-			// the back of Mr. Blum's eleven feet, through the fanlight
+			// the back of Mr. Blum's fourteen feet, through the fanlight
 			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 446, 70, 380, 78));
 			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 452, 76, 368, 66));
 			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 456, 80, 360, 58));

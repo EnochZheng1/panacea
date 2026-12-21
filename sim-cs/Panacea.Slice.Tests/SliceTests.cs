@@ -91,6 +91,7 @@ public class SliceTests
                 var all = string.Join(" ", new[] { p.Head, p.Deck, p.Body, p.Feeney, p.City }.Concat(p.Items.Select(i => i.Head + " " + i.Body)).Concat(p.Dead).Concat(p.Till));
                 Assert.DoesNotContain("{", all);
                 Assert.NotEqual("", p.Head);
+                Assert.NotNull(p.Cut);
                 Assert.InRange(all.Split(' ').Length, 45, 330);
             });
     }

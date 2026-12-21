@@ -32,12 +32,12 @@ public partial class CopyDesk : Control
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		AddChild(_page);
 		AddChild(_case);
-		_size = Enumerable.Range(0, Game.Sizes.Length).LastOrDefault(i => i < 2 && G.S.Cash >= Game.Sizes[i].Cents);
+		_size = Enumerable.Range(0, Game.Sizes.Length).LastOrDefault(i => i < 2 && G.CanAfford(i));
 		// what was in the frame is still there after a visit to the back room
 		if (main.Desk is { } d && d.Month == G.S.Month)
 		{
 			(_remedy, _head, _claim, _quote, _tab) = (d.Remedy, d.Head, d.Claim, d.Quote, d.Tab);
-			if (G.S.Cash >= Game.Sizes[d.Size].Cents) _size = d.Size;
+			if (G.CanAfford(d.Size)) _size = d.Size;
 		}
 		Page();
 		Case(null);
@@ -166,7 +166,7 @@ public partial class CopyDesk : Control
 			var n = i;
 			var (name, cents, _) = Game.Sizes[i];
 			var b = Tab($"{name.ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + (i == 0 ? 0 : i == 1 ? 124 : 252), 446, i == 0 ? 118 : i == 1 ? 122 : 158, () => { _size = n; Refresh("size" + n); }, "size" + n, 13);
-			b.Disabled = G.S.Cash < cents;
+			b.Disabled = !G.CanAfford(n);
 		}
 
 		// who will read it, and what the proprietor knows
@@ -190,6 +190,7 @@ public partial class CopyDesk : Control
 			var n = Math.Clamp((int)Math.Round(readers / 5), 1, 12);
 			for (var i = 0; i < n; i++) box.AddChild(Kit.Figure(crowd[i % crowd.Length], 86 - i % 3 * 5, new Vector2(W * (i + 0.5f) / Math.Max(n, 5), 97)));
 			says.AddChild(Kit.Italic(read.Says + (YearMain.Figures ? $" (About {readers:0}, at {read.Belief * 100:0} in the hundred.)" : ""), 18, color: Print.Paper));
+			if (G.S.Cash < Game.Sizes[0].Cents) says.AddChild(Kit.Italic("The till is empty. Mr. Pell will wait for his two dollars until the month is out.", 18, color: Print.Paper));
 			if (read.Truth.Length > 0) says.AddChild(Kit.Wood(read.Truth, 18, color: Print.Paper));
 		}
 		else says.AddChild(Kit.Italic(_head == null ? "Lift a headline into the frame. It says whom the notice is for." : "Now a promise. It is the part they believe.", 19, color: Print.Paper));

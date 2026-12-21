@@ -961,7 +961,7 @@
     "must": true,
     "when": "month>=7 & month<=11 & cash>=85 & !f.no_sign",
     "stage": "He has stepped back into the street to look at the front of the shop, and been shouted at by a dray.",
-    "text": "“It is a small sign,” says Mr. Blum sadly. “I passed it twice. I see it eleven feet long. I see gold. I see them stopping on the ferry to read it.” He has already measured. “Seventy.”",
+    "text": "“It is a small sign,” says Mr. Blum sadly. “I passed it twice. I see it fourteen feet long. I see gold. I see them stopping on the ferry to read it.” He has already measured. “Seventy.”",
     "choices": [
       {
         "id": "gold",

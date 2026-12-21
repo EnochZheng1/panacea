@@ -267,7 +267,8 @@
     "id": "kraus_coat",
     "weight": 44,
     "head": "A COAT FOR SALE",
-    "body": "A good coat, large, some ice in the pocket, is in the window at Cohen’s in Water street. It is a cold month to sell one."
+    "body": "A good coat, large, some ice in the pocket, is in the window at Cohen’s in Water street. It is a cold month to sell one.",
+    "cut": "wc_longshoreman"
   },
   {
     "id": "kraus_clean",
@@ -289,31 +290,36 @@
     "id": "clock",
     "weight": 42,
     "head": "A CLOCK, BY A WIDOW",
-    "body": "There is a clock in Dr. {dr}’s window, between the bottles. It is priced at eight dollars. It strikes when it likes."
+    "body": "There is a clock in Dr. {dr}’s window, between the bottles. It is priced at eight dollars. It strikes when it likes.",
+    "cut": "wc_widow"
   },
   {
     "id": "minds",
     "weight": 40,
     "head": "A CHAIR BY THE DOOR",
-    "body": "A Mrs. Bradford now sits inside the door of Dr. {dr}’s. She doesn’t sell anything. Persons who went in for a bottle have come out an hour later without one."
+    "body": "A Mrs. Bradford now sits inside the door of Dr. {dr}’s. She doesn’t sell anything. Persons who went in for a bottle have come out an hour later without one.",
+    "cut": "wc_widow_chair"
   },
   {
     "id": "chairs",
     "weight": 38,
     "head": "MORE CHAIRS",
-    "body": "Dr. {dr} has bought chairs. It isn’t known what for. They are always full."
+    "body": "Dr. {dr} has bought chairs. It isn’t known what for. They are always full.",
+    "cut": "wc_widow_chair"
   },
   {
     "id": "clock_shop",
     "weight": 41,
     "head": "THE WRONG TIME, FREE",
-    "body": "A clock has been hung over Dr. {dr}’s door. It is wrong, and beside it is a card which is right, and which a lady changes."
+    "body": "A clock has been hung over Dr. {dr}’s door. It is wrong, and beside it is a card which is right, and which a lady changes.",
+    "cut": "wc_widow_chair"
   },
   {
     "id": "sister",
     "weight": 39,
     "head": "A BABY TAKEN TO THE WINDOW",
-    "body": "An infant in Baxter street, dosed since the New Year with a cordial, has begun crying at all hours. The family is overjoyed."
+    "body": "An infant in Baxter street, dosed since the New Year with a cordial, has begun crying at all hours. The family is overjoyed.",
+    "cut": "wc_mother_awake"
   },
   {
     "id": "coal",
@@ -329,7 +335,7 @@
     "head": "THREE STEPS",
     "deck": "It Is Not Usually News.",
     "body": "Master Thomas Ellsworth walked on Tuesday from his mother to a bottle of green water in Dr. {dr}’s shop, and fell on the proprietor. We print it because our deaths column was short.",
-    "cut": "wc_mother"
+    "cut": "wc_mother_walk"
   },
   {
     "id": "country",
@@ -343,7 +349,8 @@
     "id": "bed",
     "weight": 45,
     "head": "A BED IN MOTT STREET",
-    "body": "The Dispensary has found a bed by the window for a seamstress of Elizabeth street. She has asked what it costs, and written it down."
+    "body": "The Dispensary has found a bed by the window for a seamstress of Elizabeth street. She has asked what it costs, and written it down.",
+    "cut": "wc_seamstress"
   },
   {
     "id": "milk",
@@ -357,19 +364,22 @@
     "id": "number",
     "weight": 43,
     "head": "A SMALL NUMBER",
-    "body": "The Dispensary’s figure for infants that couldn’t be woken was eleven in April. It is three. Miss Haviland says that she would like it to be printed, although it isn’t large."
+    "body": "The Dispensary’s figure for infants that couldn’t be woken was eleven in April. It is three. Miss Haviland says that she would like it to be printed, although it isn’t large.",
+    "cut": "wc_lady_b"
   },
   {
     "id": "ladies",
     "weight": 40,
     "head": "TOTAL ABSTINENCE",
-    "body": "The ladies of the Mulberry street society met on Monday, and took Dr. {dr}’s remedy, which contains no spirit. They were brought home."
+    "body": "The ladies of the Mulberry street society met on Monday, and took Dr. {dr}’s remedy, which contains no spirit. They were brought home.",
+    "cut": "wc_lady_c"
   },
   {
     "id": "belt",
     "weight": 44,
     "head": "LINT AT THE BOX FACTORY",
-    "body": "A druggist went into the box factory on Thursday and bound up four hands. He was asked to leave, as it was slowing the belt."
+    "body": "A druggist went into the box factory on Thursday and bound up four hands. He was asked to leave, as it was slowing the belt.",
+    "cut": "wc_seamstress_c"
   },
   {
     "id": "abbott",
@@ -391,7 +401,8 @@
     "id": "short",
     "weight": 36,
     "head": "NOTICE TO CREDITORS",
-    "body": "The till at Dr. {dr}’s having been found short at the month’s end, Mr. Tuttle was so good as to make it up, and has written it down."
+    "body": "The till at Dr. {dr}’s having been found short at the month’s end, Mr. Tuttle was so good as to make it up, and has written it down.",
+    "cut": "wc_oldman"
   },
   {
     "id": "note_paid",
@@ -629,7 +640,7 @@
     "id": "sign",
     "weight": 46,
     "head": "IT CAN BE READ FROM BROOKLYN",
-    "deck": "Eleven Feet, in Gold.",
+    "deck": "Fourteen Feet, in Gold.",
     "body": "A sign has gone up over Dr. {dr}’s that wanted six men and a policeman. The letters are gold leaf. At sunset it throws a light into the tenement across the way, where they have asked if it could be turned off.",
     "cut": "wc_proprietor"
   },

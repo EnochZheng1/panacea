@@ -1,0 +1,582 @@
+[
+  {
+    "id": "k1",
+    "who": "kraus",
+    "must": true,
+    "when": "month=1",
+    "stage": "He fills the door, and coughs until it rattles.",
+    "text": "“You’re the new doctor? My wife says you’re no doctor. I said, he has a sign. I’ve had this cough since the ice came in. What have you got that a man can feel?”",
+    "sell": true,
+    "sellReply": "He drinks a third of it standing there, to be sure of it. “That,” says Mr. Kraus, “is medicine.”",
+    "sellDo": ["line q_medicine", "trust kraus 1"],
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask what he does for a living",
+        "note": "You could find out what he is coughing on.",
+        "ask": true,
+        "then": "k1b"
+      },
+      {
+        "id": "home",
+        "label": "Tell him it is a cough, and it will go",
+        "note": "True. No sale, and he came out in the snow.",
+        "do": ["name 3", "flag kraus_home"],
+        "reply": "He looks along the shelf, and at you. “A shop full of bottles,” he says, “and he tells me to go home.” But he goes home."
+      }
+    ]
+  },
+  {
+    "id": "k1b",
+    "who": "kraus",
+    "follow": true,
+    "do": ["line h_dock"],
+    "text": "“Ice. The Fulton street dock, twelve hours, wet to here. The foreman says any man that coughs can cough at home. So I don’t cough. I come in here and cough.”",
+    "sell": true,
+    "sellReply": "He drinks a third of it standing there, to be sure of it. “That,” says Mr. Kraus, “is medicine.”",
+    "sellDo": ["line q_medicine", "trust kraus 1"],
+    "choices": [
+      {
+        "id": "scarf",
+        "label": "Give him your own muffler",
+        "note": "It is wool. It is worth more than the bottle, and does more.",
+        "do": ["trust kraus 2", "name 4", "flag muffler"],
+        "reply": "He holds it as if it might be counted later. “I’ll bring it back,” he says. He is a man who will."
+      }
+    ]
+  },
+
+  {
+    "id": "k_off",
+    "who": "kraus",
+    "when": "kraus.weaker & kraus.habit>=3",
+    "again": true,
+    "stage": "He sets the empty bottle on the counter, hard.",
+    "text": "“You’ve changed it. Don’t tell me you haven’t. I’ve drunk enough of it to know when I’m drinking less of it.”",
+    "sell": true,
+    "sellReply": "He holds it up to the window before he pays. He pays.",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell him you took the opium out",
+        "note": "He did not know there was any in.",
+        "do": ["flag told_kraus", "trust kraus 1", "name 2", "habit kraus -2"],
+        "reply": "“There was opium in it?” He is quiet so long that the bell stops swinging. “I gave some to my wife,” he says."
+      },
+      {
+        "id": "hard",
+        "label": "Say the bottle is as it ever was",
+        "note": "He would like to believe you.",
+        "do": ["trust kraus -2", "feeney kraus"],
+        "reply": "“Then it’s me,” says Mr. Kraus. He goes out and turns left, toward Feeney’s."
+      }
+    ]
+  },
+
+  {
+    "id": "k_bad",
+    "who": "kraus",
+    "when": "kraus.habit>=8 & month>=4 & !f.kraus_clean",
+    "stage": "He has no coat. It is not a day for having no coat.",
+    "text": "“Two, this time. I’ve the money. Don’t look at me like that, I’ve the money. I sold the coat, what do I want with a coat? I don’t feel it.”",
+    "sell": true,
+    "sellReply": "He counts it out twice, because his hands are not steady, and has the cork out before the door.",
+    "sellDo": ["harm kraus 1", "news kraus_coat"],
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask him when he last worked",
+        "note": "You know the answer. He may not.",
+        "ask": true,
+        "then": "k_bad2"
+      },
+      {
+        "id": "no",
+        "label": "Refuse him",
+        "note": "He will go where he is not refused.",
+        "do": ["trust kraus -2", "feeney kraus"],
+        "reply": "He says something about your sign, and your mother. Then he goes two doors down."
+      }
+    ]
+  },
+  {
+    "id": "k_bad2",
+    "who": "kraus",
+    "follow": true,
+    "text": "“Thursday,” he says. Then he thinks. “What month is it?”",
+    "sell": true,
+    "sellReply": "He says thank you. It is the thank you that you will remember.",
+    "sellDo": ["harm kraus 1"],
+    "choices": [
+      {
+        "id": "sit",
+        "label": "Shut the shop, and sit with him till it passes",
+        "note": "Three nights. It will cost you the week’s trade: $5.",
+        "do": [
+          "cash -500",
+          "habit kraus -9",
+          "harm kraus -3",
+          "trust kraus 5",
+          "name 6",
+          "flag kraus_clean",
+          "news kraus_clean"
+        ],
+        "reply": "On the first night he curses you. On the second he curses the ice. On the third he asks what there is to eat."
+      },
+      {
+        "id": "no",
+        "label": "Refuse him",
+        "note": "He will go where he is not refused.",
+        "do": ["trust kraus -2", "feeney kraus"],
+        "reply": "“You sold it me,” says Mr. Kraus, not angrily. “You sold it me every time.”"
+      }
+    ]
+  },
+
+  {
+    "id": "k_free",
+    "who": "kraus",
+    "when": "f.kraus_clean & month>=6",
+    "stage": "He has a coat on. It has been let out, not taken in.",
+    "text": "“I’ve been saying your name on the dock. I say, there’s a man on Mulberry street will tell you no. They don’t believe me. They’re coming to look.”",
+    "do": ["name 12", "line q_no"],
+    "choices": [
+      {
+        "id": "shake",
+        "label": "Shake his hand",
+        "note": "It is a considerable hand.",
+        "do": ["trust kraus 2", "news dock_men"],
+        "reply": "It takes some time to get it back."
+      },
+      {
+        "id": "print",
+        "label": "Ask if you may print that",
+        "note": "He has never been in a newspaper.",
+        "do": ["flag kraus_gave", "news dock_men"],
+        "reply": "“My name?” says Mr. Kraus. “With the Mister on it?” He makes you read it back to him twice."
+      }
+    ]
+  },
+
+  {
+    "id": "k2s",
+    "who": "kraus",
+    "when": "month>=2 & kraus.opiate>=2 & kraus.bottles>=1 & kraus.habit<8",
+    "stage": "The cough comes in before he does, but it seems not to trouble him.",
+    "text": "“It’s still there, the cough. I just don’t hear it. Slept straight through the baby Tuesday. My wife says, Karl, we haven’t got a baby. It was the one upstairs. Same again.”",
+    "sell": true,
+    "sellReply": "He doesn’t wait for the paper. “What do you wrap it for?” he says. “I know what it is.”",
+    "sellDo": ["line q_samegain"],
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask if he has fallen asleep at work",
+        "note": "There is ice, and there are hooks.",
+        "ask": true,
+        "then": "k2sb"
+      },
+      {
+        "id": "less",
+        "label": "Tell him to leave it alone a month",
+        "note": "No sale. He will not like it.",
+        "do": ["trust kraus -1", "name 2", "habit kraus -1"],
+        "reply": "“A month,” says Mr. Kraus, as if you had said a mile. But he puts the money back in his pocket."
+      }
+    ]
+  },
+  {
+    "id": "k2sb",
+    "who": "kraus",
+    "follow": true,
+    "text": "“Once. Standing up. The hook went by me like that.” He shows you how near, with two fingers, and laughs. “Didn’t mind a bit. That’s your bottle, that is.”",
+    "sell": true,
+    "sellReply": "He is whistling when he goes out. He did not use to whistle.",
+    "choices": [
+      {
+        "id": "less",
+        "label": "Tell him it was your bottle, and to stop",
+        "note": "No sale. You will have said it.",
+        "do": ["trust kraus 1", "name 3", "habit kraus -2", "flag kraus_warned"],
+        "reply": "He stops laughing. He looks at the two fingers."
+      }
+    ]
+  },
+
+  {
+    "id": "k2w",
+    "who": "kraus",
+    "when": "month>=2 & kraus.bottles>=1 & kraus.opiate<2",
+    "stage": "He wipes his boots. Nobody asked him to.",
+    "text": "“I won’t lie to you, I hoped for more. But it eased it. I got through to the thaw and I kept my place, and there’s four that didn’t.”",
+    "do": ["line q_place", "trust kraus 1"],
+    "sell": true,
+    "sellReply": "“For the wife,” he says. “She’s started.”",
+    "choices": [
+      {
+        "id": "wife",
+        "label": "Tell him to keep the money, and see to the draught",
+        "note": "A roll of felt would do them both more good.",
+        "do": ["trust kraus 2", "name 4"],
+        "reply": "“Felt,” says Mr. Kraus. He says it again at the door, like a man learning a word."
+      }
+    ]
+  },
+
+  {
+    "id": "k2h",
+    "who": "kraus",
+    "when": "month>=2 & kraus.bottles=0 & kraus.feeney=0",
+    "stage": "He puts his head in, and only his head.",
+    "text": "“It went. The cough. You said it’d go and it went. I came by to tell you, because I’ve told everybody else you were a fool.”",
+    "do": ["name 6", "trust kraus 2", "line q_went"],
+    "choices": [
+      {
+        "id": "ok",
+        "label": "Tell him he may go on saying so",
+        "note": "It is probably good for trade.",
+        "reply": "“I’ll say you’re an honest fool,” says Mr. Kraus, and shuts the door carefully, to keep your heat in."
+      }
+    ]
+  },
+
+  {
+    "id": "k3",
+    "who": "kraus",
+    "when": "month>=5 & month<=8 & !f.hurt",
+    "stage": "He comes in backward, on one foot, and sits down on your barrel.",
+    "do": ["flag hurt"],
+    "text": "“Hogshead of molasses. On the foot. Do you know what’s the worst of it? It wasn’t even full.” He has gone a bad colour. “Give me something. I’m on at six.”",
+    "sell": true,
+    "sellReply": "In a quarter of an hour he stands on it. He should not be able to stand on it. “There,” he says.",
+    "sellDo": ["line q_stood", "flag stood"],
+    "choices": [
+      {
+        "id": "set",
+        "label": "Strap the foot, and send word he is not coming",
+        "note": "He may lose his place. He will keep the foot.",
+        "do": ["trust kraus 2", "name 5", "flag strapped"],
+        "reply": "You write the note to the foreman yourself, and sign it Doctor. It is the first time the word has been any use to anyone."
+      }
+    ]
+  },
+
+  {
+    "id": "k4",
+    "who": "kraus",
+    "when": "month>=7 & f.stood & kraus.habit<8",
+    "stage": "He leans on things now: the door, the counter, the scales.",
+    "text": "“It’s healed crooked. I walked on it a month and never felt it, and it healed how I walked. They’ve put me on the tally. Boy’s work.” He looks at the shelf. “You wouldn’t have anything for crooked.”",
+    "sell": true,
+    "sellReply": "“That’ll do,” says Mr. Kraus. It won’t, and he takes it anyway.",
+    "choices": [
+      {
+        "id": "sorry",
+        "label": "Say you should have strapped it",
+        "note": "It costs nothing. It is not for sale, either.",
+        "do": ["trust kraus 1"],
+        "reply": "“You asked did I want something, and I did,” he says. “That’s a shop.”"
+      }
+    ]
+  },
+
+  {
+    "id": "k5",
+    "who": "kraus",
+    "when": "month>=7 & f.strapped",
+    "stage": "He walks from the door to the counter, turns, and walks back, to show you.",
+    "text": "“Three weeks they held the place. Three! Foreman read your letter out. He said, it’s signed by a doctor, and nobody laughed.” He puts down a sack. “Oysters. Don’t tell me what’s wrong with them.”",
+    "do": ["name 8", "trust kraus 2", "news dock_men", "line q_foot"],
+    "choices": [
+      {
+        "id": "eat",
+        "label": "Open them on the counter",
+        "note": "The next customer can wait.",
+        "reply": "The next customer has two."
+      }
+    ]
+  },
+
+  {
+    "id": "k6",
+    "who": "kraus",
+    "when": "month>=10 & kraus.trust>=5",
+    "stage": "He has a paper parcel, tied with ice-dock twine.",
+    "text": "“She knitted it. The wife. She’s never knitted before and you can see that.” It is a muffler. It has a third arm. “She says any man that’d sell nothing to Karl Kraus will be cold by Christmas.”",
+    "choices": [
+      {
+        "id": "wear",
+        "label": "Put it on",
+        "note": "There is no other possible answer.",
+        "do": ["trust kraus 1", "name 3"],
+        "reply": "He looks at it on you for some time. “It’s worse on,” he says, very pleased."
+      }
+    ]
+  },
+
+  {
+    "id": "b1",
+    "who": "bradford",
+    "must": true,
+    "when": "month=1",
+    "stage": "She has buttoned her gloves to come two streets.",
+    "text": "“It’s my face, Doctor. It has been my face since Mr. Bradford passed, and that was ’seventy-nine. I don’t need a great deal. I only thought, since I was going by.”",
+    "sell": true,
+    "sellReply": "She puts it in her bag, and her hand over the bag. She stays a while, looking at the scales. Nobody is waiting for her.",
+    "sellDo": ["trust bradford 1"],
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask about Mr. Bradford",
+        "note": "She would like you to.",
+        "ask": true,
+        "then": "b1b"
+      },
+      {
+        "id": "chair",
+        "label": "Give her the chair by the stove",
+        "note": "And tea. It costs you the chair.",
+        "do": ["flag chair", "trust bradford 2", "name 3"],
+        "reply": "She holds the cup in both hands until it is quite cold, and then drinks it. “It’s eased,” she says, surprised. “It’s the warm.”"
+      }
+    ]
+  },
+  {
+    "id": "b1b",
+    "who": "bradford",
+    "follow": true,
+    "do": ["trust bradford 1", "line q_better"],
+    "text": "“He mended clocks. He said they only wanted company. I’ve one of his that’s never told the right time, and he’d never let me have it seen to.” She has sat down. “Do you know, it’s better for having been sat down.”",
+    "sell": true,
+    "sellReply": "“Only the small one,” she says. There is only one size.",
+    "choices": [
+      {
+        "id": "chair",
+        "label": "Tell her the chair is hers, mornings",
+        "note": "It is only a chair.",
+        "do": ["flag chair", "trust bradford 2", "name 3"],
+        "reply": "“I shouldn’t like to be in the way,” says Mrs. Bradford, who has been in nobody’s way for six years."
+      }
+    ]
+  },
+
+  {
+    "id": "b_late",
+    "who": "bradford",
+    "when": "bradford.harm>=2 & bradford.strong>=1",
+    "again": true,
+    "stage": "There is a bruise along her cheek, and she has powdered it.",
+    "text": "“I was found on the stairs. I’d gone down for the milk on the Sunday, and it was Monday. The canary had died of it, poor thing. Not of the stairs. Of Monday.”",
+    "sell": true,
+    "sellReply": "“I’ll take it sitting down,” she promises.",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Take the bottle back out of her bag",
+        "note": "She has paid for it. She will be ill for a week without it.",
+        "do": [
+          "habit bradford -4",
+          "harm bradford -2",
+          "trust bradford 1",
+          "name 4",
+          "flag chair",
+          "flag stopped_bradford"
+        ],
+        "reply": "She lets you. “I did wonder,” says Mrs. Bradford, “whether it was that.”"
+      },
+      {
+        "id": "no",
+        "label": "Say you are out of it",
+        "note": "You are not. She can see that you are not.",
+        "do": ["feeney bradford"],
+        "reply": "“I see it’s there on the shelf,” she says gently, so as not to embarrass you. She tries Mr. Feeney."
+      }
+    ]
+  },
+
+  {
+    "id": "b_clock",
+    "who": "bradford",
+    "when": "bradford.habit>=4 & month>=3 & !f.clock & !f.clock_kept",
+    "stage": "She has brought something heavy, in a shawl.",
+    "text": "“It’s Mr. Bradford’s clock. I wondered would you take it against four of the bottles. It doesn’t tell the right time, I ought to say so. But it’s company.”",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Take the clock",
+        "note": "Worth $6 to a dealer. Four bottles, and she will drink them.",
+        "do": [
+          "cash 600",
+          "flag clock",
+          "harm bradford 1",
+          "habit bradford 2",
+          "news clock",
+          "trust bradford 1"
+        ],
+        "reply": "She winds it before she lets go of it. “You have to say good night to it,” says Mrs. Bradford. “Or it stops.”"
+      },
+      {
+        "id": "keep",
+        "label": "Carry it home for her, and hang it back up",
+        "note": "No sale. Two streets, and it is very heavy.",
+        "do": ["flag clock_kept", "trust bradford 3", "name 4", "habit bradford -2", "flag chair"],
+        "reply": "There is a pale square on the wall where it had been. You are not asked about the bottles. You sit a while. It strikes eleven, at four."
+      },
+      {
+        "id": "one",
+        "label": "Give her one bottle, and the clock back",
+        "note": "It is a kindness, of a sort.",
+        "do": ["trust bradford 1", "habit bradford 1"],
+        "reply": "“You’re very good,” she says, and you find you would rather she hadn’t."
+      }
+    ]
+  },
+
+  {
+    "id": "b_fee",
+    "who": "bradford",
+    "when": "bradford.feeney>=1 & !f.saw_feeney",
+    "do": ["flag saw_feeney"],
+    "stage": "She has come by the back lane, so as not to pass Feeney’s window with your bag, or yours with his.",
+    "text": "“Mr. Feeney calls me Eliza. I haven’t said he might. His is stronger than yours, Doctor, and he gives me the paper to read while he wraps it.”",
+    "sell": true,
+    "sellReply": "“I do feel disloyal,” she says. It isn’t clear to whom.",
+    "choices": [
+      {
+        "id": "chair",
+        "label": "Offer her the chair, and your own paper",
+        "note": "He gives her a minute. You might give her a morning.",
+        "do": ["flag chair", "trust bradford 2", "habit bradford -2", "name 3"],
+        "reply": "She reads you the deaths, and then the hats."
+      }
+    ]
+  },
+
+  {
+    "id": "b2s",
+    "who": "bradford",
+    "when": "month>=2 & bradford.opiate>=1 & bradford.bottles>=1 & bradford.habit<4",
+    "stage": "Her gloves are buttoned one hole out.",
+    "text": "“I slept, Doctor. I slept from the Tuesday. I haven’t had a night like it since I was married, and then it was only the one. I’d like that again, if it’s no trouble.”",
+    "do": ["line q_tuesday"],
+    "sell": true,
+    "sellReply": "“It’s so quiet, on it,” says Mrs. Bradford.",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask who looked in on her",
+        "note": "Someone should have, by the Thursday.",
+        "ask": true,
+        "then": "b2sb"
+      },
+      {
+        "id": "chair",
+        "label": "Offer her the chair instead",
+        "note": "No sale. She may take it.",
+        "do": ["flag chair", "trust bradford 2", "name 3"],
+        "reply": "She looks at the bottle and she looks at the chair. It is a near thing. She sits."
+      }
+    ]
+  },
+  {
+    "id": "b2sb",
+    "who": "bradford",
+    "follow": true,
+    "text": "“Nobody. Why, who would?” She isn’t complaining. She is trying to think of someone, to oblige you.",
+    "sell": true,
+    "sellReply": "She thanks you for asking. She will thank you for it next month as well.",
+    "choices": [
+      {
+        "id": "chair",
+        "label": "Say that you would, and that there is a chair",
+        "note": "Then you will have to.",
+        "do": ["flag chair", "trust bradford 3", "name 4"],
+        "reply": "“Mornings,” says Mrs. Bradford, and writes it on her glove."
+      }
+    ]
+  },
+
+  {
+    "id": "b2w",
+    "who": "bradford",
+    "when": "month>=2 & bradford.bottles>=1 & bradford.opiate<1 & !f.minds",
+    "stage": "She has brought the bottle back, washed.",
+    "text": "“It tasted of my mother’s kitchen. I can’t say it did my face any good. But I had it at bedtime, in the good glass, and it was something to look forward to.”",
+    "do": ["line q_kitchen", "trust bradford 1"],
+    "sell": true,
+    "sellReply": "“I’ve kept the good glass out,” she says.",
+    "choices": [
+      {
+        "id": "chair",
+        "label": "Give her the chair by the stove",
+        "note": "It may be the going home that hurts.",
+        "do": ["flag chair", "trust bradford 2", "name 3"],
+        "reply": "By noon she knows the name of everyone who has come in, and what is the matter with their mothers."
+      }
+    ]
+  },
+
+  {
+    "id": "b3",
+    "who": "bradford",
+    "when": "month>=4 & f.chair & bradford.habit<4 & !f.minds",
+    "stage": "She is there already when you unbolt the door.",
+    "text": "“I’ve been thinking, Doctor. You will keep asking people things, and they will keep walking out. Suppose I sat by the door and talked to them? I shouldn’t want paying. I’ve been saving it up.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Give her the door",
+        "note": "You will have time to ask two things of a morning, and lose nobody.",
+        "do": ["flag minds", "trust bradford 3", "name 6", "news minds"],
+        "reply": "She moves the chair four inches to the left, and it is hers."
+      },
+      {
+        "id": "no",
+        "label": "Say you manage well enough",
+        "note": "She will say she only thought.",
+        "do": ["trust bradford -2"],
+        "reply": "“I only thought,” says Mrs. Bradford."
+      }
+    ]
+  },
+
+  {
+    "id": "b4",
+    "who": "bradford",
+    "when": "month>=8 & f.minds & bradford.trust>=6",
+    "stage": "She waits until the shop is empty, and shuts the door, and turns the card.",
+    "text": "“There’s a woman comes in Fridays who doesn’t buy anything. She has a mark here, and a different one each week. I’ve been telling her about the clock. I think if there was somewhere for her to sit, she’d sit.”",
+    "choices": [
+      {
+        "id": "chair2",
+        "label": "Buy a second chair",
+        "note": "$2, from the dealer on Grand street.",
+        "do": ["cash -200", "name 8", "news chairs", "trust bradford 2"],
+        "reply": "By October there are four, and you sell a good deal of peppermint."
+      },
+      {
+        "id": "shop",
+        "label": "Say it is a shop",
+        "note": "It is. It says so on the glass.",
+        "do": ["trust bradford -3"],
+        "reply": "“So it is,” she says, and opens the door again."
+      }
+    ]
+  },
+
+  {
+    "id": "b5",
+    "who": "bradford",
+    "when": "month>=11 & bradford.trust>=5 & !f.clock",
+    "stage": "The clock is under her arm.",
+    "text": "“I want it to go on your wall. It’s no use to me at home, I’m never there.” She has written the right time on a card, to hang beside it, and you see that she means to change the card.",
+    "choices": [
+      {
+        "id": "hang",
+        "label": "Hang it over the door",
+        "note": "It says ten past two.",
+        "do": ["flag clock_shop", "news clock_shop", "name 4", "trust bradford 1"],
+        "reply": "It strikes nine. “There,” says Mrs. Bradford."
+      }
+    ]
+  }
+]

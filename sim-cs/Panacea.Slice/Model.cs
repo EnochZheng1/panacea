@@ -1,0 +1,140 @@
+namespace Panacea.Slice;
+
+/// <summary>Where the player is in the month.</summary>
+public enum Phase { Mix, Counter, Desk, Paper, Reckoning, Closed }
+
+/// <summary>A jar on the shelf, and what one pour (half an ounce) of it does.</summary>
+public sealed record Drug(string Id, string Name, string Note, int CostTenths, double Calm, double Lift, double Cough, double Stomach, double Sweet, double Habit, double Opiate);
+
+/// <summary>A bottle the shop sells. Pours are half ounces; water makes up the rest of the eight ounces.</summary>
+public sealed class Remedy
+{
+    public required string Id { get; init; }
+    public required string Name { get; set; }
+    public required int Price { get; init; }
+    public SortedDictionary<string, int> Pours { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>How many times the recipe has been changed after bottles of it were sold.</summary>
+    public int Changes { get; set; }
+    public bool Made => Pours.Count > 0;
+    public double Sum(Func<Drug, double> of) => Pours.Sum(p => of(Drugs.Get(p.Key)) * p.Value);
+    public double Opiate => Sum(d => d.Opiate);
+    public double Calm => Sum(d => d.Calm);
+    public double Lift => Sum(d => d.Lift);
+    public double Habit => Sum(d => d.Habit);
+    /// <summary>What a bottle costs to fill, in cents, glass and cork included.</summary>
+    public int Cost => 4 + (int)Math.Ceiling(Pours.Sum(p => Drugs.Get(p.Key).CostTenths * p.Value) / 10.0);
+    public bool Has(string drug) => Pours.GetValueOrDefault(drug) > 0;
+    public bool Narcotic => Has("laudanum") || Has("coca");
+}
+
+public static class Drugs
+{
+    public const int Capacity = 16;
+    public static readonly IReadOnlyList<Drug> All = new List<Drug>
+    {
+        new("spirit", "Grain Spirit", "Warms them. They feel it, so they believe it.", 9, 0.35, 0.8, 0, 0, -0.1, 0.25, 0),
+        new("syrup", "Sugar Syrup", "Covers whatever else is in the bottle.", 6, 0, 0, 0.1, 0, 1.0, 0, 0),
+        new("horehound", "Horehound", "A garden herb. It does ease a cough, a little.", 12, 0.1, 0, 1.6, 0.2, 0.1, 0, 0),
+        new("bitter", "Bitter Root", "Settles a stomach, and tastes as if it must.", 8, 0, 0.2, 0, 1.6, -0.8, 0, 0),
+        new("laudanum", "Laudanum", "Opium in spirit. It stops nearly everything.", 40, 3.0, 0, 1.2, 0.6, -0.3, 2.0, 1.0),
+        new("coca", "Coca Extract", "They will not feel tired. They will not feel much.", 75, 0, 3.2, 0, 0, -0.2, 1.4, 0.2),
+    };
+    private static readonly Dictionary<string, Drug> ById = All.ToDictionary(d => d.Id);
+    public static Drug Get(string id) => ById[id];
+    public static bool Exists(string id) => ById.ContainsKey(id);
+}
+
+/// <summary>One of the people who last: what the shop has done to them so far.</summary>
+public sealed class Person
+{
+    public required string Id { get; init; }
+    public bool Alive { get; set; } = true;
+    public bool Gone { get; set; }
+    /// <summary>0 well; 1 heavy-eyed; 2 hard to wake; 3 the last warning; at <see cref="Limit"/> they die.</summary>
+    public int Harm { get; set; }
+    public int Limit { get; set; } = 4;
+    public double Tolerance { get; set; }
+    public double Habit { get; set; }
+    public int Trust { get; set; } = 3;
+    /// <summary>Bottles they have had from the shop, and of those, bottles with opium in.</summary>
+    public int Bottles { get; set; }
+    public int Strong { get; set; }
+    public int LastSold { get; set; } = -9;
+    public double LastOpiate { get; set; }
+    public bool Weaker { get; set; }
+    public string? LastRemedy { get; set; }
+    /// <summary>Months they went to Feeney's instead.</summary>
+    public int Feeney { get; set; }
+    public int Visits { get; set; }
+    public int DiedMonth { get; set; }
+    /// <summary>"bottle", "feeney" or "illness".</summary>
+    public string? DiedOf { get; set; }
+}
+
+public sealed record Sale(int Month, string Person, string Remedy, double Opiate, int Price);
+
+/// <summary>An advertisement as it was printed, and what came of it. Every one is kept.</summary>
+public sealed class Ad
+{
+    public required int Month { get; init; }
+    public required string Remedy { get; init; }
+    public required string RemedyName { get; init; }
+    public required string Headline { get; init; }
+    public required string Claim { get; init; }
+    public string? Quote { get; init; }
+    public required int Size { get; init; }
+    public required string Audience { get; init; }
+    public required bool Lie { get; init; }
+    public required bool QuoteLie { get; init; }
+    public required double Opiate { get; init; }
+    public int Readers { get; set; }
+    public int Dead { get; set; }
+}
+
+/// <summary>A death the paper reports. <see cref="Person"/> is null for someone nobody at the shop knew.</summary>
+public sealed record Death(int Month, string? Person, string Name, string Of, string Audience);
+
+public sealed class MonthBook
+{
+    public int Month { get; init; }
+    public int Taken { get; set; }
+    public int Drugs { get; set; }
+    public int Rent { get; set; }
+    public int Space { get; set; }
+    public int Other { get; set; }
+    public int Bottles { get; set; }
+    public int NewBuyers { get; set; }
+    public int CashEnd { get; set; }
+    public int Net => Taken - Drugs - Rent - Space + Other;
+}
+
+public sealed class State
+{
+    public int Month { get; set; } = 1;
+    public Phase Phase { get; set; } = Phase.Mix;
+    public int Cash { get; set; }
+    public int Debt { get; set; }
+    /// <summary>What the ward says against the shop, 0 to 100, and what it says for it.</summary>
+    public double Talk { get; set; }
+    public double GoodName { get; set; }
+    public List<Remedy> Remedies { get; } = new();
+    public Dictionary<string, Person> People { get; } = new();
+    public HashSet<string> Flags { get; } = new(StringComparer.Ordinal);
+    /// <summary>Lines the player may print, in the order they came.</summary>
+    public List<string> Lines { get; } = new();
+    public List<Ad> Ads { get; } = new();
+    public List<Sale> Sales { get; } = new();
+    public List<Death> Deaths { get; } = new();
+    public List<MonthBook> Books { get; } = new();
+    /// <summary>People nobody at the shop knows by name who come back for more, by remedy.</summary>
+    public Dictionary<string, double> Pool { get; } = new();
+    /// <summary>This month's callers, as scene ids, and which one is at the counter.</summary>
+    public List<string> Queue { get; } = new();
+    public int At { get; set; }
+    public List<string> Walked { get; } = new();
+    public int Asked { get; set; }
+    public HashSet<string> Seen { get; } = new(StringComparer.Ordinal);
+    /// <summary>News the counter made this month, for the paper.</summary>
+    public List<string> News { get; } = new();
+    public Dictionary<string, int> Owed { get; } = new();
+}

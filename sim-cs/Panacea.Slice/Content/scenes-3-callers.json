@@ -1,0 +1,874 @@
+[
+  {
+    "id": "p1",
+    "who": "pell",
+    "must": true,
+    "when": "month=1",
+    "stage": "He has ink to the elbows, and a pencil behind each ear.",
+    "text": "“Nathan Pell, of the Gazette. Advertisements. You tell me what it says and I count the words. I don’t ask if it’s so. Nobody has ever asked if it’s so.” He looks at the shelf. “You haven’t anything for not sleeping?”",
+    "sell": true,
+    "sellReply": "“I’ll put it down to expenses,” says Mr. Pell. He takes out a paste pot, by mistake, and puts it back.",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask what keeps him up",
+        "note": "He would tell you if you gave him a moment.",
+        "ask": true,
+        "then": "p1b"
+      },
+      {
+        "id": "no",
+        "label": "Say you have nothing worth his money",
+        "note": "He is the only man in New York who will print what you like.",
+        "do": ["trust pell 1", "name 2", "flag pell_no"],
+        "reply": "He takes the pencil from behind his ear, and looks at you with real interest. “Can I print that?” says Mr. Pell."
+      }
+    ]
+  },
+  {
+    "id": "p1b",
+    "who": "pell",
+    "follow": true,
+    "do": ["trust pell 1", "flag pell_deaths"],
+    "text": "“I set the deaths as well. It’s the same table. You do the notices down one side and the deaths down the other, and some nights you can’t help it, you read across.”",
+    "sell": true,
+    "sellReply": "“It’s only the reading across,” says Mr. Pell.",
+    "choices": [
+      {
+        "id": "no",
+        "label": "Tell him to set the deaths first",
+        "note": "It is only advice.",
+        "do": ["trust pell 1", "name 1"],
+        "reply": "“Then I’d have them in my head for the notices,” he says. He thinks about it. “That might be right, though.”"
+      }
+    ]
+  },
+
+  {
+    "id": "p_read",
+    "who": "pell",
+    "when": "f.mourned & printed.q_mercy>=1 & !f.pell_across",
+    "must": true,
+    "do": ["flag pell_across", "trust pell -2"],
+    "stage": "He hasn’t taken off his hat.",
+    "text": "“I set her words in the notices. A mercy, she said. I set him in the deaths. He’s five lines down, on the other side. I read across, Doctor.” He puts a proof on the counter. “Do you want it to run again?”",
+    "choices": [
+      {
+        "id": "pull",
+        "label": "Tell him to pull it",
+        "note": "You have paid for it.",
+        "do": ["flag pulled", "trust pell 1", "flag pell_told"],
+        "reply": "“I did pull it,” says Mr. Pell. “I wanted to know what you’d say.”"
+      },
+      {
+        "id": "run",
+        "label": "Tell him it is only a notice",
+        "note": "It is. It has brought in a great many people.",
+        "do": ["trust pell -3", "flag pell_against", "talk 4"],
+        "reply": "He writes something down. It isn’t the notice."
+      }
+    ]
+  },
+
+  {
+    "id": "p2",
+    "who": "pell",
+    "when": "month>=3 & month<=6 & lies>=1 & !f.scrapbook",
+    "do": ["flag scrapbook"],
+    "stage": "He has your last notice with him, cut out, and he is pleased with it.",
+    "text": "“That drew eleven letters! The editor says you have the gift.” He is pasting it in a book. “I keep one of everything. I don’t know what for. It’s only that otherwise there’d be no sign anybody had said it.”",
+    "sell": true,
+    "sellReply": "He sleeps very well on it, he says. He has begun being late.",
+    "choices": [
+      {
+        "id": "look",
+        "label": "Ask to look through the book",
+        "note": "There are a great many cures in it.",
+        "ask": true,
+        "then": "p2b"
+      },
+      {
+        "id": "laugh",
+        "label": "Say nobody will ever read it",
+        "note": "That is what a newspaper is for.",
+        "reply": "“No,” says Mr. Pell happily, and presses down the corner with his thumb."
+      }
+    ]
+  },
+  {
+    "id": "p2b",
+    "who": "pell",
+    "follow": true,
+    "do": ["flag saw_book"],
+    "text": "Every shop in the ward is there, back to ’eighty-one. Beside some of them he has pasted a second, smaller cutting. “Oh, those,” says Mr. Pell. “Those are only the ones I happened to notice.”",
+    "sell": true,
+    "sellReply": "He leaves the book on the counter while he finds his money. It has fallen open at F.",
+    "choices": [
+      {
+        "id": "close",
+        "label": "Close it for him",
+        "note": "Yours is the last page.",
+        "do": ["flag pell_told"],
+        "reply": "“There’s plenty of room yet,” he says."
+      }
+    ]
+  },
+
+  {
+    "id": "p2c",
+    "who": "pell",
+    "when": "month>=3 & month<=6 & lies=0 & ads>=1 & !f.scrapbook",
+    "stage": "He has your last notice with him, and he is troubled by it.",
+    "text": "“The editor sent me. He says there must be some mistake. He says, it only says what it is.” Mr. Pell turns it over to see if there is anything on the back. “I pasted it in my book anyway. It’s the only one of its kind.”",
+    "do": ["flag scrapbook", "trust pell 2", "line q_editor"],
+    "sell": true,
+    "sellReply": "“Do you know,” says Mr. Pell, “I believe I’ll sleep.”",
+    "choices": [
+      {
+        "id": "so",
+        "label": "Say there is no mistake",
+        "note": "It is a good deal cheaper to set.",
+        "do": ["trust pell 1", "name 3"],
+        "reply": "“I’ll tell him that,” he says. “He’ll be terribly upset.”"
+      }
+    ]
+  },
+
+  {
+    "id": "p3",
+    "who": "pell",
+    "when": "month>=7 & month<=9 & !f.pell_writes",
+    "do": ["flag pell_writes"],
+    "stage": "He has only one pencil now, and a clean collar.",
+    "text": "“They’re letting me write! Fires, chiefly. I went to one in Pearl street and there were five of your bottles on the sill, none of them broken. I thought I’d say so. Then I thought, I don’t know what I’d be saying.”",
+    "sell": true,
+    "sellReply": "He holds it up to the light first. He never used to.",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell him what is in them",
+        "note": "He writes for the paper now.",
+        "do": ["flag pell_told", "trust pell 3", "talk 3", "name 2"],
+        "reply": "He doesn’t take out the pencil. “You know I’ll have to do something with that,” says Mr. Pell, “one of these days.”"
+      },
+      {
+        "id": "fires",
+        "label": "Advise him to stick to fires",
+        "note": "They don’t write letters.",
+        "do": ["trust pell -1"],
+        "reply": "“That’s what the editor said,” says Mr. Pell. “In just that voice.”"
+      }
+    ]
+  },
+
+  {
+    "id": "p4",
+    "who": "pell",
+    "when": "month>=10 & f.pell_writes & ads>=2 & !f.pell_asked",
+    "must": true,
+    "do": ["flag pell_asked"],
+    "stage": "He sets the scrapbook on the counter. It is a good deal fatter.",
+    "text": "“I’m doing a piece for the end of the year. One shop, all its notices, in order. I shan’t say what I think. I shall only put them down.” He turns to the first of yours. “Is there anything you’d want me to know?”",
+    "choices": [
+      {
+        "id": "all",
+        "label": "Go through them with him, one by one",
+        "note": "Which were so, and which were not. It will take all morning.",
+        "do": ["flag pell_told", "flag confessed", "trust pell 4", "talk 5", "name 5"],
+        "reply": "He writes for two hours. At the end he says, “Nobody’s ever done that,” and then, “I wish you hadn’t. It was going to be such a simple piece.”"
+      },
+      {
+        "id": "pay",
+        "label": "Ask what the book would fetch",
+        "note": "$10 would be a month’s wages to him.",
+        "when": "cash>=10",
+        "do": ["cash -1000", "flag bribed_pell", "trust pell -6"],
+        "reply": "He looks at the money for some time. He takes it. He makes you out a receipt, and pastes the stub of it in the book."
+      },
+      {
+        "id": "none",
+        "label": "Say they speak for themselves",
+        "note": "They do.",
+        "do": ["trust pell -1"],
+        "reply": "“Yes,” says Mr. Pell. “That’s what I’m afraid of.”"
+      }
+    ]
+  },
+
+  {
+    "id": "t1",
+    "who": "tuttle",
+    "must": true,
+    "when": "month=3",
+    "stage": "He removes his hat, and looks at the ceiling, and the floor, and the still, in the order he would sell them.",
+    "text": "“Amos Tuttle. I hold your paper, Doctor. {debt}, by Christmas Eve. I like to look in on my investments while they’re small. I don’t press. I find that a man who is pressed makes a poor syrup.”",
+    "choices": [
+      {
+        "id": "p10",
+        "label": "Pay him $10 on account",
+        "when": "cash>=10",
+        "note": "He will write it down in front of you.",
+        "do": ["pay 1000", "flag paid_early"],
+        "reply": "“Ten,” says Mr. Tuttle, writing it. “There is no need to look like that. It was never yours.”"
+      },
+      {
+        "id": "p20",
+        "label": "Pay him $20 on account",
+        "when": "cash>=20",
+        "note": "It would leave you very little to print with.",
+        "do": ["pay 2000", "flag paid_early"],
+        "reply": "He counts it, and counts it, and gives you back a cent. “You had overpaid,” says Mr. Tuttle. It is the most frightening thing he does."
+      },
+      {
+        "id": "wait",
+        "label": "Say he will have it at Christmas",
+        "note": "He has heard it said.",
+        "reply": "“The last man made a very strong syrup,” says Mr. Tuttle. “People came from Hoboken. I only mention it.”"
+      }
+    ]
+  },
+  {
+    "id": "t2",
+    "who": "tuttle",
+    "must": true,
+    "when": "month=7 & debt>0",
+    "stage": "He has brought his own chair.",
+    "text": "“I have been reading your notices. I don’t care for the poetry, I care for the result. It is {debt}, still, and it is July.” He dabs his forehead. “A hot summer is very good for syrup, I am told. The infants, you know.”",
+    "choices": [
+      {
+        "id": "p20",
+        "label": "Pay him $20",
+        "when": "cash>=20",
+        "note": "He came for something. He may as well have it.",
+        "do": ["pay 2000"],
+        "reply": "“You see?” says Mr. Tuttle. “It hurts less each time.”"
+      },
+      {
+        "id": "p40",
+        "label": "Pay him $40",
+        "when": "cash>=40",
+        "note": "It would break the back of it.",
+        "do": ["pay 4000"],
+        "reply": "He folds it into a purse that already has a good deal in it. “I shall miss you,” says Mr. Tuttle, “if you go on like this.”"
+      },
+      {
+        "id": "infants",
+        "label": "Say you don’t sell to the infants",
+        "when": "opiate=0",
+        "note": "It is true, and he will not like it.",
+        "do": ["name 3", "flag tuttle_cross"],
+        "reply": "“How very expensive,” says Mr. Tuttle."
+      },
+      {
+        "id": "wait",
+        "label": "Say December",
+        "note": "December, then.",
+        "reply": "“December,” he agrees, and takes the chair away with him."
+      }
+    ]
+  },
+  {
+    "id": "t3",
+    "who": "tuttle",
+    "must": true,
+    "when": "month=10 & debt>0",
+    "stage": "It is raining, and he has somehow kept dry.",
+    "text": "“Two months, and {debt}. I had a gentleman look at the premises. He would do ices.” He tries the shutter with his stick. “I tell you as a friend. Whatever it is you’ve been too nice to print, I should print it now.”",
+    "choices": [
+      {
+        "id": "p20",
+        "label": "Pay him $20",
+        "when": "cash>=20",
+        "note": "It is something.",
+        "do": ["pay 2000"],
+        "reply": "“It is something,” says Mr. Tuttle."
+      },
+      {
+        "id": "p40",
+        "label": "Pay him $40",
+        "when": "cash>=40",
+        "note": "He will stop looking at the shutters.",
+        "do": ["pay 4000"],
+        "reply": "He stops looking at the shutters. He looks at the still."
+      },
+      {
+        "id": "p80",
+        "label": "Pay him $80",
+        "when": "cash>=80 & debt>=80",
+        "note": "The ices man will be sorry.",
+        "do": ["pay 8000"],
+        "reply": "For once he doesn’t count it. “Well, well,” says Mr. Tuttle. “And what did that take?”"
+      },
+      {
+        "id": "wait",
+        "label": "Show him the door",
+        "note": "It is his door, until Christmas.",
+        "reply": "“A very good door,” he says, looking it up and down."
+      }
+    ]
+  },
+  {
+    "id": "t4",
+    "who": "tuttle",
+    "must": true,
+    "when": "month=12",
+    "stage": "It is Christmas Eve. He has a sprig of something in his buttonhole.",
+    "text": "“The compliments of the season,” says Mr. Tuttle. He unfolds the paper on your counter, and turns it round so that you can read it. It says {debt}. In the till there is {cash}.",
+    "choices": [
+      {
+        "id": "clear",
+        "label": "Pay him, every cent",
+        "when": "debt>0 & cash>=1 & f.canpay",
+        "note": "And see what is left.",
+        "do": ["payall", "flag free", "news note_paid"],
+        "reply": "He tears the note across, and hands you the halves. He seems smaller without it. “If you should ever want to be bigger,” says Mr. Tuttle."
+      },
+      {
+        "id": "nothing",
+        "label": "Show him the note, already paid",
+        "when": "debt<=0",
+        "note": "He knows. He came to look.",
+        "do": ["flag free", "news note_paid"],
+        "reply": "“I only wished to see a shop that was nobody’s,” says Mr. Tuttle. “One so seldom does.”"
+      },
+      {
+        "id": "part",
+        "label": "Give him what there is",
+        "when": "debt>0 & !f.canpay",
+        "note": "It isn’t enough, and you both can count.",
+        "do": ["flag lost", "news note_called"],
+        "reply": "He puts it in the purse. He takes the key off its hook himself. “You may have until the New Year to sweep out,” says Mr. Tuttle. “I’m not a monster.”"
+      },
+      {
+        "id": "beg",
+        "label": "Ask him to look at the people outside",
+        "when": "debt>0 & !f.canpay & name>=60",
+        "note": "There seem to be a good many of them.",
+        "do": ["flag free", "flag ward_paid", "news ward_paid"],
+        "reply": "Mr. Kraus is there, with his hat. It is full of nickels. There are the women from the court, and two men from the dock, and a child eating a mitten. Mr. Tuttle counts it. It takes him until nine. It comes out."
+      }
+    ]
+  },
+
+  {
+    "id": "h1",
+    "who": "haviland",
+    "must": true,
+    "when": "month=4",
+    "stage": "She has walked through the wet in good boots and has not noticed.",
+    "text": "“Cora Haviland, of the Dispensary, on Mott street. We had eleven infants last month that wouldn’t wake. So I am calling at every shop with a green bottle in the window.” She uncaps a pen. “What is in yours, Doctor?”",
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell her, to the half ounce",
+        "when": "opiate>=1",
+        "note": "She will write it down.",
+        "do": [
+          "flag haviland_truth",
+          "flag haviland_friend",
+          "line honest_label",
+          "name 5",
+          "talk 3"
+        ],
+        "reply": "She stops writing. “You’re the first,” says Miss Haviland. “Twenty-six shops.” She tears off the page and leaves it with you. She has written on it what she thinks a label ought to say."
+      },
+      {
+        "id": "clean",
+        "label": "Give her a bottle to take away and test",
+        "when": "opiate=0 & coca=0",
+        "note": "There is nothing in it. It’s an odd thing to be proud of.",
+        "do": ["flag haviland_truth", "flag haviland_friend", "line q_haviland", "name 9"],
+        "reply": "She comes back herself, on the Thursday. “It’s quite harmless,” says Miss Haviland, as if she had found a gold piece in the street. “May I send people?”"
+      },
+      {
+        "id": "lie",
+        "label": "Say it is an old family receipt",
+        "when": "opiate>=1 | coca>=1",
+        "note": "So is hers, probably.",
+        "do": ["flag haviland_lie", "talk 4"],
+        "reply": "“They all are,” says Miss Haviland. She writes down your name, and the number on the door."
+      },
+      {
+        "id": "out",
+        "label": "Say it is no business of hers",
+        "note": "It is the law. There isn’t one.",
+        "do": ["flag haviland_lie", "talk 7", "name -3"],
+        "reply": "“No,” she says. “It isn’t anybody’s. That is rather the trouble.”"
+      }
+    ]
+  },
+  {
+    "id": "h2",
+    "who": "haviland",
+    "when": "month>=7 & month<=8",
+    "stage": "She has a bundle of cards under her arm, and a sunburnt nose.",
+    "text": "“BOIL THE MILK. It’s all I want people to know, and nobody will put it up. The grocers say it reflects on the milk.” She looks at your window. “It’s a very good window.”",
+    "choices": [
+      {
+        "id": "window",
+        "label": "Give her the whole window",
+        "note": "The green bottles will have to come out of it for a month.",
+        "do": [
+          "flag boiled",
+          "flag haviland_friend",
+          "name 10",
+          "talk -4",
+          "news milk",
+          "trust haviland 2"
+        ],
+        "reply": "She puts them up herself, crooked, nineteen of them. “There,” says Miss Haviland. “Now you’re a public nuisance.”"
+      },
+      {
+        "id": "one",
+        "label": "Take one card, for the corner",
+        "note": "By the syrup.",
+        "do": ["name 3", "flag boiled"],
+        "reply": "“By the syrup,” says Miss Haviland. “Well. Some of them can read across.”"
+      },
+      {
+        "id": "no",
+        "label": "Say it would frighten the trade",
+        "note": "It would.",
+        "do": ["talk 2"],
+        "reply": "“Yes,” she says. “That was the idea.”"
+      }
+    ]
+  },
+  {
+    "id": "h3",
+    "who": "haviland",
+    "when": "month>=10 & f.haviland_friend",
+    "stage": "She has bought something, for the first time. It’s a packet of pins.",
+    "text": "“Last April I had eleven that wouldn’t wake. This October I had three. None of them was on your side of the street.” She is having some difficulty with it. “I only thought that somebody ought to come and tell you a number.”",
+    "do": ["name 6", "line q_number"],
+    "choices": [
+      {
+        "id": "thanks",
+        "label": "Write it in the book",
+        "note": "It isn’t a sale. It can go in the margin.",
+        "do": ["trust haviland 2", "news number"],
+        "reply": "She watches you do it. “Do you know,” says Miss Haviland, “I had put you down as a crook.”"
+      }
+    ]
+  },
+  {
+    "id": "h4",
+    "who": "haviland",
+    "when": "month>=10 & f.haviland_lie & babies>=2",
+    "must": true,
+    "stage": "She lays a sheet of foolscap on the counter. It is a list.",
+    "text": "“I don’t want anything. I have only been to each of these, and asked what was on the shelf.” There are first names, and ages in months. She has put a small green tick by some of them. “I thought you should be the one to have it.”",
+    "choices": [
+      {
+        "id": "read",
+        "label": "Read it",
+        "note": "All of it.",
+        "do": ["flag read_list", "name 2"],
+        "reply": "It takes a good deal longer than you’d think. She waits. When you have done she takes it back, and makes a copy, and gives you the copy."
+      },
+      {
+        "id": "stove",
+        "label": "Put it in the stove",
+        "note": "She will have another.",
+        "do": ["flag burned_list", "talk 8"],
+        "reply": "“That was the copy,” says Miss Haviland."
+      }
+    ]
+  },
+
+  {
+    "id": "c1",
+    "who": "hesselbach",
+    "must": true,
+    "when": "f.inquest & !f.paid_coroner & !f.named & !f.cleared",
+    "stage": "He has a black bag, and gravy on his cuff.",
+    "text": "“It’s only the form, Doctor. A jury, six men and a lunch. They’ll want to know was it the bottle.” Coroner Hesselbach finds a stool. “Now, I needn’t have a view. A man can be got not to have one. It’s twelve dollars.”",
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell the jury what was in it",
+        "note": "They will put it in the verdict, and the verdict goes in the paper.",
+        "do": ["verdict truth", "name 4"],
+        "reply": "“You’re sure?” says the Coroner. He seems embarrassed for you. “It’s only that nobody does.”"
+      },
+      {
+        "id": "silent",
+        "label": "Say nothing, and hope",
+        "note": "The bottle will be on the table. They may well open it.",
+        "do": ["verdict silent"],
+        "reply": "“Very wise,” says the Coroner. He takes a bottle, as evidence, and another, for his chest."
+      },
+      {
+        "id": "fee",
+        "label": "Pay his ‘consulting fee’, $12",
+        "when": "cash>=12",
+        "note": "He will remember that you did.",
+        "do": ["cash -1200", "verdict fee"],
+        "reply": "“Heart,” says the Coroner, looking at the money. “It’s very often heart.”"
+      }
+    ]
+  },
+  {
+    "id": "c2",
+    "who": "hesselbach",
+    "must": true,
+    "when": "f.inquest & f.paid_coroner",
+    "again": true,
+    "stage": "He comes in without knocking, now, and goes behind the counter for the good stool.",
+    "text": "“Another one, Doctor! We’ll be sending each other cards.” He helps himself to a peppermint. “Twenty-five. Well, it’s two hearts. The jury get restless, a second heart. And my clerk has begun to have expenses.”",
+    "choices": [
+      {
+        "id": "fee",
+        "label": "Pay him the $25",
+        "when": "cash>=25",
+        "note": "There’ll be a third.",
+        "do": ["cash -2500", "verdict fee", "flag twice_paid"],
+        "reply": "“You’re a pleasure to bury for,” says Coroner Hesselbach."
+      },
+      {
+        "id": "truth",
+        "label": "Tell the jury what was in it, and the last one",
+        "note": "He will not enjoy that either.",
+        "do": ["verdict truth", "name 6", "talk 8", "flag coroner_out", "unflag paid_coroner"],
+        "reply": "The peppermint stops. “Now, there’s no call for that,” says the Coroner."
+      },
+      {
+        "id": "silent",
+        "label": "Say you cannot pay",
+        "note": "Then he will have to have a view.",
+        "do": ["verdict silent", "unflag paid_coroner"],
+        "reply": "He’s sorry. He is really very sorry. He takes his stool with him, and it’s yours."
+      }
+    ]
+  },
+  {
+    "id": "c3",
+    "who": "hesselbach",
+    "must": true,
+    "when": "f.inquest & !f.paid_coroner & f.named | f.inquest & !f.paid_coroner & f.cleared",
+    "again": true,
+    "stage": "He does not sit down.",
+    "text": "“They’ve asked for the same jury,” says the Coroner. “They know the way now. One of them has brought his own spoon.”",
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell them what was in it",
+        "note": "Again.",
+        "do": ["verdict truth", "name 2"],
+        "reply": "They write it down. They have a word for it already."
+      },
+      {
+        "id": "silent",
+        "label": "Say nothing",
+        "note": "They will open the bottle.",
+        "do": ["verdict silent"],
+        "reply": "They open the bottle."
+      },
+      {
+        "id": "fee",
+        "label": "Offer him $20",
+        "when": "cash>=20",
+        "note": "It’s a bad time to begin.",
+        "do": ["cash -2000", "verdict fee"],
+        "reply": "“Now you ask me,” says Coroner Hesselbach, looking behind him for the jury. He takes it."
+      }
+    ]
+  },
+
+  {
+    "id": "f1",
+    "who": "feeney",
+    "when": "month>=5 & month<=6",
+    "must": true,
+    "stage": "He has his thumbs in his waistcoat, and is reading your shelf as if it were a menu.",
+    "text": "“Mick Feeney, two doors down. I’ve been undercutting you since March and you’ve been very decent about it. What I say is, let us both go up a nickel, and the ward can go to the devil by whichever door it likes.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Shake on it",
+        "note": "$4 a month, and he will tell everyone you did.",
+        "do": ["cash 400", "flag feeney_pact", "talk 3", "name -3"],
+        "reply": "He has a warm, dry, honest hand. “I put a third of an ounce of opium in the baby one,” he says, as a man might mention his church. “What do you do?”"
+      },
+      {
+        "id": "no",
+        "label": "Decline",
+        "note": "He will be sorry, and then he won’t.",
+        "do": ["name 2", "flag feeney_no"],
+        "reply": "“You’ll be printing something nasty about me, then,” says Mr. Feeney, brightening."
+      },
+      {
+        "id": "ask",
+        "label": "Ask how many he has buried",
+        "note": "He is a friendly man. He may tell you.",
+        "ask": true,
+        "then": "f1b"
+      }
+    ]
+  },
+  {
+    "id": "f1b",
+    "who": "feeney",
+    "follow": true,
+    "do": ["line h_funerals"],
+    "text": "“Buried? I send a wreath to all of them. It’s a standing order.” He seems hurt. “There’s none of them ever sent it back.”",
+    "choices": [
+      {
+        "id": "no",
+        "label": "Show him out",
+        "note": "He goes quite cheerfully.",
+        "do": ["name 2", "flag feeney_no"],
+        "reply": "“You’re very quiet,” he says on the step. “It’s bad for business, that.”"
+      },
+      {
+        "id": "yes",
+        "label": "Shake on the nickel all the same",
+        "note": "$4 a month.",
+        "do": ["cash 400", "flag feeney_pact", "talk 3", "name -3"],
+        "reply": "“I knew you were all right,” says Mr. Feeney."
+      }
+    ]
+  },
+  {
+    "id": "f2",
+    "who": "feeney",
+    "when": "month>=8 & month<=10 & sent>=2 & !f.feeney_thanked",
+    "do": ["flag feeney_thanked"],
+    "stage": "He has brought you a cigar.",
+    "text": "“I’m obliged to you, so I am. Every time you’re overtaken by your feelings in here, I sell a bottle. You should see them come in, all worked up. “He wouldn’t give it me!” I say, there, there.”",
+    "choices": [
+      {
+        "id": "smoke",
+        "label": "Take the cigar",
+        "note": "It’s a good one. He can afford it.",
+        "do": ["name -1"],
+        "reply": "You smoke it together, looking at the street."
+      },
+      {
+        "id": "names",
+        "label": "Read him the names",
+        "note": "Of those you sent away, that he served.",
+        "do": ["name 4", "flag feeney_names"],
+        "reply": "He listens to all of them with his head on one side. “I’d no idea they had names,” says Mr. Feeney. He has gone a shade paler, or it’s the window."
+      }
+    ]
+  },
+
+  {
+    "id": "s_label",
+    "who": "stranger",
+    "name": "Mrs. Alonzo Peck",
+    "cut": "wc_lady_c",
+    "when": "month>=2 & month<=9",
+    "stage": "She has a ribbon across her front that says TOTAL ABSTINENCE.",
+    "text": "“I am told that this contains no spirit whatever. I have a whole society of ladies who would take it by the case, and I should be obliged if you’d say so. Loudly, if you don’t mind. They are outside.”",
+    "choices": [
+      {
+        "id": "loud",
+        "label": "“No spirit whatever, madam!”",
+        "note": "The ladies will take a case. $4.",
+        "do": ["cash 400", "flag peck_lie", "talk 2", "news ladies"],
+        "reply": "They took it at the meeting. The minutes record that the singing was unusually spirited, and that Mrs. Peck danced."
+      },
+      {
+        "id": "quiet",
+        "label": "Tell her, quietly, what is in it",
+        "note": "She may already know.",
+        "do": ["name 3", "line q_peck"],
+        "reply": "Mrs. Peck leans in. “I know, dear,” she says. “I’ve had it since Tuesday. I only want to be able to say I was told.”"
+      }
+    ]
+  },
+  {
+    "id": "s_rev",
+    "who": "stranger",
+    "name": "The Rev. Lucius Orme",
+    "cut": "wc_oldman_b",
+    "when": "month>=3 & month<=11",
+    "stage": "He has a very clean collar, and a very old coat.",
+    "text": "“I am in the testimonial line,” says the Reverend Mr. Orme. “I have been cured this year of the gravel, dropsy, nerves, and a wasting disease I had not previously heard of. For four dollars I could be cured of something for you.”",
+    "choices": [
+      {
+        "id": "buy",
+        "label": "Buy a cure",
+        "note": "$4. He writes a fine hand.",
+        "when": "cash>=4",
+        "do": ["cash -400", "line q_reverend", "flag bought_reverend"],
+        "reply": "“Which would you like?” he asks, with his pen up. “I can do before and after.”"
+      },
+      {
+        "id": "soup",
+        "label": "Give him his dinner",
+        "note": "He’s thinner than the coat.",
+        "do": ["name 3", "cash -25"],
+        "reply": "He says grace over it, and means it. “I had a parish,” says Mr. Orme. “It was the roof.”"
+      }
+    ]
+  },
+  {
+    "id": "s_hair",
+    "who": "stranger",
+    "name": "Mr. Percival Stagg",
+    "cut": "wc_clerk_c",
+    "when": "month>=4 & month<=11",
+    "stage": "He keeps his hat on, and is conscious of it.",
+    "text": "“It’s for the hair. A fellow at the office put your stuff on a doorknob for a bet, and he says it’s coming in quite thick. I don’t ask you to swear to it.”",
+    "sell": true,
+    "sellReply": "He asks which way to rub.",
+    "sellDo": ["line h_hair"],
+    "choices": [
+      {
+        "id": "hat",
+        "label": "Recommend a better hat",
+        "note": "$1.50, on Grand street.",
+        "do": ["name 2"],
+        "reply": "He comes by on Saturday to show you. It’s a very good hat. He is a different man."
+      }
+    ]
+  },
+  {
+    "id": "s_captain",
+    "who": "stranger",
+    "name": "Officer Dolan",
+    "cut": "wc_longshoreman_b",
+    "when": "month>=5 & month<=10",
+    "stage": "He runs his stick along your bottles, one after another, not hard.",
+    "text": "“The captain has a cough,” says Officer Dolan. “It comes on him the first of every month. It’s a thing he has with all the shops, he’s a very sickly man. Three dollars generally eases it.”",
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Ease the captain’s cough",
+        "note": "$3. It will be back.",
+        "do": ["cash -300", "flag captain", "talk -5"],
+        "reply": "“You’ve a gift,” says Officer Dolan."
+      },
+      {
+        "id": "bottle",
+        "label": "Send him a bottle of it, with your compliments",
+        "note": "It’s what you would do for anyone with a cough.",
+        "do": ["name 2", "talk 3"],
+        "reply": "He carries it off at arm’s length. It’s said the captain hasn’t coughed since, for fear of being sent another."
+      }
+    ]
+  },
+  {
+    "id": "s_empty",
+    "who": "stranger",
+    "name": "A woman with a bottle",
+    "cut": "wc_mother_c",
+    "when": "babies>=1",
+    "must": true,
+    "stage": "She puts an empty bottle on the counter. It has been washed.",
+    "text": "“There’s a cent back on it, it says.” There is. She waits, with her hand out flat. There’s nobody with her. “He doesn’t need it now,” says the woman. “It was only the one cent I came for.”",
+    "choices": [
+      {
+        "id": "cent",
+        "label": "Give her the cent",
+        "note": "It’s what the label says.",
+        "reply": "She looks to see that it is a cent. She thanks you. You don’t learn her name."
+      },
+      {
+        "id": "name",
+        "label": "Ask what his name was",
+        "note": "You could write it down.",
+        "do": ["name 2", "flag asked_name"],
+        "reply": "“James,” she says, and spells it. You find that there is nowhere in the book to put it. You put it at the front."
+      }
+    ]
+  },
+  {
+    "id": "s_strong",
+    "who": "stranger",
+    "name": "Miss Dora Lutz",
+    "cut": "wc_seamstress_c",
+    "when": "month>=6 & opiate>=2",
+    "stage": "She looks behind her before she speaks.",
+    "text": "“The strong one. Not for me. It’s for a friend, she’s at the box factory, we all are. They speeded the belt in May.” She has the exact money, warm from holding. “We take it in turns to be the friend.”",
+    "sell": true,
+    "sellReply": "You hear them on the step, dividing it.",
+    "sellDo": ["line h_belt"],
+    "choices": [
+      {
+        "id": "no",
+        "label": "Sell her peppermint, and say why",
+        "note": "She’ll tell the others.",
+        "do": ["name 4", "talk 1"],
+        "reply": "“But we’ve the whole afternoon still to do,” says Miss Lutz."
+      }
+    ]
+  },
+  {
+    "id": "s_plain",
+    "who": "stranger",
+    "name": "Miss Dora Lutz",
+    "cut": "wc_seamstress_c",
+    "when": "month>=6 & opiate<2",
+    "stage": "She looks behind her before she speaks.",
+    "text": "“Is this the shop that won’t sell you anything?” says Miss Lutz. There are four more on the step. “Only they speeded the belt in May, at the box factory, and there’s a girl gone and fell in it, and we thought we’d ask somebody who’d say.”",
+    "do": ["line h_belt"],
+    "choices": [
+      {
+        "id": "bandage",
+        "label": "Go round with a bag of lint",
+        "note": "It’s an afternoon, and $1.",
+        "do": ["cash -100", "name 8", "news belt"],
+        "reply": "You do four hands. The foreman says it’s bad for the belt. All that week they come to you for thread, and stamps, and anything there is."
+      },
+      {
+        "id": "sell",
+        "label": "Sell them what you have",
+        "note": "It’s a tonic. It’ll warm them.",
+        "do": ["cash 100"],
+        "reply": "“It’s nice to be warm,” says Miss Lutz."
+      }
+    ]
+  },
+
+  {
+    "id": "statement",
+    "who": "pell",
+    "follow": true,
+    "stage": "Mr. Pell is at the door, with the page still wet. He would like a statement.",
+    "text": "“It goes to press at nine,” says Mr. Pell. “I’ve left four lines at the foot.”",
+    "choices": [
+      {
+        "id": "names",
+        "label": "“Print the names. All of them.”",
+        "when": "dead>=1",
+        "note": "He has them. He was going to ask.",
+        "reply": "The proprietor, asked for a statement, requested that this newspaper print the names of the dead, and spell them correctly. We have done so."
+      },
+      {
+        "id": "law",
+        "label": "“I have broken no law.”",
+        "note": "There isn’t one. There won’t be for twenty-one years.",
+        "reply": "The proprietor states that he has broken no law. This is quite true."
+      },
+      {
+        "id": "asked",
+        "label": "“They asked me for it.”",
+        "note": "They did, by name.",
+        "reply": "“They asked me for it,” said the proprietor. He did not appear to be boasting."
+      },
+      {
+        "id": "next",
+        "label": "“Come back next year.”",
+        "note": "There are twenty-one more of them.",
+        "reply": "“Come back next year,” said the proprietor, and went to see to his shutters. We shall."
+      },
+      {
+        "id": "thanks",
+        "label": "“Say that Mrs. Bradford minds the door.”",
+        "when": "f.minds & bradford.alive",
+        "note": "It is the best thing you did, and it wasn’t your idea.",
+        "reply": "Asked to account for the year, the proprietor wished it known only that a Mrs. Bradford minds the door, mornings, and that there are chairs."
+      },
+      {
+        "id": "none",
+        "label": "Say nothing",
+        "note": "He’ll print that, too.",
+        "reply": "The proprietor made no statement. The shop was open when we left it."
+      }
+    ]
+  }
+]

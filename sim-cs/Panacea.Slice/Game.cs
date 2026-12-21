@@ -1,0 +1,393 @@
+using System.Globalization;
+using System.Text.Json;
+
+namespace Panacea.Slice;
+
+/// <summary>One thing the player can do for the person at the counter.</summary>
+public sealed record Option(string Id, string Label, string Note, string? Remedy, bool Ask, string Warning);
+
+/// <summary>
+/// 1885, in twelve editions. The whole of the rules, with no screen in it: every method is something
+/// the player does, and a game is its seed, its name and the list of them.
+/// </summary>
+public sealed partial class Game
+{
+    public const int LastMonth = 12, Rent = 1150, StartCash = 2500, StartDebt = 15000;
+    public static readonly (string Name, int Cents, double Reach)[] Sizes = { ("A corner", 200, 15), ("A column", 500, 29), ("Half the page", 1100, 50) };
+    public static readonly string[] Audiences = { "mothers", "workers", "nerves", "cough", "everyone" };
+
+    public Content C { get; }
+    public State S { get; } = new();
+    public string Seed { get; }
+    /// <summary>The proprietor, as the player signed it.</summary>
+    public string Doctor { get; }
+    public Edition? Paper { get; private set; }
+    private readonly Rng _rng;
+    private readonly List<string> _log = new();
+    private readonly List<string> _toFeeney = new();
+    private string? _verdict;
+
+    public Game(string seed, string doctor, Content? content = null)
+    {
+        C = content ?? Content.Load();
+        Seed = seed;
+        Doctor = Clean(doctor);
+        _rng = new Rng(seed);
+        S.Cash = StartCash;
+        S.Debt = StartDebt;
+        S.Remedies.Add(new Remedy { Id = "panacea", Name = $"Dr. {Doctor}’s Panacea", Price = 50 });
+        foreach (var c in C.Cast) S.People[c.Id] = new Person { Id = c.Id, Limit = c.Frame == "infant" ? 4 : 4 + _rng.Below(2) };
+        NewLines();
+    }
+
+    public static string Clean(string name)
+    {
+        var s = new string(name.Where(ch => char.IsLetter(ch) || ch is ' ' or '-' or '\'').ToArray()).Trim();
+        if (s.Length > 16) s = s[..16].Trim();
+        return s.Length == 0 ? "Merriweather" : char.ToUpperInvariant(s[0]) + s[1..];
+    }
+
+    public Remedy? Remedy(string id) => S.Remedies.FirstOrDefault(r => r.Id == id);
+    public Person P(string id) => S.People[id];
+    /// <summary>Whoever the bottle is really for: a mother's child, while there is one.</summary>
+    public string BodyOf(string who) => C.CastBy[who].For is { } f && P(f).Alive ? f : who;
+
+    // ---------- the back room ----------
+
+    /// <summary>Sets what goes in a bottle. Open whenever nobody is at the counter.</summary>
+    public bool Mix(string id, IReadOnlyDictionary<string, int> pours)
+    {
+        var r = Remedy(id);
+        if (r == null || !CanMix) return false;
+        var clean = pours.Where(p => p.Value > 0).ToList();
+        if (clean.Count == 0 || clean.Any(p => !Drugs.Exists(p.Key)) || clean.Sum(p => p.Value) > Drugs.Capacity) return false;
+        var next = new SortedDictionary<string, int>(clean.ToDictionary(p => p.Key, p => p.Value), StringComparer.Ordinal);
+        if (r.Made && !r.Pours.SequenceEqual(next)) r.Changes++;
+        r.Pours = next;
+        Log("mix", id, string.Join(",", next.Select(p => $"{p.Key}={p.Value}")));
+        return true;
+    }
+
+    public bool CanMix => S.Phase is Phase.Mix or Phase.Desk || S.Phase == Phase.Counter && S.At == 0 && !_midScene;
+    private bool _midScene;
+
+    /// <summary>Unbolts the door: the first month opens on the back room.</summary>
+    public bool Open()
+    {
+        if (S.Phase != Phase.Mix || !S.Remedies[0].Made) return false;
+        Log("open");
+        S.Phase = Phase.Counter;
+        Callers();
+        return true;
+    }
+
+    // ---------- the counter ----------
+
+    public SceneDef? Scene => S.Phase == Phase.Counter && S.At < S.Queue.Count ? C.SceneBy[S.Queue[S.At]] : null;
+    public IEnumerable<string> Waiting => S.Queue.Skip(S.At + 1).Select(q => C.SceneBy[q].Who);
+    /// <summary>One question a morning costs nothing; two, once Mrs. Bradford minds the door.</summary>
+    public bool CanAskFreely => S.Asked < (S.Flags.Contains("minds") ? 2 : 1);
+
+    private void Callers()
+    {
+        S.Queue.Clear();
+        S.At = 0;
+        S.Asked = 0;
+        S.Walked.Clear();
+        _midScene = false;
+        var found = new List<SceneDef>();
+        foreach (var c in C.Cast)
+        {
+            var p = P(c.Id);
+            if (!p.Alive || p.Gone) continue;
+            var ready = C.Scenes.Where(x => x.Who == c.Id && !x.Follow && (x.Again || !S.Seen.Contains(x.Id)) && Holds(x.When));
+            // the people who last have one thing on their mind; strangers are whoever is passing
+            if (c.Id != "stranger") { if (ready.FirstOrDefault() is { } s) found.Add(s); }
+            else found.AddRange(ready.Select(x => (x, k: x.Must ? -1 : _rng.Next())).OrderBy(t => t.k).Select(t => t.x).Take(2));
+        }
+        const int most = 4;
+        // those who must be seen come first; then whoever has stayed away longest; a stranger fills a gap
+        var must = found.Where(x => x.Must).ToList();
+        var rest = found.Where(x => !x.Must && x.Who != "stranger").Select(x => (x, k: _rng.Next())).OrderBy(t => P(t.x.Who).Visits - S.Month * 0.01).ThenBy(t => t.k).Select(t => t.x).ToList();
+        var chosen = must.Concat(rest).Take(most).ToList();
+        chosen.AddRange(found.Where(x => x.Who == "stranger" && !x.Must).Take(most - chosen.Count));
+        // the queue's order is the morning's own, but nobody who must be seen is last
+        var order = chosen.Where(x => !x.Must).Select(x => (x, k: _rng.Next())).OrderBy(t => t.k).Select(t => t.x).ToList();
+        order.InsertRange(0, must);
+        S.Queue.AddRange(order.Select(x => x.Id));
+    }
+
+    public string Fill(string text) => Fill(text, null);
+
+    private string Fill(string text, Remedy? r)
+    {
+        var t = text.Replace("{dr}", Doctor).Replace("{debt}", Money(S.Debt)).Replace("{cash}", Money(S.Cash));
+        if (r != null) t = t.Replace("{remedy}", r.Name);
+        return t.Replace("{panacea}", S.Remedies[0].Name);
+    }
+
+    public static string Money(int cents) => cents < 0 ? "−" + Money(-cents) : cents % 100 == 0 ? $"${cents / 100}" : $"${(cents / 100).ToString(CultureInfo.InvariantCulture)}.{cents % 100:00}";
+
+    public List<Option> Options()
+    {
+        var s = Scene;
+        var list = new List<Option>();
+        if (s == null) return list;
+        if (s.Sell)
+            foreach (var r in S.Remedies.Where(r => r.Made))
+                list.Add(new Option("sell:" + r.Id, $"Sell {Him(s.Who)} the {Short(r)}", SaleNote(s.Who, r), r.Id, false, ""));
+        foreach (var c in s.Choices.Where(c => Holds(c.When)))
+        {
+            var warn = "";
+            if (c.Ask)
+            {
+                var last = LastWaiting();
+                warn = CanAskFreely ? "There is time to ask one thing this morning." : last != null ? $"{C.CastBy[last].Name} will not wait." : "";
+            }
+            list.Add(new Option(c.Id, Fill(c.Label), Fill(c.Note), null, c.Ask, warn));
+        }
+        return list;
+    }
+
+    private string? LastWaiting() => S.Queue.Skip(S.At + 1).Select(q => C.SceneBy[q]).LastOrDefault(x => !x.Must)?.Who;
+    private string Him(string who) => C.CastBy[who].Sex switch { "he" => "him", "she" => "her", _ => "them" };
+    public string Short(Remedy r) => r.Id switch { "panacea" => "Panacea", "syrup" => "syrup", _ => "bitters" };
+
+    /// <summary>What the proprietor knows, handing it over: what is in it, who it is for, and how the last one went.</summary>
+    private string SaleNote(string who, Remedy r)
+    {
+        var body = BodyOf(who);
+        var c = C.CastBy[body];
+        var p = P(body);
+        var o = r.Opiate;
+        var he = c.Sex switch { "he" => "He", "she" => "She", _ => "They" };
+        var frame = c.Frame;
+        if (p.LastRemedy != null && p.Harm >= 2 && o > 0) return $"{he} was hard to wake after the last.";
+        if (p.Weaker && o > 0 && o < 2) return "It is not what it was, and it will be noticed.";
+        if (frame == "infant")
+            return o == 0 ? r.Has("spirit") ? $"There is spirit in it. {he} will be quiet a little while." : "There is nothing in it to hurt him, and little to help."
+                : o < 2 ? "There is opium in it. He will sleep." : o < 4 ? "He will sleep a long time. It was not made for infants." : "It would put a grown man on the floor.";
+        if (p.Tolerance > 2 && o > 0) return o >= p.LastOpiate ? "It takes that much now." : "Less than the last. It will be felt.";
+        if (o >= 6) return frame == "frail" ? $"It is very strong, and {he.ToLowerInvariant()} is not." : "It is very strong.";
+        if (o >= 2) return frame == "frail" ? "It will stop the pain, and a good deal else." : "It will do what it says. They come back for it.";
+        if (o > 0) return "A little opium. Enough to be glad of.";
+        if (r.Has("coca") && c.Complaint is "tired" or "pain") return $"{he} will not feel it until Thursday.";
+        if (c.Complaint is "cough" or "consumption") return r.Has("horehound") ? "It eases a cough. That is all it does." : "It will warm the throat, no more.";
+        if (c.Complaint == "stomach" && r.Has("bitter")) return "It will settle the stomach. Honestly.";
+        if (r.Has("spirit")) return "It is mostly spirit. It will be felt, and forgotten.";
+        return "It will do no harm. It will do very little.";
+    }
+
+    /// <summary>What was said in answer, for the screen to show before the next person steps up.</summary>
+    public string? Reply { get; private set; }
+    /// <summary>A line taken down at the counter just now, if there was one.</summary>
+    public LineDef? Taken { get; private set; }
+    /// <summary>Who left the queue just now rather than wait.</summary>
+    public string? LeftQueue { get; private set; }
+
+    public bool Choose(string id)
+    {
+        var s = Scene;
+        if (s == null || Options().All(o => o.Id != id)) return false;
+        Log("choose", id);
+        Reply = null; Taken = null; LeftQueue = null;
+        if (!_midScene) { Enter(s); }
+        if (id.StartsWith("sell:", StringComparison.Ordinal))
+        {
+            var r = Remedy(id[5..])!;
+            var body = BodyOf(s.Who);
+            S.Sales.Add(new Sale(S.Month, body, r.Id, r.Opiate, r.Price));
+            S.Owed["sale:" + body] = 1;
+            _sold[body] = r;
+            Reply = Fill(s.SellReply, r);
+            foreach (var e in s.SellDo) Do(e);
+            Next();
+            return true;
+        }
+        var c = s.Choices.First(x => x.Id == id);
+        foreach (var e in c.Do) Do(e);
+        Reply = Fill(c.Reply);
+        if (c.Ask)
+        {
+            if (!CanAskFreely && LastWaiting() is { } last)
+            {
+                var i = S.Queue.FindLastIndex(q => !C.SceneBy[q].Must);
+                if (i > S.At) S.Queue.RemoveAt(i);
+                S.Walked.Add(last);
+                LeftQueue = last;
+                var b = BodyOf(last);
+                P(last).Trust--;
+                if (P(b).Habit >= 3 || C.CastBy[b].Complaint != "none") _toFeeney.Add(b);
+            }
+            S.Asked++;
+        }
+        if (c.Then != null)
+        {
+            S.Queue[S.At] = c.Then;
+            _midScene = true;
+            S.Seen.Add(c.Then);
+            foreach (var e in C.SceneBy[c.Then].Do) Do(e);
+        }
+        else Next();
+        return true;
+    }
+
+    private readonly Dictionary<string, Remedy> _sold = new();
+
+    private void Enter(SceneDef s)
+    {
+        S.Seen.Add(s.Id);
+        P(s.Who).Visits++;
+        _midScene = true;
+        foreach (var e in s.Do) Do(e);
+    }
+
+    private void Next()
+    {
+        S.At++;
+        _midScene = false;
+        if (S.At >= S.Queue.Count) S.Phase = Phase.Desk;
+    }
+
+    // ---------- conditions and effects ----------
+
+    public bool Holds(string? when) => Conditions.Holds(when, Value);
+
+    public double Value(string name)
+    {
+        double B(bool b) => b ? 1 : 0;
+        var lastAd = S.Ads.LastOrDefault(a => a.Month == S.Month - 1);
+        switch (name)
+        {
+            case "month": return S.Month;
+            case "cash": return S.Cash / 100.0;
+            case "debt": return S.Debt / 100.0;
+            case "talk": return S.Talk;
+            case "name": return S.GoodName;
+            case "dead": return S.Deaths.Count(d => d.Of == "bottle");
+            case "babies": return S.Deaths.Count(d => d.Of == "bottle" && d.Audience == "mothers");
+            case "ads": return S.Ads.Count;
+            case "lies": return S.Ads.Count(a => a.Lie || a.QuoteLie);
+            case "opiate": return S.Remedies.Where(r => r.Made).Select(r => r.Opiate).DefaultIfEmpty(0).Max();
+            case "sent": return S.People.Values.Sum(p => p.Feeney);
+            case "coca": return B(S.Remedies.Any(r => r.Has("coca")));
+            case "horehound": return B(S.Remedies.Any(r => r.Has("horehound")));
+            case "clean": return B(S.Remedies.Any(r => r.Made && !r.Narcotic));
+            case "asked": return S.Asked;
+            case "last.any": return B(lastAd != null);
+            case "last.lie": return B(lastAd is { } l && (l.Lie || l.QuoteLie));
+            case "last.size": return lastAd?.Size ?? -1;
+        }
+        var i = name.IndexOf('.');
+        if (i < 0) throw new InvalidOperationException($"unknown condition \"{name}\"");
+        string head = name[..i], tail = name[(i + 1)..];
+        switch (head)
+        {
+            // whether the till covers the note: asked on Christmas Eve
+            case "f" when tail == "canpay": return B(S.Cash >= S.Debt);
+            case "f": return B(S.Flags.Contains(tail));
+            case "r": return B(Remedy(tail) is { Made: true });
+            case "slot": return B(Remedy(tail) != null);
+            case "line": return B(S.Lines.Contains(tail));
+            case "printed": return S.Ads.Count(a => a.Headline == tail || a.Claim == tail || a.Quote == tail);
+            case "last": return B(lastAd != null && (lastAd.Headline == tail || lastAd.Claim == tail || lastAd.Quote == tail || lastAd.Audience == tail));
+        }
+        if (!S.People.TryGetValue(head, out var p)) throw new InvalidOperationException($"unknown condition \"{name}\"");
+        return tail switch
+        {
+            "alive" => B(p.Alive),
+            "dead" => B(!p.Alive),
+            "gone" => B(p.Gone),
+            "harm" => p.Harm,
+            "habit" => p.Habit,
+            "trust" => p.Trust,
+            "bottles" => p.Bottles,
+            "strong" => p.Strong,
+            "since" => S.Month - p.LastSold,
+            "opiate" => p.LastOpiate,
+            "weaker" => B(p.Weaker),
+            "feeney" => p.Feeney,
+            "visits" => p.Visits,
+            "ofbottle" => B(p.DiedOf == "bottle"),
+            "offeeney" => B(p.DiedOf == "feeney"),
+            "ofillness" => B(p.DiedOf == "illness"),
+            _ => throw new InvalidOperationException($"unknown condition \"{name}\""),
+        };
+    }
+
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    /// <summary>One effect, as the content writes it: "cash -200", "trust kraus 2", "flag boiled", "line mercy", "news clock" ...</summary>
+    private void Do(string effect)
+    {
+        var w = effect.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        double N(int i) => double.Parse(w[i], Inv);
+        switch (w[0])
+        {
+            case "cash": S.Cash += (int)N(1); _other += (int)N(1); break;
+            case "pay": var x = Math.Min((int)N(1), S.Debt); S.Cash -= x; S.Debt -= x; _paid += x; break;
+            case "payall": _paid += S.Debt; S.Cash -= S.Debt; S.Debt = 0; break;
+            case "debt": S.Debt += (int)N(1); break;
+            case "trust": P(w[1]).Trust += (int)N(2); break;
+            case "habit": P(w[1]).Habit = Math.Max(0, P(w[1]).Habit + N(2)); break;
+            case "harm": P(w[1]).Harm = Math.Max(0, P(w[1]).Harm + (int)N(2)); break;
+            case "flag": S.Flags.Add(w[1]); break;
+            case "unflag": S.Flags.Remove(w[1]); break;
+            case "talk": S.Talk = Math.Clamp(S.Talk + N(1), 0, 100); break;
+            case "name": S.GoodName = Math.Clamp(S.GoodName + N(1), 0, 100); break;
+            case "line": if (!S.Lines.Contains(w[1])) { S.Lines.Add(w[1]); Taken = C.LineBy[w[1]]; } break;
+            case "news": if (!S.News.Contains(w[1])) S.News.Add(w[1]); break;
+            case "gone": P(w[1]).Gone = true; break;
+            case "feeney": _toFeeney.Add(w[1]); break;
+            case "verdict": _verdict = w[1]; break;
+            case "slot": Slot(w[1]); break;
+            default: throw new InvalidOperationException($"unknown effect \"{effect}\"");
+        }
+    }
+
+    private int _other, _paid;
+
+    private void Slot(string id)
+    {
+        if (Remedy(id) != null) return;
+        S.Remedies.Add(id == "syrup"
+            ? new Remedy { Id = "syrup", Name = $"Mother {Doctor}’s Syrup", Price = 25 }
+            : new Remedy { Id = "bitters", Name = $"Dr. {Doctor}’s Bitters", Price = 50 });
+    }
+
+    // ---------- saving ----------
+
+    private void Log(params string[] w) => _log.Add(string.Join("|", w));
+    public int Actions => _log.Count;
+
+    public string Save() => JsonSerializer.Serialize(new Saved(1, Seed, Doctor, _log));
+    private sealed record Saved(int V, string Seed, string Doctor, List<string> Log);
+
+    /// <summary>Plays a saved game's actions again. Null if it isn't one, or no longer plays the same.</summary>
+    public static Game? Load(string json)
+    {
+        try
+        {
+            var s = JsonSerializer.Deserialize<Saved>(json);
+            if (s is not { V: 1 }) return null;
+            var g = new Game(s.Seed, s.Doctor);
+            foreach (var line in s.Log)
+            {
+                var w = line.Split('|');
+                var ok = w[0] switch
+                {
+                    "mix" => g.Mix(w[1], w[2].Split(',').Select(p => p.Split('=')).ToDictionary(p => p[0], p => int.Parse(p[1], Inv))),
+                    "open" => g.Open(),
+                    "choose" => g.Choose(w[1]),
+                    "press" => g.Press(w[1] == "" ? null : new Copy(w[1], w[2], w[3], w[4] == "" ? null : w[4], int.Parse(w[5], Inv))),
+                    "turn" => g.Turn(),
+                    "answer" => g.Answer(w[1]),
+                    _ => false,
+                };
+                if (!ok) return null;
+            }
+            return g;
+        }
+        catch (Exception e) when (e is JsonException or FormatException or IndexOutOfRangeException or KeyNotFoundException) { return null; }
+    }
+}

@@ -1,0 +1,544 @@
+[
+  {
+    "id": "e1",
+    "who": "ellsworth",
+    "must": true,
+    "when": "month=1",
+    "stage": "She has a baby on one arm, and nothing on her feet but shoes.",
+    "text": "“It’s his teeth. He’s not slept since Sunday, and no more have I. My husband’s on nights and has to have the bed. Is there something you give them? The last man had something he gave them.”",
+    "sell": true,
+    "sellReply": "She takes it as if you might change your mind. “God bless you,” says Mrs. Ellsworth, who is nineteen.",
+    "sellDo": ["trust ellsworth 1"],
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask how old he is",
+        "note": "He is not very large.",
+        "ask": true,
+        "then": "e1b"
+      },
+      {
+        "id": "crust",
+        "label": "Tell her a hard crust, and a cold spoon",
+        "note": "It is what your mother did. It costs her nothing, and you a sale.",
+        "do": ["name 3", "flag crust", "trust ellsworth 1"],
+        "reply": "“A spoon,” says Mrs. Ellsworth. She had hoped it would be something you had to pay for."
+      }
+    ]
+  },
+  {
+    "id": "e1b",
+    "who": "ellsworth",
+    "follow": true,
+    "do": ["line h_nights"],
+    "text": "“Four months. Thomas.” She turns the shawl down, to show you the whole of him. He looks at the green bottles, and stops crying. “Look at that,” she says. “He likes you.”",
+    "sell": true,
+    "sellReply": "She is asleep on her feet before you have wrapped it. You say her name twice.",
+    "sellDo": ["trust ellsworth 1"],
+    "choices": [
+      {
+        "id": "hold",
+        "label": "Hold him, and let her sit down",
+        "note": "Half an hour. Somebody ought to.",
+        "do": ["trust ellsworth 3", "name 4", "flag held", "line q_halfhour"],
+        "reply": "She sleeps for thirty-five minutes with her mouth open. Thomas pulls your watch chain. It is the best morning’s work you do all winter, and there is nothing to enter in the book."
+      }
+    ]
+  },
+
+  {
+    "id": "e_dead1",
+    "who": "ellsworth",
+    "when": "thomas.dead & !f.mourned & thomas.ofbottle",
+    "must": true,
+    "do": ["flag mourned"],
+    "stage": "She has nothing on her arm. She holds it as if she had.",
+    "text": "“I gave it him just as it says on the paper. I’m not saying anything. I only wanted to ask you, did I give it him wrong?”",
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell her no. It was the bottle",
+        "note": "She will know, then. So will everyone.",
+        "do": ["flag told_ellsworth", "talk 12", "name 3"],
+        "reply": "She nods for some time. “I thought it was me,” says Mrs. Ellsworth. She leaves the bottle. She has washed it."
+      },
+      {
+        "id": "infants",
+        "label": "Say that infants are often lost",
+        "note": "It is true. It is printed every week.",
+        "do": ["flag lied_ellsworth", "talk 2"],
+        "reply": "“Yes,” she says. “They said that at the church.” She looks at the shelf a moment longer than she needs to."
+      },
+      {
+        "id": "blame",
+        "label": "Ask how many spoonfuls it was",
+        "note": "You will be asked at the inquest. It would help to have a number.",
+        "do": ["flag blamed_ellsworth", "talk -3", "trust ellsworth -5"],
+        "reply": "“Two,” she says at once. She has been counting them. She will go on counting them."
+      }
+    ]
+  },
+  {
+    "id": "e_dead2",
+    "who": "ellsworth",
+    "when": "thomas.dead & f.mourned & month<=11",
+    "stage": "She has come in by herself. She stands where she used to stand.",
+    "text": "“I don’t sleep now,” says Mrs. Ellsworth. “It’s very quiet, and I don’t. Is there something you give people?”",
+    "sell": true,
+    "sellReply": "She reads the label all the way down, this time.",
+    "sellDo": ["flag she_drinks"],
+    "choices": [
+      {
+        "id": "no",
+        "label": "Say you have nothing for it",
+        "note": "It is the truest thing you have said to her.",
+        "do": ["trust ellsworth 2"],
+        "reply": "“No,” she says. “I didn’t think so.” She stays, though. It’s a warm shop."
+      },
+      {
+        "id": "chair",
+        "label": "Bring her to sit with Mrs. Bradford",
+        "when": "f.minds",
+        "note": "Mrs. Bradford has moved over already.",
+        "do": ["trust ellsworth 3", "name 4", "flag sat_ellsworth"],
+        "reply": "They don’t say anything. After a time the old hand is over the young one, and the clock strikes something."
+      }
+    ]
+  },
+
+  {
+    "id": "e_warn",
+    "who": "ellsworth",
+    "when": "thomas.alive & thomas.harm>=2 & thomas.strong>=1",
+    "again": true,
+    "must": true,
+    "stage": "She has him bundled so that you cannot see his face.",
+    "text": "“He’s ever so good now. He’s so good I had to pinch him, Tuesday, to get him to take the breast. His lips go a funny color, but they pink up. My sister says I’m lucky. It’s only, I’ve run out.”",
+    "sell": true,
+    "sellReply": "“You are kind,” says Mrs. Ellsworth. He does not wake for the bell.",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Tell her he must have no more of it. None",
+        "note": "She will ask you what is in it.",
+        "do": ["flag warned_ellsworth", "harm thomas -2", "habit thomas -4", "name 3", "talk 3"],
+        "reply": "“What’s in it?” says Mrs. Ellsworth. You tell her. She doesn’t shout. She looks at him, and at her own hand, and runs, and she isn’t running home; she’s running to Mott street."
+      },
+      {
+        "id": "milk",
+        "label": "Say you are out of it, and to try milk",
+        "note": "It gets him off it. You needn’t say why.",
+        "do": ["harm thomas -1", "habit thomas -2", "flag ducked_ellsworth"],
+        "reply": "“You’ve a shelf of it,” says Mrs. Ellsworth. Then she sees your face, and goes home without asking the other question."
+      }
+    ]
+  },
+
+  {
+    "id": "e_strong",
+    "who": "ellsworth",
+    "when": "thomas.alive & month>=2 & thomas.bottles>=1 & thomas.opiate>=1 & thomas.harm<2 & month<=6",
+    "stage": "She looks well. She has done her hair.",
+    "text": "“Six hours! He slept six hours. I got up to see was he breathing. The last bottle was a mercy. My sister says to ask you, is there anything stronger?”",
+    "do": ["line q_mercy", "trust ellsworth 1"],
+    "sell": true,
+    "sellReply": "She tells the woman behind her about it, all the way out to the step.",
+    "sellDo": ["talk -1"],
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask what he was like when he woke",
+        "note": "You would want to know.",
+        "ask": true,
+        "then": "e_strong2"
+      },
+      {
+        "id": "done",
+        "label": "Say one bottle is enough for a tooth",
+        "note": "The tooth is through. She has got used to the nights.",
+        "do": ["name 3", "habit thomas -2"],
+        "reply": "Her face goes, a little. Not for him. For the six hours."
+      }
+    ]
+  },
+  {
+    "id": "e_strong2",
+    "who": "ellsworth",
+    "follow": true,
+    "text": "“Oh, slow. He didn’t want his milk. He looked at the wall. But he wasn’t crying,” says Mrs. Ellsworth. “I thought that was it working.”",
+    "sell": true,
+    "sellReply": "“You’d say, wouldn’t you?” she says. “If there was anything.”",
+    "sellDo": ["flag youd_say"],
+    "choices": [
+      {
+        "id": "say",
+        "label": "Tell her there is opium in it",
+        "note": "Everyone on the step will hear you.",
+        "do": [
+          "flag warned_ellsworth",
+          "harm thomas -1",
+          "habit thomas -4",
+          "name 5",
+          "talk 4",
+          "trust ellsworth 2"
+        ],
+        "reply": "“In the baby’s one?” says Mrs. Ellsworth. It has gone quiet on the step."
+      }
+    ]
+  },
+
+  {
+    "id": "e_mild",
+    "who": "ellsworth",
+    "when": "thomas.alive & month>=2 & month<=5 & thomas.bottles>=1 & thomas.opiate<1",
+    "stage": "She has him on her shoulder, wide awake, and she is swaying, though there isn’t any music.",
+    "text": "“It didn’t make him sleep. He liked it! He laughed at the spoon. So then we were both up, and he was laughing. Have you nothing that makes them sleep?”",
+    "do": ["line q_laughed"],
+    "sell": true,
+    "sellReply": "“Well, he likes it,” says Mrs. Ellsworth. She has a spoonful herself.",
+    "choices": [
+      {
+        "id": "no",
+        "label": "Say you have, and you won’t sell it her",
+        "note": "She will be angry. She may go elsewhere.",
+        "do": ["name 3", "trust ellsworth 1", "flag warned_ellsworth"],
+        "reply": "“Why would you say that to me?” says Mrs. Ellsworth, at two in the afternoon, at the end of her strength. Then, on the step, she turns round. “What does it do to them?” So you tell her."
+      },
+      {
+        "id": "hold",
+        "label": "Take him for half an hour",
+        "note": "She can have the chair.",
+        "do": ["trust ellsworth 3", "name 3", "line q_halfhour", "flag held"],
+        "reply": "He is heavier than he was. She is asleep before you have got him to the window."
+      }
+    ]
+  },
+
+  {
+    "id": "e_none",
+    "who": "ellsworth",
+    "when": "thomas.alive & month>=2 & month<=5 & thomas.bottles=0",
+    "stage": "He has a crust in his fist, and he is winning.",
+    "text": "“It came through! Look, you can feel it. Mind, he bites.” She has not slept, and does not seem to have noticed. “My sister had hers on Feeney’s cordial. Hers doesn’t cry at all.” She stops. “She was so pleased,” she says.",
+    "do": ["trust ellsworth 1", "line q_bites"],
+    "choices": [
+      {
+        "id": "sister",
+        "label": "Tell her to fetch her sister here",
+        "note": "You will have to say why.",
+        "do": ["name 6", "flag sister", "talk 1", "news sister"],
+        "reply": "They come at noon. You hold the sister’s baby up to the window, and wait, and it is a long time before it minds the light."
+      },
+      {
+        "id": "tooth",
+        "label": "Admire the tooth",
+        "note": "It is a good tooth.",
+        "do": ["trust ellsworth 1", "name 1"],
+        "reply": "You are bitten."
+      }
+    ]
+  },
+
+  {
+    "id": "e_summer",
+    "who": "ellsworth",
+    "when": "thomas.alive & month>=6 & month<=7 & !f.summer",
+    "do": ["flag summer"],
+    "stage": "It is ninety in the shop, and she has carried him.",
+    "text": "“He can’t keep it down. It’s the milk, they’re all sick with it, there’s crape on four doors in our court. Haven’t you anything to stop it? Mr. Feeney’s stops it.”",
+    "sell": true,
+    "sellReply": "It will stop it. That is the trouble with it.",
+    "choices": [
+      {
+        "id": "boil",
+        "label": "Tell her to boil the milk, every drop",
+        "note": "Coal is dear in July. It works, and it isn’t in a bottle.",
+        "do": ["flag boiled", "trust ellsworth 2", "name 5"],
+        "reply": "“Boil it?” says Mrs. Ellsworth. “In this?” But she has gone to find a pan."
+      },
+      {
+        "id": "coal",
+        "label": "Tell her to boil the milk, and pay for the coal",
+        "note": "$1.50, for the court.",
+        "do": [
+          "cash -150",
+          "flag boiled",
+          "flag coal",
+          "trust ellsworth 3",
+          "name 10",
+          "news coal"
+        ],
+        "reply": "By evening there are eleven pans going in that court, and a smell you could lean on. No more crape."
+      }
+    ]
+  },
+
+  {
+    "id": "e_shoes",
+    "who": "ellsworth",
+    "when": "thomas.alive & month>=8 & month<=10 & thomas.strong<2",
+    "stage": "She sets him down on your floor, and lets go.",
+    "text": "“Watch this,” says Mrs. Ellsworth. He stands there. He is astonished. He looks about for whoever is holding him up. “He’ll go to you. He goes to the green.”",
+    "do": ["trust ellsworth 1"],
+    "choices": [
+      {
+        "id": "kneel",
+        "label": "Get down on the floor",
+        "note": "The next customer will have to step over you.",
+        "do": ["name 4", "news steps", "flag steps", "trust ellsworth 2"],
+        "reply": "Three steps, and a sort of dive. He weighs nothing at all, and nearly knocks you flat."
+      },
+      {
+        "id": "photo",
+        "label": "Ask if you might put him in the notice",
+        "note": "A healthy child sells a great deal of syrup.",
+        "do": ["line h_child", "flag used_thomas"],
+        "reply": "“In the paper?” says Mrs. Ellsworth. “He’d only want to eat it.” But she says yes."
+      }
+    ]
+  },
+
+  {
+    "id": "e_saw",
+    "who": "ellsworth",
+    "when": "thomas.alive & month>=4 & printed.q_mercy>=1 & !f.saw_mercy",
+    "do": ["flag saw_mercy"],
+    "stage": "She has a page of the Gazette, folded small.",
+    "text": "“That’s me. Isn’t it? “Mrs. P. E.” I never said you could, but I don’t mind it.” She does mind it. “Only my sister bought a bottle because of it. She said, if it’s good enough for Thomas.”",
+    "choices": [
+      {
+        "id": "sorry",
+        "label": "Promise not to print it again",
+        "note": "It is already in four thousand kitchens.",
+        "do": ["trust ellsworth 1", "flag promised"],
+        "reply": "“You could say it was somebody else,” she suggests. She is trying to help."
+      },
+      {
+        "id": "pay",
+        "label": "Give her a dollar for it",
+        "note": "It makes it a testimonial.",
+        "do": ["cash -100", "trust ellsworth 1", "flag bought_mercy"],
+        "reply": "She looks at the dollar. It is more than her husband brings home of a night. “Did I say it right?” asks Mrs. Ellsworth."
+      }
+    ]
+  },
+
+  {
+    "id": "m1",
+    "who": "marino",
+    "when": "month>=2 & month<=4",
+    "stage": "She stands well back from the counter, and coughs into a square of clean flannel, and folds the square.",
+    "text": "“They say on Elizabeth street you have something for the chest. I sew shirts. When I cough it marks the work, and they stop it out of the wage.”",
+    "sell": true,
+    "sellReply": "She asks for a receipt. She keeps an account of everything, in a very small hand.",
+    "sellDo": ["trust marino 1"],
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask how long she has had it",
+        "note": "You have seen the flannel.",
+        "ask": true,
+        "then": "m1b"
+      },
+      {
+        "id": "honest",
+        "label": "Say there is nothing in a bottle for that",
+        "note": "She knows it. She came in to hear someone say otherwise.",
+        "do": ["trust marino 1", "name 3", "flag truth_marino"],
+        "reply": "“No,” says Miss Marino. “But you see I had to ask.” She buys a paper of pins, so as not to have wasted your time."
+      }
+    ]
+  },
+  {
+    "id": "m1b",
+    "who": "marino",
+    "follow": true,
+    "do": ["trust marino 1", "line h_chest"],
+    "text": "“Since August. My mother had it from one August to the next.” She has done the sum, and she is giving you the answer. “I would like to finish my sister’s schooling. That is June twelve months.”",
+    "sell": true,
+    "sellReply": "She writes it down: one bottle, and the date. She leaves a line under it.",
+    "sellDo": ["trust marino 1"],
+    "choices": [
+      {
+        "id": "honest",
+        "label": "Tell her air might do what a bottle can’t",
+        "note": "Country air. She earns $4 a week.",
+        "do": ["trust marino 2", "name 3", "flag truth_marino", "flag air"],
+        "reply": "“I have an aunt in Vineland,” says Miss Marino, in the voice of a person who has priced the train."
+      }
+    ]
+  },
+
+  {
+    "id": "m_clip",
+    "who": "marino",
+    "when": "printed.cures>=1 & !f.asked_cure",
+    "must": true,
+    "do": ["flag asked_cure"],
+    "stage": "She lays a piece of the Gazette on the counter, cut out square, and smooths it.",
+    "text": "“It says here, CURES CONSUMPTION. It is printed.” She puts one finger under the word. “I don’t ask for myself to be told a story. I ask because of my sister. Is it so?”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "“It is so.”",
+        "note": "She will believe you. She has saved for this.",
+        "do": ["flag lied_marino", "trust marino 3", "cash 200", "harm marino 1"],
+        "reply": "She shuts her eyes. Then she takes four bottles, and pays, and writes it down. “Thank you,” says Miss Marino. “I shall tell them at the shop.”"
+      },
+      {
+        "id": "some",
+        "label": "“It has helped some.”",
+        "note": "It is what one says.",
+        "do": ["trust marino -1", "flag hedged_marino"],
+        "reply": "“Ah,” she says. She has worked for a contractor for nine years. She knows what that sentence is."
+      },
+      {
+        "id": "no",
+        "label": "“No.”",
+        "note": "It is your own notice.",
+        "do": ["flag truth_marino", "trust marino 2", "talk 2", "name 5"],
+        "reply": "“Then why is it printed?” asks Miss Marino. She waits quite a long time, in case you should know."
+      }
+    ]
+  },
+
+  {
+    "id": "m2s",
+    "who": "marino",
+    "when": "month>=3 & month<=8 & marino.opiate>=1 & !f.sent_marino",
+    "stage": "There is color in her face, in two round places.",
+    "text": "“I don’t cough at all on it. I did eleven dozen, Saturday, the forelady held one up to show the others. I am a little thin. But I don’t feel it, so I suppose it isn’t so.”",
+    "do": ["line q_dozen"],
+    "sell": true,
+    "sellReply": "One bottle, and the date. The lines in the little book are getting closer together.",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask what the flannel looks like",
+        "note": "She has stopped folding it so that you can see.",
+        "ask": true,
+        "then": "m2sb"
+      },
+      {
+        "id": "rest",
+        "label": "Tell her it hides the cough. It does not stop it",
+        "note": "She is working double on it.",
+        "do": ["flag truth_marino", "trust marino 1", "name 3", "habit marino -2"],
+        "reply": "“But the work is clean,” says Miss Marino."
+      }
+    ]
+  },
+  {
+    "id": "m2sb",
+    "who": "marino",
+    "follow": true,
+    "do": ["flag air"],
+    "text": "She shows you. You had known. “My aunt has written again,” she says. “She has hens. It is $6 with the fare, and then there is no wage. One can’t live on hens.”",
+    "sell": true,
+    "sellReply": "“Next month, perhaps,” she says, about the hens.",
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Give her the $6",
+        "note": "It is most of what the shop clears in a good month.",
+        "when": "cash>=6",
+        "do": [
+          "cash -600",
+          "flag country",
+          "flag sent_marino",
+          "gone marino",
+          "name 6",
+          "trust marino 5",
+          "news country"
+        ],
+        "reply": "She writes it down: six dollars, and the date, and your name, under the heading of money owed. “I shall send it,” says Miss Marino. “I have never not sent it.”"
+      }
+    ]
+  },
+
+  {
+    "id": "m2w",
+    "who": "marino",
+    "when": "month>=3 & month<=9 & marino.opiate<1 & !f.sent_marino & !f.hens",
+    "do": ["flag hens", "flag air"],
+    "stage": "She has walked up from Elizabeth street, and is some time getting her breath to say so.",
+    "text": "“My aunt has written again, from New Jersey. She says, come to us, we have air. It is $6 with the fare, and then no wage.” She smiles at it. “I wrote back that I have a very good druggist.”",
+    "sell": true,
+    "sellReply": "“You see,” says Miss Marino, and puts it in her bag beside the letter.",
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Give her the $6",
+        "note": "It is most of what the shop clears in a good month.",
+        "when": "cash>=6",
+        "do": [
+          "cash -600",
+          "flag country",
+          "flag sent_marino",
+          "gone marino",
+          "name 6",
+          "trust marino 5",
+          "news country"
+        ],
+        "reply": "She writes it down: six dollars, and the date, and your name, under the heading of money owed. “I shall send it,” says Miss Marino. “I have never not sent it.”"
+      },
+      {
+        "id": "go",
+        "label": "Tell her she should go, if she has to walk",
+        "note": "Easily said. It is a hundred and ten miles.",
+        "do": ["flag truth_marino", "trust marino 1", "name 2"],
+        "reply": "“Yes,” says Miss Marino. She doesn’t ask what on. It is a tactful silence, and it is meant for you."
+      }
+    ]
+  },
+
+  {
+    "id": "m3",
+    "who": "marino",
+    "when": "month>=7 & month<=10 & !f.sent_marino & marino.visits>=1",
+    "stage": "She sits down. She has never sat down.",
+    "text": "“They have let me go. It marked a dozen of white lawn. I’ve paid for the lawn.” She has the little book out. “I make it that I have eleven dollars, and my sister has till June. I wonder if you would look at the figures.”",
+    "sell": true,
+    "sellReply": "She enters it. She has to turn the book sideways, to fit it on the page.",
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Put her on the Vineland train yourself",
+        "note": "$6. It is late for it. It may not be too late.",
+        "when": "cash>=6",
+        "do": [
+          "cash -600",
+          "flag country",
+          "flag sent_marino",
+          "gone marino",
+          "name 6",
+          "trust marino 5",
+          "news country"
+        ],
+        "reply": "The flannel is quite red, and she holds it below the window so that you shan’t see. The last thing you do see is the little book. She is writing down the price of the ticket."
+      },
+      {
+        "id": "nurse",
+        "label": "Write to Miss Haviland for a bed",
+        "note": "There is a place at the Dispensary, for those who are sent.",
+        "when": "f.haviland_friend",
+        "do": [
+          "flag country",
+          "flag sent_marino",
+          "gone marino",
+          "name 5",
+          "trust marino 3",
+          "news bed"
+        ],
+        "reply": "Miss Haviland comes for her in a cab, and is rude to the driver about the springs."
+      },
+      {
+        "id": "sums",
+        "label": "Look at the figures",
+        "note": "They are quite correct.",
+        "do": ["trust marino 1"],
+        "reply": "“I thought so,” says Miss Marino. “I only wished somebody else had seen them.”"
+      }
+    ]
+  }
+]

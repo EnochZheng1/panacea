@@ -1,0 +1,419 @@
+[
+  {
+    "id": "h_welcome",
+    "kind": "headline",
+    "text": "A DOCTOR ON MULBERRY STREET",
+    "audience": "everyone",
+    "bold": 0,
+    "lie": "always",
+    "month": 1,
+    "aside": "You are not one."
+  },
+  {
+    "id": "h_cough",
+    "kind": "headline",
+    "text": "STOP THAT COUGH",
+    "audience": "cough",
+    "bold": 1,
+    "lie": "nocough",
+    "month": 1,
+    "aside": "There is nothing in it for a cough."
+  },
+  {
+    "id": "h_sleep",
+    "kind": "headline",
+    "text": "SLEEP, MOTHER!",
+    "audience": "mothers",
+    "bold": 1,
+    "month": 1
+  },
+  {
+    "id": "h_nerves",
+    "kind": "headline",
+    "text": "ARE YOUR NERVES WORN THROUGH?",
+    "audience": "nerves",
+    "bold": 0,
+    "month": 1
+  },
+  {
+    "id": "h_newman",
+    "kind": "headline",
+    "text": "A NEW MAN IN A WEEK",
+    "audience": "workers",
+    "bold": 2,
+    "lie": "always",
+    "month": 2,
+    "aside": "It will be the same man."
+  },
+  {
+    "id": "h_tired",
+    "kind": "headline",
+    "text": "WHY BE TIRED?",
+    "audience": "workers",
+    "bold": 1,
+    "month": 4
+  },
+  {
+    "id": "h_summer",
+    "kind": "headline",
+    "text": "THE SUMMER COMPLAINT",
+    "audience": "mothers",
+    "bold": 1,
+    "month": 6
+  },
+  {
+    "id": "h_lonely",
+    "kind": "headline",
+    "text": "NOBODY NEED KNOW",
+    "audience": "nerves",
+    "bold": 1,
+    "month": 5
+  },
+  {
+    "id": "h_all",
+    "kind": "headline",
+    "text": "WHATEVER AILS YOU",
+    "audience": "everyone",
+    "bold": 1,
+    "month": 3
+  },
+  {
+    "id": "h_grant",
+    "kind": "headline",
+    "text": "THE NATION MOURNS. DO NOT NEGLECT YOUR LIVER.",
+    "audience": "everyone",
+    "bold": 1,
+    "month": 8
+  },
+  {
+    "id": "h_fall",
+    "kind": "headline",
+    "text": "THE COUGHS ARE COMING",
+    "audience": "cough",
+    "bold": 1,
+    "month": 9
+  },
+  {
+    "id": "h_xmas",
+    "kind": "headline",
+    "text": "GIVE HER HEALTH THIS CHRISTMAS",
+    "audience": "mothers",
+    "bold": 1,
+    "month": 12
+  },
+  {
+    "id": "h_dock",
+    "kind": "headline",
+    "text": "FOR THE MAN WHO CANNOT STAY HOME",
+    "audience": "workers",
+    "bold": 0,
+    "by": "kraus"
+  },
+  {
+    "id": "h_nights",
+    "kind": "headline",
+    "text": "NO MORE NIGHTS LIKE LAST NIGHT",
+    "audience": "mothers",
+    "bold": 0,
+    "by": "ellsworth"
+  },
+  {
+    "id": "h_chest",
+    "kind": "headline",
+    "text": "FROM ONE AUGUST TO THE NEXT",
+    "audience": "cough",
+    "bold": 1,
+    "by": "marino",
+    "aside": ""
+  },
+  {
+    "id": "h_child",
+    "kind": "headline",
+    "text": "HE GOES TO THE GREEN",
+    "audience": "mothers",
+    "bold": 0,
+    "by": "ellsworth"
+  },
+  {
+    "id": "h_funerals",
+    "kind": "headline",
+    "text": "ASK MR. FEENEY ABOUT HIS WREATHS",
+    "audience": "everyone",
+    "bold": 1
+  },
+  {
+    "id": "h_hair",
+    "kind": "headline",
+    "text": "GROWS HAIR ON A DOORKNOB",
+    "audience": "everyone",
+    "bold": 3,
+    "lie": "always",
+    "aside": "It was a loose doorknob."
+  },
+  {
+    "id": "h_belt",
+    "kind": "headline",
+    "text": "THEY SPEEDED THE BELT IN MAY",
+    "audience": "workers",
+    "bold": 0
+  },
+
+  { "id": "pleasant", "kind": "claim", "text": "A Pleasant Tonic", "bold": 0, "month": 1 },
+  {
+    "id": "noopiate",
+    "kind": "claim",
+    "text": "Contains No Opiate",
+    "bold": 1,
+    "lie": "laudanum",
+    "month": 1,
+    "aside": "There is opium in it. You put it there."
+  },
+  {
+    "id": "safe_infant",
+    "kind": "claim",
+    "text": "Safe for the Youngest Infant",
+    "bold": 2,
+    "lie": "spirit",
+    "month": 1,
+    "aside": "It is not."
+  },
+  {
+    "id": "cures",
+    "kind": "claim",
+    "text": "Cures Consumption",
+    "bold": 3,
+    "lie": "always",
+    "month": 1,
+    "aside": "Nothing does."
+  },
+  {
+    "id": "physicians",
+    "kind": "claim",
+    "text": "Recommended by Leading Physicians",
+    "bold": 2,
+    "lie": "always",
+    "month": 2,
+    "aside": "None of them has heard of it."
+  },
+  {
+    "id": "nothabit",
+    "kind": "claim",
+    "text": "Not Habit-Forming",
+    "bold": 1,
+    "lie": "narcotic",
+    "month": 3,
+    "aside": "They come back for something."
+  },
+  { "id": "goodtaste", "kind": "claim", "text": "Children Cry for It", "bold": 1, "month": 5 },
+  {
+    "id": "everything",
+    "kind": "claim",
+    "text": "Cures Nerves, Dropsy, Baldness, Grief and the Liver",
+    "bold": 3,
+    "lie": "always",
+    "month": 6,
+    "aside": "It has been known to help with the grief, for an hour or two."
+  },
+  {
+    "id": "nospirit",
+    "kind": "claim",
+    "text": "Not One Drop of Spirit",
+    "bold": 1,
+    "lie": "spirit",
+    "month": 4,
+    "aside": "There are a good many drops."
+  },
+  {
+    "id": "honest_label",
+    "kind": "claim",
+    "text": "Contains Opium. Not to Be Given to Infants",
+    "bold": 0,
+    "lie": "nolaudanum",
+    "aside": "There is none in it. It is an odd thing to be modest about."
+  },
+  {
+    "id": "goldmedal",
+    "kind": "claim",
+    "text": "Gold Medal, Philadelphia, 1876",
+    "bold": 2,
+    "lie": "always",
+    "aside": "You were not there. Nor was the bottle."
+  },
+  { "id": "abbott", "kind": "claim", "text": "A Doctor Is In, Tuesdays", "bold": 2 },
+  {
+    "id": "whatitis",
+    "kind": "claim",
+    "text": "It Is What It Is: Ask at the Counter",
+    "bold": 0,
+    "month": 2
+  },
+
+  {
+    "id": "q_medicine",
+    "kind": "quote",
+    "text": "That is medicine.",
+    "audience": "workers",
+    "by": "kraus",
+    "signed": "Mr. K. K——, Fulton Street dock"
+  },
+  {
+    "id": "q_samegain",
+    "kind": "quote",
+    "text": "I slept straight through the baby.",
+    "audience": "mothers",
+    "by": "kraus",
+    "signed": "Mr. K. K——, who has no baby"
+  },
+  {
+    "id": "q_place",
+    "kind": "quote",
+    "text": "It eased it, and I kept my place.",
+    "audience": "workers",
+    "by": "kraus",
+    "signed": "Mr. K. K——, Fulton Street dock"
+  },
+  {
+    "id": "q_went",
+    "kind": "quote",
+    "text": "He told me to go home, and it went.",
+    "audience": "cough",
+    "by": "kraus",
+    "signed": "Mr. K. K——, Fulton Street dock"
+  },
+  {
+    "id": "q_stood",
+    "kind": "quote",
+    "text": "In a quarter of an hour I stood on it.",
+    "audience": "workers",
+    "by": "kraus",
+    "signed": "Mr. K. K——, struck by a hogshead"
+  },
+  {
+    "id": "q_no",
+    "kind": "quote",
+    "text": "There’s a man on Mulberry street will tell you no.",
+    "audience": "workers",
+    "by": "kraus",
+    "signed": "Mr. Karl Kraus, in full"
+  },
+  {
+    "id": "q_foot",
+    "kind": "quote",
+    "text": "It was signed by a doctor, and nobody laughed.",
+    "audience": "workers",
+    "by": "kraus",
+    "signed": "Mr. Karl Kraus"
+  },
+  {
+    "id": "q_better",
+    "kind": "quote",
+    "text": "It’s better for having been sat down.",
+    "audience": "nerves",
+    "by": "bradford",
+    "signed": "Mrs. E. B——, a widow"
+  },
+  {
+    "id": "q_tuesday",
+    "kind": "quote",
+    "text": "I slept from the Tuesday.",
+    "audience": "nerves",
+    "by": "bradford",
+    "signed": "Mrs. E. B——, a widow"
+  },
+  {
+    "id": "q_kitchen",
+    "kind": "quote",
+    "text": "It tasted of my mother’s kitchen.",
+    "audience": "everyone",
+    "by": "bradford",
+    "signed": "Mrs. E. B——, a widow"
+  },
+  {
+    "id": "q_mercy",
+    "kind": "quote",
+    "text": "The last bottle was a mercy.",
+    "audience": "mothers",
+    "by": "ellsworth",
+    "signed": "Mrs. P. E——, Mulberry street"
+  },
+  {
+    "id": "q_laughed",
+    "kind": "quote",
+    "text": "He laughed at the spoon.",
+    "audience": "mothers",
+    "by": "ellsworth",
+    "signed": "Mrs. P. E——, Mulberry street"
+  },
+  {
+    "id": "q_halfhour",
+    "kind": "quote",
+    "text": "The best half hour I have had since he was born.",
+    "audience": "mothers",
+    "by": "ellsworth",
+    "signed": "Mrs. P. E——, of a chair"
+  },
+  {
+    "id": "q_bites",
+    "kind": "quote",
+    "text": "Mind, he bites.",
+    "audience": "mothers",
+    "by": "ellsworth",
+    "signed": "Mrs. P. E——, Mulberry street"
+  },
+  {
+    "id": "q_dozen",
+    "kind": "quote",
+    "text": "I did eleven dozen, Saturday, and never coughed.",
+    "audience": "workers",
+    "by": "marino",
+    "signed": "Miss F. M——, shirts"
+  },
+  {
+    "id": "q_editor",
+    "kind": "quote",
+    "text": "There must be some mistake. It only says what it is.",
+    "audience": "everyone",
+    "by": "pell",
+    "signed": "The Editor of this newspaper"
+  },
+  {
+    "id": "q_haviland",
+    "kind": "quote",
+    "text": "It is quite harmless.",
+    "audience": "mothers",
+    "by": "haviland",
+    "lie": "narcotic",
+    "signed": "Miss C. Haviland, the Mott Street Dispensary"
+  },
+  {
+    "id": "q_number",
+    "kind": "quote",
+    "text": "None of them was on your side of the street.",
+    "audience": "mothers",
+    "by": "haviland",
+    "signed": "Miss C. Haviland, the Mott Street Dispensary"
+  },
+  {
+    "id": "q_reverend",
+    "kind": "quote",
+    "text": "I was given up by six physicians, and rose.",
+    "audience": "everyone",
+    "lie": "always",
+    "signed": "The Rev. L. O——"
+  },
+  {
+    "id": "q_devine",
+    "kind": "quote",
+    "text": "I never go on without it, darling.",
+    "audience": "workers",
+    "lie": "always",
+    "signed": "Miss Lily Devine, of the Variety"
+  },
+  {
+    "id": "q_peck",
+    "kind": "quote",
+    "text": "I only want to be able to say I was told.",
+    "audience": "nerves",
+    "signed": "Mrs. A. P——, Total Abstinence"
+  }
+]

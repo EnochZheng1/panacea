@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the year's people, lines and paper copy, embedded so the library is self-contained -->
+    <EmbeddedResource Include="Content/*.json" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

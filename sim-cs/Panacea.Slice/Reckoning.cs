@@ -1,0 +1,89 @@
+namespace Panacea.Slice;
+
+/// <summary>One of the player's own advertisements, printed again, with what became of whoever believed it.</summary>
+public sealed record Exhibit(Ad Ad, string Became);
+
+/// <summary>What Mr. Pell wrote at the end of the year.</summary>
+public sealed class Article
+{
+    public required string Kind { get; init; }
+    public required string Head { get; init; }
+    public required string Deck { get; init; }
+    public required string Opening { get; init; }
+    public List<Exhibit> Exhibits { get; } = new();
+    /// <summary>The dead of the shop's bottles, by name; and how many had none.</summary>
+    public List<string> Names { get; } = new();
+    public int Nameless { get; set; }
+    /// <summary>What the year came to for each of the people who lasted.</summary>
+    public List<Item> Fates { get; } = new();
+    public string Closing { get; set; } = "";
+}
+
+public sealed partial class Game
+{
+    public Article? Article { get; private set; }
+    /// <summary>What the player said to the reporter, and how he printed it.</summary>
+    public string? Statement { get; private set; }
+
+    private Article Judge()
+    {
+        var mine = S.Deaths.Where(d => d.Of == "bottle").ToList();
+        var lies = S.Ads.Count(a => a.Lie || a.QuoteLie);
+        var kind = mine.Count >= 6 ? "ruin" : mine.Count > 0 ? "dead" : lies >= 3 ? "liar" : S.Ads.Count == 0 ? "silent" : "plain";
+        string One(string key) => Fill(C.Copy[$"{key}:{kind}"][0]).Replace("{n}", Count(mine.Count)).Replace("{N}", Cap(Count(mine.Count))).Replace("{lies}", Count(lies)).Replace("{ads}", Count(S.Ads.Count));
+        var a = new Article { Kind = kind, Head = One("end:head"), Deck = One("end:deck"), Opening = One("end:open") };
+        // the advertisements with the most to answer for; an honest year is answered by its best-read
+        double Weight(Ad x) => x.Dead * 10 + (x.Quote is { } q && C.LineBy[q].By is { } by && !P(BodyIfDead(by)).Alive ? 14 : 0) + (x.QuoteLie ? 5 : 0) + (x.Lie ? 4 : 0) + C.LineBy[x.Claim].Bold + x.Readers * 0.03;
+        foreach (var ad in S.Ads.OrderByDescending(Weight).GroupBy(x => x.Headline).Select(g => g.First()).Take(3).OrderBy(x => x.Month))
+            a.Exhibits.Add(new Exhibit(ad, Became(ad)));
+        a.Names.AddRange(mine.Where(d => d.Person != null).Select(d => d.Name));
+        a.Nameless = mine.Count(d => d.Person == null);
+        foreach (var c in C.Cast)
+        {
+            if (!C.Copy.TryGetValue("fate:" + c.Id, out var fates)) continue;
+            // "condition :: line", first that holds
+            foreach (var f in fates)
+            {
+                var i = f.IndexOf("::", StringComparison.Ordinal);
+                if (!Holds(f[..i].Trim())) continue;
+                a.Fates.Add(new Item(c.Name, Fill(f[(i + 2)..].Trim())));
+                break;
+            }
+        }
+        a.Closing = One("end:close");
+        return a;
+    }
+
+    private string BodyIfDead(string who) => C.CastBy[who].For is { } f && !P(f).Alive ? f : who;
+
+    private string Became(Ad ad)
+    {
+        if (ad.Quote is { } q && C.LineBy[q].By is { } by)
+        {
+            var key = $"became:{q}";
+            if (C.Copy.TryGetValue(key, out var own))
+                foreach (var f in own)
+                {
+                    var i = f.IndexOf("::", StringComparison.Ordinal);
+                    if (Holds(f[..i].Trim())) return Fill(f[(i + 2)..].Trim());
+                }
+            _ = by;
+        }
+        var tier = ad.Dead > 0 ? "dead" : ad.Opiate >= 1 ? "habit" : ad.Lie ? "lie" : "true";
+        return Fill(C.Copy[$"became:{ad.Audience}:{tier}"][0]).Replace("{n}", Count(ad.Dead)).Replace("{N}", Cap(Count(ad.Dead))).Replace("{readers}", Count(ad.Readers)).Replace("{Readers}", Cap(Count(ad.Readers)));
+    }
+
+    /// <summary>The statements the player may give.</summary>
+    public IEnumerable<ChoiceDef> Statements() => C.SceneBy["statement"].Choices.Where(c => Holds(c.When));
+
+    public bool Answer(string id)
+    {
+        if (S.Phase != Phase.Reckoning) return false;
+        var c = Statements().FirstOrDefault(x => x.Id == id);
+        if (c == null) return false;
+        Log("answer", id);
+        Statement = Fill(c.Reply);
+        S.Phase = Phase.Closed;
+        return true;
+    }
+}

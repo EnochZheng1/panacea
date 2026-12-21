@@ -1,0 +1,265 @@
+{
+  "reads:mothers": ["Mothers, who are tired. They will believe the part they need to."],
+  "reads:workers": ["Men who are paid by the day, and docked by the hour."],
+  "reads:nerves": ["Clerks and widows. They will say it is for somebody else."],
+  "reads:cough": ["The whole ward, in winter. In summer, only the ones who mean it."],
+  "reads:everyone": ["Everyone, a little. Nobody in particular."],
+  "reads:worn": ["They have read this one. They have it round the fish."],
+  "reads:talk": ["They will read it aloud to each other, and not in a nice voice."],
+  "truth:quote": ["You know what became of that."],
+
+  "dead:infant": [
+    "An infant, of Cherry street, seven months",
+    "An infant, of Baxter street, five weeks",
+    "An infant, of Bayard street, a year",
+    "James, of Mott street, three months",
+    "An infant, of Hester street, six months",
+    "Rose, of Water street, ten weeks",
+    "An infant, of Pell street, eight months",
+    "An infant, of Oliver street, four months",
+    "Twins, of Roosevelt street",
+    "An infant, of Mulberry street, two months"
+  ],
+  "dead:grown": [
+    "A carter, of Oak street",
+    "A laundress, of Bayard street",
+    "A man, name not known, on a step in Pell street",
+    "A cook, of Hester street",
+    "A bookkeeper, of Grand street",
+    "An old soldier, of the Bowery",
+    "A box-maker, of Baxter street",
+    "A schoolmistress, of Elizabeth street",
+    "A porter, of Chatham square",
+    "A woman, in a good coat, on the Brooklyn cars"
+  ],
+  "dead:by": [
+    ". A green bottle.",
+    ". There was a bottle.",
+    ". In the night, very quietly.",
+    ". The bottle was yours."
+  ],
+  "dead:feeney": [". One of Feeney’s."],
+  "dead:ill": [". Consumption."],
+
+  "feeney": [
+    "FEENEY’S CORDIAL. Two Doors Down. The Same Thing.",
+    "FEENEY’S CORDIAL. A Nickel Less.",
+    "FEENEY’S CORDIAL. The Baby Will Not Object.",
+    "FEENEY’S CORDIAL. We Do Not Ask.",
+    "FEENEY’S CORDIAL. Ask for Mick.",
+    "FEENEY’S CORDIAL. Stops It.",
+    "FEENEY’S CORDIAL. Served from the Ice.",
+    "FEENEY’S CORDIAL. In Mourning Wrapper, No Extra.",
+    "FEENEY’S CORDIAL. As Given to Elephants.",
+    "FEENEY’S CORDIAL. Refused Elsewhere? Come In.",
+    "FEENEY’S CORDIAL. Give Thanks.",
+    "FEENEY’S CORDIAL. A Merry Christmas to All Who Remain."
+  ],
+  "city": [
+    "THE HARBOR.—Ice as far as Governor’s Island. A man has walked to it, for a bet, and is still there.",
+    "THE CARS.—Two more lines have put on stoves. Passengers are asked not to cook.",
+    "ALBANY.—A bill that every bottle should say what is in it was brought in on Tuesday, and was laughed at, and was withdrawn.",
+    "THE PARK.—The first crocus was seen on Sunday, and was picked.",
+    "DECORATION DAY.—The old soldiers marched. There were fewer, and they went slower, and everybody waited.",
+    "THE PEDESTAL.—The fund wants a hundred thousand dollars. It has received sixty cents from a kindergarten.",
+    "THE HEAT.—Forty-one horses fell on Thursday. The hats that were bought for them did not fit.",
+    "THE CATSKILLS.—Everyone who can go has gone. Everyone else is reading this.",
+    "THE SCHOOLS.—They opened on Monday, with seats for about half.",
+    "THE YACHTS.—The cup stays here. The English have taken it very well, and are building another boat.",
+    "THE TELEPHONE.—It is said that a person in this ward has one, and nobody to speak to.",
+    "THE YEAR.—It was much like the last. We are obliged to our advertisers."
+  ],
+
+  "end:head:ruin": ["WHAT HE PRINTED"],
+  "end:head:dead": ["WHAT HE PRINTED"],
+  "end:head:liar": ["ONE MAN’S NOTICES"],
+  "end:head:silent": ["A SHOP THAT DID NOT ADVERTISE"],
+  "end:head:plain": ["IT ONLY SAYS WHAT IT IS"],
+  "end:deck:ruin": [
+    "One Shop’s Advertisements for One Year, and What Became of Those Who Believed Them."
+  ],
+  "end:deck:dead": [
+    "One Shop’s Advertisements for One Year, and What Became of Those Who Believed Them."
+  ],
+  "end:deck:liar": ["None of It Was So. Nobody Died of It."],
+  "end:deck:silent": ["We Have Nothing of His to Print Again."],
+  "end:deck:plain": [
+    "The Writer Went Looking for the Trick, and Reports That He Has Not Found It."
+  ],
+  "end:open:ruin": [
+    "The writer has kept a copy of every notice that Dr. {dr} put in this newspaper. He set most of them himself. He has put them in order, and beside each he has put what happened next. {N} people have died with the bottle by them. That is all the article is."
+  ],
+  "end:open:dead": [
+    "The writer has kept a copy of every notice that Dr. {dr} put in this newspaper. He has put them in order, and beside each he has put what happened next. He has tried not to say what he thinks, and he finds it isn’t necessary."
+  ],
+  "end:open:liar": [
+    "Dr. {dr} printed {ads} notices with us this year, and {lies} of them were not true. The writer went from door to door to find who had been harmed, and was given tea. They hadn’t believed it. They had only liked to have it said."
+  ],
+  "end:open:silent": [
+    "In a street where every wall is a cure, there is a shop with nothing on the wall. The writer went in to ask why. He was there for an hour and a half, and forgot to ask."
+  ],
+  "end:open:plain": [
+    "Dr. {dr} printed {ads} notices with us this year. The writer, who is used to the trade, has been over each of them with a glass, and they appear to be so. He has asked his editor what one does with a thing like that. The editor didn’t know."
+  ],
+  "end:close:ruin": ["The law has nothing to say about any of this. There isn’t one."],
+  "end:close:dead": ["The law has nothing to say about any of this. There isn’t one."],
+  "end:close:liar": [
+    "It is not against the law, and it did no great harm, and the writer can’t say why he minds it."
+  ],
+  "end:close:silent": ["The writer came away with a paper of peppermints. He slept."],
+  "end:close:plain": [
+    "He does not sell a great deal. The writer thought that ought to be said as well."
+  ],
+
+  "became:q_mercy": [
+    "thomas.ofbottle :: Mrs. P. E—— is Mrs. Ellsworth, of Mulberry street. She said it, at the counter, in {dr}’s hearing. Thomas was buried after that. She says that the bottle was a mercy the first time.",
+    "thomas.alive & f.warned_ellsworth :: Mrs. P. E—— is Mrs. Ellsworth. She did say it. Then somebody told her what was in it, and she ran to Mott street. Thomas is well. The notice went on without them.",
+    "thomas.alive :: Mrs. P. E—— is Mrs. Ellsworth. She did say it. She was nineteen, and had slept six hours."
+  ],
+  "became:q_medicine": [
+    "kraus.ofbottle :: Mr. K. K—— was Karl Kraus, who handled ice. He drank a third of it at the counter, to be sure. He was sure for the rest of his life.",
+    "f.kraus_clean :: Mr. K. K—— is Karl Kraus. He would like it known that he said that before.",
+    "kraus.alive :: Mr. K. K—— is Karl Kraus, who handles ice. He says that he still thinks so, and asked the writer the time, and the month."
+  ],
+  "became:q_stood": [
+    "kraus.alive & f.stood :: He did stand on it. It healed the way he stood. He counts other men’s barrels now.",
+    "kraus.ofbottle :: He did stand on it. He was standing on it in the autumn, when he sold his coat."
+  ],
+  "became:q_samegain": [
+    "kraus.ofbottle :: The gentleman had no baby. He had no coat, either, by the end.",
+    "kraus.alive :: The gentleman had no baby. It was the one upstairs."
+  ],
+  "became:q_tuesday": [
+    "bradford.ofbottle :: Mrs. E. B—— slept from the Tuesday in February, and from the Sunday when she was found.",
+    "f.minds :: Mrs. E. B—— is Mrs. Bradford. She has stopped sleeping from Tuesdays. She’s wanted at the door.",
+    "bradford.alive :: Mrs. E. B—— is a widow, over the stables. She did sleep from the Tuesday. Nobody had looked in."
+  ],
+  "became:q_better": [
+    "f.minds & bradford.alive :: Mrs. E. B—— was speaking of a chair. It is by the door. She’s in it.",
+    "bradford.ofbottle :: Mrs. E. B—— was speaking of a chair. She wasn’t offered it again.",
+    "bradford.alive :: Mrs. E. B—— was speaking of a chair. The notice doesn’t mention a chair."
+  ],
+  "became:q_dozen": [
+    "marino.ofbottle :: Miss F. M—— did eleven dozen on a Saturday. She did not cough. She kept an account of what it cost, and the writer has seen it.",
+    "marino.ofillness :: Miss F. M—— did eleven dozen on a Saturday, and did not cough, and did not rest, because she didn’t know that she needed to. She died in November.",
+    "f.country :: Miss F. M—— has given up shirts. She writes that there are fourteen hens."
+  ],
+  "became:q_place": [
+    "kraus.alive :: Mr. K. K—— is Karl Kraus, of the Fulton street dock. The writer went there. It’s so."
+  ],
+  "became:q_no": [
+    "kraus.alive :: The writer asked Mr. Kraus if he might use his name. He was made to read it back."
+  ],
+  "became:q_reverend": [
+    "month>=1 :: The Reverend gentleman was found by the writer at a mission, having soup. He was asked what he had been cured of. He said, “A parish.”"
+  ],
+  "became:q_devine": [
+    "month>=1 :: Miss Devine has gone on without it since 1879. She asked whether her name was spelled right."
+  ],
+  "became:q_haviland": [
+    "month>=1 :: Miss Haviland tested it herself, in Mott street, on a Thursday. She says she would do it again, for the pleasure of the thing."
+  ],
+
+  "became:mothers:dead": [
+    "{Readers} women came in because of this. {N} of the children are dead. It doesn’t say so on the bottle. It says something else."
+  ],
+  "became:mothers:habit": [
+    "{Readers} women came in because of this. The children were very good, all that month. The Dispensary has seen some of them since."
+  ],
+  "became:mothers:lie": [
+    "{Readers} women came in because of this. It didn’t do what it says. The children cried, and are well."
+  ],
+  "became:mothers:true": [
+    "{Readers} women came in because of this. The writer called on six. He was asked to hold four of the babies."
+  ],
+  "became:workers:dead": [
+    "{Readers} men came in because of this. {N} did not go home. They hadn’t felt anything the matter."
+  ],
+  "became:workers:habit": [
+    "{Readers} men came in because of this. A good many still do, and are not sure what for."
+  ],
+  "became:workers:lie": ["{Readers} men came in because of this. They are the same men."],
+  "became:workers:true": [
+    "{Readers} men came in because of this. They got what it says, and went back to work, which is what was the matter with them."
+  ],
+  "became:nerves:dead": [
+    "{Readers} came in because of this, by the side door. {N} of them slept, and that is all that’s known about them."
+  ],
+  "became:nerves:habit": [
+    "{Readers} came in because of this. They are much calmer. They would like some more."
+  ],
+  "became:nerves:lie": [
+    "{Readers} came in because of this. Their nerves are as they were. It passed an evening."
+  ],
+  "became:nerves:true": [
+    "{Readers} came in because of this. Most of them, it turned out, wanted to be asked how they were."
+  ],
+  "became:cough:dead": ["{Readers} came in coughing because of this. {N} have stopped."],
+  "became:cough:habit": [
+    "{Readers} came in coughing because of this. They still have it. They can’t hear it."
+  ],
+  "became:cough:lie": [
+    "{Readers} came in coughing because of this, and went out coughing, and paid."
+  ],
+  "became:cough:true": [
+    "{Readers} came in coughing because of this. It eased them. That is all that it says it will do."
+  ],
+  "became:everyone:dead": [
+    "{Readers} came in because of this, with nothing in common. {N} of them have something in common now."
+  ],
+  "became:everyone:habit": [
+    "{Readers} came in because of this, to see what it was for. Some of them have found out."
+  ],
+  "became:everyone:lie": [
+    "{Readers} came in because of this. The writer asked them what it had cured. They tried to think, to be polite."
+  ],
+  "became:everyone:true": [
+    "{Readers} came in because of this. They seemed content. It was very hard to get anything out of them."
+  ],
+
+  "fate:thomas": [
+    "thomas.ofbottle :: Thomas would have been a year old in September.",
+    "thomas.offeeney :: Thomas would have been a year old in September. The bottle was another man’s.",
+    "f.steps :: Thomas can cross the shop in nine steps. He goes to the green.",
+    "thomas.strong>=2 :: Thomas is small for his age, and very quiet.",
+    "month>=1 :: Thomas has six teeth, and has used them."
+  ],
+  "fate:ellsworth": [
+    "ellsworth.dead :: Mrs. Ellsworth is with him.",
+    "f.sat_ellsworth :: Mrs. Ellsworth comes in on Tuesdays, and sits.",
+    "thomas.dead & f.told_ellsworth :: Mrs. Ellsworth crosses the street now, so as not to pass the window. She nods, from the other side.",
+    "thomas.dead & f.blamed_ellsworth :: Mrs. Ellsworth still says two. She says it to anyone.",
+    "thomas.dead :: Mrs. Ellsworth thinks that it was something she did.",
+    "month>=1 :: Mrs. Ellsworth slept seven hours on Christmas night. He let her."
+  ],
+  "fate:kraus": [
+    "kraus.ofbottle :: Mr. Kraus was buried in a coat. The men at the dock bought it back.",
+    "kraus.offeeney :: Mr. Kraus was told no, and went two doors down.",
+    "f.kraus_clean :: Mr. Kraus tells the story of the three nights to everyone he meets. In his version you were crying.",
+    "kraus.habit>=6 :: Mr. Kraus comes in on Fridays, and Mondays, and today.",
+    "f.strapped :: Mr. Kraus walks perfectly straight, and will show you.",
+    "f.stood :: Mr. Kraus counts barrels. He leans.",
+    "month>=1 :: Mr. Kraus still has the cough, in winter, and his place, all year."
+  ],
+  "fate:bradford": [
+    "bradford.ofbottle :: Mrs. Bradford’s clock was still going when they found her.",
+    "bradford.offeeney :: Mrs. Bradford didn’t like to be a trouble to either shop.",
+    "f.minds & f.clock_shop :: Mrs. Bradford minds the door. The clock says twenty to four. It is a quarter past nine.",
+    "f.minds :: Mrs. Bradford minds the door. She has not mentioned her face since April.",
+    "f.clock :: Mrs. Bradford says good night, still, to the place on the wall.",
+    "bradford.habit>=4 :: Mrs. Bradford is no trouble to anyone. She sleeps a good deal.",
+    "month>=1 :: Mrs. Bradford was going by, on Christmas Eve. She goes by most days."
+  ],
+  "fate:marino": [
+    "f.country :: Miss Marino has sent the first fifty cents, and a feather.",
+    "marino.ofbottle :: Miss Marino’s sister has the little book. It balances.",
+    "marino.dead :: Miss Marino’s sister is still at school. There’s enough until March.",
+    "month>=1 :: Miss Marino is at her machine."
+  ],
+  "fate:pell": [
+    "pell.dead :: Mr. Pell’s book was found under his head. Somebody else has finished this.",
+    "f.bribed_pell :: Mr. Pell has your ten dollars. He has printed the receipt.",
+    "f.confessed :: Mr. Pell wrote it down the way you told it. He has left out that you wept, if you did. He couldn’t be sure.",
+    "month>=1 :: Mr. Pell has started a new book. He has put your name on the first page, and nothing under it yet."
+  ]
+}

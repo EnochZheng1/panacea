@@ -1,0 +1,103 @@
+[
+  {
+    "id": "kraus",
+    "name": "Mr. Karl Kraus",
+    "sex": "he",
+    "cut": "wc_longshoreman",
+    "complaint": "cough",
+    "frame": "grown",
+    "audience": "workers",
+    "notice": "KRAUS, Karl, ice-handler, of Water street"
+  },
+  {
+    "id": "bradford",
+    "name": "Mrs. Eliza Bradford",
+    "sex": "she",
+    "cut": "wc_widow",
+    "complaint": "pain",
+    "frame": "frail",
+    "audience": "nerves",
+    "notice": "BRADFORD, Mrs. Eliza, widow, over the stables in Mulberry street"
+  },
+  {
+    "id": "ellsworth",
+    "name": "Mrs. Prudence Ellsworth",
+    "sex": "she",
+    "cut": "wc_mother",
+    "complaint": "nerves",
+    "frame": "grown",
+    "for": "thomas",
+    "audience": "mothers",
+    "notice": "ELLSWORTH, Mrs. Prudence, of Mulberry street"
+  },
+  {
+    "id": "thomas",
+    "name": "Thomas Ellsworth",
+    "sex": "he",
+    "cut": "wc_mother",
+    "complaint": "teething",
+    "frame": "infant",
+    "audience": "mothers",
+    "notice": "ELLSWORTH, Thomas, infant son of Prudence and John, of Mulberry street"
+  },
+  {
+    "id": "marino",
+    "name": "Miss Filomena Marino",
+    "sex": "she",
+    "cut": "wc_seamstress",
+    "complaint": "consumption",
+    "frame": "frail",
+    "audience": "cough",
+    "notice": "MARINO, Filomena, seamstress, of Elizabeth street"
+  },
+  {
+    "id": "pell",
+    "name": "Mr. Nathan Pell",
+    "sex": "he",
+    "cut": "wc_clerk",
+    "complaint": "nerves",
+    "frame": "grown",
+    "audience": "nerves",
+    "notice": "PELL, Nathan, clerk, of this newspaper"
+  },
+  {
+    "id": "tuttle",
+    "name": "Mr. Amos Tuttle",
+    "sex": "he",
+    "cut": "wc_oldman",
+    "complaint": "none",
+    "notice": "TUTTLE, Amos"
+  },
+  {
+    "id": "haviland",
+    "name": "Miss Cora Haviland",
+    "sex": "she",
+    "cut": "wc_lady_b",
+    "complaint": "none",
+    "notice": "HAVILAND, Miss Cora"
+  },
+  {
+    "id": "hesselbach",
+    "name": "Coroner Hesselbach",
+    "sex": "he",
+    "cut": "wc_oldman_c",
+    "complaint": "none",
+    "notice": "HESSELBACH"
+  },
+  {
+    "id": "feeney",
+    "name": "Mr. Michael Feeney",
+    "sex": "he",
+    "cut": "wc_longshoreman_c",
+    "complaint": "none",
+    "notice": "FEENEY, Michael"
+  },
+  {
+    "id": "stranger",
+    "name": "A stranger",
+    "sex": "they",
+    "cut": "wc_clerk_b",
+    "complaint": "none",
+    "notice": ""
+  }
+]

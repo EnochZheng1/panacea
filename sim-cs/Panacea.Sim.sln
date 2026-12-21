@@ -7,6 +7,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Panacea.Sim", "Panacea.Sim\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Panacea.Sim.Tests", "Panacea.Sim.Tests\Panacea.Sim.Tests.csproj", "{BB82BFAE-C7C5-4696-9DCA-DFA35C77483B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Panacea.Slice", "Panacea.Slice\Panacea.Slice.csproj", "{B56F30D1-E444-4375-9E21-57A1BA289246}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Panacea.Slice.Tests", "Panacea.Slice.Tests\Panacea.Slice.Tests.csproj", "{46925453-F08C-4C98-A43B-8AD328E1C39E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Panacea.Slice.Play", "Panacea.Slice.Play\Panacea.Slice.Play.csproj", "{4AC82202-B45F-4DDC-87B8-1C8525B28D0D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +30,17 @@ Global
 		{BB82BFAE-C7C5-4696-9DCA-DFA35C77483B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BB82BFAE-C7C5-4696-9DCA-DFA35C77483B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BB82BFAE-C7C5-4696-9DCA-DFA35C77483B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B56F30D1-E444-4375-9E21-57A1BA289246}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B56F30D1-E444-4375-9E21-57A1BA289246}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B56F30D1-E444-4375-9E21-57A1BA289246}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B56F30D1-E444-4375-9E21-57A1BA289246}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46925453-F08C-4C98-A43B-8AD328E1C39E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{46925453-F08C-4C98-A43B-8AD328E1C39E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46925453-F08C-4C98-A43B-8AD328E1C39E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{46925453-F08C-4C98-A43B-8AD328E1C39E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4AC82202-B45F-4DDC-87B8-1C8525B28D0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4AC82202-B45F-4DDC-87B8-1C8525B28D0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4AC82202-B45F-4DDC-87B8-1C8525B28D0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4AC82202-B45F-4DDC-87B8-1C8525B28D0D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

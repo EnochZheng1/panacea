@@ -1,0 +1,336 @@
+namespace Panacea.Slice;
+
+/// <summary>An advertisement on the copy desk.</summary>
+public sealed record Copy(string Remedy, string Headline, string Claim, string? Quote, int Size);
+
+/// <summary>What the copy desk can say of an advertisement before it is printed.</summary>
+public sealed record Reading(string Audience, bool Lie, bool QuoteLie, double Belief, int Worn, string Says, string Truth);
+
+public sealed record Item(string Head, string Body);
+
+/// <summary>A front page: what the month came to.</summary>
+public sealed class Edition
+{
+    public required int Month { get; init; }
+    public required string Date { get; init; }
+    public string Head { get; set; } = "";
+    public string Deck { get; set; } = "";
+    public string Body { get; set; } = "";
+    public string? Cut { get; set; }
+    public List<Item> Items { get; } = new();
+    public List<string> Dead { get; } = new();
+    public Ad? Yours { get; set; }
+    public string Feeney { get; set; } = "";
+    public string City { get; set; } = "";
+    public List<string> Till { get; } = new();
+}
+
+public sealed partial class Game
+{
+    private static readonly string[] MonthNames = { "", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+    /// <summary>The last Saturday of each month of 1885: the day the Gazette comes out.</summary>
+    private static readonly int[] PressDay = { 0, 31, 28, 28, 25, 30, 27, 25, 29, 26, 31, 28, 26 };
+    public string MonthName => MonthNames[S.Month];
+    public string PaperDate => $"{MonthNames[S.Month]} {PressDay[S.Month]}, 1885";
+
+    // ---------- the copy desk ----------
+
+    public IEnumerable<LineDef> Lines(string kind) => S.Lines.Select(l => C.LineBy[l]).Where(l => l.Kind == kind);
+
+    public string LineText(LineDef l) => Fill(l.Text);
+
+    private void NewLines()
+    {
+        foreach (var l in C.Lines.Where(l => l.Month > 0 && l.Month <= S.Month && !S.Lines.Contains(l.Id) && Holds(l.When))) S.Lines.Add(l.Id);
+    }
+
+    /// <summary>Whether a line is untrue of a bottle.</summary>
+    public static bool LieOf(LineDef l, Remedy r) => l.Lie switch
+    {
+        "never" => false,
+        "always" => true,
+        "laudanum" => r.Has("laudanum"),
+        "narcotic" => r.Narcotic,
+        "spirit" => r.Has("spirit") || r.Narcotic,
+        "nocough" => !r.Has("horehound") && !r.Has("laudanum"),
+        "nolaudanum" => !r.Has("laudanum"),
+        _ => throw new InvalidOperationException($"unknown lie \"{l.Lie}\""),
+    };
+
+    private int Uses(string line) => S.Ads.Count(a => a.Headline == line || a.Claim == line || a.Quote == line);
+
+    /// <summary>How many of an audience there are to be had this month: coughs in winter, babies in summer.</summary>
+    public double Season(string audience) => audience switch
+    {
+        "cough" => S.Month is <= 3 or >= 10 ? 1.25 : 0.55,
+        "mothers" => S.Month is >= 6 and <= 9 ? 1.35 : 0.9,
+        "workers" => S.Month is >= 4 and <= 10 ? 1.1 : 0.85,
+        "nerves" => 1.0,
+        _ => 0.75,
+    };
+
+    /// <summary>What a bottle does for an audience's complaint, as they would judge it: 0 nothing, 6 a great deal.</summary>
+    public static double Relief(string audience, Remedy r) => audience switch
+    {
+        "mothers" => r.Calm + r.Sum(d => d.Sweet) * 0.2 + r.Sum(d => d.Stomach) * 0.4,
+        "workers" => r.Calm * 0.6 + r.Lift,
+        "nerves" => r.Calm * 0.9 + r.Lift * 0.4,
+        "cough" => r.Sum(d => d.Cough) + r.Calm * 0.4,
+        _ => r.Calm * 0.7 + r.Lift * 0.7 + r.Sum(d => d.Stomach) * 0.3,
+    };
+
+    public Reading Read(Copy c)
+    {
+        var (audience, lie, quoteLie, belief, worn) = Weigh(c);
+        LineDef h = C.LineBy[c.Headline], k = C.LineBy[c.Claim];
+        var says = C.Copy["reads:" + audience][0];
+        if (worn >= 4) says = C.Copy["reads:worn"][0];
+        else if (S.Talk >= 45) says = C.Copy["reads:talk"][0];
+        var truth = lie ? k.Aside.Length > 0 && LieOf(k, Remedy(c.Remedy)!) ? k.Aside : h.Aside : quoteLie ? C.Copy["truth:quote"][0] : "";
+        return new Reading(audience, lie, quoteLie, belief, worn, Fill(says), Fill(truth));
+    }
+
+    /// <summary>The figures behind <see cref="Read"/>.</summary>
+    public (string Audience, bool Lie, bool QuoteLie, double Belief, int Worn) Weigh(Copy c)
+    {
+        var r = Remedy(c.Remedy)!;
+        LineDef h = C.LineBy[c.Headline], k = C.LineBy[c.Claim];
+        var q = c.Quote == null ? null : C.LineBy[c.Quote];
+        var audience = h.Audience == "" ? "everyone" : h.Audience;
+        var lie = LieOf(h, r) || LieOf(k, r);
+        // words put in the mouth of somebody who has died of it, or never said it of this bottle
+        var quoteLie = q != null && (LieOf(q, r) || q.By is { } by && (!P(BodyOf(by)).Alive && P(BodyOf(by)).DiedOf == "bottle" || C.CastBy[by].For is { } f && !P(f).Alive));
+        var belief = 0.62 + 0.11 * k.Bold + 0.05 * h.Bold;
+        if (q != null) belief += (q.Audience == audience ? 0.24 : 0.14) * Math.Pow(0.45, Uses(q.Id));
+        var worn = Uses(h.Id) * 2 + Uses(k.Id);
+        belief *= Math.Pow(0.80, Uses(h.Id)) * Math.Pow(0.90, Uses(k.Id));
+        // the last page's audience has heard from you lately
+        if (S.Ads.LastOrDefault() is { } was && was.Audience == audience && was.Month == S.Month - 1) belief *= 0.85;
+        belief *= 1 - S.Talk / 160 + S.GoodName / 400;
+        return (audience, lie, quoteLie, belief, worn);
+    }
+
+    public bool CanPrint(Copy c) =>
+        Remedy(c.Remedy) is { Made: true } && c.Size >= 0 && c.Size < Sizes.Length && S.Cash >= Sizes[c.Size].Cents
+        && Has(c.Headline, "headline") && Has(c.Claim, "claim") && (c.Quote == null || Has(c.Quote, "quote"));
+
+    private bool Has(string id, string kind) => S.Lines.Contains(id) && C.LineBy[id].Kind == kind;
+
+    // ---------- the month ----------
+
+    /// <summary>Sends the month to press, with an advertisement or without one.</summary>
+    public bool Press(Copy? c)
+    {
+        if (S.Phase != Phase.Desk || c != null && !CanPrint(c)) return false;
+        Log("press", c?.Remedy ?? "", c?.Headline ?? "", c?.Claim ?? "", c?.Quote ?? "", (c?.Size ?? 0).ToString(Inv));
+        var book = new MonthBook { Month = S.Month, Rent = Rent, Other = _other };
+        Ad? ad = null;
+        if (c != null)
+        {
+            var read = Read(c);
+            var r = Remedy(c.Remedy)!;
+            ad = new Ad { Month = S.Month, Remedy = r.Id, RemedyName = r.Name, Headline = c.Headline, Claim = c.Claim, Quote = c.Quote, Size = c.Size, Audience = read.Audience, Lie = read.Lie, QuoteLie = read.QuoteLie, Opiate = r.Opiate };
+            ad.Readers = _rng.Round(Sizes[c.Size].Reach * read.Belief * Season(read.Audience));
+            book.Space = Sizes[c.Size].Cents;
+            S.Talk += C.LineBy[c.Claim].Bold * 0.8;
+        }
+        var deadBefore = S.Deaths.Count;
+        if (S.Flags.Remove("lodger_dead")) S.Deaths.Add(new Death(S.Month, null, "A lodger, second floor back, of Bayard street", "bottle", "everyone"));
+        Strangers(ad, book);
+        Bodies(book);
+        if (ad != null) S.Ads.Add(ad);
+        Verdict();
+        var mine = S.Deaths.Skip(deadBefore).Where(d => d.Of == "bottle").ToList();
+        S.Talk += mine.Sum(d => d.Person != null ? 9 : 5);
+        if (mine.Count > 0) S.GoodName = Math.Max(0, S.GoodName - 4 * mine.Count);
+        // an inquest is called when the ward is talking and there is a body to talk about
+        if (mine.Count > 0 && (S.Talk >= 22 || mine.Any(d => d.Person != null)) && !S.Flags.Contains("inquest")) S.Flags.Add("inquest");
+        S.Talk = Math.Clamp(S.Talk * 0.9 - 0.5, 0, 100);
+        S.Cash += book.Taken - book.Drugs - book.Rent - book.Space;
+        if (S.Cash < 0)
+        {
+            // what the till can't meet goes on Mr. Tuttle's note
+            S.Debt += (int)(-S.Cash * 1.15);
+            S.Cash = 0;
+            S.Flags.Add("short");
+            if (!S.News.Contains("short")) S.News.Add("short");
+        }
+        book.CashEnd = S.Cash;
+        S.Books.Add(book);
+        Paper = Compose(ad, book, S.Deaths.Skip(deadBefore).ToList());
+        S.Phase = Phase.Paper;
+        return true;
+    }
+
+    /// <summary>The people nobody at the shop knows by name: whom the page brought, who came back, and what became of them.</summary>
+    private void Strangers(Ad? ad, MonthBook book)
+    {
+        var made = S.Remedies.Where(r => r.Made).ToList();
+        var walk = 13 + S.GoodName / 5 - S.Talk / 14;
+        foreach (var r in made)
+        {
+            var who = r.Id == "syrup" ? "mothers" : "everyone";
+            var audience = ad != null && ad.Remedy == r.Id ? ad.Audience : who;
+            var back = S.Pool.GetValueOrDefault(r.Id);
+            var fresh = Math.Max(0, walk * (made.Count == 1 ? 1 : r.Id == "panacea" ? 0.6 : 0.6 / (made.Count - 1)));
+            if (ad != null && ad.Remedy == r.Id) fresh += ad.Readers;
+            var relief = Relief(audience, r);
+            var habit = Math.Min(0.26, r.Habit * 0.055);
+            var keep = Math.Min(0.92, 0.38 + Math.Min(0.26, relief * 0.055) + habit) - S.Talk / 500;
+            // a cure that was promised and didn't come is not bought twice
+            if (ad != null && ad.Remedy == r.Id && C.LineBy[ad.Claim].Bold >= 2 && relief < 3) keep -= 0.14;
+            var stay = back * keep;
+            var buyers = _rng.Round(stay + fresh);
+            book.Bottles += buyers;
+            book.NewBuyers += (int)fresh;
+            book.Taken += buyers * r.Price;
+            book.Drugs += buyers * r.Cost;
+            S.Pool[r.Id] = stay + fresh * Math.Max(0.1, keep - 0.12);
+            Harm(r, audience, buyers, ad);
+        }
+    }
+
+    private void Harm(Remedy r, string audience, int buyers, Ad? ad)
+    {
+        if (r.Opiate < 1) return;
+        var plain = ad != null && ad.Remedy == r.Id && ad.Claim == "honest_label";
+        if (plain) S.Flags.Add("labelled");
+        var per = (audience == "mothers" ? 0.0050 : audience is "nerves" or "cough" ? 0.0011 : 0.0007) * Math.Pow(r.Opiate, 1.35) * (S.Flags.Contains("labelled") && ad?.Claim != "safe_infant" ? 0.4 : 1);
+        var n = Math.Min(4, _rng.Round(buyers * per));
+        for (var i = 0; i < n; i++)
+        {
+            var infant = audience == "mothers" && _rng.Next() < 0.85;
+            var names = C.Copy[infant ? "dead:infant" : "dead:grown"];
+            S.Deaths.Add(new Death(S.Month, null, names[_rng.Below(names.Count)], "bottle", audience));
+            if (ad != null && ad.Remedy == r.Id) ad.Dead++;
+        }
+    }
+
+    /// <summary>What the month's bottle did to each person who lasts.</summary>
+    private void Bodies(MonthBook book)
+    {
+        foreach (var c in C.Cast)
+        {
+            var p = P(c.Id);
+            if (!p.Alive || p.Gone) continue;
+            var weak = c.Frame switch { "infant" => 3.0, "frail" => 1.6, _ => 1.0 };
+            var bought = _sold.TryGetValue(c.Id, out var r);
+            var opiate = bought ? r!.Opiate : 0;
+            if (bought) { book.Taken += r!.Price; book.Drugs += r.Cost; book.Bottles++; }
+            var feeney = !bought && _toFeeney.Contains(c.Id);
+            // Feeney's cordial is a strong one, and he doesn't ask who it is for
+            if (feeney) { opiate = 3; p.Feeney++; }
+            if (opiate > 0)
+            {
+                var dose = opiate * weak / (1 + p.Tolerance * 0.28);
+                p.Harm += dose > 13 ? 4 : dose > 8 ? 3 : dose > 4 ? 2 : dose > 2 ? 1 : 0;
+                p.Tolerance += opiate / 2;
+                p.Habit += (bought ? r!.Habit : 4) * 0.5;
+            }
+            else
+            {
+                p.Harm = Math.Max(0, p.Harm - 1);
+                p.Tolerance *= 0.45;
+                p.Habit = Math.Max(0, p.Habit - 2) + (bought ? r!.Habit * 0.4 : 0);
+            }
+            if (bought || feeney)
+            {
+                p.Weaker = p.Habit >= 2 && opiate < p.LastOpiate - 0.9;
+                p.LastOpiate = opiate;
+                p.LastSold = bought ? S.Month : p.LastSold;
+                p.LastRemedy = bought ? r!.Id : "feeney";
+                if (bought) { p.Bottles++; if (opiate >= 1) p.Strong++; }
+            }
+            if (p.Harm >= p.Limit) Die(c.Id, feeney ? "feeney" : "bottle");
+        }
+        Illness();
+        _sold.Clear();
+        _toFeeney.Clear();
+    }
+
+    /// <summary>What would have happened without a shop on the corner.</summary>
+    private void Illness()
+    {
+        var t = P("thomas");
+        // the summer complaint: a child weak from the bottle, or on unboiled milk, does badly in July
+        if (S.Month == 7 && t.Alive && !S.Flags.Contains("boiled") && t.Harm >= 2) Die("thomas", "bottle");
+        var m = P("marino");
+        if (m.Alive && !m.Gone && !S.Flags.Contains("country") && S.Month >= 11) Die("marino", "illness");
+    }
+
+    private void Die(string id, string of)
+    {
+        var p = P(id);
+        if (!p.Alive) return;
+        p.Alive = false;
+        p.DiedMonth = S.Month;
+        p.DiedOf = of;
+        var c = C.CastBy[id];
+        S.Deaths.Add(new Death(S.Month, id, c.Notice, of, c.Audience));
+    }
+
+    private void Verdict()
+    {
+        if (_verdict == null) return;
+        S.Flags.Remove("inquest");
+        var strong = S.Remedies.Where(r => r.Made).Max(r => r.Opiate);
+        var named = _verdict switch { "truth" => strong >= 3, "silent" => strong >= 2 || S.Talk >= 40, _ => false };
+        S.News.Add(_verdict == "fee" ? "verdict_bought" : named ? _verdict == "truth" ? "verdict_truth" : "verdict_named" : "verdict_clear");
+        S.Flags.Add(_verdict == "fee" ? "paid_coroner" : named ? "named" : "cleared");
+        S.Talk += _verdict == "fee" ? 2 : named ? _verdict == "truth" ? 10 : 18 : -6;
+        if (named) S.GoodName = Math.Max(0, S.GoodName - (_verdict == "truth" ? 2 : 8));
+        _verdict = null;
+    }
+
+    /// <summary>Folds the paper away: the next month begins, or the year is over.</summary>
+    public bool Turn()
+    {
+        if (S.Phase != Phase.Paper) return false;
+        Log("turn");
+        S.News.Clear();
+        _other = 0;
+        _paid = 0;
+        if (S.Month == LastMonth) { S.Phase = Phase.Reckoning; Article = Judge(); return true; }
+        S.Month++;
+        if (S.Month >= 3) Slot("syrup");
+        if (S.Month >= 6) Slot("bitters");
+        NewLines();
+        S.Phase = Phase.Counter;
+        Callers();
+        if (S.Queue.Count == 0) S.Phase = Phase.Desk;
+        return true;
+    }
+
+    // ---------- the page ----------
+
+    private Edition Compose(Ad? ad, MonthBook book, List<Death> dead)
+    {
+        var e = new Edition { Month = S.Month, Date = PaperDate, Yours = ad };
+        var stories = S.News.Select(n => C.NewsBy[n]).ToList();
+        foreach (var d in dead.Where(d => d.Person != null))
+            stories.Add(C.NewsBy.TryGetValue($"death_{d.Person}_{d.Of}", out var own) ? own : C.NewsBy["death_any"]);
+        var strangers = dead.Where(d => d.Person == null).ToList();
+        if (strangers.Count > 0) stories.Add(C.NewsBy[strangers.Count(d => d.Audience == "mothers") >= 2 ? "dead_infants" : strangers.Count > 1 ? "dead_some" : "dead_one"]);
+        if (ad != null && ad.Readers >= 24) stories.Add(C.NewsBy[$"crowd_{ad.Audience}"]);
+        if (stories.Count == 0 || stories.Max(s => s.Weight) < 20) stories.Add(C.NewsBy[$"month_{S.Month}"]);
+        string Tell(string t) => Fill(t, Remedy(ad?.Remedy ?? "panacea")).Replace("{n}", Count(strangers.Count)).Replace("{N}", Cap(Count(strangers.Count))).Replace("{readers}", Count(ad?.Readers ?? 0)).Replace("{headline}", ad == null ? "" : LineText(C.LineBy[ad.Headline]));
+        var order = stories.OrderByDescending(s => s.Weight).ToList();
+        e.Head = Tell(order[0].Head);
+        e.Deck = Tell(order[0].Deck);
+        e.Body = Tell(order[0].Body);
+        e.Cut = order[0].Cut;
+        foreach (var s in order.Skip(1).Take(3)) e.Items.Add(new Item(Tell(s.Head), Tell(s.Body)));
+        e.Dead.AddRange(dead.Select(d => d.Name + (d.Of == "bottle" ? C.Copy["dead:by"][_rng.Below(C.Copy["dead:by"].Count)] : d.Of == "feeney" ? C.Copy["dead:feeney"][0] : C.Copy["dead:ill"][0])));
+        e.Feeney = C.Copy["feeney"][S.Month - 1];
+        e.City = C.Copy["city"][S.Month - 1];
+        e.Till.Add($"{Cap(Count(book.Bottles))} bottles sold. Took {Money(book.Taken)}; paid out {Money(book.Drugs + book.Rent + book.Space)}.");
+        if (_paid > 0) e.Till.Add($"Paid Mr. Tuttle {Money(_paid)}.");
+        e.Till.Add($"In the till, {Money(S.Cash)}. " + (S.Debt > 0 ? $"Owed to Mr. Tuttle by Christmas Eve, {Money(S.Debt)}." : "Nothing owed to anyone."));
+        return e;
+    }
+
+    private static readonly string[] Words = { "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen" };
+    private static readonly string[] Tens = { "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety" };
+    public static string Count(int n) => n < 0 ? n.ToString(Inv) : n < 20 ? Words[n] : n < 100 ? Tens[n / 10] + (n % 10 > 0 ? "-" + Words[n % 10] : "") : n < 1000 ? Words[n / 100] + " hundred" + (n % 100 > 0 ? " and " + Count(n % 100) : "") : n.ToString("#,0", Inv);
+    public static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

@@ -1,0 +1,465 @@
+[
+  {
+    "id": "month_1",
+    "weight": 10,
+    "head": "A NEW SIGN IN MULBERRY STREET",
+    "deck": "It Says Doctor.",
+    "body": "A Dr. {dr} has opened a shop in Mulberry street, with a copper still, a green window and a stove. He was asked by our reporter what his remedy is for. He was seen to look about him before he answered.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "month_2",
+    "weight": 10,
+    "head": "SNOW, AND WHAT CAME OF IT",
+    "deck": "The Ward Coughs.",
+    "body": "It has snowed on eleven days of this month, and the ward has coughed on all of them. The druggists have no complaint. At Dr. {dr}’s the bell was heard to ring, which is more than was expected of it.",
+    "cut": "wc_clerk"
+  },
+  {
+    "id": "month_3",
+    "weight": 10,
+    "head": "THE THAW",
+    "deck": "Several Things Are Found.",
+    "body": "The snow has gone from Mulberry street, and under it were two barrels, a hat, and a horse. Trade is said to be no worse than it was. Dr. {dr} has washed his window.",
+    "cut": "wc_bottle_panacea"
+  },
+  {
+    "id": "month_4",
+    "weight": 10,
+    "head": "A MILD APRIL",
+    "deck": "The Undertakers Philosophical.",
+    "body": "There is less sickness in the ward than is usual, and nobody can account for it. The proprietors of remedies are each prepared to. Dr. {dr} had a quiet month.",
+    "cut": "wc_bottle_bitters"
+  },
+  {
+    "id": "month_5",
+    "weight": 10,
+    "head": "MOVING DAY",
+    "deck": "Everybody Goes Next Door.",
+    "body": "On the first of May the ward changed houses, as it does, and is much where it was. Forty carts were counted before noon. Dr. {dr} was moved in upon by three families, and sold them all peppermint.",
+    "cut": "wc_longshoreman_b"
+  },
+  {
+    "id": "month_6",
+    "weight": 10,
+    "head": "A LADY ARRIVES IN PIECES",
+    "deck": "She Is from France, and Is in Boxes.",
+    "body": "The statue has come into the harbor in two hundred and fourteen cases, and there is nothing to stand her on. The ward has given its pennies. Dr. {dr} was asked for his, and gave them.",
+    "cut": "wc_lady"
+  },
+  {
+    "id": "month_7",
+    "weight": 10,
+    "head": "NINETY-FIVE IN THE SHADE",
+    "deck": "There Is No Shade.",
+    "body": "People are sleeping on the roofs, and some have come down faster than they went up. Ice is at a dollar. The shops with green windows are looked at with longing, for the color.",
+    "cut": "wc_seamstress_b"
+  },
+  {
+    "id": "month_8",
+    "weight": 10,
+    "head": "GENERAL GRANT IS BURIED",
+    "deck": "A Million in the Streets, and All of Them Hot.",
+    "body": "The procession was seven miles long. In Mulberry street every shop was shut but the druggists’, on account of the fainting. Dr. {dr} hung crape on the still.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "month_9",
+    "weight": 10,
+    "head": "THE ELEPHANT IS DEAD",
+    "deck": "Jumbo, by a Locomotive.",
+    "body": "The great elephant has been killed by a train in Canada, and is mourned by every child in the ward, and by several proprietors, one of whom had just engaged him for a testimonial.",
+    "cut": "wc_mother_b"
+  },
+  {
+    "id": "month_10",
+    "weight": 10,
+    "head": "THE FIRST FIRES LIT",
+    "deck": "And the First Coughs.",
+    "body": "The stoves are going in Mulberry street, and the windows are shut, and the ward is once more breathing what it breathed last winter. Dr. {dr} has laid in corks.",
+    "cut": "wc_clerk_b"
+  },
+  {
+    "id": "month_11",
+    "weight": 10,
+    "head": "THE WARD GIVES THANKS",
+    "deck": "For What, It Will Say Presently.",
+    "body": "There were four hundred turkeys raffled, and three hundred and ninety found to be geese. The dispensaries were busy on the Friday. Dr. {dr} was open, and was glad to be asked.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "month_12",
+    "weight": 10,
+    "head": "CHRISTMAS IN THE WARD",
+    "deck": "It Snowed at the Right Time.",
+    "body": "For an hour on Christmas Eve Mulberry street was quite clean. A number of persons came out to look at it. Then the carts came through.",
+    "cut": "wc_widow_b"
+  },
+
+  {
+    "id": "death_thomas_bottle",
+    "weight": 100,
+    "head": "A CHILD IN MULBERRY STREET",
+    "deck": "He Was Found Asleep.",
+    "body": "Thomas Ellsworth, the infant son of a night porter, was found on Thursday not to have woken. There was a green bottle on the sill, and a spoon beside it, washed. His mother told the officer that he had been very good. The label is Dr. {dr}’s.",
+    "cut": "wc_mother"
+  },
+  {
+    "id": "death_thomas_feeney",
+    "weight": 90,
+    "head": "A CHILD IN MULBERRY STREET",
+    "deck": "He Was Found Asleep.",
+    "body": "Thomas Ellsworth, the infant son of a night porter, was found on Thursday not to have woken. The bottle on the sill was one of Mr. Feeney’s. The mother says that she had tried another shop first.",
+    "cut": "wc_mother"
+  },
+  {
+    "id": "death_bradford_bottle",
+    "weight": 98,
+    "head": "THE WIDOW OVER THE STABLES",
+    "deck": "The Clock Was Heard First.",
+    "body": "Mrs. Eliza Bradford had been dead since the Sunday when a groom went up about the noise of a clock. She was in her chair with her gloves on. There were nine of Dr. {dr}’s bottles, in a row, in order of size, though they are all one size.",
+    "cut": "wc_widow"
+  },
+  {
+    "id": "death_bradford_feeney",
+    "weight": 88,
+    "head": "THE WIDOW OVER THE STABLES",
+    "deck": "Mr. Feeney Sent a Wreath.",
+    "body": "Mrs. Eliza Bradford was found in her chair with her gloves on, and a bottle of Feeney’s cordial in her bag. It is understood that she was in the habit of calling at two shops, so as not to be a trouble to either.",
+    "cut": "wc_widow"
+  },
+  {
+    "id": "death_kraus_bottle",
+    "weight": 98,
+    "head": "AN ICE-HANDLER, ON A WARM NIGHT",
+    "deck": "He Said He Didn’t Feel It.",
+    "body": "Karl Kraus, late of the Fulton street dock, lay down on Tuesday on a step in Water street, and was taken by several persons for a man asleep. He had no coat. He had half a bottle of Dr. {dr}’s, and the cork in his other hand.",
+    "cut": "wc_longshoreman"
+  },
+  {
+    "id": "death_kraus_feeney",
+    "weight": 88,
+    "head": "AN ICE-HANDLER, ON A WARM NIGHT",
+    "deck": "He Had Been Refused Elsewhere.",
+    "body": "Karl Kraus, late of the Fulton street dock, was found on a step in Water street with one of Feeney’s bottles. It is said that he had gone first to a shop where he was known, and was told no.",
+    "cut": "wc_longshoreman"
+  },
+  {
+    "id": "death_marino_bottle",
+    "weight": 96,
+    "head": "A SEAMSTRESS OF ELIZABETH STREET",
+    "deck": "Her Accounts Were in Order.",
+    "body": "Filomena Marino was found at her machine by the girl who sits beside her, who thought that she was resting. She kept a little book. The last entry is one bottle of Dr. {dr}’s, and the date, and a line ruled under it.",
+    "cut": "wc_seamstress"
+  },
+  {
+    "id": "death_marino_feeney",
+    "weight": 86,
+    "head": "A SEAMSTRESS OF ELIZABETH STREET",
+    "deck": "Her Accounts Were in Order.",
+    "body": "Filomena Marino was found at her machine by the girl who sits beside her. She kept a little book. The last entry is one bottle of Feeney’s, with the price, and beside it, in pencil: dearer, but he had it.",
+    "cut": "wc_seamstress"
+  },
+  {
+    "id": "death_marino_illness",
+    "weight": 84,
+    "head": "A SEAMSTRESS OF ELIZABETH STREET",
+    "deck": "From One August to the Next November.",
+    "body": "Filomena Marino, twenty-six, died on Friday of consumption, which is not news, there being a hundred a week. She left eleven dollars, for a sister’s schooling, and a letter from an aunt in New Jersey, about hens.",
+    "cut": "wc_seamstress"
+  },
+  {
+    "id": "death_ellsworth_bottle",
+    "weight": 99,
+    "head": "THE MOTHER ALSO",
+    "deck": "It Was the Same Label.",
+    "body": "Mrs. Prudence Ellsworth, whose infant son was reported in these columns, has been buried beside him. She was nineteen. A neighbor says she had told everyone that she was sleeping better.",
+    "cut": "wc_mother"
+  },
+  {
+    "id": "death_ellsworth_feeney",
+    "weight": 89,
+    "head": "THE MOTHER ALSO",
+    "deck": "She Was Nineteen.",
+    "body": "Mrs. Prudence Ellsworth, whose infant son was reported in these columns, has been buried beside him. There was a bottle of Feeney’s cordial. A neighbor says she had been to ask for something to make her sleep.",
+    "cut": "wc_mother"
+  },
+  {
+    "id": "death_pell_bottle",
+    "weight": 97,
+    "head": "ONE OF OUR OWN",
+    "deck": "He Set This Column.",
+    "body": "Nathan Pell, of the advertising table, was found on Monday with his head on a book of cuttings. He had been sleeping very well. He is set here by another hand, which regrets any errors.",
+    "cut": "wc_clerk"
+  },
+  {
+    "id": "death_pell_feeney",
+    "weight": 87,
+    "head": "ONE OF OUR OWN",
+    "deck": "He Set This Column.",
+    "body": "Nathan Pell, of the advertising table, was found on Monday with his head on a book of cuttings, and a bottle of Feeney’s by it. He is set here by another hand, which regrets any errors.",
+    "cut": "wc_clerk"
+  },
+  {
+    "id": "death_any",
+    "weight": 80,
+    "head": "A DEATH IN THE WARD",
+    "deck": "There Was a Bottle.",
+    "body": "A person known to several of our readers has died, in the usual way. There was a bottle by the bed.",
+    "cut": "wc_death"
+  },
+
+  {
+    "id": "dead_infants",
+    "weight": 78,
+    "head": "{N} INFANTS, IN ONE MONTH",
+    "deck": "They Did Not Know Each Other.",
+    "body": "The Dispensary in Mott street reports {n} infants of the ward who could not be woken, in {n} different houses. They had nothing in common, says the nurse, except what was on the shelf. We print an advertisement for it on this page.",
+    "cut": "wc_death"
+  },
+  {
+    "id": "dead_some",
+    "weight": 62,
+    "head": "{N} DEATHS, AND A GREEN BOTTLE",
+    "deck": "It Is Said to Be a Coincidence.",
+    "body": "{N} persons of the ward have died this month with the same bottle by them. The trade points out that a great many persons have the bottle by them and are perfectly well.",
+    "cut": "wc_death"
+  },
+  {
+    "id": "dead_one",
+    "weight": 48,
+    "head": "FOUND WITH A BOTTLE",
+    "deck": "Nobody Came Forward.",
+    "body": "A person was found dead in the ward on Wednesday, with a bottle of Dr. {dr}’s, two-thirds gone. The remaining third has been claimed by a neighbor.",
+    "cut": "wc_death"
+  },
+
+  {
+    "id": "verdict_truth",
+    "weight": 82,
+    "head": "HE TOLD THEM",
+    "deck": "The Jury Did Not Know Where to Look.",
+    "body": "At the inquest on Tuesday Dr. {dr} was asked what was in the bottle, and said. There was opium in it. The foreman asked him to say it again, for the clerk. The verdict names the bottle. Several of the jury stopped at the shop on the way home, to look at it.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "verdict_named",
+    "weight": 84,
+    "head": "THE JURY NAMES THE BOTTLE",
+    "deck": "The Proprietor Had Nothing to Say.",
+    "body": "The bottle was opened in front of the jury, and passed along, and was found to be mostly opium. Dr. {dr} was present, and was asked whether he had anything to add. The verdict is Death by a Proprietary Medicine. They had lunch.",
+    "cut": "wc_death"
+  },
+  {
+    "id": "verdict_clear",
+    "weight": 60,
+    "head": "NO BLAME TO THE BOTTLE",
+    "deck": "The Jury Was Out for a Quarter of an Hour.",
+    "body": "The coroner’s jury has found that death in Mulberry street was by the visitation of God, who has been very busy in that street. Dr. {dr}’s bottle was handed back to him.",
+    "cut": "wc_oldman_c"
+  },
+  {
+    "id": "verdict_bought",
+    "weight": 58,
+    "head": "IT WAS THE HEART",
+    "deck": "It Is Very Often the Heart.",
+    "body": "Coroner Hesselbach informs us that there will be no inquest in Mulberry street, the cause having been found, upon consideration, to be the heart. The Coroner was wearing a new hat.",
+    "cut": "wc_oldman_c"
+  },
+
+  {
+    "id": "kraus_coat",
+    "weight": 44,
+    "head": "A COAT FOR SALE",
+    "body": "A good coat, large, some ice in the pocket, is in the window at Cohen’s in Water street. It is a cold month to sell one."
+  },
+  {
+    "id": "kraus_clean",
+    "weight": 56,
+    "head": "A SHOP SHUT FOR THREE DAYS",
+    "deck": "There Was a Light in It.",
+    "body": "Dr. {dr}’s was closed from Tuesday to Friday, and there were noises. The neighbors sent for an officer, who looked in at the window, and went away again, and has not said why.",
+    "cut": "wc_longshoreman"
+  },
+  {
+    "id": "dock_men",
+    "weight": 46,
+    "head": "ICE MEN IN MULBERRY STREET",
+    "deck": "They Came to Be Told No.",
+    "body": "Eleven men from the Fulton street dock called at Dr. {dr}’s on Saturday, one after another, and asked for something strong. They went away with felt, peppermint and advice, and are said to be delighted.",
+    "cut": "wc_longshoreman_b"
+  },
+  {
+    "id": "clock",
+    "weight": 42,
+    "head": "A CLOCK, BY A WIDOW",
+    "body": "There is a clock in Dr. {dr}’s window, between the bottles. It is priced at eight dollars. It strikes when it likes."
+  },
+  {
+    "id": "minds",
+    "weight": 40,
+    "head": "A CHAIR BY THE DOOR",
+    "body": "A Mrs. Bradford now sits inside the door of Dr. {dr}’s. She doesn’t sell anything. Persons who went in for a bottle have come out an hour later without one."
+  },
+  {
+    "id": "chairs",
+    "weight": 38,
+    "head": "MORE CHAIRS",
+    "body": "Dr. {dr} has bought chairs. It isn’t known what for. They are always full."
+  },
+  {
+    "id": "clock_shop",
+    "weight": 41,
+    "head": "THE WRONG TIME, FREE",
+    "body": "A clock has been hung over Dr. {dr}’s door. It is wrong, and beside it is a card which is right, and which a lady changes."
+  },
+  {
+    "id": "sister",
+    "weight": 39,
+    "head": "A BABY TAKEN TO THE WINDOW",
+    "body": "An infant in Baxter street, dosed since the New Year with a cordial, has begun crying at all hours. The family is overjoyed."
+  },
+  {
+    "id": "coal",
+    "weight": 57,
+    "head": "ELEVEN PANS IN ONE COURT",
+    "deck": "And No Crape.",
+    "body": "There is a court off Mulberry street where nobody has lost a child since the first of the month. They are boiling the milk there. Somebody paid for the coal. The other courts would like to know who it was, and whether he has any more.",
+    "cut": "wc_mother_b"
+  },
+  {
+    "id": "steps",
+    "weight": 55,
+    "head": "THREE STEPS",
+    "deck": "It Is Not Usually News.",
+    "body": "Master Thomas Ellsworth walked on Tuesday from his mother to a bottle of green water in Dr. {dr}’s shop, and fell on the proprietor. We print it because our deaths column was short.",
+    "cut": "wc_mother"
+  },
+  {
+    "id": "country",
+    "weight": 54,
+    "head": "A TICKET TO VINELAND",
+    "deck": "One Way, With the Window Open.",
+    "body": "A seamstress of Elizabeth street has been put on the cars for New Jersey, for her chest. The fare was paid by a druggist. The trade considers that it sets a very awkward example.",
+    "cut": "wc_seamstress"
+  },
+  {
+    "id": "bed",
+    "weight": 45,
+    "head": "A BED IN MOTT STREET",
+    "body": "The Dispensary has found a bed by the window for a seamstress of Elizabeth street. She has asked what it costs, and written it down."
+  },
+  {
+    "id": "milk",
+    "weight": 53,
+    "head": "WHAT IS IN HIS WINDOW?",
+    "deck": "It Isn’t Bottles.",
+    "body": "Dr. {dr} has taken the bottles out of his window, and put in nineteen cards, crooked, which say BOIL THE MILK. The grocers have complained. The undertaker, who is a fair man, says that he has noticed it.",
+    "cut": "wc_lady_b"
+  },
+  {
+    "id": "number",
+    "weight": 43,
+    "head": "A SMALL NUMBER",
+    "body": "The Dispensary’s figure for infants that couldn’t be woken was eleven in April. It is three. Miss Haviland says that she would like it to be printed, although it isn’t large."
+  },
+  {
+    "id": "ladies",
+    "weight": 40,
+    "head": "TOTAL ABSTINENCE",
+    "body": "The ladies of the Mulberry street society met on Monday, and took Dr. {dr}’s remedy, which contains no spirit. They were brought home."
+  },
+  {
+    "id": "belt",
+    "weight": 44,
+    "head": "LINT AT THE BOX FACTORY",
+    "body": "A druggist went into the box factory on Thursday and bound up four hands. He was asked to leave, as it was slowing the belt."
+  },
+  {
+    "id": "abbott",
+    "weight": 47,
+    "head": "A DOCTOR, AT THE DOCTOR’S",
+    "deck": "Tuesdays.",
+    "body": "Dr. {dr}’s of Mulberry street now has a doctor in it. His name is Abbott, and he has been to college. The rest of the trade is waiting to see whether it is catching.",
+    "cut": "wc_clerk_c"
+  },
+  {
+    "id": "lodger",
+    "weight": 64,
+    "head": "THE SECOND FLOOR BACK",
+    "deck": "His Landlady Was Told It Was Usual.",
+    "body": "A lodger of Mrs. Gantz’s, in Bayard street, was sat with all Tuesday by that lady, who counted his breaths, having been assured by a druggist that he was only asleep. She got as far as four hundred and six.",
+    "cut": "wc_widow_c"
+  },
+  {
+    "id": "short",
+    "weight": 36,
+    "head": "NOTICE TO CREDITORS",
+    "body": "The till at Dr. {dr}’s having been found short at the month’s end, Mr. Tuttle was so good as to make it up, and has written it down."
+  },
+  {
+    "id": "note_paid",
+    "weight": 70,
+    "head": "A NOTE TORN UP",
+    "deck": "Mr. Tuttle Is Quite Well.",
+    "body": "The paper on Dr. {dr}’s shop was paid on Christmas Eve, and torn across. Mr. Tuttle was seen afterwards standing in the snow, looking up at the sign, as a man looks at a cab he has just missed.",
+    "cut": "wc_oldman"
+  },
+  {
+    "id": "note_called",
+    "weight": 70,
+    "head": "TO LET",
+    "deck": "Suitable for Ices.",
+    "body": "The premises in Mulberry street lately occupied by a Dr. {dr} may be viewed after the New Year. Mr. Tuttle has the key. There are some green bottles, which go with it.",
+    "cut": "wc_oldman"
+  },
+  {
+    "id": "ward_paid",
+    "weight": 76,
+    "head": "IT WAS IN NICKELS",
+    "deck": "Mr. Tuttle Counted Until Nine.",
+    "body": "On Christmas Eve the note on Dr. {dr}’s shop was paid out of an ice-handler’s hat. It isn’t known who began it. There was a button in it, and a German coin, and a tooth. Mr. Tuttle disputed the tooth.",
+    "cut": "wc_longshoreman"
+  },
+
+  {
+    "id": "crowd_mothers",
+    "weight": 30,
+    "head": "THE MOTHERS COME",
+    "deck": "They Have Read Something.",
+    "body": "There was a line outside Dr. {dr}’s on Monday, of women with shawls, and it was very quiet. Each of them had the Gazette, folded to the same place. {headline}",
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "crowd_workers",
+    "weight": 30,
+    "head": "THE NOON WHISTLE",
+    "deck": "And What Followed It.",
+    "body": "Some dozens of men came round from the docks to Dr. {dr}’s in their dinner hour, to buy a thing they had read about. Several were back at work by one. Several were back at the shop.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "crowd_nerves",
+    "weight": 30,
+    "head": "NERVES",
+    "deck": "There Are More of Them Than Was Thought.",
+    "body": "Dr. {dr}’s has been visited this week by clerks, widows and a judge, all of whom said that it was for somebody else. They came in at the side.",
+    "cut": "wc_clerk_c"
+  },
+  {
+    "id": "crowd_cough",
+    "weight": 30,
+    "head": "THE WARD HAS A COUGH",
+    "deck": "Dr. {dr} Has a Notice.",
+    "body": "A good many persons went into the green shop this month coughing. The notice said that it would stop. We’ll say how many came out again when we have finished counting them.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "crowd_everyone",
+    "weight": 30,
+    "head": "WHAT IS IT FOR?",
+    "deck": "Everybody Bought One to Find Out.",
+    "body": "Dr. {dr}’s remedy has been bought this month by persons with nothing the matter with them, who wished to be ready. They now feel that there may have been something the matter with them all along.",
+    "cut": "wc_lady_c"
+  }
+]

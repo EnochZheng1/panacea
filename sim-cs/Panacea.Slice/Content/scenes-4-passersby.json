@@ -1,0 +1,297 @@
+[
+  {
+    "id": "s_wife",
+    "who": "stranger",
+    "name": "Mrs. Bridget Rourke",
+    "cut": "wc_widow_b",
+    "when": "month>=2",
+    "stage": "She has a man’s wages in her fist, what’s left of them.",
+    "text": "“They say there’s a thing you can put in his coffee, and he goes off the drink and never knows. He’s a good man, Sundays. Have you got that one?”",
+    "sell": true,
+    "sellReply": "It is a good deal stronger than what he was drinking.",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell her what those cures are made of",
+        "note": "Spirit, mostly. It’s why they seem to work.",
+        "do": ["name 4"],
+        "reply": "She laughs until she has to hold the counter. “Well, he’d never have complained,” says Mrs. Rourke."
+      },
+      {
+        "id": "keep",
+        "label": "Offer to keep the wages for her till Monday",
+        "note": "He won’t look for them in a druggist’s.",
+        "do": ["name 6", "flag wages"],
+        "reply": "There’s a jar for it by the third Friday, and eleven names on the jar."
+      }
+    ]
+  },
+  {
+    "id": "s_labels",
+    "who": "stranger",
+    "name": "Mr. J. Sprague, Labels & Glass",
+    "cut": "wc_clerk_b",
+    "when": "month>=2 & month<=9",
+    "stage": "He opens a case on your counter, and it is full of medals.",
+    "text": "“Gold, silver, or Paris? They’re only printed, but they’re printed beautifully. I’ve done the whole of this street. You won’t find a bottle between here and the river that hasn’t won at Philadelphia.”",
+    "choices": [
+      {
+        "id": "gold",
+        "label": "Take the gold medal",
+        "note": "$3 the thousand.",
+        "when": "cash>=3",
+        "do": ["cash -300", "line goldmedal"],
+        "reply": "“And what year shall we say you won it?” asks Mr. Sprague."
+      },
+      {
+        "id": "plain",
+        "label": "Ask for a label with nothing on it",
+        "note": "He will have to look in the bottom of the case.",
+        "do": ["name 2"],
+        "reply": "He finds one. He’s been using it to wrap his lunch."
+      }
+    ]
+  },
+  {
+    "id": "s_soldier",
+    "who": "stranger",
+    "name": "Sergeant Teel, late 69th",
+    "cut": "wc_oldman",
+    "when": "month>=2",
+    "stage": "One sleeve is pinned. He stands as if there were a line of him.",
+    "text": "“Army disease, Doctor. They gave it us in the wagons for the arm, and the arm went, and that stayed. Twenty-one years. I don’t want curing. I want it the same strength each time, that’s all, and nobody will say what strength it is.”",
+    "choices": [
+      {
+        "id": "mark",
+        "label": "Mark the strength on the bottle for him",
+        "when": "opiate>=1",
+        "note": "It is all he asked for. Nobody else in the ward has done it.",
+        "do": ["cash 100", "name 5", "flag marked"],
+        "reply": "He reads the figure, and shuts his eyes a moment. “You’ve no idea,” says the Sergeant. “It’s the guessing kills us.”"
+      },
+      {
+        "id": "none",
+        "label": "Say you haven’t any in the shop",
+        "when": "opiate<1",
+        "note": "It is so.",
+        "do": ["name 2"],
+        "reply": "“Good,” says the Sergeant, and gives you a salute, and goes on down the street to find some."
+      },
+      {
+        "id": "sit",
+        "label": "Ask him which wagons",
+        "note": "It’s an hour. He hasn’t been asked since Cold Harbor.",
+        "do": ["name 3"],
+        "reply": "He tells you. You sell nothing to anybody for some time after he has gone."
+      }
+    ]
+  },
+  {
+    "id": "s_actress",
+    "who": "stranger",
+    "name": "Miss Lily Devine, of the Variety",
+    "cut": "wc_lady",
+    "when": "month>=3 & month<=11",
+    "stage": "She has come in by the front, so that people will see her do it.",
+    "text": "“I do two shows a day and three on Saturdays, darling, on a sprained ankle, and I smile. I’ll say it was your bottle. I say it’s everybody’s bottle. It costs you nothing, and it says my name.”",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Take it down",
+        "note": "She has never had a drop of it.",
+        "do": ["line q_devine"],
+        "reply": "“D, E, V, I, N, E,” says Miss Devine. “It’s Dolan, really. Don’t tell the captain.”"
+      },
+      {
+        "id": "ankle",
+        "label": "Look at the ankle",
+        "note": "It isn’t sprained.",
+        "do": ["name 5", "flag ankle"],
+        "reply": "You strap it, and tell her six weeks. She smiles at you. It’s a very good smile, you’d never know. “Darling,” says Miss Devine, “I’m twenty-nine. I haven’t got six weeks.”"
+      }
+    ]
+  },
+  {
+    "id": "s_abbott",
+    "who": "stranger",
+    "name": "Dr. Samuel Abbott",
+    "cut": "wc_clerk_c",
+    "when": "month>=4 & month<=10",
+    "stage": "His cuffs have been turned, and turned back.",
+    "text": "“May I ask which college?” says the young man. He’s looking at your sign. “I ask because I’m a doctor. I went to all of it. I’ve a brass plate on Hester street, and I have had nine patients since January. One was the postman.”",
+    "choices": [
+      {
+        "id": "college",
+        "label": "Name a college",
+        "note": "There must be one in Ohio.",
+        "do": ["name -2", "flag ohio"],
+        "reply": "“I don’t know that one,” he says. “I expect it’s very good.” He is too polite to be let out by himself."
+      },
+      {
+        "id": "hire",
+        "label": "Say there wasn’t one, and offer him Tuesdays",
+        "note": "$2 a week, and he can have the chair. It would be a real doctor.",
+        "do": ["cash -600", "name 9", "flag abbott", "line abbott", "news abbott"],
+        "reply": "“You’d have a doctor,” says Dr. Abbott slowly, “at the sign of the doctor.” He begins to laugh, and has to sit down. He hasn’t had breakfast."
+      }
+    ]
+  },
+  {
+    "id": "s_sister",
+    "who": "stranger",
+    "name": "Mrs. Ellsworth’s sister",
+    "cut": "wc_mother_b",
+    "when": "f.sister & month>=4",
+    "must": true,
+    "stage": "There is a noise with her. It takes you a moment to know what it is.",
+    "text": "“Listen to that!” shouts Mrs. Ellsworth’s sister. “All night! All day! He never stops! He’s got a voice on him like a tug!” She holds him up to you, purple. She’s crying as well. “Listen to it!”",
+    "choices": [
+      {
+        "id": "listen",
+        "label": "Listen to it",
+        "note": "It’s the loudest thing in Mulberry street.",
+        "do": ["name 5", "trust ellsworth 2"],
+        "reply": "People stop on the pavement to look in. Nobody buys anything. It goes on for a quarter of an hour."
+      }
+    ]
+  },
+  {
+    "id": "s_lodger",
+    "who": "stranger",
+    "name": "Mrs. Gantz, Rooms",
+    "cut": "wc_widow_c",
+    "when": "month>=3 & opiate>=2",
+    "stage": "She is out of breath, and has a spoon in her hand still.",
+    "text": "“It’s my second floor back. He had one of yours last night and I can’t get him up. He’s warm. He’s snoring, only there’s such a time in between. I said to myself, it’s a sleeping medicine. Is that usual?”",
+    "choices": [
+      {
+        "id": "run",
+        "label": "Go with her. Now",
+        "note": "Leave the shop. Leave the door.",
+        "do": ["name 5", "talk -2", "flag lodger_saved"],
+        "reply": "You walk him up and down that back room between you for five hours, and slap him, and sing. At four o’clock he’s sick on your shoes. You have never been so pleased with anything."
+      },
+      {
+        "id": "usual",
+        "label": "Say it is quite usual",
+        "note": "It is getting to be.",
+        "do": ["talk 9", "name -5", "flag lodger_dead", "news lodger"],
+        "reply": "“I thought that must be it,” says Mrs. Gantz, much relieved, and goes home, and sits with him, and counts."
+      }
+    ]
+  },
+  {
+    "id": "s_voss",
+    "who": "stranger",
+    "name": "Mr. Voss, Funerals Furnished",
+    "cut": "wc_oldman_b",
+    "when": "dead>=3",
+    "stage": "He has the softest voice you ever heard.",
+    "text": "“I’ve hesitated to call. But we do seem to have so many friends in common.” Mr. Voss lays down a card with a black edge. “It’s fifty cents for each one you mention me to. I find it’s best to have it arranged beforehand.”",
+    "choices": [
+      {
+        "id": "card",
+        "label": "Put the card in the drawer",
+        "note": "He will send the first month on account. $3.",
+        "do": ["cash 300", "flag voss", "talk 2"],
+        "reply": "“We’ll be very discreet,” says Mr. Voss. “We come round by the back, for the little ones.”"
+      },
+      {
+        "id": "back",
+        "label": "Hand it back to him",
+        "note": "He isn’t offended. He never is.",
+        "do": ["name 2"],
+        "reply": "He puts it away, and looks along the shelf, and you see his lips move. He’s counting."
+      }
+    ]
+  },
+  {
+    "id": "s_monday",
+    "who": "stranger",
+    "name": "A man in his socks",
+    "cut": "wc_longshoreman_b",
+    "when": "f.wages & month>=4",
+    "stage": "It’s Mr. Rourke. You know him by the description.",
+    "text": "“I believe you’ve my wages,” says Mr. Rourke. He looks at the jar. He looks at the names on the jar. “Is that Flanagan? Flanagan’s wife too?” He thinks about it for a good while. “You’d better hang on to it,” he says. “I only wanted to see it.”",
+    "choices": [
+      {
+        "id": "jar",
+        "label": "Let him hold the jar",
+        "note": "He’s quite sober.",
+        "do": ["name 5"],
+        "reply": "He holds it up to the light, like a thing he’d won."
+      }
+    ]
+  },
+
+  {
+    "id": "b_none",
+    "who": "bradford",
+    "again": true,
+    "when": "month>=3 & !f.chair & !f.clock_kept & bradford.since>=2 & bradford.habit<4",
+    "stage": "She is outside, reading the bottles through the glass, and comes in when she sees that you have seen her.",
+    "text": "“I was only going by,” says Mrs. Bradford. It’s raining on her. “I shan’t trouble you. It’s been quite bad, but I’ve been thinking about something else.” She tries to remember what it was.",
+    "sell": true,
+    "sellReply": "“Well, since it’s raining,” she says.",
+    "choices": [
+      {
+        "id": "chair",
+        "label": "Give her the chair by the stove",
+        "note": "She’s wet through.",
+        "do": ["flag chair", "trust bradford 2", "name 3"],
+        "reply": "“It was the canary,” says Mrs. Bradford, after half an hour. “That was what I was thinking about.”"
+      }
+    ]
+  },
+  {
+    "id": "k8",
+    "who": "kraus",
+    "when": "month>=8 & kraus.trust>=4 & kraus.habit<4 & !f.k_nothing",
+    "do": ["flag k_nothing"],
+    "stage": "He looks along the shelf with his hands behind him, like a man in a museum.",
+    "text": "“There’s nothing wrong with me,” Mr. Kraus announces. “I looked. I’ve nothing to get in here for. I got as far as Canal street and I thought, he’ll wonder.”",
+    "choices": [
+      {
+        "id": "wonder",
+        "label": "Say you were wondering",
+        "note": "You were.",
+        "do": ["trust kraus 1", "name 2"],
+        "reply": "He buys a cake of soap, to make it regular."
+      }
+    ]
+  },
+  {
+    "id": "e_word",
+    "who": "ellsworth",
+    "when": "month>=11 & thomas.alive & thomas.harm<2 & ellsworth.trust>=4",
+    "stage": "He’s walking, after a fashion, and she’s being towed.",
+    "text": "“He’s got a word! Go on, Thomas. Say it to the Doctor.” Thomas considers you. He considers the shelf, and the stove, and the lady by the stove. “He says it all day at home,” says Mrs. Ellsworth.",
+    "choices": [
+      {
+        "id": "wait",
+        "label": "Wait for it",
+        "note": "There is no hurry about anything.",
+        "do": ["name 3", "trust ellsworth 1", "flag word"],
+        "reply": "“No,” says Thomas."
+      }
+    ]
+  },
+  {
+    "id": "e_quiet",
+    "who": "ellsworth",
+    "when": "month>=8 & thomas.alive & thomas.harm<2 & thomas.strong>=2",
+    "stage": "She sets him down on your floor. He stays exactly where he’s put.",
+    "text": "“My sister’s goes everywhere. He doesn’t seem to want to.” Mrs. Ellsworth moves a green bottle, slowly, in front of him. His eyes go after it, a good while after. “He’s only thoughtful,” she says. “Isn’t he?”",
+    "sell": true,
+    "sellReply": "His hand comes out for it. That is the thing he wants.",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell her why",
+        "note": "He might mend. They do, sometimes, if it’s stopped.",
+        "do": ["flag warned_ellsworth", "harm thomas -2", "habit thomas -5", "name 3", "talk 3"],
+        "reply": "She picks him up very quickly, as if the floor were hot."
+      }
+    ]
+  }
+]

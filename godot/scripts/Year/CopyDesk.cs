@@ -130,13 +130,13 @@ public partial class CopyDesk : Control
 			b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 			b.Alignment = HorizontalAlignment.Left;
 			b.CustomMinimumSize = new Vector2(W - 26, 0);
-			b.TooltipText = (_tab == 2 ? l.Signed + ". " : "") + (used == 0 ? "Not printed yet." : used == 1 ? "Printed once already." : $"Printed {Game.Count(used)} times already.") + (on ? " Press to lift it out." : "");
+			b.TooltipText = (_tab == 2 ? l.Signed + ". " : "") + (used == 0 ? "Not printed yet." : used == 1 ? "Printed once already." : $"Printed {Game.Count(used)} times already.") + (on && l.Kind == "quote" ? " Press to lift it out." : "");
 			if (used > 0) b.Text += $"  ({used})";
 			if (on) { b.AddThemeStyleboxOverride("normal", Print.Box(Print.Ink, Print.Paper, 2, 7)); }
 			b.Pressed += () =>
 			{
-				if (l.Kind == "headline") _head = on ? null : id;
-				else if (l.Kind == "claim") _claim = on ? null : id;
+				if (l.Kind == "headline") _head = id;
+				else if (l.Kind == "claim") _claim = id;
 				else _quote = on ? null : id;
 				Refresh("line" + id);
 			};

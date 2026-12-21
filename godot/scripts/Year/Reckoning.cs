@@ -51,16 +51,17 @@ public partial class ReckoningScreen : Control
 		{
 			side.AddChild(Kit.Wood("THE NAMES.", 21, C));
 			side.AddChild(Print.Rule(2f, 0));
-			foreach (var name in a.Names) side.AddChild(Kit.Roman(name + ".", 18));
+			foreach (var name in a.Names) side.AddChild(Kit.Roman(name + ".", a.Names.Count > 2 ? 17 : 18));
 			if (a.Nameless > 0) side.AddChild(Kit.Italic(a.Names.Count > 0 ? $"And {Game.Count(a.Nameless)} more, whom nobody at the shop knew." : $"{Game.Cap(Game.Count(a.Nameless))}, whom nobody at the shop knew.", 19));
 		}
-		side.AddChild(Kit.Roman(a.Closing, 20));
+		// (his last line is set under the page, on the black, where nothing can crowd it)
+		AddChild(Kit.At(Kit.Italic(a.Closing, 21, color: Print.Paper), 40, a.Closing.Length > 150 ? 720 : 732, 690));
 		var w = n == 0 ? 0 : n == 3 ? 276f : 300f;
 		var x = 40f;
 		foreach (var e in a.Exhibits)
 		{
 			var col = Kit.Column(10);
-			col.AddChild(new Notice(G, null, e.Ad.Headline, e.Ad.Claim, e.Ad.Quote, w, n == 3 ? 104 : 124, 0.72f));
+			col.AddChild(new Notice(G, null, e.Ad.Headline, e.Ad.Claim, e.Ad.Quote, w, LargePrint.Level > 0 ? 84 : n == 3 ? 104 : 124, 0.72f));
 			var month = new[] { "", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" }[e.Ad.Month];
 			col.AddChild(Kit.Wood(month + ".", 18));
 			col.AddChild(Kit.Roman(e.Became, 19));

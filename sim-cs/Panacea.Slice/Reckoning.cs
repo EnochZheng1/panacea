@@ -56,10 +56,17 @@ public sealed partial class Game
 
     private string BodyIfDead(string who) => C.CastBy[who].For is { } f && !P(f).Alive ? f : who;
 
+    private readonly Dictionary<string, int> _became = new();
+
     private string Became(Ad ad)
     {
         var tier = ad.Dead > 0 ? "dead" : ad.Opiate >= 1 ? "habit" : ad.Lie ? "lie" : "true";
-        var came = Fill(C.Copy[$"became:{ad.Audience}:{tier}"][0]).Replace("{n}", Count(ad.Dead)).Replace("{N}", Cap(Count(ad.Dead))).Replace("{readers}", Count(ad.Readers)).Replace("{Readers}", Cap(Count(ad.Readers)));
+        // two notices to the same people are not followed by the same sentence
+        var kind = $"became:{ad.Audience}:{tier}";
+        var said = C.Copy[kind];
+        var nth = _became.TryGetValue(kind, out var before) ? before : 0;
+        _became[kind] = nth + 1;
+        var came = Fill(said[nth % said.Count]).Replace("{n}", Count(ad.Dead)).Replace("{N}", Cap(Count(ad.Dead))).Replace("{readers}", Count(ad.Readers)).Replace("{Readers}", Cap(Count(ad.Readers)));
         if (ad.Quote is { } q && C.Copy.TryGetValue($"became:{q}", out var own))
             foreach (var f in own)
             {

@@ -7,7 +7,6 @@
   "reads:worn": ["They have read this one. They have it round the fish."],
   "reads:talk": ["They will read it aloud to each other, and not in a nice voice."],
   "truth:quote": ["You know what became of that."],
-
   "dead:infant": [
     "An infant, of Cherry street, seven months",
     "An infant, of Baxter street, five weeks",
@@ -40,7 +39,6 @@
   ],
   "dead:feeney": [". One of Feeney’s."],
   "dead:ill": [". Consumption."],
-
   "feeney": [
     "FEENEY’S CORDIAL. Two Doors Down. The Same Thing.",
     "FEENEY’S CORDIAL. A Nickel Less.",
@@ -69,7 +67,6 @@
     "THE TELEPHONE.—It is said that a person in this ward has one, and nobody to speak to.",
     "THE YEAR.—It was much like the last. We are obliged to our advertisers."
   ],
-
   "end:head:ruin": ["WHAT HE PRINTED"],
   "end:head:dead": ["WHAT HE PRINTED"],
   "end:head:liar": ["ONE MAN’S NOTICES"],
@@ -110,7 +107,6 @@
   "end:close:plain": [
     "He does not sell a great deal. The writer thought that ought to be said as well."
   ],
-
   "became:q_mercy": [
     "thomas.ofbottle :: Mrs. P. E—— is Mrs. Ellsworth, of Mulberry street. She said it, at the counter, in {dr}’s hearing. Thomas was buried after that. She says that the bottle was a mercy the first time.",
     "thomas.alive & f.warned_ellsworth :: Mrs. P. E—— is Mrs. Ellsworth. She did say it. Then somebody told her what was in it, and she ran to Mott street. Thomas is well. The notice went on without them.",
@@ -159,64 +155,86 @@
   "became:q_haviland": [
     "month>=1 :: Miss Haviland tested it herself, in Mott street, on a Thursday. She says she would do it again, for the pleasure of the thing."
   ],
-
   "became:mothers:dead": [
-    "{Readers} women came in because of this. {N} of the children are dead. It doesn’t say so on the bottle. It says something else."
+    "{Readers} women came in because of this. {N} of the children are dead. It doesn’t say so on the bottle. It says something else.",
+    "{Readers} women came in because of this. The writer called on them in order. At {n} of the doors there was nobody to be quiet for."
   ],
   "became:mothers:habit": [
-    "{Readers} women came in because of this. The children were very good, all that month. The Dispensary has seen some of them since."
+    "{Readers} women came in because of this. The children were very good, all that month. The Dispensary has seen some of them since.",
+    "{Readers} women came in because of this. They say he is no trouble. They say it as if they were listening for something."
   ],
   "became:mothers:lie": [
-    "{Readers} women came in because of this. It didn’t do what it says. The children cried, and are well."
+    "{Readers} women came in because of this. It didn’t do what it says. The children cried, and are well.",
+    "{Readers} women came in because of this, and paid, and walked the floor with him as before."
   ],
   "became:mothers:true": [
-    "{Readers} women came in because of this. The writer called on six. He was asked to hold four of the babies."
+    "{Readers} women came in because of this. The writer called on six. He was asked to hold four of the babies.",
+    "{Readers} women came in because of this. The babies are loud, and are gaining."
   ],
   "became:workers:dead": [
-    "{Readers} men came in because of this. {N} did not go home. They hadn’t felt anything the matter."
+    "{Readers} men came in because of this. {N} did not go home. They hadn’t felt anything the matter.",
+    "{Readers} men came in because of this. {N} have been replaced. The wage was the same."
   ],
   "became:workers:habit": [
-    "{Readers} men came in because of this. A good many still do, and are not sure what for."
+    "{Readers} men came in because of this. A good many still do, and are not sure what for.",
+    "{Readers} men came in because of this. None of them has missed a day. None of them could tell the writer which day it was."
   ],
-  "became:workers:lie": ["{Readers} men came in because of this. They are the same men."],
+  "became:workers:lie": [
+    "{Readers} men came in because of this. They are the same men.",
+    "{Readers} men came in because of this. One had it analyzed by his brother-in-law, who said it wanted lemon."
+  ],
   "became:workers:true": [
-    "{Readers} men came in because of this. They got what it says, and went back to work, which is what was the matter with them."
+    "{Readers} men came in because of this. They got what it says, and went back to work, which is what was the matter with them.",
+    "{Readers} men came in because of this. It was as described. Two of them thanked the writer, who had nothing to do with it."
   ],
   "became:nerves:dead": [
-    "{Readers} came in because of this, by the side door. {N} of them slept, and that is all that’s known about them."
+    "{Readers} came in because of this, by the side door. {N} of them slept, and that is all that’s known about them.",
+    "{Readers} came in because of this. {N} have no more trouble with their nerves."
   ],
   "became:nerves:habit": [
-    "{Readers} came in because of this. They are much calmer. They would like some more."
+    "{Readers} came in because of this. They are much calmer. They would like some more.",
+    "{Readers} came in because of this. Each asked the writer not to say so to the others."
   ],
   "became:nerves:lie": [
-    "{Readers} came in because of this. Their nerves are as they were. It passed an evening."
+    "{Readers} came in because of this. Their nerves are as they were. It passed an evening.",
+    "{Readers} came in because of this. They are still worried. They are now worried about the money."
   ],
   "became:nerves:true": [
-    "{Readers} came in because of this. Most of them, it turned out, wanted to be asked how they were."
+    "{Readers} came in because of this. Most of them, it turned out, wanted to be asked how they were.",
+    "{Readers} came in because of this. They said it was pleasant to be told the truth. It made one of them quite nervous."
   ],
-  "became:cough:dead": ["{Readers} came in coughing because of this. {N} have stopped."],
+  "became:cough:dead": [
+    "{Readers} came in coughing because of this. {N} have stopped.",
+    "{Readers} came in coughing because of this. {N} were quiet by the end of the month, and it was thought to have answered."
+  ],
   "became:cough:habit": [
-    "{Readers} came in coughing because of this. They still have it. They can’t hear it."
+    "{Readers} came in coughing because of this. They still have it. They can’t hear it.",
+    "{Readers} came in coughing because of this. They have stopped going to the Dispensary, since nothing hurts."
   ],
   "became:cough:lie": [
-    "{Readers} came in coughing because of this, and went out coughing, and paid."
+    "{Readers} came in coughing because of this, and went out coughing, and paid.",
+    "{Readers} came in coughing because of this. The writer could hear them from the street, before and after."
   ],
   "became:cough:true": [
-    "{Readers} came in coughing because of this. It eased them. That is all that it says it will do."
+    "{Readers} came in coughing because of this. It eased them. That is all that it says it will do.",
+    "{Readers} came in coughing because of this. They slept. Most of a cough, the writer is told, is not sleeping."
   ],
   "became:everyone:dead": [
-    "{Readers} came in because of this, with nothing in common. {N} of them have something in common now."
+    "{Readers} came in because of this, with nothing in common. {N} of them have something in common now.",
+    "{Readers} came in because of this. {N} are in the other column."
   ],
   "became:everyone:habit": [
-    "{Readers} came in because of this, to see what it was for. Some of them have found out."
+    "{Readers} came in because of this, to see what it was for. Some of them have found out.",
+    "{Readers} came in because of this. They had nothing the matter with them, and now they need it."
   ],
   "became:everyone:lie": [
-    "{Readers} came in because of this. The writer asked them what it had cured. They tried to think, to be polite."
+    "{Readers} came in because of this. The writer asked them what it had cured. They tried to think, to be polite.",
+    "{Readers} came in because of this. It has done them no good, and they recommend it."
   ],
   "became:everyone:true": [
-    "{Readers} came in because of this. They seemed content. It was very hard to get anything out of them."
+    "{Readers} came in because of this. They seemed content. It was very hard to get anything out of them.",
+    "{Readers} came in because of this. They got a bottle, and what was in it was what was on it. Some asked if there was a better kind."
   ],
-
   "fate:thomas": [
     "thomas.ofbottle :: Thomas would have been a year old in September.",
     "thomas.offeeney :: Thomas would have been a year old in September. The bottle was another man’s.",

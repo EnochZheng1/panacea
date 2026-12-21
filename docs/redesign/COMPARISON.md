@@ -36,4 +36,3 @@ All four said some of this, and the full redesign should keep it:
 - **The dead have names**, in the Book and at the end, and Death waits in the queue behind anyone the shop is killing.
 - **The shop says where its trade came from**, each morning: who came back, who read the notice, who was passing.
 - Four new woodcuts, and about twenty smaller corrections.
-

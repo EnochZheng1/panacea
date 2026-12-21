@@ -667,5 +667,13 @@
     "deck": "She Did Say So. It Was, Then.",
     "body": "Miss Cora Haviland, of the Mott street Dispensary, has written to this newspaper to say that the bottle she tested in the spring is not the bottle that is being sold. We printed her first letter for nothing. The second is an advertisement, and she has paid for it herself, out of her wages.",
     "cut": "wc_lady_b"
+  },
+  {
+    "id": "note_early",
+    "weight": 70,
+    "head": "PAID, AND TOO SOON",
+    "deck": "Mr. Tuttle Was Not Ready.",
+    "body": "The paper on Dr. {dr}’s shop, which had until Christmas to run, has been paid in full. Mr. Tuttle was seen afterwards at the corner of Canal street with his hat in his hand. A lady gave him a nickel.",
+    "cut": "wc_oldman"
   }
 ]

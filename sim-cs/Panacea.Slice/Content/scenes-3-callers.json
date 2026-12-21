@@ -234,7 +234,7 @@
         "label": "Pay him all of it, now",
         "when": "debt>0 & cash>=1 & f.canpay",
         "note": "He won’t like it.",
-        "do": ["payall", "news note_paid", "flag early"],
+        "do": ["payall", "news note_early", "flag early"],
         "reply": "He counts it twice. He folds the note, and doesn’t tear it. “Before time,” says Mr. Tuttle. He looks like a man whose dog has spoken. “I shall have to think what I’m to do about you.”"
       },
       {
@@ -282,7 +282,7 @@
         "label": "Pay him all of it, now",
         "when": "debt>0 & cash>=1 & f.canpay",
         "note": "He won’t like it.",
-        "do": ["payall", "news note_paid", "flag early"],
+        "do": ["payall", "news note_early", "flag early"],
         "reply": "He counts it twice. He folds the note, and doesn’t tear it. “Before time,” says Mr. Tuttle. He looks like a man whose dog has spoken. “I shall have to think what I’m to do about you.”"
       },
       {
@@ -906,7 +906,7 @@
     "id": "t5",
     "who": "tuttle",
     "must": true,
-    "when": "month>=5 & month<=10 & debt<=0 & !f.building",
+    "when": "month>=5 & month<=11 & debt<=0 & !f.building",
     "stage": "He wipes his feet, which he has never done before.",
     "text": "“You paid me,” says Mr. Tuttle. “In full. I went home and couldn’t settle to anything. A man who can pay that can pay more, I said to Mrs. Tuttle, and we don’t know how much, and it will worry him. So I have bought the building.”",
     "choices": [

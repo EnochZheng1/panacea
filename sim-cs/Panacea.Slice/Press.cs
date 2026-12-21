@@ -210,7 +210,10 @@ public sealed partial class Game
         for (var i = 0; i < n; i++)
         {
             var infant = audience == "mothers" && _rng.Next() < 0.85;
-            var names = C.Copy[infant ? "dead:infant" : "dead:grown"];
+            // nobody dies twice
+            var all = C.Copy[infant ? "dead:infant" : "dead:grown"];
+            var names = all.Where(x => S.Deaths.All(d => d.Name != x)).ToList();
+            if (names.Count == 0) names = all;
             S.Deaths.Add(new Death(S.Month, null, names[_rng.Below(names.Count)], "bottle", audience));
             if (ad != null && ad.Remedy == r.Id) ad.Dead++;
         }

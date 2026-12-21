@@ -143,6 +143,7 @@ public partial class YearMain : Control
 		});
 	}
 
+	public DeskDraft? Desk;
 	public void ShowBackRoom(string remedy) => Set(new BackRoom(this, remedy, Show));
 
 	private void ShowOpening() => Set(new Opening(name =>

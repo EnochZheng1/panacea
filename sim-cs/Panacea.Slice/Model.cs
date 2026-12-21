@@ -105,6 +105,10 @@ public sealed class MonthBook
     public int Other { get; set; }
     public int Bottles { get; set; }
     public int NewBuyers { get; set; }
+    /// <summary>Who bought: those the notice brought, those who had been before, and those who were passing.</summary>
+    public int FromNotice { get; set; }
+    public int CameBack { get; set; }
+    public int Passing => Math.Max(0, Bottles - FromNotice - CameBack);
     public int CashEnd { get; set; }
     public int Net => Taken - Drugs - Rent - Space + Other;
 }

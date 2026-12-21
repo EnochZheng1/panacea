@@ -7,6 +7,9 @@ using Panacea.UI;
 
 namespace Year1885;
 
+/// <summary>A notice left half made.</summary>
+public sealed record DeskDraft(int Month, string Remedy, string? Head, string? Claim, string? Quote, int Size, int Tab);
+
 /// <summary>
 /// The copy desk. Next edition's page lies on the left with a hole in it, beside last month's
 /// deaths; the lines that may be printed are on the right. Lift them into the frame.
@@ -30,6 +33,12 @@ public partial class CopyDesk : Control
 		AddChild(_page);
 		AddChild(_case);
 		_size = Enumerable.Range(0, Game.Sizes.Length).LastOrDefault(i => i < 2 && G.S.Cash >= Game.Sizes[i].Cents);
+		// what was in the frame is still there after a visit to the back room
+		if (main.Desk is { } d && d.Month == G.S.Month)
+		{
+			(_remedy, _head, _claim, _quote, _tab) = (d.Remedy, d.Head, d.Claim, d.Quote, d.Tab);
+			if (G.S.Cash >= Game.Sizes[d.Size].Cents) _size = d.Size;
+		}
 		Page();
 		Case(null);
 	}
@@ -70,7 +79,7 @@ public partial class CopyDesk : Control
 		var clip2 = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 612, 98, 186, 694);
 		clip2.AddChild(Kit.At(right, 0, 0, 186));
 		_page.AddChild(clip2);
-		_page.AddChild(Kit.At(new Notice(G, _remedy, _head, _claim, _quote, 352, _quote != null ? 250 : 300, 1.06f), 247, 98, 352));
+		_page.AddChild(Kit.At(new Notice(G, _remedy, _head, _claim, _quote, 352, (_quote != null ? 250 : 300) - (_size == 0 ? 130 : _size == 1 ? 50 : 0), _size == 0 ? 0.84f : _size == 1 ? 0.96f : 1.1f), 247, 98, 352));
 	}
 
 	private void Case(string? focus)
@@ -193,7 +202,7 @@ public partial class CopyDesk : Control
 		_case.AddChild(Kit.At(go, X, 684, W, 58));
 		var none = Tab("PRINT NOTHING THIS MONTH", false, X, 750, 262, () => _main.Press(null), "none", 13);
 		_ = none;
-		var small = Tab("BACK ROOM", false, X + 270, 750, 140, () => _main.ShowBackRoom(_remedy), "back", 13);
+		var small = Tab("BACK ROOM", false, X + 270, 750, 140, () => { _main.Desk = new(G.S.Month, _remedy, _head, _claim, _quote, _size, _tab); _main.ShowBackRoom(_remedy); }, "back", 13);
 		_ = small;
 		// the menu and the book, on the page's own corner
 		top.OffsetLeft = 30;

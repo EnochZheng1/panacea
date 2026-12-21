@@ -519,7 +519,8 @@
         "do": ["trust bradford -2"],
         "reply": "“I only thought,” says Mrs. Bradford."
       }
-    ]
+    ],
+    "cut": "wc_widow_chair"
   },
   {
     "id": "b4",
@@ -542,7 +543,8 @@
         "do": ["trust bradford -3"],
         "reply": "“So it is,” she says, and opens the door again."
       }
-    ]
+    ],
+    "cut": "wc_widow_chair"
   },
   {
     "id": "b5",
@@ -558,6 +560,7 @@
         "do": ["flag clock_shop", "news clock_shop", "name 4", "trust bradford 1"],
         "reply": "It strikes nine. “There,” says Mrs. Bradford."
       }
-    ]
+    ],
+    "cut": "wc_widow_chair"
   }
 ]

@@ -187,6 +187,8 @@ public sealed partial class Game
             var stay = back * keep;
             var buyers = _rng.Round(stay + fresh);
             book.Bottles += buyers;
+            book.CameBack += (int)Math.Round(stay);
+            if (ad != null && ad.Remedy == r.Id) book.FromNotice += ad.Readers;
             book.NewBuyers += (int)fresh;
             book.Taken += buyers * r.Price;
             book.Drugs += buyers * r.Cost;

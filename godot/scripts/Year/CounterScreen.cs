@@ -48,6 +48,14 @@ public partial class CounterScreen : Control
 				_stage.AddChild(Kit.Figure(cut, r.Id == "syrup" ? 82 : 98, new Vector2(x, 176)));
 				x += 74;
 			}
+		if (G.S.Flags.Contains("sign"))
+		{
+			// the back of Mr. Blum's eleven feet, through the fanlight
+			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 446, 70, 380, 78));
+			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 452, 76, 368, 66));
+			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 456, 80, 360, 58));
+			_stage.AddChild(Kit.At(Kit.Wood(G.Fill("DR. {dr}").ToUpperInvariant(), 34, HorizontalAlignment.Center, color: Print.Paper, wrap: false), 456, 84, 360));
+		}
 		// what has been left with the shop
 		if (G.S.Flags.Contains("clock") || G.S.Flags.Contains("clock_shop")) _stage.AddChild(new Clock { Position = new Vector2(388, 112) });
 	}
@@ -61,9 +69,11 @@ public partial class CounterScreen : Control
 			var fig = Kit.Figure(Who(s).Cut, 300, new Vector2(x, Floor), ink);
 			fig.Name = "queue_" + s.Id;
 			_stage.AddChild(fig);
-			x += 107;
+			x += Who(s).Cut is "wc_widow_chair" or "wc_mother_walk" ? 138 : 107;
 			ink = Math.Max(0.34f, ink - 0.13f);
 		}
+		// he waits his turn, like anybody
+		if (G.Stalked) _stage.AddChild(Kit.Figure("wc_death", 330, new Vector2(Math.Min(x + 6, 1226), Floor), 0.5f));
 	}
 
 	private void Date(string under)
@@ -87,7 +97,8 @@ public partial class CounterScreen : Control
 		foreach (var r in G.S.Remedies.Where(r => !r.Made))
 			news.Add(r.Id == "syrup" ? "The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle." : "There is a crate of square bottles in the back. They would do for bitters.");
 		if (G.S.Month == 1) news.Add("None of them has been in before. None of them knows what is in the bottle.");
-		if (G.S.Debt > 0) news.Add($"In the till, {Game.Money(G.S.Cash)}. Owed on Christmas Eve, {Game.Money(G.S.Debt)}.");
+		if (G.Trade() is { Length: > 0 } trade) news.Add(trade);
+		news.Add($"In the till, {Game.Money(G.S.Cash)}. " + (G.S.Debt > 0 ? $"Owed on Christmas Eve, {Game.Money(G.S.Debt)}." : "Nothing is owed to anyone."));
 		var v = Kit.Column(10);
 		v.AddChild(Kit.Wood(G.S.Month == 1 ? "The first morning" : "Before you open", 26));
 		foreach (var n in news) v.AddChild(Kit.Roman(n, 21));
@@ -116,7 +127,9 @@ public partial class CounterScreen : Control
 		var waiting = G.S.Queue.Skip(G.S.At + 1).Select(q => G.C.SceneBy[q]).ToList();
 		Date(waiting.Count == 0 ? "Nobody else is waiting." : waiting.Count == 1 ? "One more is waiting." : $"{Game.Cap(Game.Count(waiting.Count))} more are waiting.");
 		Queue(waiting, 1006);
-		var fig = Kit.Figure(cut, 456, new Vector2(226, Floor + 118));
+		// a child on his feet, or a woman in a chair, is seen down to the floor
+		var whole = cut is "wc_mother_walk" or "wc_widow_chair";
+		var fig = Kit.Figure(cut, whole ? 338 : 456, new Vector2(226, whole ? Floor : Floor + 118));
 		var clip = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 0, 184, 520, Band - 184);
 		fig.Position -= clip.Position;
 		clip.AddChild(fig);

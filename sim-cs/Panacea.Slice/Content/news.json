@@ -69,7 +69,7 @@
     "head": "THE ELEPHANT IS DEAD",
     "deck": "Jumbo, by a Locomotive.",
     "body": "The great elephant has been killed by a train in Canada, and is mourned by every child in the ward, and by several proprietors, one of whom had just engaged him for a testimonial.",
-    "cut": "wc_proprietor"
+    "cut": "wc_elephant"
   },
   {
     "id": "month_10",
@@ -321,7 +321,7 @@
     "head": "ELEVEN PANS IN ONE COURT",
     "deck": "And No Crape.",
     "body": "There is a court off Mulberry street where nobody has lost a child since the first of the month. They are boiling the milk there. Somebody paid for the coal. The other courts would like to know who it was, and whether he has any more.",
-    "cut": "wc_mother_b"
+    "cut": "wc_mother_awake"
   },
   {
     "id": "steps",
@@ -351,7 +351,7 @@
     "head": "WHAT IS IN HIS WINDOW?",
     "deck": "It Isn’t Bottles.",
     "body": "Dr. {dr} has taken the bottles out of his window, and put in nineteen cards, crooked, which say BOIL THE MILK. The grocers have complained. The undertaker, who is a fair man, says that he has noticed it.",
-    "cut": "wc_lady_b"
+    "cut": "wc_mother_awake"
   },
   {
     "id": "number",

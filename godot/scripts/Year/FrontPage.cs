@@ -65,7 +65,7 @@ public partial class FrontPage : Control
 
 		// the notices
 		var right = Kit.Column(10);
-		if (p.Yours is { } ad) right.AddChild(new Notice(g, ad.Remedy, ad.Headline, ad.Claim, ad.Quote, 316, ad.Size == 0 ? 150 : ad.Quote != null ? 190 : 230, ad.Size == 0 ? 0.82f : 0.92f));
+		if (p.Yours is { } ad) right.AddChild(new Notice(g, ad.Remedy, ad.Headline, ad.Claim, ad.Quote, 316, ad.Size == 0 ? 110 : (ad.Quote != null ? 190 : 230) - (ad.Size == 1 ? 40 : 0), ad.Size == 0 ? 0.74f : ad.Size == 1 ? 0.84f : 0.96f));
 		else right.AddChild(Kit.Slip(Kit.Italic("This space was not taken.", 20, C), 2, 30));
 		right.AddChild(Kit.Slip(Kit.Roman(p.Feeney, 18, C), 3, 10));
 		sheet.AddChild(Kit.At(right, 892, 72, 316));

@@ -98,6 +98,11 @@ def card(title, sub, w, h, paper=PAPER):
 
 # name: (title, cutline, width, height, card paper or None for full-bleed layouts)
 ASSETS = {
+    # 1885: people as they are when nobody is selling them anything
+    'wc_mother_awake': ('WIDE AWAKE.', 'And so is everybody else in the house.', 600, 1000, PAPER),
+    'wc_mother_walk': ('MASTER THOMAS.', 'He goes to the green.', 600, 1000, PAPER),
+    'wc_widow_chair': ('THE CHAIR.', 'It is only a chair.', 600, 1000, PAPER),
+    'wc_elephant': ('JUMBO.', 'Late of Mr. Barnum, and of the Grand Trunk line.', 600, 1000, PAPER),
     'wc_proprietor': ('THE PROPRIETOR.', 'Hand on heart. The other hand is his own business.', 600, 1000, PAPER),
     'wc_death': ('THE SILENT PARTNER.', 'Keeps the books. Takes his share in kind.', 600, 1000, PAPER),
     'wc_clerk': ('THE CONSUMPTIVE CLERK.', 'Eleven years of catarrh. Three bottles of hope.', 600, 1000, PAPER),

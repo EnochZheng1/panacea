@@ -79,6 +79,24 @@ public sealed partial class Game
         return (man, frail, infant);
     }
 
+    /// <summary>Where last month's trade came from, in the shop's own words; empty before there has been any.</summary>
+    public string Trade()
+    {
+        if (S.Books.Count == 0) return "";
+        var b = S.Books[^1];
+        var parts = new List<string>();
+        if (b.CameBack > 0) parts.Add($"{Count(b.CameBack)} had been before");
+        if (b.FromNotice > 0) parts.Add($"{Count(b.FromNotice)} had read the notice");
+        if (b.Passing > 0) parts.Add($"{Count(b.Passing)} {(b.Passing == 1 ? "was" : "were")} passing");
+        if (parts.Count == 0) return "Nobody bought anything last month.";
+        var was = S.Books.Count > 1 ? b.Bottles - S.Books[^2].Bottles : 0;
+        return "Last month " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + ", and " + parts[^1]) + $". That made {Count(b.Bottles)} bottles" + (was > 2 ? $", {Count(was)} more than the month before." : was < -2 ? $", {Count(-was)} fewer than the month before." : ".");
+    }
+
+    /// <summary>Whether somebody in the shop this month is being killed by what they buy there.</summary>
+    public bool Stalked => S.Phase == Phase.Counter && S.Queue.Skip(S.At).Select(q => C.SceneBy[q].Who).Where(w => w != "stranger")
+        .SelectMany(w => new[] { w, C.CastBy[w].For ?? w }).Any(w => P(w).Alive && P(w).Harm >= 2);
+
     /// <summary>How good a name can be: kindness adds to it, but not past what the dead allow.</summary>
     public double BestName => Math.Max(0, 100 - 14 * S.Deaths.Count(d => d.Of == "bottle"));
 

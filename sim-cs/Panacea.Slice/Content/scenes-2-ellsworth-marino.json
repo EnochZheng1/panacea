@@ -131,7 +131,8 @@
         "do": ["harm thomas -1", "habit thomas -2", "flag ducked_ellsworth"],
         "reply": "“You’ve a shelf of it,” says Mrs. Ellsworth. Then she sees your face, and goes home without asking the other question."
       }
-    ]
+    ],
+    "cut": "wc_mother"
   },
   {
     "id": "e_strong",
@@ -158,7 +159,8 @@
         "do": ["name 3", "habit thomas -2"],
         "reply": "Her face goes, a little. Not for him. For the six hours."
       }
-    ]
+    ],
+    "cut": "wc_mother"
   },
   {
     "id": "e_strong2",
@@ -183,7 +185,8 @@
         ],
         "reply": "“In the baby’s one?” says Mrs. Ellsworth. It has gone quiet on the step."
       }
-    ]
+    ],
+    "cut": "wc_mother"
   },
   {
     "id": "e_mild",
@@ -290,7 +293,8 @@
         "do": ["line h_child", "flag used_thomas"],
         "reply": "“In the paper?” says Mrs. Ellsworth. “He’d only want to eat it.” But she says yes."
       }
-    ]
+    ],
+    "cut": "wc_mother_walk"
   },
   {
     "id": "e_saw",

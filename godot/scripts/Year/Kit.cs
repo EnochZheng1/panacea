@@ -207,6 +207,8 @@ public partial class Notice : PanelContainer
 		"h_welcome" => "wc_proprietor",
 		"h_chest" => "wc_seamstress",
 		"h_belt" => "wc_seamstress_b",
+		"h_boil" or "h_child" => "wc_mother_walk",
+		"h_summer" => "wc_mother_awake",
 		_ => audience switch { "mothers" => "wc_mother", "workers" => "wc_longshoreman", "nerves" => "wc_clerk", "cough" => "wc_oldman", _ => "wc_bottle_panacea" },
 	};
 }

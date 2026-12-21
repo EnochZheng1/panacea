@@ -64,7 +64,7 @@ public partial class ReckoningScreen : Control
 			col.AddChild(new Notice(G, null, e.Ad.Headline, e.Ad.Claim, e.Ad.Quote, w, LargePrint.Level > 0 ? 84 : n == 3 ? 104 : 124, 0.72f));
 			var month = new[] { "", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" }[e.Ad.Month];
 			col.AddChild(Kit.Wood(month + ".", 18));
-			col.AddChild(Kit.Roman(e.Became, 19));
+			col.AddChild(Kit.Roman(e.Became, e.Became.Length > 300 ? 16 : e.Became.Length > 210 ? 17 : 19));
 			sheet.AddChild(Kit.At(col, x, 168, w));
 			x += w + 24;
 		}
@@ -88,7 +88,7 @@ public partial class ReckoningScreen : Control
 			var def = G.C.Cast.First(c => c.Name == f.Head);
 			var alive = G.P(def.Id).Alive;
 			var row = Kit.Row(14);
-			var cut = def.Id == "thomas" ? "wc_mother_b" : def.Id == "ellsworth" && !G.P("thomas").Alive ? "wc_seamstress_b" : def.Cut;
+			var cut = def.Id == "thomas" ? (alive && G.P("thomas").Harm < 2 && G.P("thomas").Strong < 2 ? "wc_mother_walk" : "wc_mother_b") : def.Id == "ellsworth" && !G.P("thomas").Alive ? "wc_seamstress_b" : def.Cut;
 			var pic = Kit.Picture(cut, 128);
 			pic.CustomMinimumSize = new Vector2(84, 128);
 			pic.Modulate = new Color(1, 1, 1, alive ? 1 : 0.28f);
@@ -134,11 +134,11 @@ public partial class ReckoningScreen : Control
 		var dead = G.S.Deaths.Count(d => d.Of == "bottle");
 		var lies = G.S.Ads.Count(a => a.Lie || a.QuoteLie);
 		v.AddChild(Kit.Roman($"{Game.Cap(Game.Count(G.S.Books.Sum(b => b.Bottles)))} bottles. {Game.Cap(Game.Count(G.S.Ads.Count))} notices, {(lies == 0 ? "all of them so" : lies == G.S.Ads.Count ? "none of them so" : Game.Count(lies) + " of them not so")}. {(dead == 0 ? "Nobody died of it." : dead == 1 ? "One person died of it." : Game.Cap(Game.Count(dead)) + " people died of it.")}", 24, C));
-		v.AddChild(Kit.Roman(G.S.Flags.Contains("lost") ? $"Mr. Tuttle has the key. There was {Game.Money(G.S.Cash)} in the till." : $"The shop is nobody’s but yours. There is {Game.Money(G.S.Cash)} in the till.", 24, C));
+		v.AddChild(Kit.Roman(G.S.Flags.Contains("lost") ? $"Mr. Tuttle has the key. There was {Game.Money(G.S.Cash)} in the till." : (G.S.Flags.Contains("owns") ? "The house is yours, and everybody in it. " : "The shop is nobody’s but yours. ") + $"There is {Game.Money(G.S.Cash)} in the till.", 24, C));
 		sheet.AddChild(Kit.At(v, 190, 40, 900));
 		// the people who came in, those who are gone in gray
 		var x = 340f;
-		foreach (var (id, cut) in new[] { ("kraus", "wc_longshoreman"), ("bradford", "wc_widow"), ("ellsworth", G.P("thomas").Alive ? "wc_mother" : "wc_seamstress_b"), ("marino", "wc_seamstress"), ("pell", "wc_clerk") })
+		foreach (var (id, cut) in new[] { ("kraus", "wc_longshoreman"), ("bradford", "wc_widow"), ("ellsworth", !G.P("thomas").Alive ? "wc_seamstress_b" : G.P("thomas").Harm < 2 && G.P("thomas").Strong < 2 ? "wc_mother_walk" : "wc_mother"), ("marino", "wc_seamstress"), ("pell", "wc_clerk") })
 		{
 			sheet.AddChild(Kit.Figure(cut, 196, new Vector2(x, 594), G.P(id).Alive ? 1f : 0.24f));
 			x += 150;
@@ -183,8 +183,8 @@ public partial class BookCard : Control
 			foreach (var s in new[] { names[b.Month], b.Bottles.ToString(), Game.Money(b.Taken), Game.Money(b.Drugs + b.Rent), Game.Money(b.Space), Game.Money(b.CashEnd) })
 				grid.AddChild(Kit.Roman(s, 18, HorizontalAlignment.Right, wrap: false));
 		if (g.S.Books.Count == 0) money.AddChild(Kit.Italic("Nothing has been entered yet.", 19)); else money.AddChild(grid);
-		money.AddChild(Kit.Roman($"In the till, {Game.Money(g.S.Cash)}. Owed to Mr. Tuttle, {Game.Money(g.S.Debt)}. Rent and the boy, {Game.Money(Game.Rent)} a month.", 19));
-		money.AddChild(Kit.Italic($"The talk against you is {Level(g.S.Talk)}. Your name in the ward is {Name(g.S.GoodName)}." + (YearMain.Figures ? $" ({g.S.Talk:0} and {g.S.GoodName:0}, of a hundred.)" : ""), 19));
+		money.AddChild(Kit.Roman($"In the till, {Game.Money(g.S.Cash)}. Owed to Mr. Tuttle, {Game.Money(g.S.Debt)}. Rent and the boy, {Game.Money(g.S.Rent)} a month.", 19));
+		money.AddChild(Kit.Italic($"The talk against you is {Level(g.S.Talk)}. Your name in the ward is {Name(g.S.GoodName, g.S.Deaths.Count(d => d.Of == "bottle"))}." + (YearMain.Figures ? $" ({g.S.Talk:0} and {g.S.GoodName:0}, of a hundred.)" : ""), 19));
 		foreach (var r in g.S.Remedies.Where(r => r.Made))
 			money.AddChild(Kit.Roman($"The {g.Short(r)}: {string.Join(", ", r.Pours.Select(p => $"{Drugs.Get(p.Key).Name.ToLowerInvariant()} {Half(p.Value)}"))}, and water. Costs {r.Cost}c.", 18));
 		cols.AddChild(money);
@@ -197,6 +197,14 @@ public partial class BookCard : Control
 			people.AddChild(Kit.Roman($"{c.Name}: {Game.Count(p.Bottles)} bottle{(p.Bottles == 1 ? "" : "s")}{(p.Strong > 0 ? $", {(p.Strong == p.Bottles ? "with" : Game.Count(p.Strong) + " with")} opium" : "")}.{(p.Alive ? "" : " Dead.")}", 18));
 		}
 		if (g.S.Sales.Count == 0) people.AddChild(Kit.Italic("Nobody yet.", 19));
+		// the dead are entered like anything else
+		var dead = g.S.Deaths.Where(d => d.Of == "bottle").ToList();
+		if (dead.Count > 0)
+		{
+			people.AddChild(Kit.Wood("Who died of it", 20));
+			foreach (var d in dead.Take(24)) people.AddChild(Kit.Roman($"{names[d.Month]} {d.Name}.", 17));
+			if (dead.Count > 24) people.AddChild(Kit.Italic($"And {Game.Count(dead.Count - 24)} more.", 17));
+		}
 		people.AddChild(Kit.Wood("What you have printed", 20));
 		foreach (var a in g.S.Ads)
 			people.AddChild(Kit.Roman($"{names[a.Month]} {g.LineText(g.C.LineBy[a.Headline])} {g.LineText(g.C.LineBy[a.Claim])}. Brought {Game.Count(a.Readers)}.", 17));
@@ -215,5 +223,5 @@ public partial class BookCard : Control
 
 	private static string Half(int pours) => pours % 2 == 0 ? $"{pours / 2} oz" : pours == 1 ? "½ oz" : $"{pours / 2}½ oz";
 	private static string Level(double t) => t < 8 ? "nothing to speak of" : t < 22 ? "a little" : t < 45 ? "a good deal" : t < 70 ? "loud" : "all there is";
-	private static string Name(double n) => n < 10 ? "not much of one yet" : n < 30 ? "beginning to be known" : n < 60 ? "good" : "as good as anybody’s";
+	private static string Name(double n, int dead) => dead >= 6 ? "spoken quietly, and children are fetched in" : dead >= 2 ? "one that people stop saying when you come in" : dead == 1 && n < 60 ? "not what it was" : n < 10 ? "not much of one yet" : n < 30 ? "beginning to be known" : n < 60 ? "good" : "as good as anybody’s";
 }

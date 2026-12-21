@@ -45,7 +45,6 @@
       }
     ]
   },
-
   {
     "id": "k_off",
     "who": "kraus",
@@ -72,7 +71,6 @@
       }
     ]
   },
-
   {
     "id": "k_bad",
     "who": "kraus",
@@ -132,7 +130,6 @@
       }
     ]
   },
-
   {
     "id": "k_free",
     "who": "kraus",
@@ -157,7 +154,6 @@
       }
     ]
   },
-
   {
     "id": "k2s",
     "who": "kraus",
@@ -201,7 +197,6 @@
       }
     ]
   },
-
   {
     "id": "k2w",
     "who": "kraus",
@@ -221,7 +216,6 @@
       }
     ]
   },
-
   {
     "id": "k2h",
     "who": "kraus",
@@ -238,7 +232,6 @@
       }
     ]
   },
-
   {
     "id": "k3",
     "who": "kraus",
@@ -259,7 +252,6 @@
       }
     ]
   },
-
   {
     "id": "k4",
     "who": "kraus",
@@ -278,7 +270,6 @@
       }
     ]
   },
-
   {
     "id": "k5",
     "who": "kraus",
@@ -295,13 +286,12 @@
       }
     ]
   },
-
   {
     "id": "k6",
     "who": "kraus",
-    "when": "month>=10 & kraus.trust>=5",
+    "when": "month>=10 & kraus.trust>=5 & kraus.strong<3 & kraus.habit<4",
     "stage": "He has a paper parcel, tied with ice-dock twine.",
-    "text": "“She knitted it. The wife. She’s never knitted before and you can see that.” It is a muffler. It has a third arm. “She says any man that’d sell nothing to Karl Kraus will be cold by Christmas.”",
+    "text": "“She knitted it. The wife. She’s never knitted before and you can see that.” It is a muffler. It has a third arm. “She says, he’s been good to Karl Kraus, and he’s to be warm by Christmas or she’ll know why.”",
     "choices": [
       {
         "id": "wear",
@@ -312,7 +302,6 @@
       }
     ]
   },
-
   {
     "id": "b1",
     "who": "bradford",
@@ -358,7 +347,6 @@
       }
     ]
   },
-
   {
     "id": "b_late",
     "who": "bradford",
@@ -392,7 +380,6 @@
       }
     ]
   },
-
   {
     "id": "b_clock",
     "who": "bradford",
@@ -430,7 +417,6 @@
       }
     ]
   },
-
   {
     "id": "b_fee",
     "who": "bradford",
@@ -450,7 +436,6 @@
       }
     ]
   },
-
   {
     "id": "b2s",
     "who": "bradford",
@@ -494,7 +479,6 @@
       }
     ]
   },
-
   {
     "id": "b2w",
     "who": "bradford",
@@ -514,7 +498,6 @@
       }
     ]
   },
-
   {
     "id": "b3",
     "who": "bradford",
@@ -538,7 +521,6 @@
       }
     ]
   },
-
   {
     "id": "b4",
     "who": "bradford",
@@ -562,7 +544,6 @@
       }
     ]
   },
-
   {
     "id": "b5",
     "who": "bradford",

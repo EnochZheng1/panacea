@@ -157,8 +157,13 @@
     "audience": "workers",
     "bold": 0
   },
-
-  { "id": "pleasant", "kind": "claim", "text": "A Pleasant Tonic", "bold": 0, "month": 1 },
+  {
+    "id": "pleasant",
+    "kind": "claim",
+    "text": "A Pleasant Tonic",
+    "bold": 0,
+    "month": 1
+  },
   {
     "id": "noopiate",
     "kind": "claim",
@@ -204,7 +209,13 @@
     "month": 3,
     "aside": "They come back for something."
   },
-  { "id": "goodtaste", "kind": "claim", "text": "Children Cry for It", "bold": 1, "month": 5 },
+  {
+    "id": "goodtaste",
+    "kind": "claim",
+    "text": "Children Cry for It",
+    "bold": 1,
+    "month": 5
+  },
   {
     "id": "everything",
     "kind": "claim",
@@ -239,7 +250,12 @@
     "lie": "always",
     "aside": "You were not there. Nor was the bottle."
   },
-  { "id": "abbott", "kind": "claim", "text": "A Doctor Is In, Tuesdays", "bold": 2 },
+  {
+    "id": "abbott",
+    "kind": "claim",
+    "text": "A Doctor Is In, Tuesdays",
+    "bold": 2
+  },
   {
     "id": "whatitis",
     "kind": "claim",
@@ -247,7 +263,6 @@
     "bold": 0,
     "month": 2
   },
-
   {
     "id": "q_medicine",
     "kind": "quote",
@@ -415,5 +430,12 @@
     "text": "I only want to be able to say I was told.",
     "audience": "nerves",
     "signed": "Mrs. A. P——, Total Abstinence"
+  },
+  {
+    "id": "h_boil",
+    "kind": "headline",
+    "text": "BOIL THE MILK",
+    "audience": "mothers",
+    "bold": 0
   }
 ]

@@ -248,7 +248,7 @@
       {
         "id": "boil",
         "label": "Tell her to boil the milk, every drop",
-        "note": "Coal is dear in July. It works, and it isn’t in a bottle.",
+        "note": "Coal is dear in summer. It works, and it isn’t in a bottle.",
         "do": ["flag boiled", "trust ellsworth 2", "name 5"],
         "reply": "“Boil it?” says Mrs. Ellsworth. “In this?” But she has gone to find a pan."
       },

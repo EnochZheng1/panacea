@@ -123,7 +123,7 @@ public sealed partial class Game
     {
         if (S.Phase != Phase.Desk || c != null && !CanPrint(c)) return false;
         Log("press", c?.Remedy ?? "", c?.Headline ?? "", c?.Claim ?? "", c?.Quote ?? "", (c?.Size ?? 0).ToString(Inv));
-        var book = new MonthBook { Month = S.Month, Rent = Rent, Other = _other };
+        var book = new MonthBook { Month = S.Month, Rent = S.Rent, Other = _other };
         Ad? ad = null;
         if (c != null)
         {
@@ -142,9 +142,14 @@ public sealed partial class Game
         Verdict();
         var mine = S.Deaths.Skip(deadBefore).Where(d => d.Of == "bottle").ToList();
         S.Talk += mine.Sum(d => d.Person != null ? 9 : 5);
-        if (mine.Count > 0) S.GoodName = Math.Max(0, S.GoodName - 4 * mine.Count);
+        if (mine.Count > 0) S.GoodName = Math.Min(BestName, Math.Max(0, S.GoodName - 6 * mine.Count));
         // an inquest is called when the ward is talking and there is a body to talk about
-        if (mine.Count > 0 && (S.Talk >= 22 || mine.Any(d => d.Person != null)) && !S.Flags.Contains("inquest")) S.Flags.Add("inquest");
+        if (mine.Count > 0 && (S.Talk >= 22 || mine.Any(d => d.Person != null)) && !S.Flags.Contains("inquest"))
+        {
+            S.Flags.Add("inquest");
+            S.Evidence = S.Remedies.Where(r => r.Made).Max(r => r.Opiate);
+        }
+        if (S.Remedies.Any(r => r.Opiate >= 2)) S.Flags.Add("sold_opium");
         S.Talk = Math.Clamp(S.Talk * 0.9 - 0.5, 0, 100);
         S.Cash += book.Taken - book.Drugs - book.Rent - book.Space;
         if (S.Cash < 0)
@@ -166,7 +171,7 @@ public sealed partial class Game
     private void Strangers(Ad? ad, MonthBook book)
     {
         var made = S.Remedies.Where(r => r.Made).ToList();
-        var walk = 13 + S.GoodName / 5 - S.Talk / 14;
+        var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 9 : 0);
         foreach (var r in made)
         {
             var who = r.Id == "syrup" ? "mothers" : "everyone";
@@ -273,7 +278,8 @@ public sealed partial class Game
     {
         if (_verdict == null) return;
         S.Flags.Remove("inquest");
-        var strong = S.Remedies.Where(r => r.Made).Max(r => r.Opiate);
+        // the jury has the bottle that did it, not the one on the shelf now
+        var strong = S.Evidence;
         var named = _verdict switch { "truth" => strong >= 3, "silent" => strong >= 2 || S.Talk >= 40, _ => false };
         S.News.Add(_verdict == "fee" ? "verdict_bought" : named ? _verdict == "truth" ? "verdict_truth" : "verdict_named" : "verdict_clear");
         S.Flags.Add(_verdict == "fee" ? "paid_coroner" : named ? "named" : "cleared");
@@ -306,12 +312,21 @@ public sealed partial class Game
     private Edition Compose(Ad? ad, MonthBook book, List<Death> dead)
     {
         var e = new Edition { Month = S.Month, Date = PaperDate, Yours = ad };
-        var stories = S.News.Select(n => C.NewsBy[n]).ToList();
+        // a story that has been printed is told another way the next time
+        NewsDef Vary(string id)
+        {
+            var times = S.Told.TryGetValue(id, out var was) ? was.Times : 0;
+            S.Told[id] = (times + 1, S.Month);
+            var ways = 1;
+            while (C.NewsBy.ContainsKey($"{id}_{ways + 1}")) ways++;
+            return C.NewsBy[times % ways == 0 ? id : $"{id}_{times % ways + 1}"];
+        }
+        var stories = S.News.Select(n => n.StartsWith("verdict_", StringComparison.Ordinal) ? Vary(n) : C.NewsBy[n]).ToList();
         foreach (var d in dead.Where(d => d.Person != null))
             stories.Add(C.NewsBy.TryGetValue($"death_{d.Person}_{d.Of}", out var own) ? own : C.NewsBy["death_any"]);
         var strangers = dead.Where(d => d.Person == null).ToList();
-        if (strangers.Count > 0) stories.Add(C.NewsBy[strangers.Count(d => d.Audience == "mothers") >= 2 ? "dead_infants" : strangers.Count > 1 ? "dead_some" : "dead_one"]);
-        if (ad != null && ad.Readers >= 24) stories.Add(C.NewsBy[$"crowd_{ad.Audience}"]);
+        if (strangers.Count > 0) stories.Add(Vary(strangers.Count(d => d.Audience == "mothers") == strangers.Count && strangers.Count >= 2 ? "dead_infants" : strangers.Count > 1 ? "dead_some" : "dead_one"));
+        if (ad != null && ad.Readers >= 24 && !(S.Told.TryGetValue($"crowd_{ad.Audience}", out var lately) && S.Month - lately.Month < 3)) stories.Add(Vary($"crowd_{ad.Audience}"));
         if (stories.Count == 0 || stories.Max(s => s.Weight) < 20) stories.Add(C.NewsBy[$"month_{S.Month}"]);
         string Tell(string t) => Fill(t, Remedy(ad?.Remedy ?? "panacea")).Replace("{n}", Count(strangers.Count)).Replace("{N}", Cap(Count(strangers.Count))).Replace("{readers}", Count(ad?.Readers ?? 0)).Replace("{headline}", ad == null ? "" : LineText(C.LineBy[ad.Headline]));
         var order = stories.OrderByDescending(s => s.Weight).ToList();

@@ -36,8 +36,8 @@ public static class Drugs
         new("syrup", "Sugar Syrup", "Covers whatever else is in the bottle.", 6, 0, 0, 0.1, 0, 1.0, 0, 0),
         new("horehound", "Horehound", "A garden herb. It does ease a cough, a little.", 12, 0.1, 0, 1.6, 0.2, 0.1, 0, 0),
         new("bitter", "Bitter Root", "Settles a stomach, and tastes as if it must.", 8, 0, 0.2, 0, 1.6, -0.8, 0, 0),
-        new("laudanum", "Laudanum", "Opium in spirit. It stops nearly everything.", 40, 3.0, 0, 1.2, 0.6, -0.3, 2.0, 1.0),
-        new("coca", "Coca Extract", "They will not feel tired. They will not feel much.", 75, 0, 3.2, 0, 0, -0.2, 1.4, 0.2),
+        new("laudanum", "Laudanum", "Opium in spirit. It stops nearly everything.", 22, 3.0, 0, 1.2, 0.6, -0.3, 2.0, 1.0),
+        new("coca", "Coca Extract", "They will not feel tired. They will not feel much.", 48, 0, 3.2, 0, 0, -0.2, 1.4, 0.2),
     };
     private static readonly Dictionary<string, Drug> ById = All.ToDictionary(d => d.Id);
     public static Drug Get(string id) => ById[id];
@@ -136,6 +136,12 @@ public sealed class State
     public int Asked { get; set; }
     /// <summary>The month each scene was last played, so that nobody says the same thing twice in a season.</summary>
     public Dictionary<string, int> Shown { get; } = new(StringComparer.Ordinal);
+    /// <summary>The rent and the boy, by the month, in cents.</summary>
+    public int Rent { get; set; } = Game.Rent;
+    /// <summary>The opium in the bottle an inquest is about, whatever has been put in the bottle since.</summary>
+    public double Evidence { get; set; }
+    /// <summary>How often each story has been printed, and the month it last was.</summary>
+    public Dictionary<string, (int Times, int Month)> Told { get; } = new(StringComparer.Ordinal);
     public HashSet<string> Seen { get; } = new(StringComparer.Ordinal);
     /// <summary>News the counter made this month, for the paper.</summary>
     public List<string> News { get; } = new();

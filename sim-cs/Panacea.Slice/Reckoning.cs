@@ -31,13 +31,15 @@ public sealed partial class Game
         var lies = S.Ads.Count(a => a.Lie || a.QuoteLie);
         var kind = mine.Count >= 6 ? "ruin" : mine.Count > 0 ? "dead" : lies >= 3 ? "liar" : S.Ads.Count == 0 ? "silent" : "plain";
         string One(string key) => Fill(C.Copy[$"{key}:{kind}"][0]).Replace("{n}", Count(mine.Count)).Replace("{N}", Cap(Count(mine.Count))).Replace("{lies}", Count(lies)).Replace("{ads}", Count(S.Ads.Count));
-        var a = new Article { Kind = kind, Head = One("end:head"), Deck = One("end:deck"), Opening = One("end:open") };
+        var a = new Article { Kind = kind, Head = One("end:head"), Deck = One("end:deck"), Opening = kind == "plain" && lies > 0 ? Fill(C.Copy["end:open:nearly"][0]).Replace("{lies}", Count(lies)).Replace("{ads}", Count(S.Ads.Count)) : One("end:open") };
         // the advertisements with the most to answer for; an honest year is answered by its best-read
         double Weight(Ad x) => x.Dead * 10 + (x.Quote is { } q && C.LineBy[q].By is { } by && !P(BodyIfDead(by)).Alive ? 14 : 0) + (x.QuoteLie ? 5 : 0) + (x.Lie ? 4 : 0) + C.LineBy[x.Claim].Bold + x.Readers * 0.03;
         foreach (var ad in S.Ads.OrderByDescending(Weight).GroupBy(x => x.Headline).Select(g => g.First()).Take(3).OrderBy(x => x.Month))
             a.Exhibits.Add(new Exhibit(ad, Became(ad)));
         a.Names.AddRange(mine.Where(d => d.Person != null).Select(d => d.Name));
         a.Nameless = mine.Count(d => d.Person == null);
+        // the one whose name was asked for, and written down
+        if (S.Flags.Contains("asked_name") && a.Nameless > 0) { a.Names.Add("JAMES, an infant. His mother brought back the bottle"); a.Nameless--; }
         foreach (var c in C.Cast)
         {
             if (!C.Copy.TryGetValue("fate:" + c.Id, out var fates)) continue;
@@ -66,13 +68,13 @@ public sealed partial class Game
         var said = C.Copy[kind];
         var nth = _became.TryGetValue(kind, out var before) ? before : 0;
         _became[kind] = nth + 1;
-        var came = Fill(said[nth % said.Count]).Replace("{n}", Count(ad.Dead)).Replace("{N}", Cap(Count(ad.Dead))).Replace("{readers}", Count(ad.Readers)).Replace("{Readers}", Cap(Count(ad.Readers)));
+        var came = Fill(said[nth % said.Count]).Replace("{are}", ad.Dead == 1 ? "is" : "are").Replace("{have}", ad.Dead == 1 ? "has" : "have").Replace("{were}", ad.Dead == 1 ? "was" : "were").Replace("{n}", Count(ad.Dead)).Replace("{N}", Cap(Count(ad.Dead))).Replace("{readers}", Count(ad.Readers)).Replace("{Readers}", Cap(Count(ad.Readers)));
         if (ad.Quote is { } q && C.Copy.TryGetValue($"became:{q}", out var own))
             foreach (var f in own)
             {
                 var i = f.IndexOf("::", StringComparison.Ordinal);
                 // whoever was quoted; and, if the notice has more than them to answer for, that as well
-                if (Holds(f[..i].Trim())) return Fill(f[(i + 2)..].Trim()) + (ad.Dead > 0 ? " " + came : "");
+                if (Holds(f[..i].Trim()) && _became.TryAdd(f, 1)) return Fill(f[(i + 2)..].Trim()) + (ad.Dead > 0 ? " " + came : "");
             }
         return came;
     }

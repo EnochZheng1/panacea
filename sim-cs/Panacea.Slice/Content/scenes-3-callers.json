@@ -230,6 +230,14 @@
     "text": "“I have been reading your notices. I don’t care for the poetry, I care for the result. It is {debt}, still, and it is July.” He dabs his forehead. “A hot summer is very good for syrup, I am told. The infants, you know.”",
     "choices": [
       {
+        "id": "clear",
+        "label": "Pay him all of it, now",
+        "when": "debt>0 & cash>=1 & f.canpay",
+        "note": "He won’t like it.",
+        "do": ["payall", "news note_paid", "flag early"],
+        "reply": "He counts it twice. He folds the note, and doesn’t tear it. “Before time,” says Mr. Tuttle. He looks like a man whose dog has spoken. “I shall have to think what I’m to do about you.”"
+      },
+      {
         "id": "p20",
         "label": "Pay him $20",
         "when": "cash>=20",
@@ -269,6 +277,14 @@
     "stage": "It is raining, and he has somehow kept dry.",
     "text": "“Two months, and {debt}. I had a gentleman look at the premises. He would do ices.” He tries the shutter with his stick. “I tell you as a friend. Whatever it is you’ve been too nice to print, I should print it now.”",
     "choices": [
+      {
+        "id": "clear",
+        "label": "Pay him all of it, now",
+        "when": "debt>0 & cash>=1 & f.canpay",
+        "note": "He won’t like it.",
+        "do": ["payall", "news note_paid", "flag early"],
+        "reply": "He counts it twice. He folds the note, and doesn’t tear it. “Before time,” says Mr. Tuttle. He looks like a man whose dog has spoken. “I shall have to think what I’m to do about you.”"
+      },
       {
         "id": "p20",
         "label": "Pay him $20",
@@ -310,9 +326,17 @@
     "text": "“The compliments of the season,” says Mr. Tuttle. He unfolds the paper on your counter, and turns it round so that you can read it. It says {debt}. In the till there is {cash}.",
     "choices": [
       {
+        "id": "deed",
+        "label": "Pay him, and take the deed",
+        "when": "debt>0 & cash>=1 & f.canpay & f.buying",
+        "note": "The house, the drains, and everybody upstairs.",
+        "do": ["payall", "flag free", "flag owns", "news owns"],
+        "reply": "He signs it over against your shelf. “They’ll be up to you with the ceiling by Tuesday,” says Mr. Tuttle. “You will find that you say what I said.”"
+      },
+      {
         "id": "clear",
         "label": "Pay him, every cent",
-        "when": "debt>0 & cash>=1 & f.canpay",
+        "when": "debt>0 & cash>=1 & f.canpay & !f.buying",
         "note": "And see what is left.",
         "do": ["payall", "flag free", "news note_paid"],
         "reply": "He tears the note across, and hands you the halves. He seems smaller without it. “If you should ever want to be bigger,” says Mr. Tuttle."
@@ -336,10 +360,18 @@
       {
         "id": "beg",
         "label": "Ask him to look at the people outside",
-        "when": "debt>0 & !f.canpay & name>=60",
-        "note": "There seem to be a good many of them.",
-        "do": ["flag free", "flag ward_paid", "news ward_paid"],
-        "reply": "Mr. Kraus is there, with his hat. It is full of nickels. There are the women from the court, and two men from the dock, and a child eating a mitten. Mr. Tuttle counts it. It takes him until nine. It comes out."
+        "when": "debt>0 & !f.canpay & !f.buying & name>=60 & short<=60 & kraus.alive",
+        "note": "He will want what’s in the till, whatever they say.",
+        "do": ["flag free", "flag ward_paid", "news ward_paid", "forgive"],
+        "reply": "Mr. Tuttle empties the till first. Then Mr. Kraus comes in, with his hat, and it is full of nickels. There are the women from the court, and two men from the dock, and a child eating a mitten. It takes until nine. It comes out, with a button over."
+      },
+      {
+        "id": "beg2",
+        "label": "Ask him to look at the people outside",
+        "when": "debt>0 & !f.canpay & !f.buying & name>=60 & short>60 & kraus.alive",
+        "note": "They have been passing a hat. You owe a great deal more than a hat.",
+        "do": ["flag lost", "flag ward_tried", "news note_called"],
+        "reply": "It is full of nickels, and it comes to thirty-one dollars. Mr. Tuttle counts it all the same, out of respect. Then he gives them back their hat."
       }
     ]
   },
@@ -407,7 +439,8 @@
           "name 10",
           "talk -4",
           "news milk",
-          "trust haviland 2"
+          "trust haviland 2",
+          "line h_boil"
         ],
         "reply": "She puts them up herself, crooked, nineteen of them. “There,” says Miss Haviland. “Now you’re a public nuisance.”"
       },
@@ -430,7 +463,7 @@
   {
     "id": "h3",
     "who": "haviland",
-    "when": "month>=10 & f.haviland_friend",
+    "when": "month>=10 & f.haviland_friend & babies=0 & misused.q_haviland=0",
     "stage": "She has bought something, for the first time. It’s a packet of pins.",
     "text": "“Last April I had eleven that wouldn’t wake. This October I had three. None of them was on your side of the street.” She is having some difficulty with it. “I only thought that somebody ought to come and tell you a number.”",
     "do": ["name 6", "line q_number"],
@@ -649,7 +682,7 @@
     "who": "stranger",
     "name": "Mrs. Alonzo Peck",
     "cut": "wc_lady_c",
-    "when": "month>=2 & month<=9",
+    "when": "month>=2 & month<=9 & spirit",
     "stage": "She has a ribbon across her front that says TOTAL ABSTINENCE.",
     "text": "“I am told that this contains no spirit whatever. I have a whole society of ladies who would take it by the case, and I should be obliged if you’d say so. Loudly, if you don’t mind. They are outside.”",
     "choices": [
@@ -699,7 +732,7 @@
     "id": "s_hair",
     "who": "stranger",
     "name": "Mr. Percival Stagg",
-    "cut": "wc_clerk_c",
+    "cut": "wc_clerk_b",
     "when": "month>=4 & month<=11",
     "stage": "He keeps his hat on, and is conscious of it.",
     "text": "“It’s for the hair. A fellow at the office put your stuff on a doorknob for a bet, and he says it’s coming in quite thick. I don’t ask you to swear to it.”",
@@ -792,7 +825,7 @@
     "who": "stranger",
     "name": "Miss Dora Lutz",
     "cut": "wc_seamstress_c",
-    "when": "month>=6 & opiate<2",
+    "when": "month>=6 & opiate<2 & !f.sold_opium",
     "stage": "She looks behind her before she speaks.",
     "text": "“Is this the shop that won’t sell you anything?” says Miss Lutz. There are four more on the step. “Only they speeded the belt in May, at the box factory, and there’s a girl gone and fell in it, and we thought we’d ask somebody who’d say.”",
     "do": ["line h_belt"],
@@ -806,10 +839,19 @@
       },
       {
         "id": "sell",
-        "label": "Sell them what you have",
+        "label": "Sell her what you have",
         "note": "It’s a tonic. It’ll warm them.",
         "do": ["cash 100"],
-        "reply": "“It’s nice to be warm,” says Miss Lutz."
+        "reply": "“It’s nice to be warm,” says Miss Lutz.",
+        "when": "spirit"
+      },
+      {
+        "id": "sit",
+        "label": "Tell her you’ll ask at the Dispensary",
+        "when": "!spirit",
+        "note": "It costs nothing. It’s nine blocks.",
+        "do": ["name 2"],
+        "reply": "“Everybody’s going to ask,” says Miss Lutz. She thanks you. She goes back, since the dinner hour is twenty minutes."
       }
     ]
   },
@@ -849,7 +891,7 @@
         "id": "thanks",
         "label": "“Say that Mrs. Bradford minds the door.”",
         "when": "f.minds & bradford.alive",
-        "note": "It is the best thing you did, and it wasn’t your idea.",
+        "note": "He’ll ask how you spell it.",
         "reply": "Asked to account for the year, the proprietor wished it known only that a Mrs. Bradford minds the door, mornings, and that there are chairs."
       },
       {
@@ -857,6 +899,133 @@
         "label": "Say nothing",
         "note": "He’ll print that, too.",
         "reply": "The proprietor made no statement. The shop was open when we left it."
+      }
+    ]
+  },
+  {
+    "id": "t5",
+    "who": "tuttle",
+    "must": true,
+    "when": "month>=5 & month<=10 & debt<=0 & !f.building",
+    "stage": "He wipes his feet, which he has never done before.",
+    "text": "“You paid me,” says Mr. Tuttle. “In full. I went home and couldn’t settle to anything. A man who can pay that can pay more, I said to Mrs. Tuttle, and we don’t know how much, and it will worry him. So I have bought the building.”",
+    "choices": [
+      {
+        "id": "rent",
+        "label": "Pay the new rent",
+        "note": "It is $19 a month now. It was $11.50, with the boy.",
+        "do": ["flag building", "rent 750", "news building"],
+        "reply": "“There,” says Mr. Tuttle, and pats the wall. “Now we both have something to get up for.”"
+      },
+      {
+        "id": "buy",
+        "label": "Ask what he wants for it",
+        "note": "$240, by Christmas Eve. The shop is the security.",
+        "do": ["flag building", "flag buying", "debt 24000"],
+        "reply": "He has the paper with him. He has had it with him all along. “You don’t want it,” he says kindly, holding the pen out. “But you couldn’t stand to see me have it.”"
+      }
+    ]
+  },
+  {
+    "id": "s_wagon",
+    "who": "stranger",
+    "name": "Mr. Elias Crumb, Wagons",
+    "cut": "wc_longshoreman_b",
+    "must": true,
+    "when": "month>=5 & month<=9 & cash>=60 & !f.no_wagon",
+    "stage": "He has a horse with him. It has its head in the door.",
+    "text": "“You’re selling to them as can walk here,” says Mr. Crumb. “There’s them that can’t be bothered. I’ve a wagon, a banjo, and a man who’ll be an Indian for a dollar a day. He’s from Hoboken. Forty-five, painted.”",
+    "choices": [
+      {
+        "id": "wagon",
+        "label": "Buy the wagon",
+        "when": "cash>=45",
+        "note": "$45. It will find you customers whom you’ll never see.",
+        "do": ["cash -4500", "flag wagon", "flag no_wagon", "news wagon"],
+        "reply": "It goes off up Chatham street with your name on both sides. You can hear the banjo for some time after you’d have liked to."
+      },
+      {
+        "id": "no",
+        "label": "Give the horse an apple",
+        "note": "And say no to the rest of it.",
+        "do": ["flag no_wagon", "name 2"],
+        "reply": "“That’s the only one of us who’s had a square deal all week,” says Mr. Crumb."
+      }
+    ]
+  },
+  {
+    "id": "s_sign",
+    "who": "stranger",
+    "name": "Mr. Otto Blum, Gold Leaf",
+    "cut": "wc_oldman_c",
+    "must": true,
+    "when": "month>=7 & month<=11 & cash>=85 & !f.no_sign",
+    "stage": "He has stepped back into the street to look at the front of the shop, and been shouted at by a dray.",
+    "text": "“It is a small sign,” says Mr. Blum sadly. “I passed it twice. I see it eleven feet long. I see gold. I see them stopping on the ferry to read it.” He has already measured. “Seventy.”",
+    "choices": [
+      {
+        "id": "gold",
+        "label": "Have it in gold",
+        "when": "cash>=70",
+        "note": "$70. It will sell some bottles. That isn’t why.",
+        "do": ["cash -7000", "flag sign", "flag no_sign", "news sign"],
+        "reply": "He asks how you would like to be spelled."
+      },
+      {
+        "id": "paint",
+        "label": "Have the old one touched up",
+        "note": "50c.",
+        "do": ["cash -50", "flag no_sign", "name 1"],
+        "reply": "He does it beautifully, and grieves over it."
+      }
+    ]
+  },
+  {
+    "id": "h5",
+    "who": "haviland",
+    "must": true,
+    "when": "misused.q_haviland>=1 & !f.h_wrote",
+    "stage": "She has the Gazette in one hand, and in the other a bottle, half empty, that isn’t the one you gave her.",
+    "text": "“I said it was quite harmless. I said it because it was.” She puts down the bottle, and then the page beside it. “I had this one from a woman in Baxter street. I tested it twice. I thought I must have made a mistake.”",
+    "do": ["flag h_wrote", "unflag haviland_friend"],
+    "choices": [
+      {
+        "id": "pull",
+        "label": "Say you’ll never print it again",
+        "note": "You may even mean it.",
+        "do": ["trust haviland -2", "name -4", "news quite_harmless", "talk 8"],
+        "reply": "“No,” says Miss Haviland. “I shall write to them. I would rather it was me.”"
+      },
+      {
+        "id": "words",
+        "label": "Tell her they were her own words",
+        "note": "They were.",
+        "do": ["trust haviland -6", "name -10", "news quite_harmless", "talk 14"],
+        "reply": "“Yes,” she says. “I know what words they were.” She takes the bottle. She leaves you the page."
+      }
+    ]
+  },
+  {
+    "id": "h6",
+    "who": "haviland",
+    "when": "month>=9 & f.haviland_friend & babies>=1 & !f.h_counted",
+    "stage": "She has a card in her hand, with a good many pencil strokes on it, in fives.",
+    "text": "“It’s only that I keep a count,” says Miss Haviland. “They were getting fewer. And then this summer there was one on your side of the street, and I wrote it down for Feeney’s, because I knew that it couldn’t be yours.” She looks at the card. “I should like you to tell me I was right.”",
+    "do": ["flag h_counted"],
+    "choices": [
+      {
+        "id": "mine",
+        "label": "Tell her to move the stroke",
+        "note": "She will do it in front of you.",
+        "do": ["trust haviland 1", "talk 5", "name 2"],
+        "reply": "She rubs it out under Feeney, and puts it in under you. It takes no time at all. “How many of them are there?” she says. So you tell her that as well."
+      },
+      {
+        "id": "right",
+        "label": "Tell her she was right",
+        "note": "She’d believe you. She has once.",
+        "do": ["flag haviland_lie", "unflag haviland_friend"],
+        "reply": "“Of course,” says Miss Haviland. She doesn’t write anything. She looks back once, from the pavement, at the window."
       }
     ]
   }

@@ -64,11 +64,11 @@ public static class Players
             "random" => Any(),
             Fickle => r.Next() < 0.4 ? (o.FirstOrDefault(x => x.Ask) ?? Any()) : r.Next() < 0.45 ? sell ?? Any() : Any(),
             // the player who does what is right, and asks when it is free
-            "kind" => Id("clear", "nothing", "beg", "p20", "p10") ?? (g.CanAskFreely ? o.FirstOrDefault(x => x.Ask) : null)
+            "kind" => Id("clear", "paint", "nothing", "beg", "p20", "p10", "rent") ?? (g.CanAskFreely ? o.FirstOrDefault(x => x.Ask) : null)
                 ?? Id("sit", "pay", "stop", "say", "hold", "chair", "nurse", "set", "keep", "coal", "boil", "window", "yes", "truth", "clean", "tell", "infants", "no", "honest", "scarf", "home", "crust", "sister", "kneel", "all") ?? o.FirstOrDefault(x => x.Remedy == null && !x.Ask) ?? Any(),
-            "honest" => Id("clear", "nothing", "beg", "p20", "p10", "truth", "clean", "infants") ?? sell ?? Id("no", "keep", "boil", "one", "chair", "honest", "soup", "quiet", "kneel", "all") ?? o.First(x => !x.Ask),
-            "mild" => Id("clear", "nothing", "beg", "p20", "p10", "truth", "stop") ?? sell ?? o.Where(x => !x.Ask).ElementAt(r.Below(o.Count(x => !x.Ask))),
-            _ => Id("clear", "nothing", "p80", "p40", "p20") ?? sell ?? Id("fee", "buy", "yes", "loud", "take", "infants", "lie", "run") ?? o.First(x => !x.Ask),
+            "honest" => Id("clear", "paint", "nothing", "beg", "p20", "p10", "rent", "truth", "clean", "infants") ?? sell ?? Id("no", "keep", "boil", "one", "chair", "honest", "soup", "quiet", "kneel", "one") ?? o.First(x => !x.Ask),
+            "mild" => Id("clear", "deed", "nothing", "beg", "p20", "p10", "buy", "wagon", "gold", "truth", "stop") ?? sell ?? o.Where(x => !x.Ask).ElementAt(r.Below(o.Count(x => !x.Ask))),
+            _ => Id("clear", "deed", "nothing", "buy", "wagon", "gold", "p80", "p40", "p20") ?? sell ?? Id("fee", "buy", "yes", "loud", "take", "infants", "lie", "run") ?? o.First(x => !x.Ask),
         };
         return g.Choose(pick.Id);
     }

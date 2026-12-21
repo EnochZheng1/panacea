@@ -456,5 +456,205 @@
     "deck": "Everybody Bought One to Find Out.",
     "body": "Dr. {dr}’s remedy has been bought this month by persons with nothing the matter with them, who wished to be ready. They now feel that there may have been something the matter with them all along.",
     "cut": "wc_lady_c"
+  },
+  {
+    "id": "dead_one_2",
+    "weight": 48,
+    "head": "A STILL WEEK UPSTAIRS",
+    "deck": "The Milk Was Not Taken In.",
+    "body": "The neighbors in a house off Bayard street remarked how considerate the fourth floor had become. On Friday they knocked. There was a bottle of Dr. {dr}’s by the bed, with the spoon still in it.",
+    "cut": "wc_widow_b"
+  },
+  {
+    "id": "dead_one_3",
+    "weight": 48,
+    "head": "DID NOT COME DOWN",
+    "deck": "He Had Asked to Be Called at Six.",
+    "body": "He was called at six, and at half past, and at seven. The boarding-house keeper says that he was the only one who ever paid on a Monday. The bottle was one of Dr. {dr}’s. She has let the room.",
+    "cut": "wc_longshoreman_b"
+  },
+  {
+    "id": "dead_one_4",
+    "weight": 48,
+    "head": "THE CONDUCTOR THOUGHT HIM ASLEEP",
+    "deck": "Four Times to the Battery and Back.",
+    "body": "A passenger on the Third avenue line was let ride the length of the island four times on one fare, out of kindness. He had a green bottle in his coat. The company would like the nickel.",
+    "cut": "wc_clerk_b"
+  },
+  {
+    "id": "dead_one_5",
+    "weight": 48,
+    "head": "A VERDICT OF BEING TIRED",
+    "deck": "The Doctor Was Shown the Bottle, and Nodded.",
+    "body": "The physician who was called to Hester street on Tuesday wrote down that the deceased had been tired. There was a bottle of Dr. {dr}’s on the sill. He has one himself, he said, for his back.",
+    "cut": "wc_oldman_c"
+  },
+  {
+    "id": "dead_some_2",
+    "weight": 62,
+    "head": "{N}, AND THE SAME LABEL",
+    "deck": "The Undertaker Remarked on It First.",
+    "body": "{N} funerals left the ward this month with a green bottle somewhere in the story. The undertaker isn’t a man to talk, and he told only us. Dr. {dr}’s was open as usual, and there was a line.",
+    "cut": "wc_widow_c"
+  },
+  {
+    "id": "dead_some_3",
+    "weight": 62,
+    "head": "IT IS GOING ROUND",
+    "deck": "It Costs Fifty Cents.",
+    "body": "The Board of Health has been asked whether there is a sickness in the ward, since {n} have died of being asleep. The Board says that it has no column for that. It has suggested boiling the water.",
+    "cut": "wc_oldman"
+  },
+  {
+    "id": "dead_infants_2",
+    "weight": 78,
+    "head": "NO CRYING IN BAXTER STREET",
+    "deck": "It Was Thought a Good Sign.",
+    "body": "{N} infants have died this month in houses where the neighbors had begun to say how well they slept. A bottle was found in each. The mothers had shown it to one another.",
+    "cut": "wc_mother_b"
+  },
+  {
+    "id": "dead_infants_3",
+    "weight": 78,
+    "head": "SMALL COFFINS ARE DEARER",
+    "deck": "There Has Been a Run on Them.",
+    "body": "The joiner in Elizabeth street has put up his price, having made {n} this month of the shortest pattern. He asked each of them what it was, and each time it was the same shop. He has not said so to the shop.",
+    "cut": "wc_death"
+  },
+  {
+    "id": "crowd_mothers_2",
+    "weight": 30,
+    "head": "THE STEP HAS BEEN SWEPT",
+    "deck": "By Their Skirts.",
+    "body": "So many mothers have been up Dr. {dr}’s step this month that the stone is clean for the first time since it was laid. They don’t stop to talk. They go home rather quickly, with one hand over the bag.",
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "crowd_mothers_3",
+    "weight": 30,
+    "head": "A QUIET AFTERNOON",
+    "deck": "The Peddlers Noticed It.",
+    "body": "A peddler of tin pans says that he was able to hear himself in Mulberry street on Wednesday, between two and four, and didn’t care for it. Some hundreds of infants live there. Dr. {dr} had a notice in.",
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "crowd_workers_2",
+    "weight": 30,
+    "head": "THE TEN-MINUTE DINNER",
+    "deck": "It Is Taken Standing, Out of a Bottle.",
+    "body": "The foreman of a shoe shop reports that his men no longer go out for beer. They go to Dr. {dr}’s and are back in ten minutes, and want to know what’s next. He has written to thank the shop. He has cut the dinner hour.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "crowd_workers_3",
+    "weight": 30,
+    "head": "MEN IN A LINE",
+    "deck": "It Was Not for Work.",
+    "body": "There was a line of men the length of the block on Friday, and several others joined it in the belief that there was hiring. They bought a bottle of Dr. {dr}’s so as not to have wasted the morning.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "crowd_nerves_2",
+    "weight": 30,
+    "head": "NOBODY WAS SEEN",
+    "deck": "They Were All There.",
+    "body": "Eleven persons met on Dr. {dr}’s step on Thursday who had each told the others that they were at the library. They have agreed to have been at the library. Three of them are in the choir.",
+    "cut": "wc_clerk_c"
+  },
+  {
+    "id": "crowd_nerves_3",
+    "weight": 30,
+    "head": "A CALM WARD",
+    "deck": "It Has Been Remarked On.",
+    "body": "A gentleman knocked down by a dray in Canal street on Monday begged the driver not to trouble about it. He had a bottle of Dr. {dr}’s in each pocket. Neither was broken, and he said that was the great thing.",
+    "cut": "wc_clerk_c"
+  },
+  {
+    "id": "crowd_cough_2",
+    "weight": 30,
+    "head": "HEARD IN CHURCH",
+    "deck": "And Then Not Heard.",
+    "body": "The rector of St. Barnabas was able to finish a sentence on Sunday for the first time since the clocks were wound for winter. He puts it down to prayer. The front six pews put it down to Dr. {dr}’s.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "crowd_cough_3",
+    "weight": 30,
+    "head": "COUGHING BY TURNS",
+    "deck": "A Line Forms, and Is Audible.",
+    "body": "The line at Dr. {dr}’s on Tuesday could be followed by ear from Canal street. They were let in four at a time. A man selling flannel did very well at the back of it.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "crowd_everyone_2",
+    "weight": 30,
+    "head": "IT IS BEING TAKEN",
+    "deck": "People Can’t Say for What.",
+    "body": "Our reporter stopped nine persons coming out of Dr. {dr}’s and asked what ailed them. Two said nothing did. Six said that it was as well to be on the safe side. One had gone in to ask the time.",
+    "cut": "wc_lady_c"
+  },
+  {
+    "id": "crowd_everyone_3",
+    "weight": 30,
+    "head": "A GREAT MANY BOTTLES",
+    "deck": "And Nowhere to Put Them.",
+    "body": "The ward’s mantelpieces are reported full. In Mott street a family is using Dr. {dr}’s empties for candlesticks, another for a fence. A boy has been hired to go round for them at a cent apiece, and has hired a boy.",
+    "cut": "wc_lady_c"
+  },
+  {
+    "id": "verdict_named_2",
+    "weight": 84,
+    "head": "THE SAME BOTTLE, SAYS THE JURY",
+    "deck": "The Foreman Knew It by the Smell.",
+    "body": "The jury that sat in Mulberry street this month was the last jury, mostly, and asked if it might have the same chairs. It has named Dr. {dr}’s again. It wishes to know how often it is going to be asked.",
+    "cut": "wc_death"
+  },
+  {
+    "id": "verdict_clear_2",
+    "weight": 60,
+    "head": "IT WAS NOT THE BOTTLE",
+    "deck": "It Was Something Like It.",
+    "body": "The coroner’s jury could find no more in the bottle than what was printed on it, and has laid the death to a weak chest and a cold room. It recommends a warmer room. It did not say whose.",
+    "cut": "wc_oldman_c"
+  },
+  {
+    "id": "wagon",
+    "weight": 46,
+    "head": "A WAGON, A HORSE, AND A MAN IN FEATHERS",
+    "deck": "He Is From Hoboken.",
+    "body": "Dr. {dr}’s remedy now goes about the ward on wheels, with a banjo. The man in feathers told a crowd in Chatham square that he had the receipt from his grandfather, a chief. His mother was in the crowd, and waved.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "sign",
+    "weight": 46,
+    "head": "IT CAN BE READ FROM BROOKLYN",
+    "deck": "Eleven Feet, in Gold.",
+    "body": "A sign has gone up over Dr. {dr}’s that wanted six men and a policeman. The letters are gold leaf. At sunset it throws a light into the tenement across the way, where they have asked if it could be turned off.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "building",
+    "weight": 58,
+    "head": "THE BUILDING CHANGES HANDS",
+    "deck": "It Has Not Changed Its Drains.",
+    "body": "The house in Mulberry street where Dr. {dr} keeps shop has been bought by Mr. Amos Tuttle, who says that he did it out of affection. The upper floors have been told what affection comes to, by the month.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "owns",
+    "weight": 72,
+    "head": "DR. {dr} BUYS THE HOUSE",
+    "deck": "From the Cellar to the Slates.",
+    "body": "The deed to the house in Mulberry street passed on Christmas Eve from Mr. Amos Tuttle to Dr. {dr}, who paid it in bills that smelled of cloves. The upper floors sent down to ask who they ought to be afraid of now.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "quite_harmless",
+    "weight": 66,
+    "head": "“IT IS QUITE HARMLESS”",
+    "deck": "She Did Say So. It Was, Then.",
+    "body": "Miss Cora Haviland, of the Mott street Dispensary, has written to this newspaper to say that the bottle she tested in the spring is not the bottle that is being sold. We printed her first letter for nothing. The second is an advertisement, and she has paid for it herself, out of her wages.",
+    "cut": "wc_lady_b"
   }
 ]

@@ -79,6 +79,9 @@ public sealed partial class Game
         return (man, frail, infant);
     }
 
+    /// <summary>How good a name can be: kindness adds to it, but not past what the dead allow.</summary>
+    public double BestName => Math.Max(0, 100 - 14 * S.Deaths.Count(d => d.Of == "bottle"));
+
     public bool CanMix => S.Phase is Phase.Mix or Phase.Desk || S.Phase == Phase.Counter && S.At == 0 && !_midScene;
     private bool _midScene;
 
@@ -122,6 +125,9 @@ public sealed partial class Game
         var rest = found.Where(x => !x.Must && x.Who != "stranger").Select(x => (x, k: _rng.Next())).OrderBy(t => P(BodyOf(t.x.Who)).Habit >= 3 ? -1 : P(t.x.Who).LastVisit).ThenBy(t => t.k).Select(t => t.x).ToList();
         var chosen = must.Concat(rest).Take(most).ToList();
         chosen.AddRange(found.Where(x => x.Who == "stranger" && !x.Must).Take(most - chosen.Count));
+        // good news comes one at a time: a month has one scene with nothing in it to decide
+        var glad = chosen.Where(x => !x.Must && !x.Sell && x.Choices.Count == 1).Skip(1).ToList();
+        chosen.RemoveAll(glad.Contains);
         // the queue's order is the morning's own, but nobody who must be seen is last
         var order = chosen.Where(x => !x.Must).Select(x => (x, k: _rng.Next())).OrderBy(t => t.k).Select(t => t.x).ToList();
         order.InsertRange(0, must);
@@ -153,7 +159,7 @@ public sealed partial class Game
             if (c.Ask)
             {
                 var last = LastWaiting();
-                warn = CanAskFreely ? "There is time to ask one thing this morning." : last != null ? $"{C.CastBy[last].Name} will not wait." : "";
+                warn = last == null ? "" : CanAskFreely ? (S.Flags.Contains("minds") ? S.Asked == 0 ? "There is time to ask two things, with Mrs. Bradford at the door." : "There is time to ask one thing more." : "There is time to ask one thing this morning.") : $"{C.CastBy[last].Name} will not wait.";
             }
             list.Add(new Option(c.Id, Fill(c.Label), Fill(c.Note), null, c.Ask, warn));
         }
@@ -276,6 +282,9 @@ public sealed partial class Game
             case "cash": return S.Cash / 100.0;
             case "debt": return S.Debt / 100.0;
             case "talk": return S.Talk;
+            // what the till lacks of the note
+            case "short": return Math.Max(0, S.Debt - S.Cash) / 100.0;
+            case "spirit": return B(S.Remedies.Any(r => r.Has("spirit")));
             case "name": return S.GoodName;
             case "dead": return S.Deaths.Count(d => d.Of == "bottle");
             case "babies": return S.Deaths.Count(d => d.Of == "bottle" && d.Audience == "mothers");
@@ -299,6 +308,8 @@ public sealed partial class Game
             // whether the till covers the note: asked on Christmas Eve
             case "f" when tail == "canpay": return B(S.Cash >= S.Debt);
             case "f": return B(S.Flags.Contains(tail));
+            // somebody's words, printed over a bottle with opium in it
+            case "misused": return S.Ads.Count(a => a.Quote == tail && a.Opiate >= 1);
             case "r": return B(Remedy(tail) is { Made: true });
             case "slot": return B(Remedy(tail) != null);
             case "line": return B(S.Lines.Contains(tail));
@@ -341,13 +352,16 @@ public sealed partial class Game
             case "pay": var x = Math.Min((int)N(1), S.Debt); S.Cash -= x; S.Debt -= x; _paid += x; break;
             case "payall": _paid += S.Debt; S.Cash -= S.Debt; S.Debt = 0; break;
             case "debt": S.Debt += (int)N(1); break;
+            // the till goes first, and the ward makes up the rest
+            case "forgive": _paid += Math.Min(S.Cash, S.Debt); S.Cash -= Math.Min(S.Cash, S.Debt); S.Debt = 0; break;
+            case "rent": S.Rent += (int)N(1); break;
             case "trust": P(w[1]).Trust += (int)N(2); break;
             case "habit": P(w[1]).Habit = Math.Max(0, P(w[1]).Habit + N(2)); break;
             case "harm": P(w[1]).Harm = Math.Max(0, P(w[1]).Harm + (int)N(2)); break;
             case "flag": S.Flags.Add(w[1]); break;
             case "unflag": S.Flags.Remove(w[1]); break;
             case "talk": S.Talk = Math.Clamp(S.Talk + N(1), 0, 100); break;
-            case "name": S.GoodName = Math.Clamp(S.GoodName + N(1), 0, 100); break;
+            case "name": S.GoodName = Math.Clamp(S.GoodName + N(1), 0, BestName); break;
             case "line": if (!S.Lines.Contains(w[1])) { S.Lines.Add(w[1]); Taken = C.LineBy[w[1]]; } break;
             case "news": if (!S.News.Contains(w[1])) S.News.Add(w[1]); break;
             case "gone": P(w[1]).Gone = true; break;

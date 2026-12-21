@@ -6,7 +6,7 @@
   "reads:everyone": ["Everyone, a little. Nobody in particular."],
   "reads:worn": ["They have read this one. They have it round the fish."],
   "reads:talk": ["They will read it aloud to each other, and not in a nice voice."],
-  "truth:quote": ["You know what became of that."],
+  "truth:quote": ["Whoever said that is past saying it now."],
   "dead:infant": [
     "An infant, of Cherry street, seven months",
     "An infant, of Baxter street, five weeks",
@@ -156,7 +156,7 @@
     "month>=1 :: Miss Haviland tested it herself, in Mott street, on a Thursday. She says she would do it again, for the pleasure of the thing."
   ],
   "became:mothers:dead": [
-    "{Readers} women came in because of this. {N} of the children are dead. It doesn’t say so on the bottle. It says something else.",
+    "{Readers} women came in because of this. {N} of the children {are} dead. It doesn’t say so on the bottle. It says something else.",
     "{Readers} women came in because of this. The writer called on them in order. At {n} of the doors there was nobody to be quiet for."
   ],
   "became:mothers:habit": [
@@ -173,7 +173,7 @@
   ],
   "became:workers:dead": [
     "{Readers} men came in because of this. {N} did not go home. They hadn’t felt anything the matter.",
-    "{Readers} men came in because of this. {N} have been replaced. The wage was the same."
+    "{Readers} men came in because of this. {N} {have} been replaced. The wage was the same."
   ],
   "became:workers:habit": [
     "{Readers} men came in because of this. A good many still do, and are not sure what for.",
@@ -189,7 +189,7 @@
   ],
   "became:nerves:dead": [
     "{Readers} came in because of this, by the side door. {N} of them slept, and that is all that’s known about them.",
-    "{Readers} came in because of this. {N} have no more trouble with their nerves."
+    "{Readers} came in because of this. {N} {have} no more trouble with nerves of any kind."
   ],
   "became:nerves:habit": [
     "{Readers} came in because of this. They are much calmer. They would like some more.",
@@ -204,8 +204,8 @@
     "{Readers} came in because of this. They said it was pleasant to be told the truth. It made one of them quite nervous."
   ],
   "became:cough:dead": [
-    "{Readers} came in coughing because of this. {N} have stopped.",
-    "{Readers} came in coughing because of this. {N} were quiet by the end of the month, and it was thought to have answered."
+    "{Readers} came in coughing because of this. {N} {have} stopped.",
+    "{Readers} came in coughing because of this. {N} {were} quiet by the end of the month, and it was thought to have answered."
   ],
   "became:cough:habit": [
     "{Readers} came in coughing because of this. They still have it. They can’t hear it.",
@@ -220,8 +220,8 @@
     "{Readers} came in coughing because of this. They slept. Most of a cough, the writer is told, is not sleeping."
   ],
   "became:everyone:dead": [
-    "{Readers} came in because of this, with nothing in common. {N} of them have something in common now.",
-    "{Readers} came in because of this. {N} are in the other column."
+    "{Readers} came in because of this, with nothing in common. {N} of them {have} been buried.",
+    "{Readers} came in because of this. {N} {are} in the other column."
   ],
   "became:everyone:habit": [
     "{Readers} came in because of this, to see what it was for. Some of them have found out.",
@@ -238,6 +238,7 @@
   "fate:thomas": [
     "thomas.ofbottle :: Thomas would have been a year old in September.",
     "thomas.offeeney :: Thomas would have been a year old in September. The bottle was another man’s.",
+    "f.word :: Thomas has one word, and uses it on everybody.",
     "f.steps :: Thomas can cross the shop in nine steps. He goes to the green.",
     "thomas.strong>=2 :: Thomas is small for his age, and very quiet.",
     "month>=1 :: Thomas has six teeth, and has used them."
@@ -255,6 +256,7 @@
     "kraus.offeeney :: Mr. Kraus was told no, and went two doors down.",
     "f.kraus_clean :: Mr. Kraus tells the story of the three nights to everyone he meets. In his version you were crying.",
     "kraus.habit>=6 :: Mr. Kraus comes in on Fridays, and Mondays, and today.",
+    "f.a_letters & kraus.trust<3 :: Mr. Kraus nods, in the street. He counts the men at the dock, mornings, and comes to eight short.",
     "f.strapped :: Mr. Kraus walks perfectly straight, and will show you.",
     "f.stood :: Mr. Kraus counts barrels. He leans.",
     "month>=1 :: Mr. Kraus still has the cough, in winter, and his place, all year."
@@ -262,6 +264,8 @@
   "fate:bradford": [
     "bradford.ofbottle :: Mrs. Bradford’s clock was still going when they found her.",
     "bradford.offeeney :: Mrs. Bradford didn’t like to be a trouble to either shop.",
+    "f.b_gone :: Mrs. Bradford is in Yonkers. She has written to ask who does the door.",
+    "f.b_lives :: Mrs. Bradford minds the door, and sleeps by the still. She has set the clock by it. It is wrong.",
     "f.minds & f.clock_shop :: Mrs. Bradford minds the door. The clock says twenty to four. It is a quarter past nine.",
     "f.minds :: Mrs. Bradford minds the door. She has not mentioned her face since April.",
     "f.clock :: Mrs. Bradford says good night, still, to the place on the wall.",
@@ -269,6 +273,9 @@
     "month>=1 :: Mrs. Bradford was going by, on Christmas Eve. She goes by most days."
   ],
   "fate:marino": [
+    "f.lucia_told :: Miss Marino is at her machine. She came back in November, on the Friday, brown as a loaf. It has begun again.",
+    "f.lucia_school :: Miss Marino has sent fifty cents, and a feather. Lucia is first in arithmetic, and it is so.",
+    "f.lucia_sews :: Miss Marino has sent fifty cents, and a feather. She is so glad about the arithmetic.",
     "f.country :: Miss Marino has sent the first fifty cents, and a feather.",
     "marino.ofbottle :: Miss Marino’s sister has the little book. It balances.",
     "marino.dead :: Miss Marino’s sister is still at school. There’s enough until March.",
@@ -293,5 +300,8 @@
     "Wanted, by a respectable man, evenings, a place to sit.",
     "To him who sent the letter with no name to it. It was meant for upstairs. They are very pleased.",
     "P. I waited until six. I shall wait until six again tomorrow. After that I am going to Ohio."
+  ],
+  "end:open:nearly": [
+    "Dr. {dr} printed {ads} notices with us this year. The writer, who is used to the trade, has been over each of them with a glass. All but {lies} appear to be so. He has asked his editor whether that is a record. The editor thought that it was more likely an oversight."
   ]
 }

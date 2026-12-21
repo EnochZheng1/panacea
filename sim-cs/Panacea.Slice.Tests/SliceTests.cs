@@ -27,7 +27,7 @@ public class SliceTests
         }
         // every flag a condition waits for is set somewhere
         var set = C.Scenes.SelectMany(s => s.Do.Concat(s.SellDo).Concat(s.Choices.SelectMany(c => c.Do))).Where(e => e.StartsWith("flag ")).Select(e => e[5..]).ToHashSet();
-        set.UnionWith(["inquest", "named", "cleared", "paid_coroner", "canpay", "labelled", "short"]);
+        set.UnionWith(["inquest", "named", "cleared", "paid_coroner", "canpay", "labelled", "short", "sold_opium"]);
         var g = Begin();
         foreach (var when in C.Scenes.Select(s => s.When).Concat(C.Scenes.SelectMany(s => s.Choices).Select(c => c.When)).Concat(C.Lines.Select(l => l.When)))
             foreach (var n in Conditions.Names(when))
@@ -100,7 +100,7 @@ public class SliceTests
     {
         var seen = new HashSet<string>();
         for (var i = 0; i < 160; i++)
-            foreach (var kind in new[] { Players.Fickle, Players.Reformer, "kind", "greedy", "honest" })
+            foreach (var kind in new[] { Players.Fickle, Players.Reformer, "kind", "greedy", "honest", "mild" })
                 if (kind == Players.Fickle || i < 12) Players.Play(kind, $"r{i}", g => { if (g.Scene is { } s) seen.Add(s.Id); });
         Assert.Equal([], C.Scenes.Select(s => s.Id).Where(id => id != "statement" && !seen.Contains(id)));
     }
@@ -175,8 +175,10 @@ public class SliceTests
     public void TheYearTemptsButDoesNotForce()
     {
         double Free(string kind) => Enumerable.Range(0, 24).Average(i => Players.Play(kind, $"m{i}").S.Flags.Contains("free") ? 1.0 : 0);
-        double Cash(string kind) => Enumerable.Range(0, 24).Average(i => Players.Play(kind, $"m{i}").S.Cash / 100.0);
+        // the till, and the house if it was bought
+        double Cash(string kind) => Enumerable.Range(0, 24).Average(i => { var g = Players.Play(kind, $"m{i}"); return g.S.Cash / 100.0 + (g.S.Flags.Contains("owns") ? 240 : 0); });
         Assert.True(Free("kind") > 0.9);
+        Assert.True(Free("honest") > 0.7);
         Assert.InRange(Free("ruthless"), 0, 0.3);
         // a little opium pays a good deal better than none: that is the temptation
         Assert.True(Cash("mild") > Cash("honest") + 100);

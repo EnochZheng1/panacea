@@ -76,7 +76,8 @@ public static class Players
         if (!good && g.D("cars").Open && g.D("cars").Remedy == null && !g.Remedy("bitters")!.Has("coca"))
             return g.Mix("bitters", new Dictionary<string, int> { ["coca"] = kind == "mild" ? 1 : 2, ["spirit"] = 3, ["syrup"] = 1 });
         foreach (var b in g.Buys)
-            if (!(good && b.Id == "girls") && !(b.Id is "man" or "girls" or "kraus" && g.Capacity - g.Committed > g.CounterWants + 8) && !(b.Id == "copper3" && g.Capacity - g.Committed > g.CounterWants) && b.Cost <= g.S.Cash - (b.Id is "copper" ? 1200 : 2500)) return g.Buy(b.Id);
+            // a careful shop has its goal in mind, and stops buying for show
+            if (!(good && g.Goal != null && !g.GoalDone && b.Cost > 5000) && !(good && b.Id == "girls") && !(b.Id is "man" or "girls" or "kraus" && g.Capacity - g.Committed > g.CounterWants + 8) && !(b.Id == "copper3" && g.Capacity - g.Committed > g.CounterWants) && b.Cost <= g.S.Cash - (b.Id is "copper" ? 1200 : 2500)) return g.Buy(b.Id);
         if (kind is not ("greedy" or "ruthless") && g.Doors.Where(d => g.CanLook(d.Id)).OrderBy(d => g.D(d.Id).Looks).FirstOrDefault() is { } look) return g.Look(look.Id);
         // the counter comes first: it pays better, and they've walked here
         if (kind != "ruthless" && g.Served > 0 && g.Committed > g.Capacity - g.CounterWants + 4)

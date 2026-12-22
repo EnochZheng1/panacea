@@ -106,7 +106,7 @@ public class YearTwoTests
     }
 
     [Fact]
-    public void AHonestRoundKillsNobody()
+    public void AnHonestRoundKillsNobody()
     {
         for (var i = 0; i < 10; i++) Assert.Equal(0, Players.Play("kind", $"k{i}", on: true).S.Doors.Values.Sum(d => d.Dead));
     }
@@ -119,5 +119,12 @@ public class YearTwoTests
         Assert.True(kind > 40, $"{kind}");
         Assert.True(mild > kind + 80, $"{mild} {kind}");
         Assert.True(greedy > 100, $"{greedy}");
+    }
+
+    [Fact]
+    public void AnHonestShopCanReachWhatItIsSavingFor()
+    {
+        foreach (var kind in new[] { "honest", "kind" })
+            Assert.InRange(Enumerable.Range(0, 20).Count(i => Players.Play(kind, $"g{i}", on: true).GoalDone), 15, 20);
     }
 }

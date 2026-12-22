@@ -538,7 +538,6 @@
     "who": "hesselbach",
     "must": true,
     "when": "f.inquest & f.paid_coroner",
-    "again": true,
     "stage": "He comes in without knocking, now, and goes behind the counter for the good stool.",
     "text": "“Another one, Doctor! We’ll be sending each other cards.” He helps himself to a peppermint. “Twenty-five. Well, it’s two hearts. The jury get restless, a second heart. And my clerk has begun to have expenses.”",
     "choices": [
@@ -567,11 +566,42 @@
     ]
   },
   {
+    "id": "c2b",
+    "who": "hesselbach",
+    "when": "f.inquest & f.paid_coroner & f.twice_paid",
+    "stage": "He has sent a boy ahead of him, to say that he was coming, and to ask for the peppermints.",
+    "text": "“I’m running out of organs, Doctor,” says the Coroner. “I can’t have another heart, they’d think it was catching. I’ve a liver I could let you have. It would be thirty-five, a liver.”",
+    "must": true,
+    "choices": [
+      {
+        "id": "fee",
+        "label": "Pay him the $35",
+        "note": "He has never yet done a kidney.",
+        "do": ["cash -3500", "verdict fee", "flag twice_paid"],
+        "reply": "He writes it down. “Liver,” says Coroner Hesselbach, with real pleasure. “It’s a lovely word, when you come to spell it.”",
+        "when": "cash>=35"
+      },
+      {
+        "id": "truth",
+        "label": "Tell the jury about all of them",
+        "note": "It will take some time. He’ll want to sit down.",
+        "do": ["verdict truth", "name 6", "talk 8", "flag coroner_out", "unflag paid_coroner"],
+        "reply": "He puts his hat on to leave, takes it off, and puts it on again. “There’s my name on those,” he says."
+      },
+      {
+        "id": "silent",
+        "label": "Say that you can’t pay",
+        "note": "Then he’ll have to have a view.",
+        "do": ["verdict silent", "unflag paid_coroner"],
+        "reply": "“You disappoint me,” says the Coroner. He means it. He had ordered a carriage."
+      }
+    ]
+  },
+  {
     "id": "c3",
     "who": "hesselbach",
     "must": true,
     "when": "f.inquest & !f.paid_coroner & f.named | f.inquest & !f.paid_coroner & f.cleared",
-    "again": true,
     "stage": "He does not sit down.",
     "text": "“They’ve asked for the same jury,” says the Coroner. “They know the way now. One of them has brought his own spoon.”",
     "choices": [
@@ -596,6 +626,38 @@
         "note": "It’s a bad time to begin.",
         "do": ["cash -2000", "verdict fee"],
         "reply": "“Now you ask me,” says Coroner Hesselbach, looking behind him for the jury. He takes it."
+      }
+    ]
+  },
+  {
+    "id": "c3b",
+    "who": "hesselbach",
+    "when": "f.inquest & !f.paid_coroner & f.named | f.inquest & !f.paid_coroner & f.cleared",
+    "stage": "He has the forms with him, already filled in as far as your name.",
+    "text": "“We needn’t have the lunch this time,” says the Coroner. “They’ve asked not to have the lunch. They say that they’d like to get it done, and go home, and look in the cupboard.”",
+    "must": true,
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Go down, and say it again",
+        "note": "You know the words.",
+        "do": ["verdict truth", "name 2"],
+        "reply": "Nobody writes it down. The foreman says that they’ll take it as read."
+      },
+      {
+        "id": "silent",
+        "label": "Let the bottle speak",
+        "note": "It has got quite good at it.",
+        "do": ["verdict silent"],
+        "reply": "It’s passed along. Each of them knows the smell. One has to go out."
+      },
+      {
+        "id": "fee",
+        "label": "Offer him $30",
+        "note": "It’s the price of a very small conscience.",
+        "do": ["cash -3000", "verdict fee"],
+        "reply": "He looks at it for longer than you’d have thought. “My wife uses yours,” says the Coroner. Then he takes it.",
+        "when": "cash>=30"
       }
     ]
   },
@@ -940,7 +1002,7 @@
         "id": "wagon",
         "label": "Buy the wagon",
         "when": "cash>=45",
-        "note": "$45. It will find you customers whom you’ll never see.",
+        "note": "$45. He says fifteen or so a month who’d never have walked.",
         "do": ["cash -4500", "flag wagon", "flag no_wagon", "news wagon"],
         "reply": "It goes off up Chatham street with your name on both sides. You can hear the banjo for some time after you’d have liked to."
       },
@@ -967,7 +1029,7 @@
         "id": "gold",
         "label": "Have it in gold",
         "when": "cash>=70",
-        "note": "$70. It will sell some bottles. That isn’t why.",
+        "note": "$70. Ten or a dozen more a month will look up, and come in.",
         "do": ["cash -7000", "flag sign", "flag no_sign", "news sign"],
         "reply": "He asks how you would like to be spelled."
       },

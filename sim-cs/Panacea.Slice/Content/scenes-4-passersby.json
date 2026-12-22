@@ -226,7 +226,6 @@
   {
     "id": "b_none",
     "who": "bradford",
-    "again": true,
     "when": "month>=3 & !f.chair & !f.clock_kept & bradford.since>=2 & bradford.habit<4",
     "stage": "She is outside, reading the bottles through the glass, and comes in when she sees that you have seen her.",
     "text": "“I was only going by,” says Mrs. Bradford. It’s raining on her. “I shan’t trouble you. It’s been quite bad, but I’ve been thinking about something else.” She tries to remember what it was.",
@@ -239,6 +238,42 @@
         "note": "She’s wet through.",
         "do": ["flag chair", "trust bradford 2", "name 3"],
         "reply": "“It was the canary,” says Mrs. Bradford, after half an hour. “That was what I was thinking about.”"
+      }
+    ]
+  },
+  {
+    "id": "b_none2",
+    "who": "bradford",
+    "when": "month>=5 & !f.chair & !f.clock_kept & bradford.since>=2 & bradford.habit<4",
+    "stage": "She has a jug with her, and says that she’s only going for milk. The dairy is the other way.",
+    "text": "“I thought I’d see if you were busy,” says Mrs. Bradford. There is nobody in the shop. “I see you’re busy.”",
+    "sell": true,
+    "sellReply": "It goes in the jug. “So that people won’t ask,” she says. Nobody would.",
+    "choices": [
+      {
+        "id": "chair",
+        "label": "Pull out the chair by the stove",
+        "note": "The milk can wait. So could she, evidently.",
+        "do": ["flag chair", "trust bradford 2", "name 3"],
+        "reply": "She tells you about a tortoise. At four o’clock she remembers the jug."
+      }
+    ]
+  },
+  {
+    "id": "b_none3",
+    "who": "bradford",
+    "when": "month>=8 & !f.chair & !f.clock_kept & bradford.since>=2 & bradford.habit<4",
+    "stage": "She has written something on her glove, and is trying to read it.",
+    "text": "“I had it all ready,” says Mrs. Bradford. “I practiced it on the stairs. It was something quite ordinary to say, so that you’d say something back.”",
+    "sell": true,
+    "sellReply": "“It wasn’t that,” she says, taking it. “But thank you.”",
+    "choices": [
+      {
+        "id": "chair",
+        "label": "Say something back",
+        "note": "It doesn’t matter what. There’s a chair by the stove.",
+        "do": ["flag chair", "trust bradford 3", "name 3"],
+        "reply": "You say that it’s turned cold. “Oh, it has,” says Mrs. Bradford, sitting down. “Hasn’t it?”"
       }
     ]
   },
@@ -264,7 +299,7 @@
     "who": "ellsworth",
     "when": "month>=11 & thomas.alive & thomas.harm<2 & ellsworth.trust>=4",
     "stage": "He’s walking, after a fashion, and she’s being towed.",
-    "text": "“He’s got a word! Go on, Thomas. Say it to the Doctor.” Thomas considers you. He considers the shelf, and the stove, and the lady by the stove. “He says it all day at home,” says Mrs. Ellsworth.",
+    "text": "“He’s got a word! Go on, Thomas. Say it to the Doctor.” Thomas considers you. He considers the shelf, and the stove, and you again. “He says it all day at home,” says Mrs. Ellsworth.",
     "choices": [
       {
         "id": "wait",
@@ -298,8 +333,7 @@
   {
     "id": "k_same",
     "who": "kraus",
-    "when": "month>=2 & kraus.habit>=3 & kraus.opiate>=1 & kraus.since<=2",
-    "again": true,
+    "when": "month>=2 & kraus.habit>=3 & kraus.strong>=1 & kraus.opiate>=1 & kraus.since<=2",
     "stage": "He has the money out before the bell stops.",
     "text": "“Same.”",
     "sell": true,
@@ -315,10 +349,63 @@
     ]
   },
   {
+    "id": "b_same3",
+    "who": "bradford",
+    "when": "month>=4 & bradford.habit>=2 & bradford.strong>=2 & bradford.opiate>=1 & bradford.since<=4 & !f.minds",
+    "stage": "She has forgotten that she was in on Tuesday.",
+    "text": "“I’ve let the parlor go,” says Mrs. Bradford. “A person only needs the one room. The clocks have all stopped, so it’s very peaceful.” She is looking at the shelf. “If it isn’t too much trouble.”",
+    "sell": true,
+    "sellReply": "It isn’t any trouble.",
+    "choices": [
+      {
+        "id": "wind",
+        "label": "Offer to come and wind them",
+        "note": "No sale. There are nineteen.",
+        "do": ["trust bradford 2", "habit bradford -2", "name 3"],
+        "reply": "You go on the Sunday. They all strike at different times. She laughs, and then she has to sit down."
+      }
+    ]
+  },
+  {
+    "id": "b_same5",
+    "who": "bradford",
+    "when": "month>=7 & bradford.habit>=3 & bradford.strong>=1 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
+    "stage": "She has put down a ring with the money.",
+    "text": "“It’s only thin,” says Mrs. Bradford. “I weighed it on your scales, the first time I came in. I thought, there’s a week in that, if it should ever come to it. And then I thought, whatever made me think of that?”",
+    "sell": true,
+    "sellReply": "You take the money, and push back the ring. She’ll bring it again.",
+    "choices": [
+      {
+        "id": "ring",
+        "label": "Put it back on her finger",
+        "note": "No sale. It goes round and round. She has got thin.",
+        "do": ["trust bradford 2", "habit bradford -2", "name 3"],
+        "reply": "She keeps her fist shut, all the way up the street, to hold it on."
+      }
+    ]
+  },
+  {
+    "id": "b_same4",
+    "who": "bradford",
+    "when": "month>=5 & bradford.strong>=3 & bradford.habit>=3 & bradford.strong>=1 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
+    "stage": "She doesn’t look at you. She is looking at where you keep it.",
+    "text": "“Mrs. Ellsworth stopped me in the street. She said, you do look well.” Mrs. Bradford smiles. “She was holding me by the arm at the time. I think that I had been about to sit down in the road.”",
+    "sell": true,
+    "sellReply": "You wrap it. She has it unwrapped by the door.",
+    "choices": [
+      {
+        "id": "arm",
+        "label": "Come round the counter and take the other arm",
+        "note": "No sale. Walk her home, and see the room.",
+        "do": ["trust bradford 2", "habit bradford -2", "name 3"],
+        "reply": "There are green bottles along the sill, eighteen of them, washed, with the light coming through. “I like to see them,” says Mrs. Bradford."
+      }
+    ]
+  },
+  {
     "id": "b_same",
     "who": "bradford",
-    "when": "month>=3 & bradford.habit>=3 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
-    "again": true,
+    "when": "month>=3 & bradford.habit>=3 & bradford.strong>=1 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
     "stage": "She has her bag open already.",
     "text": "“Only the usual, Doctor. I shan’t keep you.” She used to stay a while. She looks at the shelf now, and not at the scales.",
     "sell": true,
@@ -336,8 +423,7 @@
   {
     "id": "p_same",
     "who": "pell",
-    "when": "month>=2 & pell.habit>=3 & pell.opiate>=1 & pell.since<=2",
-    "again": true,
+    "when": "month>=2 & pell.habit>=3 & pell.strong>=1 & pell.opiate>=1 & pell.since<=2",
     "stage": "There is ink on his collar. He hasn’t noticed.",
     "text": "“I set a whole column upside down on Thursday,” says Mr. Pell, with a sort of wonder. “It didn’t seem to matter. I’ll have the same, if you don’t mind.”",
     "sell": true,
@@ -355,8 +441,7 @@
   {
     "id": "k_same2",
     "who": "kraus",
-    "when": "month>=2 & kraus.habit>=3 & kraus.opiate>=1 & kraus.since<=2",
-    "again": true,
+    "when": "month>=2 & kraus.habit>=3 & kraus.strong>=1 & kraus.opiate>=1 & kraus.since<=2",
     "stage": "He is leaning on the counter before you have the shutter up.",
     "text": "“The foreman says I’m very steady lately. He means I don’t say anything.” Mr. Kraus considers this. “I dropped a tong on my thumb. I only found it at supper.”",
     "sell": true,
@@ -374,8 +459,7 @@
   {
     "id": "k_same3",
     "who": "kraus",
-    "when": "month>=2 & kraus.habit>=3 & kraus.opiate>=1 & kraus.since<=2",
-    "again": true,
+    "when": "month>=2 & kraus.habit>=3 & kraus.strong>=1 & kraus.opiate>=1 & kraus.since<=2",
     "stage": "He counts out two quarters, and then counts them again.",
     "text": "“It used to do me till Friday,” says Mr. Kraus. “The bottles are getting smaller. My wife says they’re not. I said, then what is?”",
     "sell": true,
@@ -391,10 +475,45 @@
     ]
   },
   {
+    "id": "k_same4",
+    "who": "kraus",
+    "when": "month>=4 & kraus.habit>=3 & kraus.strong>=1 & kraus.opiate>=1 & kraus.since<=2",
+    "stage": "He has walked past the shop twice. He says that it moved.",
+    "text": "“My boy asked me a question,” says Mr. Kraus. “Sunday. He asked it, and I thought it was a good one, and when I came to answer it he’d gone to bed. It was Tuesday.”",
+    "sell": true,
+    "sellReply": "He looks at it for a while, as if it had asked him something as well.",
+    "choices": [
+      {
+        "id": "boy",
+        "label": "Ask what the question was",
+        "note": "No sale. He’ll have to go home and find out.",
+        "do": ["habit kraus -2", "trust kraus 1", "name 2"],
+        "reply": "He comes by on the Friday. “It was, how do they get the ice out,” he says. “I know that. I know all about that.”"
+      }
+    ]
+  },
+  {
+    "id": "k_same5",
+    "who": "kraus",
+    "when": "month>=5 & kraus.habit>=3 & kraus.strong>=1 & kraus.opiate>=1 & kraus.since<=2",
+    "stage": "He has the money in his mouth, to keep his hands warm. The stove is lit, and he’s beside it.",
+    "text": "“I can’t feel the ice,” says Mr. Kraus. “Twenty years I’ve cursed it. I put my hand flat on it, Monday, and I’d have said it was a table. The others think it’s a good trick. They bring people.”",
+    "sell": true,
+    "sellReply": "He shakes your hand on it. You feel it for an hour.",
+    "choices": [
+      {
+        "id": "hand",
+        "label": "Hold his hands under the pump until he swears",
+        "note": "No sale. It takes some time.",
+        "do": ["habit kraus -2", "trust kraus 1", "name 2"],
+        "reply": "He swears, at last, in two languages. He has tears in his eyes. “There she is,” says Mr. Kraus."
+      }
+    ]
+  },
+  {
     "id": "b_same2",
     "who": "bradford",
-    "when": "month>=3 & bradford.habit>=3 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
-    "again": true,
+    "when": "month>=3 & bradford.habit>=3 & bradford.strong>=1 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
     "stage": "She has come out in one glove.",
     "text": "“I had the loveliest talk with Mr. Bradford,” she says. “I told him all about you.” She counts the coins into your hand, and two of them are buttons. “He thinks you are a very clever man.”",
     "sell": true,
@@ -410,29 +529,9 @@
     ]
   },
   {
-    "id": "b_same3",
-    "who": "bradford",
-    "when": "month>=3 & bradford.habit>=3 & bradford.opiate>=1 & bradford.since<=2 & !f.minds",
-    "again": true,
-    "stage": "She has forgotten that she was in on Tuesday.",
-    "text": "“I’ve let the parlor go,” says Mrs. Bradford. “A person only needs the one room. The clocks have all stopped, so it’s very peaceful.” She is looking at the shelf. “If it isn’t too much trouble.”",
-    "sell": true,
-    "sellReply": "It isn’t any trouble.",
-    "choices": [
-      {
-        "id": "wind",
-        "label": "Offer to come and wind them",
-        "note": "No sale. There are nineteen.",
-        "do": ["trust bradford 2", "habit bradford -2", "name 3"],
-        "reply": "You go on the Sunday. They all strike at different times. She laughs, and then she has to sit down."
-      }
-    ]
-  },
-  {
     "id": "p_same2",
     "who": "pell",
-    "when": "month>=2 & pell.habit>=3 & pell.opiate>=1 & pell.since<=2",
-    "again": true,
+    "when": "month>=2 & pell.habit>=3 & pell.strong>=1 & pell.opiate>=1 & pell.since<=2",
     "stage": "He has come without his hat, and doesn’t appear to know it.",
     "text": "“They’ve taken me off the deaths,” says Mr. Pell. “I left out a Mrs. Rosen. Her son came in with his hat in his hand and asked if there was a charge.” He holds out the money. “I do sleep, though.”",
     "sell": true,
@@ -450,8 +549,7 @@
   {
     "id": "p_same3",
     "who": "pell",
-    "when": "month>=2 & pell.habit>=3 & pell.opiate>=1 & pell.since<=2",
-    "again": true,
+    "when": "month>=2 & pell.habit>=3 & pell.strong>=1 & pell.opiate>=1 & pell.since<=2",
     "stage": "He has been standing outside for some time, under the impression that he was inside.",
     "text": "“I had a sentence yesterday,” says Mr. Pell. “It was a good one. It had the whole street in it. I put it down somewhere to have a dose, and I’ve looked everywhere.”",
     "sell": true,
@@ -463,6 +561,42 @@
         "note": "No sale. It may come back to him.",
         "do": ["habit pell -3", "trust pell 2"],
         "reply": "He writes eleven words, and crosses out nine. “That’s two,” says Mr. Pell. He is quite pink."
+      }
+    ]
+  },
+  {
+    "id": "p_same4",
+    "who": "pell",
+    "when": "month>=4 & pell.habit>=3 & pell.strong>=1 & pell.opiate>=1 & pell.since<=2",
+    "stage": "He has a clean page with him, and it’s been clean for some time.",
+    "text": "“The editor asked me what day it was,” says Mr. Pell, “and I said that it was on the front of the paper. He said, yes, it was, and I’d put Wednesday.” He thinks. “Was it not?”",
+    "sell": true,
+    "sellReply": "“Put it on Wednesday’s,” says Mr. Pell.",
+    "choices": [
+      {
+        "id": "day",
+        "label": "Tell him it’s Saturday, and to go home",
+        "note": "No sale. He has a mother in Harlem.",
+        "do": ["habit pell -3", "trust pell 1", "name 2"],
+        "reply": "He goes to Harlem. He sleeps for a day and a half with nothing in him at all, and wakes up furious, and writes it down."
+      }
+    ]
+  },
+  {
+    "id": "p_same5",
+    "who": "pell",
+    "when": "month>=5 & pell.habit>=3 & pell.strong>=1 & pell.opiate>=1 & pell.since<=2",
+    "stage": "There’s an ink-pot in his pocket, and it is open.",
+    "text": "“Do you know that I used to lie awake?” says Mr. Pell. “I’d think of things I’d seen. I’d get so angry that I had to light the lamp.” He smiles at you, very kindly. “I haven’t used a drop of oil since the spring.”",
+    "sell": true,
+    "sellReply": "He leaves a blue thumb on the counter. It never does come off.",
+    "choices": [
+      {
+        "id": "lamp",
+        "label": "Sell him a pint of lamp oil instead",
+        "note": "5c. It’s the wrong shop for it, but you have some.",
+        "do": ["cash 5", "habit pell -3", "trust pell 2", "name 2"],
+        "reply": "He holds it up to the window. “It’s the same color,” says Mr. Pell. He’s back on the Monday with bags under his eyes and fourteen pages."
       }
     ]
   },

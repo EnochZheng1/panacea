@@ -675,5 +675,101 @@
     "deck": "Mr. Tuttle Was Not Ready.",
     "body": "The paper on Dr. {dr}’s shop, which had until Christmas to run, has been paid in full. Mr. Tuttle was seen afterwards at the corner of Canal street with his hat in his hand. A lady gave him a nickel.",
     "cut": "wc_oldman"
+  },
+  {
+    "id": "verdict_bought_2",
+    "weight": 58,
+    "head": "THE HEART AGAIN",
+    "deck": "There Is a Good Deal of It About.",
+    "body": "For the second time this year the Coroner has been able to spare the ward an inquest. It was a heart. He says that they come in twos. He was good enough to show our reporter a watch, which plays a tune.",
+    "cut": "wc_oldman_c"
+  },
+  {
+    "id": "verdict_bought_3",
+    "weight": 58,
+    "head": "A LIVER, FOR A CHANGE",
+    "deck": "The Coroner Is Much Congratulated.",
+    "body": "Coroner Hesselbach has found a liver. He found it without opening anybody. He came to Mulberry street in a carriage, and left with a bag of peppermints, and the family have been told that nothing could have been done.",
+    "cut": "wc_oldman_c"
+  },
+  {
+    "id": "dead_infants_4",
+    "weight": 78,
+    "head": "THE LITTLE WAGON HAS BEEN ROUND",
+    "deck": "It Is Painted White.",
+    "body": "It stopped at {n} doors this month, and at each the driver took off his hat, and waited, and was handed it down the stairs. He is a father himself. He has asked his wife to throw out what’s in the cupboard.",
+    "cut": "wc_death"
+  },
+  {
+    "id": "dead_infants_5",
+    "weight": 78,
+    "head": "NAMES WANTED",
+    "deck": "The Register Has Had to Be Held.",
+    "body": "{N} infants were entered this month at the ward office, on the wrong side of the book. The clerk says that he can’t get the mothers to stop. They tell him what he was like. He’d only asked them for the date.",
+    "cut": "wc_clerk_c"
+  },
+  {
+    "id": "dead_some_4",
+    "weight": 62,
+    "head": "THE PRIEST IS HOARSE",
+    "deck": "And Has Sent Out for Something.",
+    "body": "There were {n} services from one end of Mulberry street this month, and the same words did for all of them. The priest has lost his voice. He was seen on Friday going into Dr. {dr}’s, and we wish that he hadn’t been.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "verdict_clear_3",
+    "weight": 60,
+    "head": "MISADVENTURE, SAYS THE JURY",
+    "deck": "It Did Not Say Whose.",
+    "body": "The jury was shown Dr. {dr}’s bottle, and one of Feeney’s, and couldn’t tell them apart. It has therefore blamed neither. The foreman asked if he might keep them both, to go on considering.",
+    "cut": "wc_clerk"
+  },
+  {
+    "id": "verdict_clear_4",
+    "weight": 60,
+    "head": "THE JURY CAN’T SAY",
+    "deck": "It Has Tried.",
+    "body": "For want of any other cause the jury in Mulberry street has settled upon the weather. The weather was not represented. Dr. {dr} was, and sat at the back, and was seen to look at his boots.",
+    "cut": "wc_oldman_c"
+  },
+  {
+    "id": "verdict_named_3",
+    "weight": 84,
+    "head": "NAMED, FOR A THIRD TIME",
+    "deck": "The Clerk Has Had a Stamp Made.",
+    "body": "The clerk of the Coroner’s court has had the words ‘Dr. {dr}’s’ made up in rubber, since he was writing them so often. It cost forty cents. He has asked the city for it, and the city has asked what it’s for.",
+    "cut": "wc_clerk_c"
+  },
+  {
+    "id": "verdict_named_4",
+    "weight": 84,
+    "head": "THE USUAL VERDICT",
+    "deck": "The Usual Bottle.",
+    "body": "The jury was out for as long as it takes to stand up. A woman at the back asked whether, now that it had been named, it would be stopped. The Coroner explained to her that naming was all that he had.",
+    "cut": "wc_widow_c"
+  },
+  {
+    "id": "verdict_truth_2",
+    "weight": 82,
+    "head": "HE SAYS IT AGAIN",
+    "deck": "It Is in the Minutes Twice Now.",
+    "body": "Dr. {dr} was asked at the inquest what was in the bottle, and told them, as he did before. The Coroner asked him if he knew that he needn’t. He said that he did know. The verdict names the bottle.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "verdict_truth_3",
+    "weight": 82,
+    "head": "“OPIUM,” HE SAID",
+    "deck": "Nobody Had Asked Yet.",
+    "body": "Dr. {dr} stood up at the inquest before he was called, and said it, and sat down. The jury named the bottle. A juror observed that it was the first time he’d been told a thing by a druggist, and that he hadn’t liked it.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "verdict_bought_4",
+    "weight": 58,
+    "head": "NOTHING TO BE SEEN",
+    "deck": "The Coroner Has Been and Gone.",
+    "body": "There was to have been an inquest on Tuesday. Persons who came for it found the door shut, and a card on it saying that it had been natural. It was signed. The signature was very steady, considering the hour.",
+    "cut": "wc_oldman_c"
   }
 ]

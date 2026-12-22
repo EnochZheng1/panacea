@@ -15,7 +15,7 @@
     "Rose, of Water street, ten weeks",
     "An infant, of Pell street, eight months",
     "An infant, of Oliver street, four months",
-    "Twins, of Roosevelt street",
+    "A twin, of Roosevelt street, eight weeks",
     "An infant, of Mulberry street, two months",
     "Margaret, of Oak street, nine weeks",
     "Leo, of Mott street, eleven months",
@@ -308,6 +308,9 @@
   "fate:bradford": [
     "bradford.ofbottle :: Mrs. Bradford’s clock was still going when they found her.",
     "bradford.offeeney :: Mrs. Bradford didn’t like to be a trouble to either shop.",
+    "f.b_step :: Mrs. Bradford is on the step. She’s no trouble. It has begun to snow, and somebody has put a newspaper over her. It is this one.",
+    "f.b_island :: Mrs. Bradford is on the Island. They have a clock. It’s right, and she has asked if it might be seen to.",
+    "f.b_dry :: Mrs. Bradford minds the door. She has the key of the shelf on a string round her neck, and won’t give it to you.",
     "f.b_gone :: Mrs. Bradford is in Yonkers. She has written to ask who does the door.",
     "f.b_lives :: Mrs. Bradford minds the door, and sleeps by the still. She has set the clock by it. It is wrong.",
     "f.minds & f.clock_shop :: Mrs. Bradford minds the door. The clock says twenty to four. It is a quarter past nine.",

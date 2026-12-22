@@ -61,8 +61,8 @@ public class SliceTests
             var step = 0;
             var g = Players.Play(kind, $"y{i}", at =>
             {
-                Assert.InRange(at.S.Queue.Count, 0, 6);
-                if (at.S.Phase == Phase.Counter) Assert.NotEmpty(at.Options());
+                Assert.InRange(at.S.Queue.Count, 0, 8);
+                if (at.S.Phase == Phase.Counter) Assert.True(at.Options().Count > 0, at.Scene?.Id);
                 Assert.True(at.S.Cash >= -1000);
                 // a game put down at any point is the same game when it's taken up
                 if (i < 3 && step++ % 9 == 0)
@@ -183,5 +183,23 @@ public class SliceTests
         Assert.InRange(Free("ruthless"), 0, 0.3);
         // a little opium pays a good deal better than none: that is the temptation
         Assert.True(Cash("mild") > Cash("honest") + 100);
+    }
+
+    [Fact]
+    public void NobodySaysTheSameThingTwice()
+    {
+        foreach (var kind in new[] { "mild", "greedy", "ruthless", "kind", Players.Fickle })
+            for (var i = 0; i < 20; i++)
+            {
+                var said = new HashSet<string>();
+                var heads = new HashSet<string>();
+                string? at = null;
+                var month = 0;
+                Players.Play(kind, $"t{i}", g =>
+                {
+                    if (g.S.Phase == Phase.Counter && g.Scene is { } s && at != $"{g.S.Month}{s.Id}") { at = $"{g.S.Month}{s.Id}"; Assert.True(said.Add(s.Id), s.Id); }
+                    if (g.S.Phase == Phase.Paper && g.S.Month != month) { month = g.S.Month; Assert.True(heads.Add(g.Paper!.Head), $"{kind} {i} {month} {g.Paper.Head}"); }
+                });
+            }
     }
 }

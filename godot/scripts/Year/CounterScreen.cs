@@ -50,11 +50,12 @@ public partial class CounterScreen : Control
 			}
 		if (G.S.Flags.Contains("sign"))
 		{
+			var board = G.Fill("DR. {dr}").ToUpperInvariant();
 			// the back of Mr. Blum's fourteen feet, through the fanlight
 			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 446, 70, 380, 78));
 			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 452, 76, 368, 66));
 			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 456, 80, 360, 58));
-			_stage.AddChild(Kit.At(Kit.Wood(G.Fill("DR. {dr}").ToUpperInvariant(), 34, HorizontalAlignment.Center, color: Print.Paper, wrap: false), 456, 84, 360));
+			_stage.AddChild(Kit.At(Kit.Wood(board, Math.Min(34, 34 * 13 / board.Length), HorizontalAlignment.Center, color: Print.Paper, wrap: false), 456, 84, 360));
 		}
 		// what has been left with the shop
 		if (G.S.Flags.Contains("clock") || G.S.Flags.Contains("clock_shop")) _stage.AddChild(new Clock { Position = new Vector2(388, 112) });
@@ -95,7 +96,7 @@ public partial class CounterScreen : Control
 		Queue(all, 780);
 		var news = new List<string>();
 		foreach (var r in G.S.Remedies.Where(r => !r.Made))
-			news.Add(r.Id == "syrup" ? "The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle." : "There is a crate of square bottles in the back. They would do for bitters.");
+			news.Add(r.Id == "syrup" ? "The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle. Some of them have been buying the tall one." : "There is a crate of square bottles in the back. They would do for bitters.");
 		if (G.S.Month == 1) news.Add("None of them has been in before. None of them knows what is in the bottle.");
 		if (G.Trade() is { Length: > 0 } trade) news.Add(trade);
 		news.Add($"In the till, {Game.Money(G.S.Cash)}. " + (G.S.Debt > 0 ? $"Owed on Christmas Eve, {Game.Money(G.S.Debt)}." : "Nothing is owed to anyone."));

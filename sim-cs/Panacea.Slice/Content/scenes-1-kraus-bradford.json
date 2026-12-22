@@ -49,7 +49,6 @@
     "id": "k_off",
     "who": "kraus",
     "when": "kraus.weaker & kraus.habit>=3",
-    "again": true,
     "stage": "He sets the empty bottle on the counter, hard.",
     "text": "“You’ve changed it. Don’t tell me you haven’t. I’ve drunk enough of it to know when I’m drinking less of it.”",
     "sell": true,
@@ -57,7 +56,7 @@
     "choices": [
       {
         "id": "tell",
-        "label": "Tell him you took the opium out",
+        "label": "Tell him there is less opium in it",
         "note": "He did not know there was any in.",
         "do": ["flag told_kraus", "trust kraus 1", "name 2", "habit kraus -2"],
         "reply": "“There was opium in it?” He is quiet so long that the bell stops swinging. “I gave some to my wife,” he says."
@@ -348,10 +347,58 @@
     ]
   },
   {
+    "id": "b_end",
+    "who": "bradford",
+    "when": "month>=8 & bradford.strong>=4 & bradford.habit>=3 & !f.minds & !f.b_step",
+    "stage": "She has brought everything. It is all in the one bag, and it isn’t heavy.",
+    "text": "“They’ve been very nice about the room,” says Mrs. Bradford. “It was only that I’d stopped paying for it. And there’s nowhere I go but here, Doctor. So I thought I might save the walk.” She looks at the place by the stove.",
+    "must": true,
+    "choices": [
+      {
+        "id": "dry",
+        "label": "Put her in the back room, and lock the shelf",
+        "note": "She will ask you for it for nine days. You’ll hear it through the door.",
+        "do": [
+          "habit bradford -20",
+          "harm bradford -9",
+          "trust bradford 4",
+          "name 6",
+          "rent 400",
+          "flag chair",
+          "flag minds",
+          "flag b_room",
+          "flag b_lives",
+          "flag b_dry"
+        ],
+        "reply": "On the fourth night she calls you Mr. Bradford, and tells you exactly what she thinks of your clocks. On the tenth morning she asks if there is any toast."
+      },
+      {
+        "id": "step",
+        "label": "Let her sit on the step, and sell her what she asks for",
+        "note": "She has $6 left. It will all come to you.",
+        "do": [
+          "cash 600",
+          "bottles bradford 12",
+          "flag b_step",
+          "gone bradford",
+          "name -6",
+          "talk 5"
+        ],
+        "reply": "She is there before you open, and after you shut. People step round her. Some of them ask her whether it’s any good, and she says that she couldn’t be without it."
+      },
+      {
+        "id": "island",
+        "label": "Send for the city’s wagon",
+        "note": "There is a ward for them, on the Island.",
+        "do": ["flag b_island", "gone bradford", "name -3"],
+        "reply": "She thanks the driver for coming out. She asks him whether they have a clock."
+      }
+    ]
+  },
+  {
     "id": "b_late",
     "who": "bradford",
     "when": "bradford.harm>=2 & bradford.strong>=1",
-    "again": true,
     "stage": "There is a bruise along her cheek, and she has powdered it.",
     "text": "“I was found on the stairs. I’d gone down for the milk on the Sunday, and it was Monday. The canary had died of it, poor thing. Not of the stairs. Of Monday.”",
     "sell": true,
@@ -381,6 +428,31 @@
     ]
   },
   {
+    "id": "b_late2",
+    "who": "bradford",
+    "when": "month>=5 & bradford.harm>=2 & bradford.strong>=2",
+    "stage": "Somebody has done up her gloves for her, and it wasn’t anybody who wears them.",
+    "text": "“A policeman brought me home,” says Mrs. Bradford. “I’d gone to the pier to meet Mr. Bradford’s boat. I was there two nights. He never had a boat, Doctor. I only thought of that this morning.”",
+    "sell": true,
+    "sellReply": "She holds out the purse, and lets you take it out yourself.",
+    "choices": [
+      {
+        "id": "tea",
+        "label": "Keep her in the shop until she knows what day it is",
+        "note": "No sale. It takes until dark.",
+        "do": ["habit bradford -4", "harm bradford -2", "trust bradford 2", "name 3", "flag chair"],
+        "reply": "“Thursday,” says Mrs. Bradford, at ten past six. She is so pleased that you haven’t the heart to go on to the month."
+      },
+      {
+        "id": "no",
+        "label": "Tell her you have sold the last of it",
+        "note": "She’ll go to Feeney. He has never sold the last of anything.",
+        "do": ["feeney bradford"],
+        "reply": "“Then I’ll wait,” she says. She waits an hour. Then you see her cross the window, going left."
+      }
+    ]
+  },
+  {
     "id": "b_clock",
     "who": "bradford",
     "when": "bradford.habit>=4 & month>=3 & !f.clock & !f.clock_kept",
@@ -397,7 +469,8 @@
           "harm bradford 1",
           "habit bradford 2",
           "news clock",
-          "trust bradford 1"
+          "trust bradford 1",
+          "bottles bradford 4"
         ],
         "reply": "She winds it before she lets go of it. “You have to say good night to it,” says Mrs. Bradford. “Or it stops.”"
       },
@@ -439,7 +512,7 @@
   {
     "id": "b2s",
     "who": "bradford",
-    "when": "month>=2 & bradford.opiate>=1 & bradford.bottles>=1 & bradford.habit<4",
+    "when": "month>=2 & bradford.opiate>=1 & bradford.strong>=1 & bradford.habit<4",
     "stage": "Her gloves are buttoned one hole out.",
     "text": "“I slept, Doctor. I slept from the Tuesday. I haven’t had a night like it since I was married, and then it was only the one. I’d like that again, if it’s no trouble.”",
     "do": ["line q_tuesday"],

@@ -108,6 +108,8 @@ public sealed class MonthBook
     /// <summary>Who bought: those the notice brought, those who had been before, and those who were passing.</summary>
     public int FromNotice { get; set; }
     public int CameBack { get; set; }
+    /// <summary>Bottles sold over the counter to strangers, by remedy.</summary>
+    public SortedDictionary<string, int> By { get; } = new(StringComparer.Ordinal);
     public int Passing => Math.Max(0, Bottles - FromNotice - CameBack);
     public int CashEnd { get; set; }
     public int Net => Taken - Drugs - Rent - Space + Other;
@@ -138,8 +140,6 @@ public sealed class State
     public int At { get; set; }
     public List<string> Walked { get; } = new();
     public int Asked { get; set; }
-    /// <summary>The month each scene was last played, so that nobody says the same thing twice in a season.</summary>
-    public Dictionary<string, int> Shown { get; } = new(StringComparer.Ordinal);
     /// <summary>The rent and the boy, by the month, in cents.</summary>
     public int Rent { get; set; } = Game.Rent;
     /// <summary>The opium in the bottle an inquest is about, whatever has been put in the bottle since.</summary>

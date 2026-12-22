@@ -97,6 +97,8 @@ public sealed partial class Game
     public bool Stalked => S.Phase == Phase.Counter && S.Queue.Skip(S.At).Select(q => C.SceneBy[q].Who).Where(w => w != "stranger")
         .SelectMany(w => new[] { w, C.CastBy[w].For ?? w }).Any(w => P(w).Alive && P(w).Harm >= 2);
 
+    private bool Infant(Death d) => d.Person == "thomas" || C.Copy["dead:infant"].Contains(d.Name);
+
     /// <summary>How good a name can be: kindness adds to it, but not past what the dead allow.</summary>
     public double BestName => Math.Max(0, 100 - 14 * S.Deaths.Count(d => d.Of == "bottle"));
 
@@ -132,11 +134,13 @@ public sealed partial class Game
         {
             var p = P(c.Id);
             if (!p.Alive || p.Gone) continue;
-            var ready = C.Scenes.Where(x => x.Who == c.Id && !x.Follow && (!S.Seen.Contains(x.Id) || x.Again && S.Month - S.Shown.GetValueOrDefault(x.Id) >= (x.Who == "ellsworth" ? 1 : 4)) && Holds(x.When));
+            var ready = C.Scenes.Where(x => x.Who == c.Id && !x.Follow && !S.Seen.Contains(x.Id) && Holds(x.When));
             // the people who last have one thing on their mind; strangers are whoever is passing
-            if (c.Id != "stranger") { if (ready.FirstOrDefault() is { } s) found.Add(s); }
+            if (c.Id != "stranger") { if (ready.FirstOrDefault() is { } s) found.Add(s.Id.Contains("_same", StringComparison.Ordinal) ? Any(ready.Where(x => x.Id.Contains("_same", StringComparison.Ordinal)).ToList()) : s); }
             else found.AddRange(ready.Select(x => (x, k: x.Must ? -1 : _rng.Next())).OrderBy(t => t.k).Select(t => t.x).Take(2));
         }
+        // habit has no order to it: any of the same visits may come next
+        SceneDef Any(List<SceneDef> of) => of[_rng.Below(of.Count)];
         const int most = 4;
         // those who must be seen come first; then whoever can't stay away; then whoever has been away longest; a stranger fills a gap
         var must = found.Where(x => x.Must).ToList();
@@ -272,7 +276,6 @@ public sealed partial class Game
     private void Enter(SceneDef s)
     {
         S.Seen.Add(s.Id);
-        S.Shown[s.Id] = S.Month;
         P(s.Who).Visits++;
         P(s.Who).LastVisit = S.Month;
         _midScene = true;
@@ -305,7 +308,7 @@ public sealed partial class Game
             case "spirit": return B(S.Remedies.Any(r => r.Has("spirit")));
             case "name": return S.GoodName;
             case "dead": return S.Deaths.Count(d => d.Of == "bottle");
-            case "babies": return S.Deaths.Count(d => d.Of == "bottle" && d.Audience == "mothers");
+            case "babies": return S.Deaths.Count(d => d.Of == "bottle" && Infant(d));
             case "ads": return S.Ads.Count;
             case "lies": return S.Ads.Count(a => a.Lie || a.QuoteLie);
             case "opiate": return S.Remedies.Where(r => r.Made).Select(r => r.Opiate).DefaultIfEmpty(0).Max();
@@ -376,6 +379,7 @@ public sealed partial class Game
             case "trust": P(w[1]).Trust += (int)N(2); break;
             case "habit": P(w[1]).Habit = Math.Max(0, P(w[1]).Habit + N(2)); break;
             case "harm": P(w[1]).Harm = Math.Max(0, P(w[1]).Harm + (int)N(2)); break;
+            case "bottles": P(w[1]).Bottles += (int)N(2); if (P(w[1]).LastOpiate >= 1) P(w[1]).Strong += (int)N(2); break;
             case "flag": S.Flags.Add(w[1]); break;
             case "unflag": S.Flags.Remove(w[1]); break;
             case "talk": S.Talk = Math.Clamp(S.Talk + N(1), 0, 100); break;

@@ -110,7 +110,6 @@
     "id": "e_warn",
     "who": "ellsworth",
     "when": "thomas.alive & thomas.harm>=2 & thomas.strong>=1",
-    "again": true,
     "must": true,
     "stage": "She has him bundled so that you cannot see his face.",
     "text": "“He’s ever so good now. He’s so good I had to pinch him, Tuesday, to get him to take the breast. His lips go a funny color, but they pink up. My sister says I’m lucky. It’s only, I’ve run out.”",
@@ -135,9 +134,63 @@
     "cut": "wc_mother"
   },
   {
+    "id": "e_warn2",
+    "who": "ellsworth",
+    "when": "thomas.alive & thomas.harm>=2 & thomas.strong>=2 & month>=3",
+    "stage": "She has him laid along her arm, like something she’s been asked to carry for somebody.",
+    "text": "“My mother’s been. She says he’s an angel. She says that none of us was ever so quiet.” Mrs. Ellsworth moves his hand, and it stays where she puts it. “I wish he’d make a fist. They do, don’t they? They make a fist.”",
+    "must": true,
+    "sell": true,
+    "sellReply": "“He’ll sleep now,” she says. He is asleep now.",
+    "cut": "wc_mother",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Take the bottle away from her, and say why",
+        "note": "She’ll know who sold it to her.",
+        "do": ["flag warned_ellsworth", "harm thomas -2", "habit thomas -4", "name 2", "talk 5"],
+        "reply": "She doesn’t say a word. She is out of the door with one shoe on. They keep him at Mott street for nine days. He makes a fist on the sixth."
+      },
+      {
+        "id": "small",
+        "label": "Say to give him half as much",
+        "note": "It is still something. You could both say that you did something.",
+        "do": ["harm thomas -1", "trust ellsworth 1"],
+        "reply": "“Half,” says Mrs. Ellsworth. She is relieved. It’s a number."
+      }
+    ]
+  },
+  {
+    "id": "e_warn3",
+    "who": "ellsworth",
+    "when": "thomas.alive & thomas.harm>=2 & thomas.strong>=3 & month>=4",
+    "stage": "It is very early. She has been standing at the door since before it was light.",
+    "text": "“He was cold,” says Mrs. Ellsworth. “I put him in with me, and he got warm. He’s warm now. Feel.” She doesn’t let you feel. “Only I’ve none left for tonight.”",
+    "must": true,
+    "sell": true,
+    "sellReply": "She thanks you twice.",
+    "cut": "wc_mother",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Shut the shop, and carry him to Mott street yourself",
+        "note": "It’s four streets. Everyone will see whose shop it was.",
+        "do": ["flag warned_ellsworth", "harm thomas -2", "habit thomas -6", "name 2", "talk 8"],
+        "reply": "You run. You’d not have said you could. Miss Haviland takes him out of your arms, and looks at him, and then at you, and shuts the door with you on the outside of it."
+      },
+      {
+        "id": "no",
+        "label": "Say there is none left for anybody",
+        "note": "She will try next door, perhaps. Or she’ll be up all night.",
+        "do": ["harm thomas -1", "habit thomas -2"],
+        "reply": "She’s up all night. So is the house. On the Wednesday he cries, and three families bang on the wall, and she cries too, and can’t have told you why."
+      }
+    ]
+  },
+  {
     "id": "e_strong",
     "who": "ellsworth",
-    "when": "thomas.alive & month>=2 & thomas.bottles>=1 & thomas.opiate>=1 & thomas.harm<2 & month<=6",
+    "when": "thomas.alive & month>=2 & thomas.strong>=1 & thomas.opiate>=1 & thomas.feeney=0 & thomas.harm<2 & month<=6",
     "stage": "She looks well. She has done her hair.",
     "text": "“Six hours! He slept six hours. I got up to see was he breathing. The last bottle was a mercy. My sister says to ask you, is there anything stronger?”",
     "do": ["line q_mercy", "trust ellsworth 1"],
@@ -378,7 +431,13 @@
         "id": "yes",
         "label": "“It is so.”",
         "note": "She will believe you. She has saved for this.",
-        "do": ["flag lied_marino", "trust marino 3", "cash 200", "harm marino 1"],
+        "do": [
+          "flag lied_marino",
+          "trust marino 3",
+          "cash 200",
+          "harm marino 1",
+          "bottles marino 4"
+        ],
         "reply": "She shuts her eyes. Then she takes four bottles, and pays, and writes it down. “Thank you,” says Miss Marino. “I shall tell them at the shop.”"
       },
       {
@@ -400,7 +459,7 @@
   {
     "id": "m2s",
     "who": "marino",
-    "when": "month>=3 & month<=8 & marino.opiate>=1 & !f.sent_marino",
+    "when": "month>=3 & month<=8 & marino.strong>=1 & marino.opiate>=1 & !f.sent_marino",
     "stage": "There is color in her face, in two round places.",
     "text": "“I don’t cough at all on it. I did eleven dozen, Saturday, the forelady held one up to show the others. I am a little thin. But I don’t feel it, so I suppose it isn’t so.”",
     "do": ["line q_dozen"],
@@ -532,6 +591,7 @@
         "do": ["trust marino 1"],
         "reply": "“I thought so,” says Miss Marino. “I only wished somebody else had seen them.”"
       }
-    ]
+    ],
+    "must": true
   }
 ]

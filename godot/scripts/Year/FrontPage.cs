@@ -33,7 +33,7 @@ public partial class FrontPage : Control
 		left.AddChild(Print.Rule(1.4f, 0));
 		foreach (var item in p.Items.Take(p.Dead.Count > 4 ? 1 : 2))
 		{
-			left.AddChild(Kit.Wood(item.Head, 19, C));
+			left.AddChild(Kit.Wood(item.Head.ToUpperInvariant(), 19, C));
 			left.AddChild(Kit.Roman(item.Body, 19));
 		}
 		var i = p.City.IndexOf(".—", StringComparison.Ordinal);
@@ -52,15 +52,19 @@ public partial class FrontPage : Control
 		var mid = Kit.Column(8);
 		mid.AddChild(Kit.Wood(p.Head.ToUpperInvariant(), p.Head.Length > 30 ? 36 : 44, C));
 		if (p.Deck.Length > 0) mid.AddChild(Kit.Italic(p.Deck, 23, C));
+		TextureRect? picture = null;
 		if (p.Cut != null)
 		{
 			var frame = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
 			frame.AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, 3, 6));
-			frame.AddChild(Kit.Picture(p.Cut, p.Head.Length > 34 ? 262 : 318));
+			picture = Kit.Picture(p.Cut, p.Head.Length > 34 ? 262 : 318);
+			frame.AddChild(picture);
 			mid.AddChild(frame);
 		}
 		mid.AddChild(Kit.Roman(p.Body, p.Body.Length > 300 ? 21 : 23));
 		sheet.AddChild(Kit.At(mid, 358, 68, 502));
+		mid.Ready += () => Fit(mid, 622, picture);
+		left.Ready += () => Fit(left, 618, null);
 		sheet.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 876, 74, 2, 620));
 
 		// the notices
@@ -81,6 +85,22 @@ public partial class FrontPage : Control
 		AddChild(Kit.At(on, 856, 730, 400, 58));
 		YearMain.Start(on);
 		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.5f, "knell", -8f);
+	}
+
+	/// <summary>Keeps a column on the sheet: the picture gives way first, and then the last of the small news.</summary>
+	private static async void Fit(Control column, float most, Control? picture)
+	{
+		for (var i = 0; i < 12; i++)
+		{
+			if (!IsInstanceValid(column) || !column.IsInsideTree()) return;
+			await column.ToSignal(column.GetTree(), SceneTree.SignalName.ProcessFrame);
+			if (!IsInstanceValid(column) || !column.IsInsideTree()) return;
+			if (i < 3) continue;
+			var over = column.GetCombinedMinimumSize().Y - most;
+			if (over <= 0) return;
+			if (picture != null && picture.CustomMinimumSize.Y > 130) picture.CustomMinimumSize = new Vector2(0, Math.Max(130, picture.CustomMinimumSize.Y - over));
+			else if (column.GetChildCount() > 2) { var last = column.GetChild(column.GetChildCount() - 1); column.RemoveChild(last); last.QueueFree(); }
+		}
 	}
 
 	private static string Next(Game g)

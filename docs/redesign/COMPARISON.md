@@ -36,3 +36,27 @@ All four said some of this, and the full redesign should keep it:
 - **The dead have names**, in the Book and at the end, and Death waits in the queue behind anyone the shop is killing.
 - **The shop says where its trade came from**, each morning: who came back, who read the notice, who was passing.
 - Four new woodcuts, and about twenty smaller corrections.
+
+## The second verdict
+
+The tycoon player went back to 1885 after those changes, playing for money this time. The current game hadn't changed,
+so they didn't replay it.
+
+| Out of 10           | 1885, first time | 1885, revised |
+| ------------------- | ---------------- | ------------- |
+| Decisions felt real | 6                | 8             |
+| Wanted to go on     | 7                | 8             |
+| Cared about anybody | 8                | 8             |
+| Would play on with  | current, just    | 1885, 60/40   |
+
+"Money and conscience finally pull against each other." They still found more to calculate and buy in the current game.
+
+They also found faults, now fixed: Mrs. Bradford said the same things over again to anyone who kept selling to her. No
+scene or front-page story can repeat within a year now, and a test checks it. Hers has a road down, with a choice at the
+end of it. **Nobody has played the game since those last fixes** except by script.
+
+## What this doesn't show
+
+The players were simulated, there were four of them, and the second verdict came from one who knew the game had been
+revised. They are good at finding contradictions and poor at saying whether a thing is fun. Use
+[the playtest kit](PLAYTEST-KIT.md) with three to five real people before building the other twenty-one years.

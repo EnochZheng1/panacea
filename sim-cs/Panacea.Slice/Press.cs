@@ -174,7 +174,7 @@ public sealed partial class Game
     private void Strangers(Ad? ad, MonthBook book)
     {
         var made = S.Remedies.Where(r => r.Made).ToList();
-        var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 9 : 0);
+        var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 11 : 0);
         foreach (var r in made)
         {
             var who = r.Id == "syrup" ? "mothers" : "everyone";
@@ -184,12 +184,13 @@ public sealed partial class Game
             if (ad != null && ad.Remedy == r.Id) fresh += ad.Readers;
             var relief = Relief(audience, r);
             var habit = Math.Min(0.26, r.Habit * 0.055);
-            var keep = Math.Min(0.92, 0.38 + Math.Min(0.26, relief * 0.055) + habit) - S.Talk / 500;
+            var keep = Math.Min(0.92, 0.38 + Math.Min(0.26, relief * 0.055) + habit) - S.Talk / 380;
             // a cure that was promised and didn't come is not bought twice
             if (ad != null && ad.Remedy == r.Id && C.LineBy[ad.Claim].Bold >= 2 && relief < 3) keep -= 0.14;
             var stay = back * keep;
             var buyers = _rng.Round(stay + fresh);
             book.Bottles += buyers;
+            book.By[r.Id] = buyers;
             book.CameBack += (int)Math.Round(stay);
             if (ad != null && ad.Remedy == r.Id) book.FromNotice += ad.Readers;
             book.NewBuyers += (int)fresh;
@@ -248,7 +249,8 @@ public sealed partial class Game
             }
             if (bought || feeney)
             {
-                p.Weaker = p.Habit >= 2 && opiate < p.LastOpiate - 0.9;
+                // only the same bottle can have been changed
+                p.Weaker = bought && p.LastRemedy == r!.Id && p.Habit >= 2 && opiate < p.LastOpiate - 0.9;
                 p.LastOpiate = opiate;
                 p.LastSold = bought ? S.Month : p.LastSold;
                 p.LastRemedy = bought ? r!.Id : "feeney";
@@ -321,20 +323,20 @@ public sealed partial class Game
     {
         var e = new Edition { Month = S.Month, Date = PaperDate, Yours = ad };
         // a story that has been printed is told another way the next time
-        NewsDef Vary(string id)
+        // and when there is no other way to tell it, it isn't news
+        NewsDef? Vary(string id)
         {
             var times = S.Told.TryGetValue(id, out var was) ? was.Times : 0;
             S.Told[id] = (times + 1, S.Month);
-            var ways = 1;
-            while (C.NewsBy.ContainsKey($"{id}_{ways + 1}")) ways++;
-            return C.NewsBy[times % ways == 0 ? id : $"{id}_{times % ways + 1}"];
+            return C.NewsBy.GetValueOrDefault(times == 0 ? id : $"{id}_{times + 1}");
         }
-        var stories = S.News.Select(n => n.StartsWith("verdict_", StringComparison.Ordinal) ? Vary(n) : C.NewsBy[n]).ToList();
+        var stories = S.News.Select(Vary).OfType<NewsDef>().ToList();
+        void Add(string id) { if (Vary(id) is { } s) stories.Add(s); }
         foreach (var d in dead.Where(d => d.Person != null))
             stories.Add(C.NewsBy.TryGetValue($"death_{d.Person}_{d.Of}", out var own) ? own : C.NewsBy["death_any"]);
         var strangers = dead.Where(d => d.Person == null).ToList();
-        if (strangers.Count > 0) stories.Add(Vary(strangers.Count(d => d.Audience == "mothers") == strangers.Count && strangers.Count >= 2 ? "dead_infants" : strangers.Count > 1 ? "dead_some" : "dead_one"));
-        if (ad != null && ad.Readers >= 24 && !(S.Told.TryGetValue($"crowd_{ad.Audience}", out var lately) && S.Month - lately.Month < 3)) stories.Add(Vary($"crowd_{ad.Audience}"));
+        if (strangers.Count > 0) Add(strangers.All(Infant) && strangers.Count >= 2 ? "dead_infants" : strangers.Count > 1 ? "dead_some" : "dead_one");
+        if (ad != null && ad.Readers >= 24 && !(S.Told.TryGetValue($"crowd_{ad.Audience}", out var lately) && S.Month - lately.Month < 3)) Add($"crowd_{ad.Audience}");
         if (stories.Count == 0 || stories.Max(s => s.Weight) < 20) stories.Add(C.NewsBy[$"month_{S.Month}"]);
         string Tell(string t) => Fill(t, Remedy(ad?.Remedy ?? "panacea")).Replace("{n}", Count(strangers.Count)).Replace("{N}", Cap(Count(strangers.Count))).Replace("{readers}", Count(ad?.Readers ?? 0)).Replace("{headline}", ad == null ? "" : LineText(C.LineBy[ad.Headline]));
         var order = stories.OrderByDescending(s => s.Weight).ToList();

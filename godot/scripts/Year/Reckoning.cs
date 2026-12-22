@@ -185,6 +185,8 @@ public partial class BookCard : Control
 		if (g.S.Books.Count == 0) money.AddChild(Kit.Italic("Nothing has been entered yet.", 19)); else money.AddChild(grid);
 		money.AddChild(Kit.Roman($"In the till, {Game.Money(g.S.Cash)}. Owed to Mr. Tuttle, {Game.Money(g.S.Debt)}. Rent and the boy, {Game.Money(g.S.Rent)} a month.", 19));
 		money.AddChild(Kit.Italic($"The talk against you is {Level(g.S.Talk)}. Your name in the ward is {Name(g.S.GoodName, g.S.Deaths.Count(d => d.Of == "bottle"))}." + (YearMain.Figures ? $" ({g.S.Talk:0} and {g.S.GoodName:0}, of a hundred.)" : ""), 19));
+		if (g.S.Books.Count > 0 && g.S.Books[^1].By.Count > 1)
+			money.AddChild(Kit.Italic("Last month, over the counter: " + string.Join(", ", g.S.Books[^1].By.Select(b => $"{b.Value} of the {g.Short(g.Remedy(b.Key)!)}")) + ".", 18));
 		foreach (var r in g.S.Remedies.Where(r => r.Made))
 			money.AddChild(Kit.Roman($"The {g.Short(r)}: {string.Join(", ", r.Pours.Select(p => $"{Drugs.Get(p.Key).Name.ToLowerInvariant()} {Half(p.Value)}"))}, and water. Costs {r.Cost}c.", 18));
 		cols.AddChild(money);

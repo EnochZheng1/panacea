@@ -42,8 +42,6 @@ public sealed class SceneDef
     public string? Name { get; init; }
     public string? Cut { get; init; }
     public string When { get; init; } = "";
-    /// <summary>Shown again if its turn comes round (off by default).</summary>
-    public bool Again { get; init; }
     /// <summary>Only reached by asking.</summary>
     public bool Follow { get; init; }
     /// <summary>Must be seen this month, before anybody else.</summary>

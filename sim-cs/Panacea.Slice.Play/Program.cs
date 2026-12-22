@@ -1,6 +1,8 @@
 using Panacea.Slice;
 
 var runs = args.Length > 0 && int.TryParse(args[0], out var n) ? n : 60;
+if (args.Contains("--1886")) { YearTwo.Report(runs); return; }
+if (args.Contains("--tell86")) { Teller.Year(args[^2], args[^1]); return; }
 var seen = new Dictionary<string, int>();
 var picked = new Dictionary<string, int>();
 Console.WriteLine($"{"",-9} {"free",5} {"cash",6} {"debt",6} {"dead",5} {"named",6} {"talk",5} {"name",5} {"lies",5} {"callers",8}  endings");

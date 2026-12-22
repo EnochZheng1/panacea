@@ -1,0 +1,230 @@
+{
+  "feeney86": [
+    "FEENEY’S CORDIAL. We Were Not Written About. Ask Yourself Why.",
+    "FEENEY’S CORDIAL. Recommended by an Alderman, from Montreal.",
+    "FEENEY’S CORDIAL. The Bride’s Mother Takes It.",
+    "FEENEY’S CORDIAL. Contains No Butter.",
+    "FEENEY’S CORDIAL. Improved.",
+    "FEENEY’S CORDIAL. The Compliments of the Season, While It Lasts."
+  ],
+  "city86": [
+    "THE ICE.—Two men have crossed the East River upon it. One of them came back by the Bridge, and says that it’s quicker.",
+    "THE HORSES.—It has been found that a car horse lasts four years. The Company was asked how long a driver lasts. It’s looking into it.",
+    "THE EIGHT HOURS.—The employers have considered it, and they agree that there are eight hours, and would like to know what’s to be done about the other sixteen.",
+    "THE HEAT.—It is ninety-four. A man was arrested in Chatham square for lying down in a fountain. The judge asked if there was room.",
+    "CHARLESTON.—They have had an earthquake. A collection is being made. It was felt here by several people, who had thought that it was something else.",
+    "THE MAYOR.—There’s a new one. There were three to choose from, and one of them wanted to change everything, and he came second."
+  ],
+  "personal86": [
+    "WILL the lady who took the wrong baby carriage from outside the baker’s please look in it?",
+    "FOUND, one glove. No, a pair. It was the other one.",
+    "TO the person who has been leaving soup. We’re not ill. We are only quiet. It is very good.",
+    "LOST, between Pell street and the river, a sense of proportion. The owner is an engineer, and needs it.",
+    "M. All is forgiven. Your mother has forgiven me too, which I had not asked for.",
+    "WHOEVER had a wooden leg, size nine, off the Fulton ferry: it’s been returned to the wrong man, and he’s delighted."
+  ],
+  "dead86:infant": [
+    "Kate, of Oliver street, seven weeks",
+    "An infant, of Ludlow street, three months",
+    "An infant, of Orchard street, five months",
+    "Tobias, of Hester street, ten months",
+    "An infant, of Oak street, one day short of a year",
+    "Frances, of Bayard street, six weeks",
+    "An infant, of James street, four months",
+    "A twin, of Forsyth street, nine weeks",
+    "The other twin, of Forsyth street, nine weeks",
+    "Hugh, of Water street, eight months",
+    "An infant, of Madison street, two months",
+    "Concetta, of Mott street, five months",
+    "An infant, of Eldridge street, at a neighbor’s",
+    "Willie, of Monroe street, eleven months",
+    "An infant, of Pearl street, named that morning",
+    "Sarah, of Division street, three months",
+    "An infant, of Baxter street, six months",
+    "Josef, of Allen street, seven months",
+    "An infant, of Catherine street, ten weeks",
+    "Ellen, of Henry street, four months",
+    "An infant, of Rutgers street, two months",
+    "Dominic, of Mulberry street, a year in March",
+    "An infant, of Pike street, five weeks",
+    "Ada, of Chrystie street, nine months"
+  ],
+  "dead86:grown": [
+    "A cooper, of Water street",
+    "A pastry cook, of Ludlow street, on a Sunday",
+    "A seamstress, of Orchard street, at the window",
+    "A sexton, of James street",
+    "A lamplighter, of Oak street, on his ladder",
+    "A piano mover, of Forsyth street",
+    "A nursemaid, of Madison street",
+    "A glazier, of Eldridge street",
+    "A man in a new hat, on the Fulton ferry",
+    "A cigar maker, of Monroe street",
+    "A midwife, of Bayard street",
+    "A stonecutter, of Pike street",
+    "An usher, of the Bowery, in the second act",
+    "A dressmaker, of Division street",
+    "A fish seller, of Catherine street",
+    "A clerk, of Pearl street, over his figures",
+    "A grandmother, of Rutgers street",
+    "A messenger, of Henry street, sixteen",
+    "A saddler, of Allen street",
+    "A choirmaster, of Chrystie street",
+    "A waiter, of Canal street, off his feet at last",
+    "A widower, of Oliver street",
+    "A paper hanger, of Hester street",
+    "A ropemaker, of Water street"
+  ],
+  "needs:any": ["There’s nothing in that bottle yet."],
+  "needs:mild": ["More than one pour of opium in it. He wouldn’t give it to Mrs. Weiss."],
+  "needs:clean": ["She tests them. There can be no opium in it, and no coca."],
+  "needs:spirit": ["It wants three pours of spirit, or it won’t pass for an illness."],
+  "needs:dry": ["There’s spirit in it. The ladies would smell it."],
+  "needs:coca": ["There’s no coca in it. He was quite clear about the coca."],
+  "needs:strong": ["It wants two pours of opium. They’d ask what had happened to it."],
+  "needs:reach": [
+    "You can get round to {n} doors, with what you have to push. It would want a cart."
+  ],
+  "needs:room": [
+    "That’s {n} dozen, and the still can’t make so many. Something else will have to go without."
+  ],
+  "closed:grady": [
+    "Bridie met the barrow on the stairs, and says that she’ll put the next one through the window."
+  ],
+  "went:weiss": [
+    "f.weiss_told & lost.weiss>=1 :: Mr. Weiss went round to all sixty of them, in his apron. He was too late at {n} of the doors. He bakes for those families on a Friday. He hasn’t said anything to you about it. He sends you a loaf, too.",
+    "f.weiss_told :: Mr. Weiss went round to all sixty of them, in his apron, and brought back forty-one bottles. He has been asked to supper eleven times.",
+    "lost.weiss>=1 :: {bottles} bottles went to Hester street. {N} of the people who bought them {have} died of it. It’s in Mr. Weiss’s credit book. He has ruled a line, and written ‘paid.’",
+    "sent.weiss>=1 & strength.weiss>=1 :: {bottles} bottles went to Hester street, over the pickles. There are some forty people there now who send a child for the next one. Mr. Weiss says that the child is always running.",
+    "sent.weiss>=1 :: {bottles} bottles went to Hester street, and most of them haven’t been opened. They’re on the mantelpieces, next to the candlesticks. It’s thought to be lucky, to have one in the house.",
+    "month>=1 :: Mr. Weiss sells bread. When they ask for the green bottle, he says it’s six streets, go and walk. A few of them have begun to."
+  ],
+  "went:dispensary": [
+    "sent.dispensary>=1 :: {bottles} bottles went to Mott street, by the spoonful. That’s six thousand spoons. Miss Haviland says that it cured nobody, and that they came back to be given it, and that she got to look down their throats. She found nineteen things in time.",
+    "open.dispensary :: Miss Haviland asked for four dozen, and they didn’t come. She has gone on with the advice.",
+    "f.goal_ward :: Miss Haviland never asked to have any bottles from you. She did ask what you’d like the beds to be called.",
+    "month>=1 :: Miss Haviland buys from the druggist on Grand street, and has a good deal less than she needs. She didn’t ask you. She had been told what was in it, or she’d been told that it was a family receipt."
+  ],
+  "went:kehoe": [
+    "lost.kehoe>=1 & !at.kehoe :: {bottles} bottles went to the Bowery, for use on Sundays. {N} of the men had to be carried. They have the tea out now. Mr. Kehoe has bought a piano, and is hoping for a fight.",
+    "lost.kehoe>=1 :: {bottles} bottles went to the Bowery, for use on Sundays. {N} of the men had to be carried. There’s a hat on the hooks still. Mr. Kehoe doesn’t like to move it.",
+    "sent.kehoe>=1 & strength.kehoe>=1 :: {bottles} bottles went to the Bowery, for use on Sundays. There’s no trouble there now at any time. The policeman has been commended for it.",
+    "sent.kehoe>=1 :: {bottles} bottles went to the Bowery, for use on Sundays. It was mostly spirit. They were ill, they sang, and they were better by Tuesday. It’s the only one of all of these that did just what everyone knew that it would.",
+    "month>=1 :: They have tea at Kehoe’s, on a Sunday. It is brown, and it’s in a teapot, and it comes from a barrel."
+  ],
+  "went:cars": [
+    "lost.cars>=1 & !at.cars :: {bottles} bottles went to the barn, for the men, and then there were no more. {N} had been killed in the road by that time. Mr. Strang gets it from Philadelphia. He says that it isn’t as good.",
+    "lost.cars=1 :: {bottles} bottles went to the barn, for the men. They have been awake since April. Peter, who was seven, was going for milk. The cars have never been so punctual.",
+    "lost.cars>=1 :: {bottles} bottles went to the barn, for the men. They have been awake since April. {N} people have been killed in the road, and one of them was seven, and was going for milk. The cars have never been so punctual.",
+    "sent.cars>=1 & !at.cars :: {bottles} bottles went to the barn, for the men, before you stopped them. Mr. Strang has written to say that he’s disappointed. There’s a driver who touches his hat to you, from the platform. He looks dreadful. He looks tired.",
+    "sent.cars>=1 :: {bottles} bottles went to the barn, for the men. They have been awake since you sent them. You can hear them go by at four in the morning, talking.",
+    "month>=1 :: Mr. Strang bought it in Philadelphia. The men are awake. You had thought that it might make some difference to somebody, and it has: it’s two cents dearer."
+  ],
+  "went:grady": [
+    "lost.grady>=1 & f.grady_hands :: {bottles} bottles went to Cherry street, up three pair of stairs. {N} of the infants did not wake. That was before Bridie. Since then it has been the loudest house in the ward, and there are eleven names on the card, and they’re in ink.",
+    "lost.grady>=1 & !at.grady :: {bottles} bottles went to Cherry street, up three pair of stairs. {N} of the infants did not wake. Then the barrow stopped, and Mrs. Grady sent out to Feeney’s. She said that nobody had told her what else to do.",
+    "lost.grady>=1 :: {bottles} bottles went to Cherry street, up three pair of stairs. {N} of the infants did not wake. Whoever asked was told that it was the country. There are eleven there now. There’s a barrow on Tuesday.",
+    "f.grady_hands :: There’s a girl called Bridie in Cherry street, at $6 a month. All of the eleven are living. One of them has bitten the landlord.",
+    "sent.grady>=1 & strength.grady>=1 :: {bottles} bottles went to Cherry street, up three pair of stairs. All of the eleven are living, and not one of them has been heard to cry since June. Mrs. Grady says that she sometimes wakes one, to be sure.",
+    "sent.grady>=1 :: {bottles} bottles went to Cherry street, with nothing in them but sugar. The infants think very well of you. The landlord has given Mrs. Grady notice twice.",
+    "month>=1 :: Mrs. Grady went to Feeney’s, as you’d known that she would. She has it on the shelf by the door. There are eleven names on a card there, and some have been written over others."
+  ],
+  "went:store": [
+    "lost.store>=1 & f.lucia_store :: {bottles} bottles went to Grand street, by the gloves, and through to the back, for the girls. {N} of them {have} died. Lucia Marino is in Hosiery. She has stopped doing the decimals. She says that she doesn’t need them now, the time just goes.",
+    "lost.store>=1 :: {bottles} bottles went to Grand street, by the gloves, and through to the back, for the girls. {N} of them {have} died. Harcourt’s has lent the others a black ribbon each, to be returned.",
+    "sent.store>=1 & f.sat_harcourts :: {bottles} bottles went to Grand street, by the gloves. And there was a day in the autumn when sixty girls sat down, by turns, three to a chair, until the lamps were out. Mr. Vance has had the seats taken away to be mended.",
+    "sent.store>=1 :: {bottles} bottles went to Grand street, by the gloves. The ladies take them home for the head. The girls have theirs out of a tin cup, at a dime a week, and they’re smiling. They’ve been told that it’s for Christmas.",
+    "f.sent_chair :: Harcourt’s sold your chair. A woman in Rivington street has it. She says that it’s a very good chair.",
+    "month>=1 :: They have a thing from Philadelphia at Harcourt’s, by the gloves. The girls stand. There are twenty seats."
+  ],
+  "went:ship": [
+    "lost.ship>=1 & f.found_word :: {bottles} bottles went down to the boat. {N} of the people who had them {are} dead, that you know of. You know about one. She was four, and she was called Zofia, and he had given her two spoons.",
+    "lost.ship>=1 :: {bottles} bottles went down to the boat. {N} of the people who bought them {are} dead, that you know of. The rest have gone to Nebraska, and Ohio, and Scranton. You’ll not hear. That’s what the forty cents was for.",
+    "sent.ship>=1 & f.took_tray :: {bottles} bottles went down to the boat, before you took away the tray. The boy sells apples there now. He has kept the word. He says that it’s good for apples.",
+    "sent.ship>=1 :: {bottles} bottles went down to the boat, and then to Nebraska, and Ohio, and Scranton. It was the first English that any of them had: DOCTOR {DR}.",
+    "month>=1 :: They come off the Thursday boat, and nobody says anything to them. There’s a pump. Somebody has painted an arrow on the wall there, pointing up to Mott street."
+  ],
+  "went:feeney": [
+    "lost.feeney>=1 & f.feeney_told :: {bottles} bottles went two doors down, and had another label put on them. {N} {people} died of Feeney’s Cordial. He told you each of their names, and what they’d been like. It was your bottle. He thinks that it was his.",
+    "lost.feeney>=1 :: {bottles} bottles went two doors down, and had another label put on them. {N} {people} died of Feeney’s Cordial. There was a wreath to each. He thinks that it was his own fault, and that he must have been stirring it wrong.",
+    "sent.feeney>=1 :: {bottles} bottles went two doors down, and had another label put on them. Mr. Feeney has never been so well thought of.",
+    "f.f_no :: Mr. Feeney shut at Michaelmas. He comes in here, mornings, to be out of the cold, and he tells people that they’d be better off with a hot potato. It’s good advice. He used to charge for the other.",
+    "month>=1 :: Mr. Feeney is still two doors down. He makes it himself, in the bath."
+  ],
+  "fate86:kraus": [
+    "f.kraus_paid :: Mrs. Kraus owes you nothing. She crosses over, so as to walk by the window.",
+    "kraus.dead :: Mr. Kraus went two doors down, and had been told that it was improved.",
+    "f.kraus_hand :: Mr. Kraus minds the still. He talks to it. On Christmas Eve he found that he’d been out of the wet for nine months, and he went and stood in the rain for a bit, to see.",
+    "f.kraus_clean :: Mr. Kraus holds his hands out to people, in the street, so that they can see how still they are. They think that he’s begging. He explains.",
+    "f.promised_wife & kraus.habit<4 :: Mr. Kraus isn’t so funny as he was. Mrs. Kraus says that she’ll get used to it.",
+    "kraus.habit>=4 :: Mr. Kraus carries the bottles in for you, off the wagon, for one of them. He’s very careful with them.",
+    "month>=1 :: Mr. Kraus is on the ice. It was fourteen inches in January. He says that there’s more to come."
+  ],
+  "fate86:bradford": [
+    "bradford.dead & f.clock_shop :: Mrs. Bradford’s clock says ten past two. You’ve stopped winding it, and then you’ve started again.",
+    "bradford.dead :: Somebody else has the room over the stables. They had the paper changed.",
+    "f.b_found :: Mrs. Bradford came home from Bellevue in the spring. She keeps the linen there now. She has written to say that they open at seven, and that she’s never been late.",
+    "f.b_bottles :: Mrs. Bradford isn’t at Bellevue now. They couldn’t say where she’d been sent. They’d put her down as Bradley.",
+    "f.b_sister :: Mrs. Bradford is at her sister’s, across the ferry. They don’t get on. It’s doing her a great deal of good.",
+    "f.b_step | f.b_island :: Mrs. Bradford is on the Island. She minds a door there. It isn’t a door that anyone comes in by.",
+    "f.b_gone :: Mrs. Bradford is in Yonkers. She says that it’s all very well.",
+    "f.minds :: Mrs. Bradford minds the door. She’s ruled a third column. It’s for the people who only came in to see her.",
+    "f.b_lodger :: Mrs. Bradford is to be married, in the New Year, to a piano tuner. He has asked for the clock to be at the wedding.",
+    "bradford.habit>=4 :: Mrs. Bradford was going by. It took her most of the day.",
+    "month>=1 :: Mrs. Bradford was going by, on Christmas Eve. She’d a pie with her. It was for whoever was in."
+  ],
+  "fate86:ellsworth": [
+    "f.e_told :: Mrs. Ellsworth went back to Cherry street the next morning. She said that somebody had to be there who knew. She has one of them walking.",
+    "f.e_lied :: Mrs. Ellsworth is at Mrs. Grady’s still. She gives them the smaller spoon. She says that it’s made weaker for the trade.",
+    "f.e_grady :: Mrs. Ellsworth is at Mrs. Grady’s. There’s one of them she isn’t supposed to have a favorite of.",
+    "thomas.dead :: Mrs. Ellsworth doesn’t come in. She sends John, who doesn’t know what he’s to say.",
+    "f.rose_told :: Mrs. Ellsworth has Thomas. Her sister comes on Tuesdays, and sometimes it seems as if she’s about to say something.",
+    "f.second_quiet :: Mrs. Ellsworth has Thomas. She still has the small bottle, on the shelf. It’s nearly full.",
+    "f.girl_well | f.second_saved :: Mrs. Ellsworth has two of them now. The girl can be heard from here. Thomas has eleven words, and one of them is ‘no,’ and it’s for her.",
+    "f.thomas_mott :: Thomas said something, in the autumn. It was only ‘cat.’ Mrs. Ellsworth ran the whole way, to tell you, and then couldn’t remember which cat.",
+    "f.thomas_wait :: Thomas is two. He sits where he’s put. Mrs. Ellsworth tells people that he’s no trouble.",
+    "month>=1 :: Thomas walks to the shop by himself now, with Mrs. Ellsworth ten feet behind, pretending that she isn’t."
+  ],
+  "fate86:lucia": [
+    "f.lucia_learns & f.lucia_hurt :: Lucia Marino is at school. She has two good fingers on the left. She’s taught herself to hold down the paper with her elbow, and she’s first.",
+    "f.lucia_learns :: Lucia Marino is at school. She has done all of the arithmetic they had, and they’ve sent out for more.",
+    "f.lucia_bench :: Lucia Marino is at the bench. She does fourteen gross a week. She has stopped having to stand on the box.",
+    "f.lucia_store :: Lucia Marino is at Harcourt’s. She’s to be sixteen next month, for the third time.",
+    "f.lucia_school | f.country :: Lucia Marino is at school, and is first. Her sister sends hens.",
+    "month>=1 :: Lucia Marino sews. She’s quick. She learned it by watching."
+  ],
+  "fate86:pell": [
+    "f.young_pell :: The new Mr. Pell didn’t soak them off. He’s got as far as June. He has asked to be let do another page of it, when he’s done with the baseball.",
+    "pell.dead :: There’s a new Mr. Pell.",
+    "f.pell_grady :: Mr. Pell went up to Cherry street himself. He’s godfather to one of them. He hadn’t known that you could just be asked.",
+    "f.pell_lied :: Mr. Pell has the map on his wall, with the pins in. He’s run a thread from each of them. They go to a good many places. They all come out of one.",
+    "f.pell_personal :: Mr. Pell is to be married. He’s written the notice. It’s the first one in years that he hasn’t made up, and he can’t get it right.",
+    "f.used_article :: Mr. Pell sets your notices. He sets them beautifully. He hasn’t bought a new book.",
+    "month>=1 :: Mr. Pell is on the second book. He has put a map in the front of it."
+  ],
+  "fate86:tuttle": [
+    "f.tuttle_in :: Mr. Tuttle lives upstairs. He knocks on the pipes at night, to see if you’ll complain.",
+    "f.goal_house & f.goal_done :: Mr. Tuttle comes to look at the house that you bought. He brings a stool.",
+    "debt>0 :: Mr. Tuttle has your paper again. He looks ten years younger.",
+    "f.lost :: Mr. Tuttle has the key. He says that you must come and see him, if you ever want it for anything.",
+    "month>=1 :: Mr. Tuttle has nobody who owes him anything, on this street. He’s taken up whist."
+  ],
+  "goal86": [
+    "f.goal_works & f.goal_done :: You have the lease of the works on Water street. There’s no counter in it. The architect asked if you would be wanting one, and you said that you’d let him know.",
+    "f.goal_works :: The works on Water street went to a man from Philadelphia. You had put by {putby}.",
+    "f.goal_ward & f.goal_done :: There are six white beds in Mott street. They asked again about the name. You said to put up whoever was in them.",
+    "f.goal_ward :: There’s a room in Mott street, measured for six. You had put by {putby}. Miss Haviland has bought two beds with it, and a kettle.",
+    "f.goal_house & f.goal_done :: The house is yours. On the first night you lay awake, and listened to it, and wanted something.",
+    "f.goal_house :: You had put by {putby} for the house. Mr. Tuttle says that it will keep. He says that it’s kept this long."
+  ],
+  "end86": [
+    "behind>=1 & shut>=1 & sending=0 :: In January nobody came with a barrow. You could hear the clock. You stood at the counter, and waited to see who it would be.",
+    "behind>=1 & shut>=1 :: In January there were fewer going out. You knew which. You’d like it to have been that you didn’t know before.",
+    "behind>=1 & sending>=1 :: In January the orders came in, a little up on December. It’s all quite regular. Nobody has complained.",
+    "behind>=1 :: They’re all shut now. It’s mostly a question of when.",
+    "sending>=1 & shut>=1 :: In January there were fewer going out. You could spare them.",
+    "sending>=1 :: In January the orders came in, a little up on December. You went round to have a look at one of them. You’ve got into the way of it.",
+    "served=0 :: You never sent out a bottle to anyone that you hadn’t seen. It’s a small shop. It was warm, and there was somebody in it.",
+    "month>=1 :: In January it was only the counter. You knew most of them."
+  ]
+}

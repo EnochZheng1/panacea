@@ -84,10 +84,11 @@ public sealed partial class Game
 
     public bool Answer(string id)
     {
-        if (S.Phase != Phase.Reckoning) return false;
+        if (S.Phase != Phase.Reckoning || Year != 1885) return false;
         var c = Statements().FirstOrDefault(x => x.Id == id);
         if (c == null) return false;
         Log("answer", id);
+        S.Flags.Add("said_" + id);
         Statement = Fill(c.Reply);
         S.Phase = Phase.Closed;
         return true;

@@ -1,7 +1,7 @@
 namespace Panacea.Slice;
 
 /// <summary>Where the player is in the month.</summary>
-public enum Phase { Mix, Counter, Desk, Paper, Reckoning, Closed }
+public enum Phase { Mix, Counter, Round, Desk, Paper, Reckoning, Closed }
 
 /// <summary>A jar on the shelf, and what one pour (half an ounce) of it does.</summary>
 public sealed record Drug(string Id, string Name, string Note, int CostTenths, double Calm, double Lift, double Cough, double Stomach, double Sweet, double Habit, double Opiate);
@@ -110,9 +110,13 @@ public sealed class MonthBook
     public int CameBack { get; set; }
     /// <summary>Bottles sold over the counter to strangers, by remedy.</summary>
     public SortedDictionary<string, int> By { get; } = new(StringComparer.Ordinal);
+    /// <summary>What went out to the doors, in bottles, and what they paid; and who went away for want of a bottle.</summary>
+    public int Round { get; set; }
+    public int Doors { get; set; }
+    public int Turned { get; set; }
     public int Passing => Math.Max(0, Bottles - FromNotice - CameBack);
     public int CashEnd { get; set; }
-    public int Net => Taken - Drugs - Rent - Space + Other;
+    public int Net => Taken + Doors - Drugs - Rent - Space + Other;
 }
 
 public sealed class State
@@ -150,4 +154,18 @@ public sealed class State
     /// <summary>News the counter made this month, for the paper.</summary>
     public List<string> News { get; } = new();
     public Dictionary<string, int> Owed { get; } = new();
+
+    // ---------- from 1886 ----------
+
+    public Dictionary<string, Door> Doors { get; } = new(StringComparer.Ordinal);
+    public HashSet<string> Bought { get; } = new(StringComparer.Ordinal);
+    /// <summary>Dozens a month, and how many doors can be got round to.</summary>
+    public int Capacity { get; set; } = Game.OneCopper;
+    public int Reach { get; set; } = 3;
+    /// <summary>What has been put by for the year's errand, and what is owed to the shop.</summary>
+    public int PutBy { get; set; }
+    public int Due { get; set; }
+    /// <summary>Doors looked behind this edition, and the scene behind the one that is open.</summary>
+    public int Looked { get; set; }
+    public string? Visiting { get; set; }
 }

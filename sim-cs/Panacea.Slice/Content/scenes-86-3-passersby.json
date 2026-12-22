@@ -1,0 +1,266 @@
+[
+  {
+    "id": "s86_sign",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A boy",
+    "cut": "wc_boy",
+    "when": "month=14 & !f.art_plain & !f.art_silent",
+    "stage": "He has the article with him, folded very small.",
+    "text": "“Are you him?” says the boy. “My mother says would you write your name on it. She says, not over the drawing.” He flattens it out on the counter for you. “There’s a space here,” he says, “next to the dead.”",
+    "choices": [
+      {
+        "id": "sign",
+        "label": "Sign it",
+        "note": "It’s only a name. It’s in there already.",
+        "do": ["talk 2", "name -2"],
+        "reply": "“Is that a doctor’s writing?” says the boy. He seems satisfied."
+      },
+      {
+        "id": "mint",
+        "label": "Give him a peppermint, and keep the paper",
+        "note": "He’ll be asked where it is.",
+        "do": ["name 2", "flag kept_article"],
+        "reply": "He considers it. “It was only for wrapping,” he says. He takes two."
+      }
+    ]
+  },
+  {
+    "id": "s86_plain",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A gentleman from Brooklyn",
+    "cut": "wc_topper",
+    "when": "month=14 & f.art_plain | month=14 & f.art_silent",
+    "stage": "He has read the article twice, and has come in from Brooklyn.",
+    "text": "“It says here that there’s nothing in it,” says the gentleman. He lowers his voice. “I quite understand. You couldn’t say so in the newspaper.” He looks to the left, and to the right. “I’ll take a dozen of the other kind.”",
+    "choices": [
+      {
+        "id": "none",
+        "label": "Say that there isn’t another kind",
+        "note": "He’ll be so impressed.",
+        "do": ["name 4", "cash 200"],
+        "reply": "“Of course not,” says the gentleman. He taps the side of his nose, and buys four of these."
+      },
+      {
+        "id": "sell",
+        "label": "Sell him a dozen, out of the back",
+        "note": "They’re the same ones.",
+        "do": ["cash 600", "talk 2"],
+        "reply": "You hear on the Thursday that he has never felt anything like it."
+      }
+    ]
+  },
+  {
+    "id": "s86_alderman",
+    "who": "stranger",
+    "year": 1886,
+    "name": "An Alderman",
+    "cut": "wc_topper",
+    "when": "month=16",
+    "stage": "He has a large bag, and is keeping it on the side away from the window.",
+    "text": "“I want something for a long journey,” says the Alderman. “It’s Montreal. I’m told that it’s bracing.” He puts a new ten-dollar bill down on the counter. It’s the top one of a number.",
+    "choices": [
+      {
+        "id": "sell",
+        "label": "Sell him a dozen for the train",
+        "note": "He won’t be wanting change.",
+        "do": ["cash 1000", "name -1"],
+        "reply": "“You’ve a nice corner here,” says the Alderman, out of habit. “Have you ever thought of a franchise?”"
+      },
+      {
+        "id": "ask",
+        "label": "Ask what it is that he’s suffering from",
+        "note": "He may tell you. It has been a strain.",
+        "do": ["name 3"],
+        "reply": "“A grand jury,” says the Alderman. He leaves by the back. He seems to know that there is one."
+      }
+    ]
+  },
+  {
+    "id": "s86_eight",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A cigar maker",
+    "cut": "wc_longshoreman_c",
+    "when": "month=18",
+    "stage": "He has a banner under his arm, rolled up, and it’s taller than the shop.",
+    "text": "“We’re marching for the eight hours,” says the cigar maker. “Eight to work. Eight to sleep.” He’s asked what the other eight are for. “We’ve not settled that,” he says. “Nobody’s ever had them. There was a man on the committee who said fishing.”",
+    "choices": [
+      {
+        "id": "march",
+        "label": "Shut the shop for the afternoon, and carry an end",
+        "note": "It will cost you $3. It’s heavier than it looks.",
+        "do": ["cash -300", "name 8", "news eight"],
+        "reply": "You have the back end. You can’t see what it says. All the way up Broadway people read it, and take off their hats, or don’t."
+      },
+      {
+        "id": "feet",
+        "label": "Give them something for their feet",
+        "note": "It’s forty blocks.",
+        "do": ["name 3", "cash -40"],
+        "reply": "“Is it a cure?” he says. You say that it’s goose fat. He seems relieved."
+      }
+    ]
+  },
+  {
+    "id": "s86_bride",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A picture agent",
+    "cut": "wc_clerk_c",
+    "when": "month=18",
+    "stage": "He has a portfolio, and shuts the door behind him before he will open it.",
+    "text": "“The bride,” he says. He turns it round so that you can see. “Married on the Wednesday, in the President’s own house. She’s twenty-one. There’s not a face in the country will sell like that one. The liver pills have her, and a corset, and a cigar. It’s five dollars.” You ask him if she has said yes. “Who?” he says.",
+    "choices": [
+      {
+        "id": "buy",
+        "label": "Have her",
+        "note": "There’s no law about whose face it is.",
+        "when": "cash>=5",
+        "do": ["cash -500", "line h_bride", "flag bride"],
+        "reply": "“You’ll want her holding it,” he says. “I can put it in her hand. It’s a fan, at the moment.”"
+      },
+      {
+        "id": "word",
+        "label": "Say that you would want her word for it",
+        "note": "He’ll think that you’re being clever.",
+        "do": ["name 4"],
+        "reply": "“Her word!” he says. He writes that down. “That’s good. You could charge more for that.”"
+      }
+    ]
+  },
+  {
+    "id": "s86_like",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A man with a tray",
+    "cut": "wc_clerk_b",
+    "when": "month>=20 & month<=22 & !f.imitated",
+    "stage": "He has a tray round his neck, and forty green bottles.",
+    "text": "They’re very like yours. It’s Dr. {dr}’s Panacea, with two more letters in it than there should be. “It’s all perfectly regular,” he says. “It’s spelled wrong.” You ask what’s in them. “I don’t know,” he says. “What’s in yours?”",
+    "choices": [
+      {
+        "id": "buy",
+        "label": "Buy the forty, and pour them down the drain",
+        "note": "It’s $8. The drain has had worse.",
+        "when": "cash>=8",
+        "do": ["cash -800", "name 5", "flag imitated"],
+        "reply": "They’re brown. It takes some time. By the evening there’s a cat asleep on the grating."
+      },
+      {
+        "id": "print",
+        "label": "Take it as a compliment, and print it",
+        "note": "There’s nothing sells like having been stolen.",
+        "do": ["line c_imitated", "flag imitated", "talk 1"],
+        "reply": "“You couldn’t put my name in?” he says."
+      },
+      {
+        "id": "ask",
+        "label": "Say that it’s only opium, and sugar, and a good deal of water",
+        "note": "He ought to know. He’s selling it.",
+        "when": "opiate>=1",
+        "do": ["flag imitated", "name 3"],
+        "reply": "“Is that all?” says the man. He looks down at his tray. “I’ve been frightened to death of them,” he says."
+      }
+    ]
+  },
+  {
+    "id": "s86_boat",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A lady in oilskins",
+    "cut": "wc_lady_c",
+    "when": "month=22",
+    "stage": "She has on oilskins, over a very good dress.",
+    "text": "“They have put up a woman a hundred and fifty feet high,” she says, “to stand for Liberty, and there will be two thousand gentlemen to unveil her, and they’re letting in two women. So we’ve hired a boat. We’re going to go round and round her, and shout.” She looks at your shelf. “Have you anything for shouting?”",
+    "choices": [
+      {
+        "id": "go",
+        "label": "Give her the horehound, and ask if there’s room",
+        "note": "You’ll be the only one in the boat who can’t swim.",
+        "do": ["name 7", "line h_liberty", "news boat", "flag boat"],
+        "reply": "It rains. There’s such a fog that you can’t see the statue at all, or the gentlemen. But you can be heard. One of the gentlemen says afterward that he had taken it for part of the program."
+      },
+      {
+        "id": "sell",
+        "label": "Sell her a bottle for the throat",
+        "note": "It’s fifty cents.",
+        "do": ["cash 50", "line h_liberty"],
+        "reply": "“It’s for the vote,” she says, as you’re doing it up. “It’s only that it’s quicker to say ‘boat.’”"
+      }
+    ]
+  },
+  {
+    "id": "s86_school",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A schoolmistress",
+    "cut": "wc_lady_b",
+    "when": "month>=16 & month<=22 & opiate>=1 & !f.s_school",
+    "stage": "She has chalk on her sleeve, and a list.",
+    "text": "“I have sixty in a room for thirty,” says the schoolmistress, “and I’d always thought I should give anything for quiet. I’ve got it now. There are fourteen of them who are asleep by ten o’clock. They smell of cloves.” She holds up one of your spoons. “I found that I missed the noise.”",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell her what to say to the mothers",
+        "note": "She’ll have to say it fourteen times.",
+        "do": ["name 5", "talk 5", "flag s_school"],
+        "reply": "She takes it down in a round hand, as she would for the board. “Is it C-O-D?” she says. She’s asking about codeine. You say that no, it’s worse than that."
+      },
+      {
+        "id": "growing",
+        "label": "Say that they’re growing",
+        "note": "It’s a thing that people say.",
+        "do": ["talk 3", "name -2", "flag s_school"],
+        "reply": "“No,” she says, looking at the list. “I’ve been measuring them.”"
+      }
+    ]
+  },
+  {
+    "id": "s86_coal",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A traveler in chemicals",
+    "cut": "wc_clerk_c",
+    "when": "month=24 & !f.no_jar",
+    "must": true,
+    "stage": "He has a bag of samples, and a very clean pair of hands.",
+    "text": "“It’s out of coal tar,” he says. He has a jar of something white. “There were two doctors, in Strasburg. They sent out for a jar of one thing, and the druggist gave them a jar of another. And it took the fever right down! It’ll stop a headache in ten minutes.” You ask him what else it stops. “They haven’t looked,” he says.",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Take a pound of it, for the New Year",
+        "note": "It has no name yet. You could give it one.",
+        "do": ["cash -200", "flag jar", "flag no_jar"],
+        "reply": "You put it up on the shelf with the others. It’s the whitest thing in the shop. You notice that the boy goes round it."
+      },
+      {
+        "id": "no",
+        "label": "Tell him to come back when somebody has looked",
+        "note": "That will be some years.",
+        "do": ["name 3", "flag no_jar"],
+        "reply": "“If everybody said that,” he says, “there’d be nothing on the shelves at all.” You both look at the shelves."
+      }
+    ]
+  },
+  {
+    "id": "s86_debt",
+    "who": "stranger",
+    "year": 1886,
+    "name": "An undertaker",
+    "cut": "wc_oldman_b",
+    "when": "month>=16 & month<=22 & cash<15 & sending=0",
+    "stage": "He has read your window, and then come in to see if it was a joke.",
+    "text": "“I’m from the other side of the street,” he says. “I sell coffins. I’ve been over there for nine years, and I’ve sold to every druggist on this block, in a manner of speaking. You’ve not sent me a thing since Christmas.” He looks round the shop. It’s warm. There’s nobody in it. “I only wanted to know how you live.”",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Say that you don’t, much",
+        "note": "It’s a fair question.",
+        "do": ["name 5", "cash 300"],
+        "reply": "He puts three dollars down. “It’s for the stove,” says the undertaker. “I look at it, of an evening. It’s the only one on the street that I’ve not had a hand in.”"
+      }
+    ]
+  }
+]

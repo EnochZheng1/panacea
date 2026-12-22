@@ -1,0 +1,1197 @@
+[
+  {
+    "id": "t86_free",
+    "who": "tuttle",
+    "year": 1886,
+    "when": "month=14 & !f.lost & !f.owns",
+    "must": true,
+    "stage": "He sits down, which he has never done here.",
+    "text": "“What’s it for?” says Mr. Tuttle. “I’ve known men who worked for the rent, and men who worked for the note. You’ve no note. So you get up in the dark, and you light that thing, and what’s it for? I only ask because I couldn’t sleep.”",
+    "choices": [
+      {
+        "id": "works",
+        "label": "A works on Water street, with an engine in it",
+        "note": "$850 by Christmas. Nine thousand bottles a month.",
+        "do": ["flag goal_works"],
+        "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
+      },
+      {
+        "id": "ward",
+        "label": "Six beds for infants, at the Dispensary",
+        "note": "$275 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "do": ["flag goal_ward"],
+        "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
+      },
+      {
+        "id": "house",
+        "label": "This house, so that nobody can put me out of it",
+        "note": "$450 by Christmas. The drains go with it.",
+        "do": ["flag goal_house"],
+        "reply": "“I was hoping that you’d say that,” says Mr. Tuttle. “I’d have been hurt if you had wanted somebody else’s.”"
+      }
+    ]
+  },
+  {
+    "id": "t86_owns",
+    "who": "tuttle",
+    "year": 1886,
+    "when": "month=14 & f.owns",
+    "must": true,
+    "stage": "He knocks. It was his door until Christmas.",
+    "text": "“How do you find it?” says Mr. Tuttle. “Having it? I had it eleven years, and I’d lie awake wanting it, and it was mine.” He looks up at your ceiling, which has begun to come down. “So what will you want now? You’ll have to want something. It’s that, or listen to the pipes.”",
+    "choices": [
+      {
+        "id": "works",
+        "label": "A works on Water street, with an engine in it",
+        "note": "$850 by Christmas. Nine thousand bottles a month.",
+        "do": ["flag goal_works"],
+        "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
+      },
+      {
+        "id": "ward",
+        "label": "Six beds for infants, at the Dispensary",
+        "note": "$275 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "do": ["flag goal_ward"],
+        "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
+      },
+      {
+        "id": "house",
+        "label": "The house next door",
+        "note": "$450 by Christmas. There are nine families in it, and one tap.",
+        "do": ["flag goal_house"],
+        "reply": "“And then the one after,” says Mr. Tuttle. His eyes are wet. “I never had a son.”"
+      }
+    ]
+  },
+  {
+    "id": "t86_lost",
+    "who": "tuttle",
+    "year": 1886,
+    "when": "month=14 & f.lost",
+    "must": true,
+    "stage": "He has your key, on his own ring.",
+    "text": "“I’ve had the shop three weeks,” says Mr. Tuttle. “I mixed it just the way you do, and it went off, Doctor. It took the paper from the ceiling. So you may have it back, by the month, and I’ll keep the key. You’ll be wanting to get away from me, I suppose. Where would you go?”",
+    "choices": [
+      {
+        "id": "works",
+        "label": "A works on Water street, with an engine in it",
+        "note": "$850 by Christmas. Nine thousand bottles a month.",
+        "do": ["flag goal_works"],
+        "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
+      },
+      {
+        "id": "ward",
+        "label": "Six beds for infants, at the Dispensary",
+        "note": "$275 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "do": ["flag goal_ward"],
+        "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
+      },
+      {
+        "id": "house",
+        "label": "This house, so that nobody can put me out of it",
+        "note": "$450 by Christmas. The drains go with it.",
+        "do": ["flag goal_house"],
+        "reply": "“I was hoping that you’d say that,” says Mr. Tuttle. “I’d have been hurt if you had wanted somebody else’s.”"
+      }
+    ]
+  },
+  {
+    "id": "t86_up",
+    "who": "tuttle",
+    "year": 1886,
+    "when": "month=22 & !f.owns & !f.tuttle_up",
+    "must": true,
+    "stage": "He has a very small dog with him, in a very good coat.",
+    "text": "“I’m told that you’re getting on,” says Mr. Tuttle. “I’m delighted. It’s two dollars a month more.”",
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Pay it",
+        "note": "He looked quite hurt, the last time somebody didn’t.",
+        "do": ["rent 200", "flag tuttle_up"],
+        "reply": "“It isn’t for me,” he says. “It’s for the dog.”"
+      },
+      {
+        "id": "no",
+        "label": "Ask if he would care to try mixing it again",
+        "note": "The paper has only just been put back.",
+        "do": ["name 3", "flag tuttle_up"],
+        "reply": "He looks at the still. The still ticks. “We’ll say the New Year,” says Mr. Tuttle."
+      }
+    ]
+  },
+  {
+    "id": "t86_room",
+    "who": "tuttle",
+    "year": 1886,
+    "when": "month=22 & f.owns & !f.tuttle_up",
+    "must": true,
+    "stage": "He has his hat in his hand, and a bag.",
+    "text": "“I’ve a house on Broome street,” says Mr. Tuttle, “and I live in the top of it. And I put the rents up, as one does, and Mrs. Tuttle has gone through the figures, and we can’t afford to stay.” He looks at the stairs. “You wouldn’t have anything at the back?”",
+    "choices": [
+      {
+        "id": "dear",
+        "label": "Let him have the top back, at what he would have charged",
+        "note": "$8 a month. He will respect you for it.",
+        "do": ["rent -800", "flag tuttle_up", "flag tuttle_in"],
+        "reply": "He goes up to look, and comes down radiant. “It’s an outrage,” says Mr. Tuttle. “It’s the size of a drawer. I’ll take it.”"
+      },
+      {
+        "id": "fair",
+        "label": "Let him have it for what it’s worth",
+        "note": "$4 a month. It will worry him.",
+        "do": ["rent -400", "flag tuttle_up", "flag tuttle_in", "name 3"],
+        "reply": "“What’s wrong with it?” says Mr. Tuttle. He’ll be up there for weeks, tapping the walls."
+      },
+      {
+        "id": "no",
+        "label": "Say that it’s let",
+        "note": "It’s let to the pigeons.",
+        "do": ["flag tuttle_up"],
+        "reply": "“Of course,” says Mr. Tuttle. He seems proud of you. “I’d have said that. I’d have said just that.”"
+      }
+    ]
+  },
+  {
+    "id": "p86_ruin",
+    "who": "pell",
+    "year": 1886,
+    "when": "month=14 & pell.alive & !f.bribed_pell & f.art_ruin | month=14 & pell.alive & !f.bribed_pell & f.art_dead",
+    "must": true,
+    "stage": "He has been up all night, and it’s two weeks since.",
+    "text": "“I printed everything,” says Mr. Pell. “I set it myself, so that nobody could change it. I thought there would be stones.” He looks at your step, through the glass. There are thirty people on it. “They’ve cut it out,” he says. “They have it in their hands. It’s so as to be sure of the address.”",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask him what he had expected",
+        "note": "He has thought about it a good deal.",
+        "do": ["trust pell 2", "name 1"],
+        "reply": "“That they’d read to the end,” says Mr. Pell."
+      },
+      {
+        "id": "names",
+        "label": "Go out on the step, and read them the names",
+        "note": "It’s below freezing. They will want to get in.",
+        "do": ["name 7", "talk 8", "flag read_step"],
+        "reply": "It takes you four minutes. Two of them go home. The rest move up."
+      },
+      {
+        "id": "use",
+        "label": "Ask what he would charge to print it again",
+        "note": "It is the best notice you have ever had.",
+        "do": ["line h_exposed", "talk 3", "trust pell -4", "flag used_article"],
+        "reply": "He takes out the rate card. His hand isn’t steady. He gives you the discount."
+      }
+    ]
+  },
+  {
+    "id": "p86_liar",
+    "who": "pell",
+    "year": 1886,
+    "when": "month=14 & pell.alive & !f.bribed_pell & f.art_liar",
+    "must": true,
+    "stage": "He has a parcel of letters, tied with string.",
+    "text": "“These are for you,” says Mr. Pell. “They came to me. I wrote that none of it was so. I put it in four places.” He undoes the string. “They want to know if it can be sent by post.”",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask him what he had expected",
+        "note": "He has thought about it a good deal.",
+        "do": ["trust pell 2", "name 1"],
+        "reply": "“One of them says that he always knew it was lies,” says Mr. Pell, “and could he have two.”"
+      },
+      {
+        "id": "use",
+        "label": "Ask what he would charge to print it again",
+        "note": "It is the best notice you have ever had.",
+        "do": ["line h_exposed", "talk 3", "trust pell -4", "flag used_article"],
+        "reply": "He takes out the rate card. His hand isn’t steady. He gives you the discount."
+      }
+    ]
+  },
+  {
+    "id": "p86_plain",
+    "who": "pell",
+    "year": 1886,
+    "when": "month=14 & pell.alive & !f.bribed_pell & f.art_plain | month=14 & pell.alive & !f.bribed_pell & f.art_silent",
+    "must": true,
+    "stage": "He seems to have been made to run here.",
+    "text": "“They’ve been at me for two weeks,” says Mr. Pell. “I wrote that there was nothing the matter with it, and they want to know what you paid me. The editor asked. My mother has written, from Troy.”",
+    "choices": [
+      {
+        "id": "much",
+        "label": "Tell him to say that it was a great deal",
+        "note": "He has never been thought to be worth it.",
+        "do": ["trust pell 1", "flag pell_paid"],
+        "reply": "“Might I?” says Mr. Pell. He stands up quite straight. “Would you mind if I said two hundred?”"
+      },
+      {
+        "id": "chair",
+        "label": "Say that he may sit in here till they go away",
+        "note": "There’s coffee. It’s only coffee.",
+        "do": ["trust pell 3", "name 2"],
+        "reply": "He sits by the stove until four o’clock. He’s asleep by ten past three."
+      }
+    ]
+  },
+  {
+    "id": "p86_bribed",
+    "who": "pell",
+    "year": 1886,
+    "when": "month=14 & pell.alive & f.bribed_pell",
+    "must": true,
+    "stage": "He puts an envelope on the counter. It clinks.",
+    "text": "“It’s your ten dollars,” says Mr. Pell. “It’s in dimes. I’ve been putting it back. I find that I can’t have it in the house, it’s like having somebody to stay.”",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Take it back",
+        "note": "It’s all there. He has counted it a good many times.",
+        "do": ["cash 1000", "trust pell 4"],
+        "reply": "“Thank you,” he says, and you both know that it was the wrong way round."
+      },
+      {
+        "id": "keep",
+        "label": "Tell him to buy a better book with it",
+        "note": "He’ll need one with more pages.",
+        "do": ["trust pell 5", "name 3", "flag pell_book"],
+        "reply": "“And put you in it?” says Mr. Pell. You say that you had supposed so."
+      }
+    ]
+  },
+  {
+    "id": "p86_gone",
+    "who": "stranger",
+    "year": 1886,
+    "name": "The new young man",
+    "cut": "wc_clerk_c",
+    "when": "month=14 & pell.dead",
+    "must": true,
+    "stage": "He is about nineteen, and has a pencil behind each ear.",
+    "text": "“I’m from the Gazette. I’m Mr. Pell,” he says. “I mean, I have his desk. I have his stool. There was a book in the drawer, with your notices pasted in, and then a lot of names, and then it stops. Was he going to do something with it?”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Tell him what it was for",
+        "note": "He’ll have to be told by somebody.",
+        "do": ["name 5", "talk 4", "flag young_pell"],
+        "reply": "He listens to the whole of it. He takes a pencil from behind one ear, and looks at it. “I’d only wanted to do the baseball,” he says."
+      },
+      {
+        "id": "no",
+        "label": "Say that you couldn’t tell him",
+        "note": "You could.",
+        "do": ["flag young_pell", "talk -2"],
+        "reply": "“It’s good paste,” he says, turning it over. “I might soak them off.”"
+      }
+    ]
+  },
+  {
+    "id": "p86_cherry",
+    "who": "pell",
+    "year": 1886,
+    "when": "month>=18 & at.grady & lost.grady>=1",
+    "must": true,
+    "stage": "He has a map of the ward, with pins in it.",
+    "text": "“They’ve put me on the Deaths,” says Mr. Pell. “You begin to see things. If it’s fever, it goes along the street, one house and then the next. This doesn’t go along.” He puts his finger on Cherry street. “It stays where it is. It’s very small ones, and it’s all at the one number. Do you know anything about Cherry street?”",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell him what goes there on Tuesdays, on a barrow",
+        "note": "It will be in the paper. So will you.",
+        "do": [
+          "stop grady",
+          "trust pell 4",
+          "talk 10",
+          "name 6",
+          "flag pell_grady",
+          "news grady_named"
+        ],
+        "reply": "He doesn’t write it down. He takes the pins out, one at a time, and puts them in a dish. “I’d thought that it was you,” says Mr. Pell. “I was hoping it was only the drains.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that it’s a long street",
+        "note": "It’s four blocks.",
+        "do": ["trust pell -3", "talk 3", "flag pell_lied"],
+        "reply": "“It is,” says Mr. Pell. He folds up the map with the pins still in it."
+      }
+    ]
+  },
+  {
+    "id": "p86_personal",
+    "who": "pell",
+    "year": 1886,
+    "when": "month>=16 & month<=20 & pell.trust>=2 & lost.grady=0",
+    "stage": "He has gone red, and it has got into his ears.",
+    "text": "“You know the Personals?” says Mr. Pell. “The umbrellas, and the lost cats. There aren’t enough of them, so I make them up. Well, somebody has written in. She says she would like to meet whoever has mislaid so much.”",
+    "choices": [
+      {
+        "id": "put",
+        "label": "Tell him to put one in, in answer",
+        "note": "It’s his column.",
+        "do": ["flag pell_personal", "trust pell 2"],
+        "reply": "He thinks about it for a good while. “It would have to be about something small,” says Mr. Pell. “A glove.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that she may be disappointed",
+        "note": "He has thought of that already.",
+        "do": ["trust pell -1", "flag pell_no_glove"],
+        "reply": "“Oh, I should think so,” says Mr. Pell, quite cheerfully. He keeps the letter in his hat."
+      }
+    ]
+  },
+  {
+    "id": "p86_glove",
+    "who": "pell",
+    "year": 1886,
+    "when": "month>=22 & f.pell_personal",
+    "stage": "He has a new collar. It fits.",
+    "text": "“She came,” says Mr. Pell. “She had brought a glove. It wasn’t the one that I’d described, because there wasn’t one, but she said that she had looked everywhere.” He turns his hat round. “She counts the bottles, at the Dispensary. She knew who you were.”",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask him what she said",
+        "note": "He has it by heart.",
+        "do": ["trust pell 2", "name 2", "news glove"],
+        "reply": "“She said, ‘Is he the one, or is he one of the others?’” says Mr. Pell. “I said that it depended on the month.”"
+      }
+    ]
+  },
+  {
+    "id": "k86_ice",
+    "who": "kraus",
+    "year": 1886,
+    "when": "month>=14 & month<=16 & kraus.habit<4 & kraus.strong<4 & !f.k_place",
+    "stage": "There is ice in his mustache. He is proud of it.",
+    "text": "“Fourteen inches, on the river! They’ve taken on sixty men.” He watches the boy put in corks. “In June they’ll let go sixty men. What does he get, your boy? I’m only asking. It looks very dry, in here.”",
+    "choices": [
+      {
+        "id": "place",
+        "label": "Say there’d be a place, if the still were bigger",
+        "note": "A second copper would want a man to mind it.",
+        "do": ["flag kraus_wants", "trust kraus 2", "flag k_place"],
+        "reply": "“Out of the wet,” says Mr. Kraus. He looks round at the shelves, like a man seeing a room he might take. “I’d not know what to complain of.”"
+      },
+      {
+        "id": "ice",
+        "label": "Tell him that ice is steadier",
+        "note": "He has handled it for nineteen years.",
+        "do": ["flag k_place"],
+        "reply": "“Doctor,” says Mr. Kraus kindly, “there is nothing in the world less steady than ice.”"
+      }
+    ]
+  },
+  {
+    "id": "k86_hand",
+    "who": "kraus",
+    "year": 1886,
+    "when": "month>=16 & bought.kraus & opiate>=2 & !f.k_poured",
+    "stage": "He’s on your side of the counter now, in an apron that ties at the front.",
+    "text": "“I’ve a thing to ask, as a man who works here,” says Mr. Kraus. “That jar. It says two pours. I used to have this off you, and I never knew if it was a little spoon or a big one.” He holds it up. “It’s a big one, Doctor.”",
+    "choices": [
+      {
+        "id": "sorry",
+        "label": "Tell him that you ought to have said so",
+        "note": "He was there. He knows how big it was.",
+        "do": ["trust kraus 2", "name 3", "flag k_poured"],
+        "reply": "“Well,” he says. He puts it back on the shelf, and turns the label to the wall. “I’ll pour it. I’ll not whistle.”"
+      },
+      {
+        "id": "spare",
+        "label": "Say that he needn’t pour that one",
+        "note": "You’ll have to do it yourself, then.",
+        "do": ["trust kraus 3", "flag k_poured"],
+        "reply": "“No,” says Mr. Kraus. “If it’s going in, I’d sooner that it was somebody who knew.”"
+      }
+    ]
+  },
+  {
+    "id": "k86_hand2",
+    "who": "kraus",
+    "year": 1886,
+    "when": "month>=16 & bought.kraus & opiate<2 & !f.k_poured",
+    "stage": "He’s on your side of the counter now, in an apron that ties at the front.",
+    "text": "“I’ve a confession,” says Mr. Kraus. “The last two gross. It said three of the horehound, and I put four. It’s for people’s chests, I thought, and it’s a cold wind. You can take it out of my pay.”",
+    "choices": [
+      {
+        "id": "leave",
+        "label": "Tell him to leave it at four",
+        "note": "He has gone about for a week with that.",
+        "do": ["trust kraus 2", "name 4", "flag k_poured"],
+        "reply": "“I knew it!” says Mr. Kraus. He has to go and stand in the yard."
+      }
+    ]
+  },
+  {
+    "id": "k86_sick",
+    "who": "kraus",
+    "year": 1886,
+    "when": "month>=14 & month<=20 & kraus.habit>=4",
+    "stage": "He has shaved half his face, and then had to be somewhere.",
+    "text": "“They’ve a new foreman,” says Mr. Kraus. “He makes you hold out your hands. So I held them out, and he watched them a bit, and he says, well, that’s two men’s work.” He laughs. He holds them out for you. “Go on. It’s the only thing that stops them.”",
+    "sell": true,
+    "sellReply": "He drinks it at the counter. You both watch his hands.",
+    "choices": [
+      {
+        "id": "sit",
+        "label": "Shut the shop, and sit with him till it passes",
+        "note": "Three nights. It will cost you $6.",
+        "do": [
+          "cash -600",
+          "habit kraus -20",
+          "harm kraus -4",
+          "trust kraus 5",
+          "name 7",
+          "flag kraus_clean",
+          "news kraus_sat"
+        ],
+        "reply": "On the first night he sells you his boots. On the second he wants them back. On the third he’s asleep, with his hands lying open on the blanket, quite still, like somebody else’s."
+      },
+      {
+        "id": "no",
+        "label": "Refuse him",
+        "note": "There’s always somebody who won’t.",
+        "do": ["trust kraus -2", "feeney kraus"],
+        "reply": "“That’s right,” says Mr. Kraus. “You hold on to it.” He goes out carefully, by way of the wall."
+      }
+    ]
+  },
+  {
+    "id": "k86_wife",
+    "who": "stranger",
+    "year": 1886,
+    "name": "Mrs. Anna Kraus",
+    "cut": "wc_widow_c",
+    "when": "month>=16 & month<=22 & kraus.alive & kraus.habit>=4 & kraus.strong>=3",
+    "must": true,
+    "stage": "She has his cap. It is not clear that he knows.",
+    "text": "“He’ll be in on Friday,” says Mrs. Kraus. “He will be very funny. He’s a funny man, when he wants it. I’ve come to ask you not to laugh. That’s all it is. If you laugh, then he’s only got to ask.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Promise her",
+        "note": "You will have to keep it on the Friday.",
+        "do": ["habit kraus -9", "harm kraus -3", "name 5", "flag promised_wife"],
+        "reply": "He is very funny, on the Friday. It’s the hardest quarter of an hour of the year. He stops in the end, and looks at you, and says, “She’s been in.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that he’s a grown man",
+        "note": "He is thirty-four.",
+        "do": ["talk 3", "name -3"],
+        "reply": "“He was,” says Mrs. Kraus."
+      }
+    ]
+  },
+  {
+    "id": "k86_paid",
+    "who": "stranger",
+    "year": 1886,
+    "name": "Mrs. Anna Kraus",
+    "cut": "wc_widow_c",
+    "when": "month=14 & kraus.dead",
+    "must": true,
+    "stage": "She has the pennies counted out already, in her glove.",
+    "text": "“I’m Kraus’s wife,” she says. “He had forty cents down in your book. I’ve come to pay it.”",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Take it, and write that it’s paid",
+        "note": "It is what she asked for.",
+        "do": ["cash 40", "name 4", "flag kraus_paid"],
+        "reply": "She reads it through twice, with her finger. “Good,” says Mrs. Kraus. “Now he doesn’t owe you anything.”"
+      },
+      {
+        "id": "strike",
+        "label": "Push the pennies back to her",
+        "note": "It’s only forty cents.",
+        "do": ["name -1", "flag kraus_paid"],
+        "reply": "“No,” says Mrs. Kraus. She pushes them across again. “You’ll write it down. I’ll not have him owing it to you, where he is.”"
+      }
+    ]
+  },
+  {
+    "id": "b86_door",
+    "who": "bradford",
+    "year": 1886,
+    "when": "month>=14 & f.minds & sending>=1 & !f.b_asked",
+    "stage": "She has a list. She has always wanted a list.",
+    "text": "“I’ve been counting what goes out,” says Mrs. Bradford. “If it’s over the counter, that’s people, and I know what to say. But the boy took five dozen off on a barrow, Tuesday, and I found that I’d said good morning to it. Where do they go, Doctor?”",
+    "choices": [
+      {
+        "id": "mind",
+        "label": "Ask her to mind the shop, so that you can go and see",
+        "note": "With her at the door you can get round to two in a morning.",
+        "do": ["flag b_asked", "trust bradford 2"],
+        "reply": "“I’ll tell them you’ve stepped out,” she says. She tries it again. “He has stepped out. He often does.”"
+      }
+    ]
+  },
+  {
+    "id": "b86_door2",
+    "who": "bradford",
+    "year": 1886,
+    "when": "month>=20 & f.b_asked & looks>=2",
+    "stage": "The list has got longer. She has ruled it.",
+    "text": "“You go round, and you come back, and you don’t say,” says Mrs. Bradford. “You sit there. I’ve put them down in two columns. There’s the ones where you come back and eat your dinner.” She turns the page, so that you needn’t see it.",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask her how many are in the other",
+        "note": "She has it ruled off, ready.",
+        "do": ["name 3", "trust bradford 1"],
+        "reply": "“I’ve left room,” says Mrs. Bradford."
+      }
+    ]
+  },
+  {
+    "id": "b86_well",
+    "who": "bradford",
+    "year": 1886,
+    "when": "month>=16 & month<=20 & !f.minds & !f.b_step & !f.b_island & bradford.habit<3 & !f.b_lodger",
+    "stage": "She was going by. She is always going by.",
+    "text": "“I’ve let the other half of the room,” says Mrs. Bradford. “He’s a piano tuner. He’s blind, so it’s no trouble about the curtain. I’ve called him Mr. Bradford twice, by mistake.” She does up her glove. “The second time, he answered.”",
+    "choices": [
+      {
+        "id": "nice",
+        "label": "Say that he sounds a polite man",
+        "note": "She has thought so.",
+        "do": ["trust bradford 1", "name 2", "flag b_lodger"],
+        "reply": "“He says that the clock is flat,” says Mrs. Bradford. “He says it’s charming. Nobody has ever said that it was charming.”"
+      }
+    ]
+  },
+  {
+    "id": "b86_sick",
+    "who": "bradford",
+    "year": 1886,
+    "when": "month=14 & bradford.habit>=1 & bradford.strong>=2 & !f.b_step & !f.b_island & !f.minds",
+    "must": true,
+    "stage": "Her gloves are on the wrong hands.",
+    "text": "“It’s nothing,” says Mrs. Bradford. “I was to meet my sister on the tenth, at the ferry. And I had my hat on, and I thought, I’ll only sit down for a minute first.” She looks at the calendar, and then at you. “Is that right, that calendar?” It’s the nineteenth.",
+    "sell": true,
+    "sellReply": "She holds on to it with both hands, like somebody on a boat.",
+    "choices": [
+      {
+        "id": "ferry",
+        "label": "Put her on the ferry yourself, now, in the hat",
+        "note": "It’s a nickel. Her sister has a spare room, and no green bottles.",
+        "do": [
+          "cash -5",
+          "habit bradford -20",
+          "harm bradford -4",
+          "name 6",
+          "flag b_sister",
+          "gone bradford"
+        ],
+        "reply": "She waves from the rail. She isn’t waving quite at you. But it’s the right ferry, and she’s on it."
+      },
+      {
+        "id": "yes",
+        "label": "Say that it’s fast",
+        "note": "It is a kind thing to say.",
+        "do": ["trust bradford 1", "harm bradford 1"],
+        "reply": "“I thought it must be,” says Mrs. Bradford, and you see how much better she feels."
+      }
+    ]
+  },
+  {
+    "id": "b86_step",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A policeman",
+    "cut": "wc_longshoreman_c",
+    "when": "month=14 & f.b_step",
+    "must": true,
+    "stage": "The step is empty. He has her bag.",
+    "text": "“It’s about the lady, Doctor,” says the policeman. “She was no trouble. I’ve had her taken up to Bellevue. There’s eleven of your bottles in here, and she’s rinsed them. She said that you might be glad of them back.”",
+    "choices": [
+      {
+        "id": "go",
+        "label": "Go up to Bellevue",
+        "note": "It’s two miles, in the snow, and they don’t know how to spell her.",
+        "do": [
+          "cash -200",
+          "habit bradford -20",
+          "harm bradford -9",
+          "name 5",
+          "trust bradford 3",
+          "flag b_found",
+          "unflag b_step",
+          "gone bradford"
+        ],
+        "reply": "She’s in the ninth bed. Somebody has done her hair. “I’m so sorry,” says Mrs. Bradford. “Have you had to open by yourself?”"
+      },
+      {
+        "id": "take",
+        "label": "Take back the bottles",
+        "note": "They’re good glass. They’re two cents each.",
+        "do": ["cash 22", "flag b_bottles", "gone bradford", "name -4"],
+        "reply": "They are very clean. You’ve sold all eleven by the Thursday."
+      }
+    ]
+  },
+  {
+    "id": "b86_clock",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A boy",
+    "cut": "wc_boy",
+    "when": "month>=14 & month<=16 & bradford.dead & !f.clock & !f.clock_shop",
+    "must": true,
+    "stage": "He is about nine, and has it in his arms like a dog.",
+    "text": "“It’s from the lady over the stables,” he says. “The landlord’s cleared it. It’s got a paper on it, with your name, so it’s yours. It’s still going. Nobody’s been winding it.”",
+    "choices": [
+      {
+        "id": "hang",
+        "label": "Hang it up",
+        "note": "It says ten past two.",
+        "do": ["flag clock_shop", "name 2"],
+        "reply": "You leave it as it is. After a week or so you find that you’ve begun to look at it."
+      },
+      {
+        "id": "no",
+        "label": "Say that there isn’t room",
+        "note": "There is the whole of the wall.",
+        "do": ["name -3"],
+        "reply": "He looks at the wall. He looks at you. He takes it away with him, and you hear it strike, going down the street. It strikes six."
+      }
+    ]
+  },
+  {
+    "id": "e86_five",
+    "who": "ellsworth",
+    "year": 1886,
+    "cut": "wc_mother_walk",
+    "when": "month>=14 & month<=16 & thomas.alive & thomas.strong<2",
+    "stage": "Thomas walks in by himself, and sits down on the scale.",
+    "text": "“He’s got five words,” says Mrs. Ellsworth, “and one of them he had from the iceman.” She gets him off. “I’ve something to ask you. There’s to be another. In August. So I want to know this time, before I start. If it was yours, what would you give it?”",
+    "choices": [
+      {
+        "id": "none",
+        "label": "Tell her: nothing, for a year",
+        "note": "It won’t bring her in very often.",
+        "do": ["flag told_second", "trust ellsworth 3", "name 5"],
+        "reply": "“Nothing,” says Mrs. Ellsworth, as if you had told her where to dig. “Nobody ever says that. You’d think there would be a sign up.”"
+      },
+      {
+        "id": "syrup",
+        "label": "Tell her that the small bottle is very mild",
+        "note": "You could find out how mild, from the label.",
+        "when": "r.syrup",
+        "do": ["flag sold_second", "talk 1"],
+        "reply": "“The small one,” says Mrs. Ellsworth, learning it. Thomas says one of the five words. It’s the iceman’s."
+      }
+    ]
+  },
+  {
+    "id": "e86_girl",
+    "who": "ellsworth",
+    "year": 1886,
+    "when": "month=20 & f.told_second & thomas.alive",
+    "must": true,
+    "stage": "You heard it before the door opened.",
+    "text": "“It’s a girl,” shouts Mrs. Ellsworth. “She’s been like this since Tuesday! They all say, can’t you give her something? I say no. I say, that’s what they do. You should hear me. I’ve got quite rude.”",
+    "choices": [
+      {
+        "id": "look",
+        "label": "Have a look at her",
+        "note": "She’s purple. She has one fist out.",
+        "do": ["name 4", "trust ellsworth 2", "flag girl_well", "news girl"],
+        "reply": "She stops, and gives you the look of a landlord. Then she goes on from where she was."
+      }
+    ]
+  },
+  {
+    "id": "e86_quiet",
+    "who": "ellsworth",
+    "year": 1886,
+    "when": "month=20 & f.sold_second & opiate>=1 & thomas.alive",
+    "must": true,
+    "stage": "She has it in a shawl, and has put back the corner to look.",
+    "text": "“It’s a girl. She’s called Rose,” says Mrs. Ellsworth. “She’s so good. I had it all ready, for her to be like he was, and she doesn’t cry. She doesn’t cry at all.” She puts back the corner of the shawl again. “I keep going in.”",
+    "choices": [
+      {
+        "id": "pour",
+        "label": "Take the bottle from her, and tell her why",
+        "note": "She will have to hear all of it.",
+        "do": ["flag second_saved", "name 5", "talk 6", "trust ellsworth 2"],
+        "reply": "It’s two days before she cries. Mrs. Ellsworth comes to tell you herself, running, with her hair down. You could hear it from Canal street."
+      },
+      {
+        "id": "some",
+        "label": "Say that some of them are quiet",
+        "note": "Some of them are.",
+        "do": ["flag second_quiet", "talk 1"],
+        "reply": "“That’s what I said,” says Mrs. Ellsworth. “I said, some of them are.”"
+      }
+    ]
+  },
+  {
+    "id": "e86_quiet2",
+    "who": "ellsworth",
+    "year": 1886,
+    "when": "month=20 & f.sold_second & opiate<1 & thomas.alive",
+    "must": true,
+    "stage": "She has it in a shawl, and is jogging it as she comes.",
+    "text": "“It’s a girl. She’s called Rose. I’ve been giving her yours, the small one, just as you said,” shouts Mrs. Ellsworth, “and I don’t think that there’s anything in it!”",
+    "choices": [
+      {
+        "id": "none",
+        "label": "Say that there isn’t",
+        "note": "It is only sugar, and it’s a quarter.",
+        "do": ["name 5", "trust ellsworth 2", "flag girl_well"],
+        "reply": "She’s silent, for a moment. Rose isn’t. “You might have said,” says Mrs. Ellsworth. Then she begins to laugh, and has to give you the baby."
+      }
+    ]
+  },
+  {
+    "id": "e86_rose",
+    "who": "stranger",
+    "year": 1886,
+    "name": "Mrs. Ellsworth’s sister",
+    "cut": "wc_seamstress_c",
+    "when": "month=22 & f.second_quiet",
+    "must": true,
+    "stage": "She has her sister’s way of standing. You know who it is at once.",
+    "text": "“Prudence won’t be in,” she says. “She says I’m to tell you it wasn’t the bottle. She’s quite sure that it wasn’t. She’s said it four times now, so I thought that I’d come and ask.”",
+    "do": ["death ELLSWORTH, Rose, nine weeks, of Mulberry street"],
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell her that it was",
+        "note": "She’ll have to take it home with her.",
+        "do": ["name 3", "talk 14", "flag rose_told"],
+        "reply": "“Yes,” she says. She has got hold of the edge of the counter. “I’ll say you said it wasn’t. I just didn’t want to be the only one that knew.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that it’s very common, at nine weeks",
+        "note": "It is. You have helped to make it so.",
+        "do": ["talk 8", "flag rose_lied", "name -4"],
+        "reply": "She nods. She looks along the shelf, at all of the small bottles, with their labels to the front. “That’s what I’ll tell her, then,” she says."
+      }
+    ]
+  },
+  {
+    "id": "e86_small",
+    "who": "ellsworth",
+    "year": 1886,
+    "when": "month>=14 & month<=16 & thomas.alive & thomas.strong>=2",
+    "must": true,
+    "stage": "He is on her arm. He looks at everything a moment after it has happened.",
+    "text": "“He’s a year and a half,” says Mrs. Ellsworth. “He doesn’t say anything. He doesn’t ask for things. My sister’s lad was into the coal by now. She says that they all come to it when they’re ready.” She is watching your face.",
+    "choices": [
+      {
+        "id": "mott",
+        "label": "Send them to Miss Haviland, and tell her what to say",
+        "note": "It’s what was in the bottle. She will have to be told that.",
+        "do": [
+          "flag thomas_mott",
+          "habit thomas -20",
+          "harm thomas -9",
+          "name 4",
+          "trust ellsworth 1",
+          "talk 4"
+        ],
+        "reply": "She doesn’t say anything either. She puts her hand over his ears, while you tell her, though he’s asleep."
+      },
+      {
+        "id": "wait",
+        "label": "Say that her sister’s quite right",
+        "note": "It is what she came in to be told.",
+        "do": ["talk 1", "flag thomas_wait"],
+        "reply": "“That’s what I tell John,” says Mrs. Ellsworth. Behind her a crate falls off a cart. Thomas turns his head, presently, to look for it."
+      }
+    ]
+  },
+  {
+    "id": "e86_place",
+    "who": "ellsworth",
+    "year": 1886,
+    "cut": "wc_seamstress_b",
+    "when": "month>=14 & month<=18 & thomas.dead & !f.e_grady",
+    "must": true,
+    "stage": "She has a card from an office, and her good hat.",
+    "text": "“I’ve got a place,” says Mrs. Ellsworth. “It’s minding. There’s a Mrs. Grady, in Cherry street, has eleven of them, for girls who live in, and she can’t see to them all. They asked me had I experience.” She puts the card away. “I said that I’d had one.”",
+    "choices": [
+      {
+        "id": "sure",
+        "label": "Ask her if she’s sure of it",
+        "note": "She has been round to look.",
+        "do": ["flag e_grady", "trust ellsworth 2", "name 2"],
+        "reply": "“They aren’t him,” says Mrs. Ellsworth. “I did look.”"
+      },
+      {
+        "id": "glad",
+        "label": "Say that you’re glad for her",
+        "note": "It’s two dollars a week.",
+        "do": ["flag e_grady", "trust ellsworth 1"],
+        "reply": "“It will be nice to be tired again,” she says."
+      }
+    ]
+  },
+  {
+    "id": "e86_yours",
+    "who": "ellsworth",
+    "year": 1886,
+    "cut": "wc_seamstress_b",
+    "when": "month>=20 & f.e_grady & at.grady & strength.grady>=1",
+    "must": true,
+    "stage": "She puts one of the small bottles on the counter. She has carried it the whole way in her hand.",
+    "text": "“It’s yours,” says Mrs. Ellsworth. “It’s on her shelf, by the door, with your name to the front. I asked where she got it, and she said, it comes on a barrow.” She can’t seem to leave go of it. “I’ve been giving it them, Doctor. Since June. I never looked. I’ve been giving it to them myself.”",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Stop the barrow. Now, today",
+        "note": "Mrs. Grady will send to Feeney’s, unless somebody helps her.",
+        "do": ["stop grady", "name 6", "talk 6", "flag e_told", "news grady_stopped"],
+        "reply": "She waits until she has heard you tell the boy. Then she sits down on the floor of the shop, just where she is, with her back to the counter. After a time you go round and sit there too."
+      },
+      {
+        "id": "weak",
+        "label": "Say that what goes to the trade is weaker",
+        "note": "It’s the same bottle.",
+        "do": ["flag e_lied", "talk 10", "name -8"],
+        "reply": "“Is it?” says Mrs. Ellsworth. She wants it so much that you have to look at something else. “Is it, really?”"
+      }
+    ]
+  },
+  {
+    "id": "m86_post",
+    "who": "stranger",
+    "year": 1886,
+    "name": "The postman",
+    "cut": "wc_clerk_b",
+    "when": "month>=16 & month<=18 & f.country & marino.alive & !f.lucia_told & !f.m_post",
+    "stage": "He is the postman. He has your letter in his hand, and has read it.",
+    "text": "“Vineland, New Jersey,” he says. “It’s from the one that coughed. She’s on strawberries. She says that she could lift you.” He hands it over, a little at a time. “I get a lot of the other kind. It’s nice, to bring round one like that.”",
+    "choices": [
+      {
+        "id": "more",
+        "label": "Ask him what else it says",
+        "note": "He’s holding the second page.",
+        "do": ["name 2", "line q_vineland", "flag m_post"],
+        "reply": "“She has a hen that follows her,” says the postman. “I’ll not spoil it for you.”"
+      }
+    ]
+  },
+  {
+    "id": "m86_back",
+    "who": "stranger",
+    "year": 1886,
+    "name": "Miss Filomena Marino",
+    "cut": "wc_seamstress",
+    "when": "month>=14 & month<=16 & f.lucia_told & marino.alive",
+    "must": true,
+    "stage": "She is still brown from the summer. It doesn’t suit the cough.",
+    "text": "“I’m not cross that you wrote,” says Miss Marino. “She’s first in the school again. I went and stood outside, and heard them do the sevens.” She has the flannel in her other hand. “I’d like to go back in the spring. I’d like to know it was only the one winter.”",
+    "choices": [
+      {
+        "id": "six",
+        "label": "Give her the $6 again",
+        "note": "You’ve had worse bargains for it.",
+        "do": ["cash -600", "flag m_spring", "gone marino", "name 6", "news vineland"],
+        "reply": "“I’ll send you a hen,” says Miss Marino. You say that there’s really no need. It comes on the ninth of April, in a basket, by the post."
+      },
+      {
+        "id": "no",
+        "label": "Say that you wish you could",
+        "note": "You could.",
+        "do": ["name -3", "flag m_stays"],
+        "reply": "“It’s all right,” she says. “I only thought I’d see how it sounded.”"
+      }
+    ]
+  },
+  {
+    "id": "l86_place",
+    "who": "lucia",
+    "year": 1886,
+    "when": "month=14 & marino.dead | month=14 & f.lucia_sews",
+    "must": true,
+    "stage": "She has her sister’s coat on, with the sleeves turned up twice.",
+    "text": "“I’m Lucia. I’m Filomena’s,” she says. “I’m thirteen. I can do decimals. I can put corks in, I’ve been watching your boy, and he does it wrong. I’d want three dollars a month, and I’d not talk.”",
+    "choices": [
+      {
+        "id": "school",
+        "label": "Send her back to school, and pay for it",
+        "note": "$15, to the summer after next. She’ll want it in writing.",
+        "when": "cash>=15",
+        "do": ["cash -1500", "name 8", "flag lucia_learns", "news lucia"],
+        "reply": "“Why?” says Lucia. You find that you haven’t got it ready. “I’ll pay it back,” she says. “With the interest. I can do interest.”"
+      },
+      {
+        "id": "bench",
+        "label": "Put her on at the bench",
+        "note": "Seven dozen more a month, for $3. She’s quicker than the boy.",
+        "do": ["capacity 7", "rent 300", "flag lucia_bench", "talk 2"],
+        "reply": "She has done a gross by dinnertime. She has her tongue between her teeth. She’s standing on a box."
+      },
+      {
+        "id": "no",
+        "label": "Say that you’ve nothing for her",
+        "note": "There are places. There’s always a place, at thirteen.",
+        "do": ["flag lucia_store", "name -2"],
+        "reply": "“That’s all right,” says Lucia. “They’re taking them on at Harcourt’s. You’ve only to say that you’re sixteen.”"
+      }
+    ]
+  },
+  {
+    "id": "l86_asleep",
+    "who": "lucia",
+    "year": 1886,
+    "when": "month>=18 & f.lucia_bench",
+    "must": true,
+    "stage": "She is asleep against the crates, with a cork in her hand.",
+    "text": "You have been standing there for some time, before she opens her eyes. “I wasn’t,” says Lucia at once. She pushes in the cork. There’s a label stuck to her sleeve, and another to her hair. It says to Shake Well.",
+    "choices": [
+      {
+        "id": "home",
+        "label": "Take her home, and take her to school on Monday",
+        "note": "You lose seven dozen a month, and $10.",
+        "do": [
+          "capacity -7",
+          "rent -300",
+          "cash -1000",
+          "name 7",
+          "unflag lucia_bench",
+          "flag lucia_learns",
+          "news lucia"
+        ],
+        "reply": "“I’m the fastest you’ve got,” says Lucia. She is furious. She’s asleep again before you get to Hester street, and weighs about as much as a crate."
+      },
+      {
+        "id": "wake",
+        "label": "Say that there are nine dozen to go",
+        "note": "There are. They’re for the Tuesday barrow.",
+        "do": ["flag lucia_burn", "name -4"],
+        "reply": "“I know,” says Lucia. “I can count.”"
+      }
+    ]
+  },
+  {
+    "id": "l86_hand",
+    "who": "lucia",
+    "year": 1886,
+    "when": "month>=22 & f.lucia_burn & f.lucia_bench",
+    "must": true,
+    "stage": "Her left hand is in a flour bag.",
+    "text": "“It was only the valve,” says Lucia. “It lets go if you don’t watch it, and I was watching it, and then I wasn’t.” She keeps the bag behind her. “It’s only the left. I cork with the right.”",
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Pay for the doctor, and the school, and stop",
+        "note": "$10, and the seven dozen.",
+        "do": [
+          "capacity -7",
+          "rent -300",
+          "cash -1000",
+          "name 3",
+          "unflag lucia_bench",
+          "flag lucia_learns",
+          "flag lucia_hurt"
+        ],
+        "reply": "“I’m behind, in the decimals,” says Lucia. It’s the only time that you see her cry."
+      },
+      {
+        "id": "week",
+        "label": "Ask her if she can finish out the week",
+        "note": "She’ll say yes.",
+        "do": ["flag lucia_hurt", "name -9", "talk 9"],
+        "reply": "“Yes,” says Lucia."
+      }
+    ]
+  },
+  {
+    "id": "h86_butter",
+    "who": "haviland",
+    "year": 1886,
+    "when": "month=20 & !f.h_butter",
+    "must": true,
+    "stage": "She has a newspaper, and has been gripping it.",
+    "text": "“Have you seen this?” says Miss Haviland. “It’s an Act of Congress, about butter. If it isn’t butter, then it must say on the tub that it’s not, and have a stamp, so that nobody shall eat it by mistake. They were at it for two months. There’s more law in that tub than in the whole of this street.”",
+    "choices": [
+      {
+        "id": "label",
+        "label": "Say that you’ll put it on the bottle anyhow",
+        "note": "What is in it, and who isn’t to have it.",
+        "when": "opiate>=1",
+        "do": ["line honest_label", "name 6", "flag h_butter", "flag labelled", "trust haviland 2"],
+        "reply": "“You needn’t,” says Miss Haviland. “I know that you needn’t. That’s what’s so nice about it.”"
+      },
+      {
+        "id": "stamp",
+        "label": "Print that yours is purer than butter",
+        "note": "It’s a low thing to be purer than.",
+        "do": ["line c_butter", "flag h_butter", "name 1"],
+        "reply": "She laughs, before she can stop herself. She has quite a loud laugh. It seems to surprise her."
+      },
+      {
+        "id": "wait",
+        "label": "Say that they’ll get round to you",
+        "note": "In about twenty years.",
+        "do": ["flag h_butter", "name -1"],
+        "reply": "“When it’s cows,” says Miss Haviland, “they write to their Congressman.”"
+      }
+    ]
+  },
+  {
+    "id": "h86_beds",
+    "who": "haviland",
+    "year": 1886,
+    "when": "month>=16 & month<=22 & f.goal_ward & !f.h_beds",
+    "stage": "She has a tape measure round her neck.",
+    "text": "“I’ve measured the room,” says Miss Haviland. “It’s four, or six if they’re small.” She winds up the tape. “They’re always small. I don’t know why I said that.”",
+    "choices": [
+      {
+        "id": "six",
+        "label": "Say six",
+        "note": "There’s a window at the end. They’ll fight for it.",
+        "do": ["trust haviland 2", "name 3", "flag h_beds"],
+        "reply": "“I’ll have them painted white,” she says. “Everybody says it shows the dirt. I said yes, that’s what I want it for.”"
+      }
+    ]
+  },
+  {
+    "id": "f86_offer",
+    "who": "feeney",
+    "year": 1886,
+    "when": "month=22 & !f.f_offer",
+    "must": true,
+    "stage": "His thumbs aren’t in his waistcoat. He doesn’t seem to know where to put them.",
+    "text": "“I’ll tell you how it is,” says Mr. Feeney. “I can’t make it for what you make it for. They come in and ask for mine, and they’re faithful, God love them, and it’s costing me four cents a bottle to be loved. Sell me yours. I’ll put my own label to it. Who’s to know?”",
+    "choices": [
+      {
+        "id": "send",
+        "label": "Say that he may have eight dozen",
+        "note": "Thirty cents. He will only take it strong.",
+        "do": ["door feeney", "flag f_offer", "flag f_sells"],
+        "reply": "“They’ll say it’s improved,” says Mr. Feeney. He has found his waistcoat again."
+      },
+      {
+        "id": "no",
+        "label": "Say that he should shut up shop",
+        "note": "He’s sixty-one. He has nobody.",
+        "do": ["flag f_offer", "flag f_no", "name 1"],
+        "reply": "“And do what?” says Mr. Feeney. He really would like to know. He waits quite a time, in case you’ve thought of something."
+      }
+    ]
+  },
+  {
+    "id": "f86_better",
+    "who": "feeney",
+    "year": 1886,
+    "when": "month=24 & at.feeney & sent.feeney>=1",
+    "stage": "He’s in the doorway, and has brought you a cigar.",
+    "text": "“You’ll laugh,” says Mr. Feeney. “I’d a woman in, Saturday. She’s had yours, she says, and she’s had mine, and there’s no comparison. She can’t think how you’ve the face to sell it.” He lights yours for you. “I told her you do your best.”",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Thank him for speaking up",
+        "note": "He did it out of kindness.",
+        "do": ["cash 100", "name 1"],
+        "reply": "“She’s bringing her sister,” says Mr. Feeney."
+      },
+      {
+        "id": "stop",
+        "label": "Tell him that it’s over",
+        "note": "There’ll be nothing in his window by Christmas.",
+        "do": ["stop feeney", "name 3", "flag f_stopped"],
+        "reply": "He takes it very well. He asks if he might keep the empties, for the look of the shelf."
+      }
+    ]
+  },
+  {
+    "id": "c86_first",
+    "who": "hesselbach",
+    "year": 1886,
+    "when": "f.inquest & !f.c86",
+    "must": true,
+    "stage": "He has a new bag. It’s a good deal better than the last.",
+    "text": "“They’ve had one about the Broadway franchise,” says Coroner Hesselbach, “so everybody’s being very particular. I’m to have a view. It’s come at an awkward time.” He looks about for the stool. “It would be twenty dollars, for me not to have one.”",
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell the jury what was in it",
+        "note": "They’ll put it in the verdict, and the verdict goes in the paper.",
+        "do": ["verdict truth", "name 4", "flag c86"],
+        "reply": "“It does shorten things,” says the Coroner. He seems a little sad. “We used to get a lunch out of them.”"
+      },
+      {
+        "id": "silent",
+        "label": "Say nothing, and hope",
+        "note": "The bottle will be on the table.",
+        "do": ["verdict silent", "flag c86"],
+        "reply": "“I always think that’s dignified,” says the Coroner."
+      },
+      {
+        "id": "fee",
+        "label": "Pay him the $20",
+        "note": "It’s cheaper than an alderman.",
+        "when": "cash>=20",
+        "do": ["cash -2000", "verdict fee", "flag c86"],
+        "reply": "“It’s for the bag,” he says. He puts it in the bag."
+      }
+    ]
+  },
+  {
+    "id": "c86_again",
+    "who": "hesselbach",
+    "year": 1886,
+    "when": "f.inquest & f.c86 & !f.c86b",
+    "must": true,
+    "stage": "He doesn’t sit. He has his own chair outside, in the wagon.",
+    "text": "“We needn’t go through it all,” says the Coroner. “You know the room. They’ve the same six men. One of them asked if there would be a verdict, or if they should just put ‘as before’.”",
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell them what was in it",
+        "note": "As before.",
+        "do": ["verdict truth", "name 2", "flag c86b"],
+        "reply": "You say it again. The foreman joins in, for the last part."
+      },
+      {
+        "id": "silent",
+        "label": "Say nothing",
+        "note": "As before.",
+        "do": ["verdict silent", "flag c86b"],
+        "reply": "You sit at the back. Somebody has scratched a small bottle on the bench. It’s quite like."
+      },
+      {
+        "id": "fee",
+        "label": "Offer him $30",
+        "note": "He’s building a house.",
+        "when": "cash>=30",
+        "do": ["cash -3000", "verdict fee", "flag c86b"],
+        "reply": "“It’s the stairs,” says the Coroner. “You wouldn’t believe what they ask for stairs.”"
+      }
+    ]
+  },
+  {
+    "id": "c86_last",
+    "who": "hesselbach",
+    "year": 1886,
+    "when": "f.inquest & f.c86b & !f.c86c",
+    "must": true,
+    "stage": "He has sent in his card, though you can see him through the glass.",
+    "text": "“I’ve moved uptown,” says the Coroner. “One hears less about it, up there. I’ve only come down for this.” He looks along the shelf. “Do you know, I have never once been asked to look into one of you. It’s always the other party.”",
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell the jury what was in it",
+        "note": "They could say it with you.",
+        "do": ["verdict truth", "name 2", "flag c86c"],
+        "reply": "The clerk writes it down. He has it written down already."
+      },
+      {
+        "id": "silent",
+        "label": "Let them open the bottle",
+        "note": "They will.",
+        "do": ["verdict silent", "flag c86c"],
+        "reply": "They pass it along the bench. The last man puts the cork back very carefully, and wipes his fingers."
+      }
+    ]
+  }
+]

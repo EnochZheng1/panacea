@@ -27,7 +27,8 @@ public class SliceTests
         }
         // every flag a condition waits for is set somewhere
         var set = C.Scenes.SelectMany(s => s.Do.Concat(s.SellDo).Concat(s.Choices.SelectMany(c => c.Do))).Where(e => e.StartsWith("flag ")).Select(e => e[5..]).ToHashSet();
-        set.UnionWith(["inquest", "named", "cleared", "paid_coroner", "canpay", "labelled", "short", "sold_opium"]);
+        set.UnionWith(["inquest", "named", "cleared", "paid_coroner", "canpay", "labelled", "short", "sold_opium", "art_ruin", "art_dead", "art_liar", "art_plain", "art_silent", "goal_done"]);
+        set.UnionWith(C.Buys.SelectMany(b => b.Do).Where(e => e.StartsWith("flag ")).Select(e => e[5..]));
         var g = Begin();
         foreach (var when in C.Scenes.Select(s => s.When).Concat(C.Scenes.SelectMany(s => s.Choices).Select(c => c.When)).Concat(C.Lines.Select(l => l.When)))
             foreach (var n in Conditions.Names(when))
@@ -103,7 +104,7 @@ public class SliceTests
         for (var i = 0; i < 160; i++)
             foreach (var kind in new[] { Players.Fickle, Players.Reformer, "kind", "greedy", "honest", "mild" })
                 if (kind == Players.Fickle || i < 12) Players.Play(kind, $"r{i}", g => { if (g.Scene is { } s) seen.Add(s.Id); });
-        Assert.Equal([], C.Scenes.Select(s => s.Id).Where(id => id != "statement" && !seen.Contains(id)));
+        Assert.Equal([], C.Scenes.Where(s => s.Year == 1885).Select(s => s.Id).Where(id => id != "statement" && !seen.Contains(id)));
     }
 
     [Fact]

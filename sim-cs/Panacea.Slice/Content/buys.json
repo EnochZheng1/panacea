@@ -1,0 +1,95 @@
+[
+  {
+    "id": "copper",
+    "label": "A second copper",
+    "note": "Ten dozen more a month, which is as much as the boy can cork.",
+    "cost": 4500,
+    "do": ["capacity 10"]
+  },
+  {
+    "id": "kraus",
+    "label": "Mr. Kraus, to mind the still",
+    "note": "Twelve dozen more a month, for $8. He has asked. He’d be in the dry.",
+    "cost": 0,
+    "when": "bought.copper & f.kraus_wants & kraus.alive & kraus.habit<4 & !kraus.gone",
+    "do": ["capacity 12", "rent 800", "news kraus_hired", "flag kraus_hand"]
+  },
+  {
+    "id": "man",
+    "label": "A man from the agency",
+    "note": "Twelve dozen more a month, for $9. He’ll want his dinner.",
+    "cost": 0,
+    "when": "bought.copper",
+    "do": ["capacity 12", "rent 900"]
+  },
+  {
+    "id": "girls",
+    "label": "Two girls from the agency",
+    "note": "Eleven dozen more a month, for $4. They’re small. They are both called Mary.",
+    "cost": 0,
+    "when": "bought.copper & month>=16",
+    "do": ["capacity 11", "rent 400", "flag marys", "talk 2"]
+  },
+  {
+    "id": "copper3",
+    "label": "A third copper",
+    "note": "Eighteen dozen more a month. It will have to go where the bed is.",
+    "cost": 9000,
+    "when": "bought.copper & month>=18",
+    "do": ["capacity 18", "flag no_bed"]
+  },
+  {
+    "id": "glass",
+    "label": "Glass by the gross",
+    "note": "Every bottle costs you two cents less, from now on.",
+    "cost": 3000,
+    "do": ["flag glass"]
+  },
+  {
+    "id": "cart",
+    "label": "A handcart, and a boy to swear at it",
+    "note": "Three more doors than the barrow can get round to.",
+    "cost": 3500,
+    "when": "!f.wagon",
+    "do": ["reach 3", "rent 200"]
+  },
+  {
+    "id": "horse",
+    "label": "A horse, for the wagon",
+    "note": "Three more doors than you can push it to. He is called Admiral.",
+    "cost": 3000,
+    "when": "f.wagon",
+    "do": ["reach 3", "rent 200", "flag admiral"]
+  },
+  {
+    "id": "finch",
+    "label": "Mr. Finch, who can talk",
+    "note": "For $8 a month he goes round to the doors, and gets three cents more a bottle.",
+    "cost": 1000,
+    "when": "month>=18 & sending>=2",
+    "do": ["rent 800", "flag finch"]
+  },
+  {
+    "id": "plate",
+    "label": "A window of plate glass",
+    "note": "Seven feet by five. A good many more will come in, to see what it’s in front of.",
+    "cost": 11000,
+    "when": "month>=18",
+    "do": ["flag plate"]
+  },
+  {
+    "id": "steam",
+    "label": "Steam, from the pipe in the street",
+    "note": "It does the work of a man at each copper, and never wants its dinner. Twenty dozen more a month.",
+    "cost": 16000,
+    "when": "bought.copper & month>=20",
+    "do": ["capacity 20", "rent 300", "flag steam"]
+  },
+  {
+    "id": "wrappers",
+    "label": "Wrappers in four languages",
+    "note": "A few more people in at the door each month, who can read what it says.",
+    "cost": 1400,
+    "do": ["flag wrappers"]
+  }
+]

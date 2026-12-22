@@ -1,0 +1,334 @@
+namespace Panacea.Slice;
+
+/// <summary>A door in the ward that will take bottles by the dozen, and sell them on to people the shop never sees.</summary>
+public sealed class DoorDef
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public required string Street { get; init; }
+    /// <summary>Who keeps it, from the cast.</summary>
+    public required string Keeper { get; init; }
+    /// <summary>What it is, in a line; and what they say they want.</summary>
+    public required string Is { get; init; }
+    public required string Asks { get; init; }
+    /// <summary>Dozens a month to begin with, and cents a bottle.</summary>
+    public required int Dozens { get; init; }
+    public required int Price { get; init; }
+    /// <summary>What they won't take a bottle without: any, mild, clean, spirit, dry, coca, strong.</summary>
+    public string Needs { get; init; } = "any";
+    /// <summary>What makes them order more: a condition on the shop.</summary>
+    public string Pleased { get; init; } = "";
+    public string Audience { get; init; } = "everyone";
+    /// <summary>How much worse a bottle does behind this door than over the counter.</summary>
+    public double Risk { get; init; } = 1;
+    /// <summary>What an edition of sending there does for the shop's name.</summary>
+    public int Good { get; init; }
+    /// <summary>When this holds they will have nothing with opium in it.</summary>
+    public string? Closed { get; init; }
+    /// <summary>Pays for this edition's bottles in the next one.</summary>
+    public bool Late { get; init; }
+    /// <summary>Where it stands on the map, of a thousand by a thousand.</summary>
+    public int X { get; init; }
+    public int Y { get; init; }
+}
+
+/// <summary>What has gone to a door so far.</summary>
+public sealed class Door
+{
+    public required string Id { get; init; }
+    /// <summary>They have asked; whether anything is sent is the player's business.</summary>
+    public bool Open { get; set; }
+    public string? Remedy { get; set; }
+    public int Dozens { get; set; }
+    public int Editions { get; set; }
+    public double Opiate { get; set; }
+    public int Bottles { get; set; }
+    public int Dead { get; set; }
+    /// <summary>How many times the proprietor has been to look, and the month he last did.</summary>
+    public int Looks { get; set; }
+    public int Changed { get; set; }
+    /// <summary>Shut by the proprietor for good.</summary>
+    public bool Shut { get; set; }
+}
+
+/// <summary>Something the shop can buy, once.</summary>
+public sealed class BuyDef
+{
+    public required string Id { get; init; }
+    public required string Label { get; init; }
+    public required string Note { get; init; }
+    public required int Cost { get; init; }
+    public string When { get; init; } = "";
+    public List<string> Do { get; init; } = new();
+}
+
+/// <summary>A door on the last map of the year: what it was, and where the bottles went.</summary>
+public sealed record Went(DoorDef Door, bool Served, int Bottles, int Dead, string Text);
+
+public sealed partial class Game
+{
+    /// <summary>1886 goes by in six editions of two months each.</summary>
+    public const int First86 = 14, Last86 = 24, OneCopper = 18;
+
+    public static int YearOf(int month) => 1885 + (month - 1) / 12;
+    /// <summary>The month of the year, 1 to 12.</summary>
+    public static int Of(int month) => (month - 1) % 12 + 1;
+    public int Year => YearOf(S.Month);
+    /// <summary>How many months an edition covers.</summary>
+    public int Step => Year == 1885 ? 1 : 2;
+    /// <summary>"March, 1885", or "March and April, 1886".</summary>
+    public string When => Step == 1 ? $"{MonthName}, 1885" : $"{MonthNames[Of(S.Month) - 1]} and {MonthName}, {Year}";
+
+    /// <summary>What a bottle costs to fill, now that the glass is bought by the gross or isn't.</summary>
+    public int CostOf(Remedy r) => r.Cost - (S.Flags.Contains("glass") ? 2 : 0);
+
+    // ---------- into the next year ----------
+
+    /// <summary>The shop goes on into 1886, with everything 1885 did to it.</summary>
+    public bool NextYear()
+    {
+        if (S.Phase != Phase.Closed || S.Month != LastMonth) return false;
+        Log("year");
+        S.Flags.Add("art_" + Article!.Kind);
+        S.Month = First86;
+        S.News.Clear();
+        _other = 0;
+        _paid = 0;
+        foreach (var c in C.Cast.Where(c => c.Year == 1886)) S.People[c.Id] = new Person { Id = c.Id, Limit = 9 };
+        foreach (var d in C.Doors) S.Doors[d.Id] = new Door { Id = d.Id, Dozens = d.Dozens };
+        if (S.Flags.Contains("lost"))
+        {
+            // Mr. Tuttle can't make it himself, and lets it back to the only man who can
+            S.Debt = 0;
+            S.Cash = Math.Min(S.Cash, 1500);
+            S.Rent += 700;
+        }
+        // an owner pays himself, and the boy
+        if (S.Flags.Contains("owns")) S.Rent -= 900;
+        S.Flags.Remove("short");
+        S.Talk *= 0.75;
+        Slot("syrup");
+        Slot("bitters");
+        NewLines();
+        S.Phase = Phase.Counter;
+        Callers();
+        return true;
+    }
+
+    // ---------- the round ----------
+
+    public Door D(string id) => S.Doors[id];
+    /// <summary>Doors that have asked, in the order of the map.</summary>
+    public IEnumerable<DoorDef> Doors => C.Doors.Where(d => D(d.Id).Open);
+    /// <summary>Dozens a month the still and the hands can fill, and how many of them are promised.</summary>
+    public int Capacity => S.Capacity;
+    public int Committed => S.Doors.Values.Where(d => d.Remedy != null).Sum(d => d.Dozens);
+    public int Served => S.Doors.Values.Count(d => d.Remedy != null);
+    /// <summary>What the counter sold, or would have, in dozens a month: the last edition's reckoning.</summary>
+    public int CounterWants
+    {
+        get
+        {
+            var b = S.Books[^1];
+            return (int)Math.Ceiling((b.By.Values.Sum() + b.Turned) / 12.0 / (b.Month > LastMonth ? 2 : 1));
+        }
+    }
+
+    public static bool Suits(string needs, Remedy r) => r.Made && needs switch
+    {
+        "any" => true,
+        "mild" => r.Opiate <= 1,
+        "clean" => !r.Narcotic,
+        "spirit" => r.Pours.GetValueOrDefault("spirit") >= 3,
+        "dry" => !r.Has("spirit"),
+        "coca" => r.Has("coca"),
+        "strong" => r.Opiate >= 2,
+        _ => throw new InvalidOperationException($"unknown need \"{needs}\""),
+    };
+
+    /// <summary>Why a bottle can't go to a door as things stand; null if it can.</summary>
+    public string? Refusal(string door, string remedy)
+    {
+        var def = C.DoorBy[door];
+        var d = D(door);
+        var r = Remedy(remedy)!;
+        if (!Suits(def.Needs, r)) return C.Copy["needs:" + def.Needs][0];
+        if (def.Closed != null && Holds(def.Closed) && r.Opiate >= 1) return C.Copy["closed:" + door][0];
+        if (d.Remedy == null && Served >= S.Reach) return C.Copy["needs:reach"][0].Replace("{n}", Count(S.Reach));
+        if (Committed - (d.Remedy != null ? d.Dozens : 0) + d.Dozens > Capacity) return C.Copy["needs:room"][0].Replace("{n}", Count(d.Dozens));
+        return null;
+    }
+
+    /// <summary>What a door pays for a bottle, in cents: more, once Mr. Finch has been round.</summary>
+    public int PriceAt(DoorDef def) => def.Price + (S.Flags.Contains("finch") ? 3 : 0);
+
+    /// <summary>What a door is worth a month, as things stand, in cents.</summary>
+    public int Worth(string door, string remedy) => D(door).Dozens * 12 * (PriceAt(C.DoorBy[door]) - CostOf(Remedy(remedy)!));
+
+    /// <summary>Sends a bottle to a door from now on, or nothing.</summary>
+    public bool Send(string door, string? remedy)
+    {
+        if (S.Phase != Phase.Round || S.Visiting != null || !S.Doors.TryGetValue(door, out var d) || !d.Open || d.Shut) return false;
+        if (remedy != null && (Remedy(remedy) is not { Made: true } || Refusal(door, remedy) != null)) return false;
+        Log("send", door, remedy ?? "");
+        if (d.Remedy != remedy) d.Changed = S.Month;
+        d.Remedy = remedy;
+        return true;
+    }
+
+    /// <summary>What a door that has been promised a bottle will do when the bottle has been changed under it.</summary>
+    public bool Spoiled(DoorDef def) => D(def.Id).Remedy is { } r && !Suits(def.Needs, Remedy(r)!);
+
+    public int LooksLeft => Math.Max(0, (S.Flags.Contains("minds") && P("bradford").Alive && !P("bradford").Gone ? 2 : 1) - S.Looked);
+
+    private SceneDef? Behind(string door) => C.Scenes.FirstOrDefault(x => x.Door == door && !x.Follow && !S.Seen.Contains(x.Id) && Holds(x.When));
+    public bool CanLook(string door) => S.Phase == Phase.Round && S.Visiting == null && LooksLeft > 0 && S.Doors.TryGetValue(door, out var d) && d.Open && Behind(door) != null;
+
+    /// <summary>Goes round to a door, to see where the bottles go. There is time for one a morning's trade.</summary>
+    public bool Look(string door)
+    {
+        if (!CanLook(door)) return false;
+        Log("look", door);
+        S.Looked++;
+        D(door).Looks++;
+        S.Visiting = Behind(door)!.Id;
+        Reply = null; Taken = null; LeftQueue = null;
+        return true;
+    }
+
+    public IEnumerable<BuyDef> Buys => C.Buys.Where(b => !S.Bought.Contains(b.Id) && Holds(b.When));
+
+    public bool Buy(string id)
+    {
+        var b = Buys.FirstOrDefault(b => b.Id == id);
+        if (S.Phase != Phase.Round || b == null || S.Cash < b.Cost) return false;
+        Log("buy", id);
+        S.Cash -= b.Cost;
+        _other -= b.Cost;
+        S.Bought.Add(id);
+        foreach (var e in b.Do) Do(e);
+        return true;
+    }
+
+    /// <summary>What the year's money is for, once it has been said.</summary>
+    public string? Goal => S.Flags.Contains("goal_works") ? "works" : S.Flags.Contains("goal_ward") ? "ward" : S.Flags.Contains("goal_house") ? "house" : null;
+    public int GoalCost => Goal switch { "works" => 85000, "ward" => 27500, "house" => 45000, _ => 0 };
+    public bool GoalDone => Goal != null && S.PutBy >= GoalCost;
+
+    /// <summary>Puts money by towards it, where the till can't get at it.</summary>
+    public bool PutBy(int cents)
+    {
+        if (S.Phase != Phase.Round || Goal == null || GoalDone || cents <= 0 || cents > S.Cash || S.Debt > 0) return false;
+        Log("putby", cents.ToString(Inv));
+        cents = Math.Min(cents, GoalCost - S.PutBy);
+        S.Cash -= cents;
+        S.PutBy += cents;
+        if (GoalDone) { S.Flags.Add("goal_done"); S.News.Add("goal_" + Goal); }
+        return true;
+    }
+
+    /// <summary>Pays down whatever Mr. Tuttle has had to lend.</summary>
+    public bool Settle(int cents)
+    {
+        if (S.Phase != Phase.Round || cents <= 0 || cents > S.Cash || cents > S.Debt) return false;
+        Log("settle", cents.ToString(Inv));
+        S.Cash -= cents;
+        S.Debt -= cents;
+        _paid += cents;
+        return true;
+    }
+
+    public bool ToDesk()
+    {
+        if (S.Phase != Phase.Round || S.Visiting != null) return false;
+        Log("desk");
+        S.Phase = Phase.Desk;
+        return true;
+    }
+
+    public bool ToRound()
+    {
+        if (S.Phase != Phase.Desk || Year == 1885) return false;
+        Log("round");
+        S.Phase = Phase.Round;
+        return true;
+    }
+
+    /// <summary>The two months' round: what went out, what it brought in, and what it did where nobody was looking.</summary>
+    private void Deliver(MonthBook book)
+    {
+        book.Doors += S.Due;
+        S.Due = 0;
+        foreach (var def in C.Doors)
+        {
+            var d = D(def.Id);
+            if (d.Remedy == null) continue;
+            var r = Remedy(d.Remedy)!;
+            // a bottle that isn't what they asked for comes back
+            if (Spoiled(def)) { d.Remedy = null; d.Dozens = Math.Max(2, d.Dozens - 2); if (!S.News.Contains("sent_back")) S.News.Add("sent_back"); continue; }
+            var n = d.Dozens * 12 * Step;
+            var owed = n * PriceAt(def);
+            if (def.Late) S.Due += owed; else book.Doors += owed;
+            book.Drugs += n * CostOf(r);
+            book.Round += n;
+            d.Editions++;
+            d.Bottles += n;
+            d.Opiate = r.Opiate;
+            if (def.Good > 0) S.GoodName = Math.Min(BestName, S.GoodName + def.Good);
+            // at the barn it is the waking that does it
+            var dose = Math.Max(r.Opiate, def.Needs == "coca" ? r.Pours.GetValueOrDefault("coca") : 0);
+            if (dose >= 1)
+            {
+                var per = (def.Audience == "mothers" ? 0.0050 : 0.0009) * Math.Pow(dose, 1.2) * def.Risk;
+                var dead = Math.Min(4, _rng.Round(n * per));
+                d.Dead += dead;
+                if (dead > 0) { S.News.Add("behind_" + def.Id); S.Talk += dead; }
+            }
+            // whoever is pleased wants more, and whoever isn't wants less
+            if (Holds(def.Pleased)) d.Dozens = Math.Min(def.Dozens + 4, d.Dozens + (Committed < Capacity ? 1 : 0)); else d.Dozens = Math.Max(2, d.Dozens - 1);
+        }
+    }
+
+    // ---------- the last map ----------
+
+    /// <summary>Where the bottles went, door by door.</summary>
+    public List<Went> Where { get; private set; } = new();
+    public List<Item> Fates86 { get; private set; } = new();
+    /// <summary>The doors shut on the last day of the year.</summary>
+    public List<string> ShutLast { get; private set; } = new();
+
+    private string First(string key)
+    {
+        foreach (var f in C.Copy[key])
+        {
+            var i = f.IndexOf("::", StringComparison.Ordinal);
+            if (Holds(f[..i].Trim())) return Fill(f[(i + 2)..].Trim());
+        }
+        return "";
+    }
+
+    private void JudgeRound()
+    {
+        Where = C.Doors.Where(d => C.Copy.ContainsKey("went:" + d.Id)).Select(d =>
+        {
+            var x = D(d.Id);
+            return new Went(d, x.Editions > 0, x.Bottles, x.Dead, First("went:" + d.Id).Replace("{have}", x.Dead == 1 ? "has" : "have").Replace("{are}", x.Dead == 1 ? "is" : "are").Replace("{people}", x.Dead == 1 ? "person" : "people").Replace("{n}", Count(x.Dead)).Replace("{N}", Cap(Count(x.Dead))).Replace("{bottles}", Cap(Count(x.Bottles))));
+        }).ToList();
+        Fates86 = C.Cast.Where(c => C.Copy.ContainsKey("fate86:" + c.Id)).Select(c => new Item(c.Name, First("fate86:" + c.Id))).Where(f => f.Body.Length > 0).ToList();
+    }
+
+    /// <summary>How the year's own errand came out.</summary>
+    public string GoalText => First("goal86");
+    public string Ending => First("end86");
+
+    /// <summary>The last act of the year: which doors are shut, now that it is known what is behind them.</summary>
+    public bool ShutDoors(IReadOnlyCollection<string> doors)
+    {
+        if (S.Phase != Phase.Reckoning || Year != 1886 || doors.Any(d => !S.Doors.TryGetValue(d, out var x) || x.Remedy == null)) return false;
+        Log("shut", string.Join(",", doors));
+        foreach (var d in doors) { D(d).Remedy = null; D(d).Shut = true; }
+        ShutLast = doors.ToList();
+        S.Phase = Phase.Closed;
+        return true;
+    }
+}

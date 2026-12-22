@@ -17,6 +17,8 @@ public sealed class CastDef
     /// <summary>The bottle is for somebody else (a mother buys for her child).</summary>
     public string? For { get; init; }
     public string Audience { get; init; } = "everyone";
+    /// <summary>The year they are first met.</summary>
+    public int Year { get; init; } = 1885;
     /// <summary>How a death notice names them.</summary>
     public string Notice { get; init; } = "";
 }
@@ -42,6 +44,9 @@ public sealed class SceneDef
     public string? Name { get; init; }
     public string? Cut { get; init; }
     public string When { get; init; } = "";
+    public int Year { get; init; } = 1885;
+    /// <summary>Not at the counter at all, but behind this door of the round.</summary>
+    public string? Door { get; init; }
     /// <summary>Only reached by asking.</summary>
     public bool Follow { get; init; }
     /// <summary>Must be seen this month, before anybody else.</summary>
@@ -95,11 +100,15 @@ public sealed class Content
     public required List<LineDef> Lines { get; init; }
     public required List<NewsDef> News { get; init; }
     public required Dictionary<string, List<string>> Copy { get; init; }
+    public required List<DoorDef> Doors { get; init; }
+    public required List<BuyDef> Buys { get; init; }
 
     [JsonIgnore] public Dictionary<string, CastDef> CastBy { get; private set; } = new();
     [JsonIgnore] public Dictionary<string, SceneDef> SceneBy { get; private set; } = new();
     [JsonIgnore] public Dictionary<string, LineDef> LineBy { get; private set; } = new();
     [JsonIgnore] public Dictionary<string, NewsDef> NewsBy { get; private set; } = new();
+
+    [JsonIgnore] public Dictionary<string, DoorDef> DoorBy { get; private set; } = new();
 
     private static Content? _loaded;
 
@@ -113,7 +122,9 @@ public sealed class Content
             return JsonSerializer.Deserialize<T>(s, opt)!;
         }
         var scenes = typeof(Content).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("scenes-", StringComparison.Ordinal)).OrderBy(n => n, StringComparer.Ordinal).SelectMany(Read<List<SceneDef>>).ToList();
-        var c = new Content { Cast = Read<List<CastDef>>("cast.json"), Scenes = scenes, Lines = Read<List<LineDef>>("lines.json"), News = Read<List<NewsDef>>("news.json"), Copy = Read<Dictionary<string, List<string>>>("copy.json") };
+        var c = new Content { Cast = Read<List<CastDef>>("cast.json"), Scenes = scenes, Lines = Read<List<LineDef>>("lines.json"), News = Read<List<NewsDef>>("news.json").Concat(Read<List<NewsDef>>("news-86.json")).ToList(), Copy = Read<Dictionary<string, List<string>>>("copy.json"), Doors = Read<List<DoorDef>>("doors.json"), Buys = Read<List<BuyDef>>("buys.json") };
+        foreach (var (k, v) in Read<Dictionary<string, List<string>>>("copy-86.json")) c.Copy.Add(k, v);
+        c.DoorBy = c.Doors.ToDictionary(x => x.Id);
         c.CastBy = c.Cast.ToDictionary(x => x.Id);
         c.SceneBy = c.Scenes.ToDictionary(x => x.Id);
         c.LineBy = c.Lines.ToDictionary(x => x.Id);

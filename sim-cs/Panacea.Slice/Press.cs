@@ -30,8 +30,10 @@ public sealed partial class Game
     private static readonly string[] MonthNames = { "", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
     /// <summary>The last Saturday of each month of 1885: the day the Gazette comes out.</summary>
     private static readonly int[] PressDay = { 0, 31, 28, 28, 25, 30, 27, 25, 29, 26, 31, 28, 26 };
-    public string MonthName => MonthNames[S.Month];
-    public string PaperDate => $"{MonthNames[S.Month]} {PressDay[S.Month]}, 1885";
+    /// <summary>And of the months of 1886 that have a paper in them.</summary>
+    private static readonly int[] PressDay86 = { 27, 24, 26, 28, 30, 25 };
+    public string MonthName => MonthNames[Of(S.Month)];
+    public string PaperDate => Year == 1885 ? $"{MonthNames[S.Month]} {PressDay[S.Month]}, 1885" : $"{MonthName} {PressDay86[(S.Month - First86) / 2]}, {Year}";
 
     // ---------- the copy desk ----------
 
@@ -62,9 +64,9 @@ public sealed partial class Game
     /// <summary>How many of an audience there are to be had this month: coughs in winter, babies in summer.</summary>
     public double Season(string audience) => audience switch
     {
-        "cough" => S.Month is <= 3 or >= 10 ? 1.25 : 0.55,
-        "mothers" => S.Month is >= 6 and <= 9 ? 1.35 : 0.9,
-        "workers" => S.Month is >= 4 and <= 10 ? 1.1 : 0.85,
+        "cough" => Of(S.Month) is <= 3 or >= 10 ? 1.25 : 0.55,
+        "mothers" => Of(S.Month) is >= 6 and <= 9 ? 1.35 : 0.9,
+        "workers" => Of(S.Month) is >= 4 and <= 10 ? 1.1 : 0.85,
         "nerves" => 1.0,
         _ => 0.75,
     };
@@ -105,7 +107,7 @@ public sealed partial class Game
         var worn = Uses(h.Id) * 2 + Uses(k.Id);
         belief *= Math.Pow(0.80, Uses(h.Id)) * Math.Pow(0.90, Uses(k.Id));
         // the last page's audience has heard from you lately
-        if (S.Ads.LastOrDefault() is { } was && was.Audience == audience && was.Month == S.Month - 1) belief *= 0.85;
+        if (S.Ads.LastOrDefault() is { } was && was.Audience == audience && was.Month == S.Month - Step) belief *= 0.85;
         belief *= 1 - S.Talk / 160 + S.GoodName / 400;
         return (audience, lie, quoteLie, belief, worn);
     }
@@ -126,7 +128,7 @@ public sealed partial class Game
     {
         if (S.Phase != Phase.Desk || c != null && !CanPrint(c)) return false;
         Log("press", c?.Remedy ?? "", c?.Headline ?? "", c?.Claim ?? "", c?.Quote ?? "", (c?.Size ?? 0).ToString(Inv));
-        var book = new MonthBook { Month = S.Month, Rent = S.Rent, Other = _other };
+        var book = new MonthBook { Month = S.Month, Rent = S.Rent * Step, Other = _other };
         Ad? ad = null;
         if (c != null)
         {
@@ -139,7 +141,8 @@ public sealed partial class Game
         }
         var deadBefore = S.Deaths.Count;
         if (S.Flags.Remove("lodger_dead")) S.Deaths.Add(new Death(S.Month, null, "A lodger, second floor back, of Bayard street", "bottle", "everyone"));
-        Strangers(ad, book);
+        if (Year == 1885) Strangers(ad, book);
+        else { Deliver(book); Strangers(ad, book); Strangers(null, book); }
         Bodies(book);
         if (ad != null) S.Ads.Add(ad);
         Verdict();
@@ -154,14 +157,15 @@ public sealed partial class Game
         }
         if (S.Remedies.Any(r => r.Opiate >= 2)) S.Flags.Add("sold_opium");
         S.Talk = Math.Clamp(S.Talk * 0.9 - 0.5, 0, 100);
-        S.Cash += book.Taken - book.Drugs - book.Rent - book.Space;
+        S.Cash += book.Taken + book.Doors - book.Drugs - book.Rent - book.Space;
         if (S.Cash < 0)
         {
             // what the till can't meet goes on Mr. Tuttle's note
             S.Debt += (int)(-S.Cash * 1.15);
             S.Cash = 0;
             S.Flags.Add("short");
-            if (!S.News.Contains("short")) S.News.Add("short");
+            var how = Year == 1885 ? "short" : "borrowed";
+            if (!S.News.Contains(how)) S.News.Add(how);
         }
         book.CashEnd = S.Cash;
         S.Books.Add(book);
@@ -175,6 +179,9 @@ public sealed partial class Game
     {
         var made = S.Remedies.Where(r => r.Made).ToList();
         var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 11 : 0);
+        // everybody read the article, and came to see
+        if (Year > 1885) walk += S.GoodName / 12 + (S.Flags.Contains("wrappers") ? 6 : 0) + (S.Flags.Contains("plate") ? 14 : 0) + (S.Month == First86 ? 9 : 3);
+        var room = Room(made, ad, walk);
         foreach (var r in made)
         {
             var who = r.Id == "syrup" ? "mothers" : "everyone";
@@ -188,17 +195,27 @@ public sealed partial class Game
             // a cure that was promised and didn't come is not bought twice
             if (ad != null && ad.Remedy == r.Id && C.LineBy[ad.Claim].Bold >= 2 && relief < 3) keep -= 0.14;
             var stay = back * keep;
-            var buyers = _rng.Round(stay + fresh);
+            var buyers = _rng.Round((stay + fresh) * room);
+            book.Turned += (int)Math.Round((stay + fresh) * (1 - room));
             book.Bottles += buyers;
-            book.By[r.Id] = buyers;
-            book.CameBack += (int)Math.Round(stay);
+            book.By[r.Id] = book.By.GetValueOrDefault(r.Id) + buyers;
+            book.CameBack += (int)Math.Round(stay * room);
             if (ad != null && ad.Remedy == r.Id) book.FromNotice += ad.Readers;
             book.NewBuyers += (int)fresh;
             book.Taken += buyers * r.Price;
-            book.Drugs += buyers * r.Cost;
-            S.Pool[r.Id] = stay + fresh * Math.Max(0.1, keep - 0.12);
+            book.Drugs += buyers * CostOf(r);
+            // whoever is sent away may not come back
+            S.Pool[r.Id] = (stay + fresh * Math.Max(0.1, keep - 0.12)) * (0.5 + 0.5 * room);
             Harm(r, audience, buyers, ad);
         }
+    }
+
+    /// <summary>How much of what the counter is asked for it will have: all of it, until the round takes the bottles.</summary>
+    private double Room(List<Remedy> made, Ad? ad, double walk)
+    {
+        if (Year == 1885) return 1;
+        var asked = Math.Max(0, walk) + made.Sum(r => S.Pool.GetValueOrDefault(r.Id)) * 0.8 + (ad?.Readers ?? 0);
+        return Math.Min(1, Math.Max(0, Capacity - Committed) * 12 / Math.Max(1, asked));
     }
 
     private void Harm(Remedy r, string audience, int buyers, Ad? ad)
@@ -212,7 +229,7 @@ public sealed partial class Game
         {
             var infant = audience == "mothers" && _rng.Next() < 0.85;
             // nobody dies twice
-            var all = C.Copy[infant ? "dead:infant" : "dead:grown"];
+            var all = C.Copy[(Year == 1885 ? "dead" : "dead86") + (infant ? ":infant" : ":grown")];
             var names = all.Where(x => S.Deaths.All(d => d.Name != x)).ToList();
             if (names.Count == 0) names = all;
             S.Deaths.Add(new Death(S.Month, null, names[_rng.Below(names.Count)], "bottle", audience));
@@ -225,12 +242,11 @@ public sealed partial class Game
     {
         foreach (var c in C.Cast)
         {
-            var p = P(c.Id);
-            if (!p.Alive || p.Gone) continue;
+            if (!S.People.TryGetValue(c.Id, out var p) || !p.Alive || p.Gone) continue;
             var weak = c.Frame switch { "infant" => 3.0, "frail" => 1.6, _ => 1.0 };
             var bought = _sold.TryGetValue(c.Id, out var r);
             var opiate = bought ? r!.Opiate : 0;
-            if (bought) { book.Taken += r!.Price; book.Drugs += r.Cost; book.Bottles++; }
+            if (bought) { book.Taken += r!.Price; book.Drugs += CostOf(r); book.Bottles++; }
             var feeney = !bought && _toFeeney.Contains(c.Id);
             // Feeney's cordial is a strong one, and he doesn't ask who it is for
             if (feeney) { opiate = 3; p.Feeney++; }
@@ -266,6 +282,7 @@ public sealed partial class Game
     /// <summary>What would have happened without a shop on the corner.</summary>
     private void Illness()
     {
+        if (Year > 1885) return;
         var t = P("thomas");
         // the summer complaint: a child weak from the bottle, or on unboiled milk, does badly in July
         if (S.Month == 7 && t.Alive && !S.Flags.Contains("boiled") && t.Harm >= 2) Die("thomas", "bottle");
@@ -307,13 +324,15 @@ public sealed partial class Game
         _other = 0;
         _paid = 0;
         if (S.Month == LastMonth) { S.Phase = Phase.Reckoning; Article = Judge(); return true; }
-        S.Month++;
+        if (S.Month == Last86) { S.Phase = Phase.Reckoning; JudgeRound(); return true; }
+        S.Month += Step;
+        S.Looked = 0;
         if (S.Month >= 3) Slot("syrup");
         if (S.Month >= 6) Slot("bitters");
         NewLines();
         S.Phase = Phase.Counter;
         Callers();
-        if (S.Queue.Count == 0) S.Phase = Phase.Desk;
+        if (S.Queue.Count == 0) S.Phase = AfterCounter;
         return true;
     }
 
@@ -337,7 +356,7 @@ public sealed partial class Game
         var strangers = dead.Where(d => d.Person == null).ToList();
         if (strangers.Count > 0) Add(strangers.All(Infant) && strangers.Count >= 2 ? "dead_infants" : strangers.Count > 1 ? "dead_some" : "dead_one");
         if (ad != null && ad.Readers >= 24 && !(S.Told.TryGetValue($"crowd_{ad.Audience}", out var lately) && S.Month - lately.Month < 3)) Add($"crowd_{ad.Audience}");
-        if (stories.Count == 0 || stories.Max(s => s.Weight) < 20) stories.Add(C.NewsBy[$"month_{S.Month}"]);
+        if (Year > 1885 || stories.Count == 0 || stories.Max(s => s.Weight) < 20) stories.Add(C.NewsBy[$"month_{S.Month}"]);
         string Tell(string t) => Fill(t, Remedy(ad?.Remedy ?? "panacea")).Replace("{n}", Count(strangers.Count)).Replace("{N}", Cap(Count(strangers.Count))).Replace("{readers}", Count(ad?.Readers ?? 0)).Replace("{headline}", ad == null ? "" : LineText(C.LineBy[ad.Headline]));
         var order = stories.OrderByDescending(s => s.Weight).ToList();
         e.Head = Tell(order[0].Head);
@@ -346,13 +365,17 @@ public sealed partial class Game
         e.Cut = order[0].Cut;
         foreach (var s in order.Skip(1).Take(3)) e.Items.Add(new Item(Tell(s.Head), Tell(s.Body)));
         e.Dead.AddRange(dead.Select(d => d.Name + (d.Of == "bottle" ? C.Copy["dead:by"][_rng.Below(C.Copy["dead:by"].Count)] : d.Of == "feeney" ? C.Copy["dead:feeney"][0] : C.Copy["dead:ill"][0])));
-        e.Feeney = C.Copy["feeney"][S.Month - 1];
-        e.City = C.Copy["city"][S.Month - 1];
+        e.Feeney = Monthly("feeney");
+        e.City = Monthly("city");
         e.Till.Add($"{Cap(Count(book.Bottles))} bottles sold. Took {Money(book.Taken)}; paid out {Money(book.Drugs + book.Rent + book.Space)}.");
+        if (book.Round > 0) e.Till.Add($"{Cap(Count(book.Round / 12))} dozen went out to {Count(Served)} door{(Served == 1 ? "" : "s")}, and {Money(book.Doors)} came back." + (S.Due > 0 ? $" {Money(S.Due)} is promised." : ""));
         if (_paid > 0) e.Till.Add($"Paid Mr. Tuttle {Money(_paid)}.");
-        e.Till.Add($"In the till, {Money(S.Cash)}. " + (S.Debt > 0 ? $"Owed to Mr. Tuttle by Christmas Eve, {Money(S.Debt)}." : "Nothing owed to anyone."));
+        e.Till.Add($"In the till, {Money(S.Cash)}. " + (S.PutBy > 0 ? $"Put by, {Money(S.PutBy)}. " : "") + (S.Debt > 0 ? Year == 1885 ? $"Owed to Mr. Tuttle by Christmas Eve, {Money(S.Debt)}." : $"Owed to Mr. Tuttle, {Money(S.Debt)}." : "Nothing owed to anyone."));
         return e;
     }
+
+    /// <summary>The standing matter of a month: Feeney's notice, the city's paragraph, the personals.</summary>
+    public string Monthly(string kind) => Year == 1885 ? C.Copy[kind][S.Month - 1] : C.Copy[kind + "86"][(S.Month - First86) / 2];
 
     private static readonly string[] Words = { "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen" };
     private static readonly string[] Tens = { "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety" };

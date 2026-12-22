@@ -437,5 +437,146 @@
     "text": "BOIL THE MILK",
     "audience": "mothers",
     "bold": 0
+  },
+  {
+    "id": "h_year",
+    "kind": "headline",
+    "text": "A NEW YEAR. THE SAME LIVER",
+    "bold": 1,
+    "month": 14
+  },
+  {
+    "id": "h_exposed",
+    "kind": "headline",
+    "text": "AS EXPOSED IN THIS NEWSPAPER",
+    "bold": 2
+  },
+  {
+    "id": "h_blood",
+    "kind": "headline",
+    "text": "IT IS SPRING. HAVE YOU SEEN YOUR BLOOD?",
+    "bold": 1,
+    "month": 16
+  },
+  {
+    "id": "h_feet",
+    "kind": "headline",
+    "text": "ON YOUR FEET FIFTEEN HOURS?",
+    "audience": "workers",
+    "bold": 1,
+    "month": 16
+  },
+  {
+    "id": "h_two",
+    "kind": "headline",
+    "text": "HE IS TWO, AND HAS OPINIONS",
+    "audience": "mothers",
+    "bold": 0,
+    "month": 18
+  },
+  {
+    "id": "h_bride",
+    "kind": "headline",
+    "text": "THE BRIDE TAKES IT",
+    "audience": "nerves",
+    "bold": 2,
+    "lie": "always"
+  },
+  {
+    "id": "h_plate",
+    "kind": "headline",
+    "text": "COME AND SEE OUR WINDOW",
+    "bold": 0,
+    "month": 18,
+    "when": "bought.plate"
+  },
+  {
+    "id": "h_stand",
+    "kind": "headline",
+    "text": "FOR LADIES WHO MUST STAND AND SMILE",
+    "audience": "nerves",
+    "bold": 1,
+    "month": 20
+  },
+  {
+    "id": "h_liberty",
+    "kind": "headline",
+    "text": "SHE HAS HAD HER ARM UP SINCE THURSDAY",
+    "audience": "workers",
+    "bold": 1
+  },
+  {
+    "id": "h_again",
+    "kind": "headline",
+    "text": "YOU HAD THAT COUGH LAST YEAR",
+    "audience": "cough",
+    "bold": 1,
+    "month": 22
+  },
+  {
+    "id": "h_aunt",
+    "kind": "headline",
+    "text": "YOUR AUNT IS COMING FOR CHRISTMAS",
+    "audience": "nerves",
+    "bold": 1,
+    "month": 24
+  },
+  {
+    "id": "c_grocers",
+    "kind": "claim",
+    "text": "Of All Good Grocers",
+    "bold": 1,
+    "month": 16,
+    "when": "at.weiss"
+  },
+  {
+    "id": "c_cars",
+    "kind": "claim",
+    "text": "As Used on the Crosstown Cars",
+    "bold": 2,
+    "month": 18,
+    "when": "sent.cars>=1"
+  },
+  {
+    "id": "c_butter",
+    "kind": "claim",
+    "text": "Purer Than Butter",
+    "bold": 1
+  },
+  {
+    "id": "c_imitated",
+    "kind": "claim",
+    "text": "Often Imitated. We Can’t Think Why",
+    "bold": 1
+  },
+  {
+    "id": "c_science",
+    "kind": "claim",
+    "text": "The Discovery of Two Germans",
+    "bold": 2,
+    "lie": "always",
+    "month": 22
+  },
+  {
+    "id": "q_weiss",
+    "kind": "quote",
+    "text": "Nothing in it that I couldn’t give to Mrs. Weiss.",
+    "audience": "mothers",
+    "lie": "narcotic",
+    "signed": "Mr. J. W——, grocer"
+  },
+  {
+    "id": "q_driver",
+    "kind": "quote",
+    "text": "I have not slept since Sunday, and I’ve painted the kitchen.",
+    "audience": "workers",
+    "signed": "A driver on the cars"
+  },
+  {
+    "id": "q_vineland",
+    "kind": "quote",
+    "text": "She says that she could lift you.",
+    "audience": "cough",
+    "signed": "The postman"
   }
 ]

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "month_14",
+    "weight": 26,
+    "head": "IT WAS READ BY EVERYBODY",
+    "deck": "We Have Never Sold So Many.",
+    "body": "Our article upon Dr. {dr}’s has been cut out, pinned up, and read aloud in saloons. The shop reports a line on the step. The writer has asked to be given the baseball.",
+    "cut": "wc_clerk"
+  },
+  {
+    "id": "month_16",
+    "weight": 26,
+    "head": "TO MONTREAL, FOR HIS HEALTH",
+    "deck": "Another Alderman Is Unwell.",
+    "body": "Several gentlemen who voted for the Broadway franchise have found that the climate of this city no longer suits them. It’s thought to be the spring. They took the night train, and a good deal of luggage.",
+    "cut": "wc_topper"
+  },
+  {
+    "id": "month_18",
+    "weight": 26,
+    "head": "THE PRESIDENT IS MARRIED",
+    "deck": "The Bride Has Been Very Useful.",
+    "body": "She was married on the Wednesday, and by Saturday she had recommended two soaps, a liver pill and a corset. She was not asked. We understand that she likes gardening, and expect a spade.",
+    "cut": "wc_lady"
+  },
+  {
+    "id": "month_20",
+    "weight": 26,
+    "head": "BUTTER MADE SAFE",
+    "deck": "Congress Acts.",
+    "body": "No person may now sell a tub of anything as butter which is not butter. It must say so, and bear a stamp. Persons who have been poisoned by a bottle are asked to see that it was not butter that did it.",
+    "cut": "wc_lady_c"
+  },
+  {
+    "id": "month_22",
+    "weight": 34,
+    "head": "LIBERTY UNVEILED",
+    "deck": "It Was Too Foggy to See Her.",
+    "body": "Two thousand gentlemen attended, and two ladies. The flag was pulled off her face too soon, in the middle of a speech, and the whole harbor cheered, and the speaker is said to have thought that it was for him.",
+    "cut": "wc_liberty"
+  },
+  {
+    "id": "month_24",
+    "weight": 26,
+    "head": "CHRISTMAS DAY",
+    "deck": "This Newspaper Comes Out Regardless.",
+    "body": "It’s Saturday, and so there is a Gazette. There is nothing in it. The printers were asked if they’d sooner be at home, and some of them had to be told where it was.",
+    "cut": "wc_oldman"
+  },
+  {
+    "id": "kraus_sat",
+    "weight": 46,
+    "head": "A CARD IN A WINDOW",
+    "deck": "“Shut. A Friend Is Ill.”",
+    "body": "Dr. {dr}’s was closed for three days this month, and a light burned at the back. Our reporter knocked, and was told through the door to go away, in two voices.",
+    "cut": "wc_longshoreman"
+  },
+  {
+    "id": "kraus_hired",
+    "weight": 22,
+    "head": "GONE INDOORS",
+    "deck": "The River Has Lost a Man.",
+    "body": "Mr. K. Kraus, for nineteen years on the ice, may now be seen in an apron at Dr. {dr}’s. He was asked how he found it. He said that nobody had fallen in all week.",
+    "cut": "wc_longshoreman"
+  },
+  {
+    "id": "glove",
+    "weight": 36,
+    "head": "PERSONAL",
+    "deck": "The Glove Has Been Found.",
+    "body": "The gentleman who advertised for a glove, and the lady who found it, wish it known that there wasn’t a glove. They will be at Central Park on Sunday, by the camels.",
+    "cut": "wc_clerk"
+  },
+  {
+    "id": "girl",
+    "weight": 36,
+    "head": "A LOUD NOISE IN MULBERRY STREET",
+    "deck": "It Weighs Eight Pounds.",
+    "body": "A daughter, to Mrs. Ellsworth, on Tuesday, at ten minutes to four in the morning. We did not need to be sent a notice.",
+    "cut": "wc_mother_walk"
+  },
+  {
+    "id": "vineland",
+    "weight": 34,
+    "head": "BACK TO THE STRAWBERRIES",
+    "deck": "It Was the One Winter.",
+    "body": "Miss Marino left by the Vineland train on Tuesday, with a basket. The guard asked her what was in it. She told him that it was empty now, but that he should see it coming back.",
+    "cut": "wc_seamstress"
+  },
+  {
+    "id": "lucia",
+    "weight": 38,
+    "head": "FIRST IN DECIMALS",
+    "deck": "She Has Caught Up.",
+    "body": "The Elizabeth street school reports that a pupil who had left it for business has come back. She told the principal that business was mostly standing. She has asked what comes after decimals.",
+    "cut": "wc_girl"
+  },
+  {
+    "id": "eight",
+    "weight": 36,
+    "head": "THE EIGHT HOURS MARCH",
+    "deck": "It Took Five.",
+    "body": "Twenty thousand walked from the Bowery to Union square on behalf of the eight hours. A number of shopkeepers were seen to be carrying things. One of them had hold of a banner by the wrong end, and seemed very happy.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "boat",
+    "weight": 38,
+    "head": "A SECOND PARTY AT THE UNVEILING",
+    "deck": "It Had Not Been Invited.",
+    "body": "A boat went round Bedloe’s Island during the speeches, and there were ladies in it, and a druggist. What they said could not be made out from the platform. It was said nine times.",
+    "cut": "wc_liberty"
+  },
+  {
+    "id": "grady_named",
+    "weight": 62,
+    "head": "ONE HOUSE IN CHERRY STREET",
+    "deck": "What Went There, and on What Day.",
+    "body": "Eleven infants are kept in a room in Cherry street, and more than eleven have been. They were given a green bottle, from Dr. {dr}’s, every Tuesday, so that they’d sleep. Dr. {dr} told us of it. We asked if anybody else would like to, and nobody would.",
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "grady_stopped",
+    "weight": 40,
+    "head": "THE BARROW DIDN’T COME",
+    "deck": "Cherry Street Is Awake.",
+    "body": "A barrow which has gone to Cherry street on Tuesdays since the summer did not go this week. The neighbors have complained of the noise. They were asked how long it had been quiet, and they thought about it.",
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "grady_loud",
+    "weight": 44,
+    "head": "ELEVEN INFANTS HEARD",
+    "deck": "All at Once.",
+    "body": "Complaint was made on Friday of a house in Cherry street, where eleven infants were crying together on the third floor. The officer who went up has been there since. He was seen at the window, holding two.",
+    "cut": "wc_mother_awake"
+  },
+  {
+    "id": "sent_back",
+    "weight": 32,
+    "head": "RETURNED TO THE MAKER",
+    "deck": "It Wasn’t What They’d Asked For.",
+    "body": "A barrow of green bottles was seen going down Mulberry street on Tuesday, and then it was seen coming back. Dr. {dr} had changed what was in them. Somebody had noticed.",
+    "cut": "wc_bottle_panacea"
+  },
+  {
+    "id": "goal_works",
+    "weight": 66,
+    "head": "AN ENGINE FOR WATER STREET",
+    "deck": "It Will Make Nine Thousand a Month.",
+    "body": "Dr. {dr} has taken the old rope store on Water street, and there’s to be a chimney. Forty persons will be wanted. Nobody will have to see a customer. The Mayor has said that it’s what the city is all about.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "goal_ward",
+    "weight": 66,
+    "head": "SIX BEDS, PAINTED WHITE",
+    "deck": "They Are Very Short.",
+    "body": "The Dispensary on Mott street has a ward for infants, the gift of a druggist. Five of the beds were taken by the afternoon. In the sixth there was found a reporter’s hat.",
+    "cut": "wc_lady_b"
+  },
+  {
+    "id": "goal_house",
+    "weight": 66,
+    "head": "DR. {DR} BUYS A HOUSE",
+    "deck": "There Are People in It.",
+    "body": "The deed was signed on a barrel. The tenants stood on the stairs to have a look at him. One of them asked about the tap, and Dr. {dr} was heard to say that he’d see. It’s what the last one said.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "borrowed",
+    "weight": 30,
+    "head": "A SHOPKEEPER BORROWS",
+    "deck": "Mr. Tuttle Is Always In.",
+    "body": "The bill for corks came to Mulberry street on Thursday, and was met by Mr. Amos Tuttle. He has written it down. He says that he does it for company.",
+    "cut": "wc_oldman"
+  },
+  {
+    "id": "borrowed_2",
+    "weight": 30,
+    "head": "MORE CORKS",
+    "deck": "And More of Mr. Tuttle.",
+    "body": "It’s understood that Dr. {dr} has once again been obliged by a friend. The friend was seen on Friday, measuring the window.",
+    "cut": "wc_oldman"
+  },
+  {
+    "id": "behind_weiss",
+    "weight": 29,
+    "head": "IN HESTER STREET",
+    "deck": "Three on the One Block.",
+    "body": "There have been more funerals than there was weather for in Hester street. The grocer has closed for each of them. He was asked if he knew the families, and he said that they’d all had credit.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "behind_weiss_2",
+    "weight": 29,
+    "head": "HESTER STREET AGAIN",
+    "deck": "The Undertaker Buys His Bread There.",
+    "body": "He says that he hears of them at the counter, with the rolls. There’s a shelf of remedies between the pickles and the soap. We don’t say that it is anything. He looks at it, he says, while he’s waiting.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "behind_weiss_3",
+    "weight": 28,
+    "head": "A QUIET GROCER’S",
+    "deck": "People Used to Stop and Talk.",
+    "body": "A grocer in Hester street has taken in the chair from outside his shop. He says that there’s nobody for it.",
+    "cut": "wc_oldman_b"
+  },
+  {
+    "id": "behind_kehoe",
+    "weight": 29,
+    "head": "TAKEN ILL ON A SUNDAY",
+    "deck": "He Had Gone In for His Health.",
+    "body": "A man was carried out of a house on the Bowery last Sunday by four friends. They thought that he was joking. The house was closed at the time, as the law requires.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "behind_kehoe_2",
+    "weight": 29,
+    "head": "ANOTHER SUNDAY",
+    "deck": "The Same House.",
+    "body": "A second patron of a certain house on the Bowery has not been well enough to come out of it. The officer on the door reports that he saw nothing, and that it’s a good chair.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "behind_kehoe_3",
+    "weight": 28,
+    "head": "THE BOWERY ON A SUNDAY",
+    "deck": "You Can Hear the Clocks.",
+    "body": "There has been no singing for a month from behind the blinds. The neighbors, who used to complain, have sent someone in to ask.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "behind_cars",
+    "weight": 33,
+    "head": "IN GRAND STREET",
+    "deck": "He Was Going for Milk.",
+    "body": "Peter, aged seven, ran out in front of a Crosstown car on Tuesday morning. The driver told the officer that he had seen him, and had thought that he wasn’t there. The company has expressed its regret, and has found that the boy was running.",
+    "cut": "wc_horsecar"
+  },
+  {
+    "id": "behind_cars_2",
+    "weight": 33,
+    "head": "A CAR AT THE CORNER",
+    "deck": "It Didn’t Stop.",
+    "body": "A Crosstown car went through the stand at Allen street on Friday, a little before it was light. The driver was talking at the time. There was nobody with him. A fruit seller, a father of three, was taken to Gouverneur Hospital, and wasn’t kept long.",
+    "cut": "wc_horsecar"
+  },
+  {
+    "id": "behind_cars_3",
+    "weight": 32,
+    "head": "THE CROSSTOWN CARS",
+    "deck": "They Are Very Punctual.",
+    "body": "The Crosstown Company reports that it has not had a man late this quarter. It has had four killed in the road, and has asked that people take more care.",
+    "cut": "wc_horsecar"
+  },
+  {
+    "id": "behind_grady",
+    "weight": 32,
+    "head": "FROM ONE HOUSE",
+    "deck": "The Undertaker Mentioned It.",
+    "body": "He has been twice in the month up the same stairs, in Cherry street. He says that it’s very clean, and very quiet, and they give him tea. The Board of Health has been told, and has asked for it in writing.",
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "behind_grady_2",
+    "weight": 32,
+    "head": "CHERRY STREET, THIRD FLOOR",
+    "deck": "There Are Always Eleven.",
+    "body": "An inspector went up to count the infants kept there. There were eleven, as registered. He’d been before, in June, and there were eleven then. He remarked upon how good they were.",
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "behind_grady_3",
+    "weight": 32,
+    "head": "A SMALL WHITE BOX",
+    "deck": "It Is the Smallest That He Makes.",
+    "body": "A carpenter in Cherry street says that he used to make them to order, and now he keeps a few by. He would sooner make shelves.",
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "behind_store",
+    "weight": 29,
+    "head": "FAINTED AT THE RIBBONS",
+    "deck": "She Had Been Smiling.",
+    "body": "One of the young ladies at Harcourt’s was taken ill on Saturday, at a quarter to ten. The customer she was serving did not notice for some time. The house has sent a wreath, less ten per cent.",
+    "cut": "wc_seamstress_c"
+  },
+  {
+    "id": "behind_store_2",
+    "weight": 29,
+    "head": "ANOTHER YOUNG LADY",
+    "deck": "From the Same House.",
+    "body": "She had told her mother that she never felt tired now. She never felt anything, she said, it was lovely. She was in Gloves. It’s said to have been her heart.",
+    "cut": "wc_seamstress_c"
+  },
+  {
+    "id": "behind_store_3",
+    "weight": 28,
+    "head": "WANTED",
+    "deck": "Young Ladies, of Good Appearance.",
+    "body": "Harcourt’s has advertised again. It is the fourth time this quarter. They must be able to stand.",
+    "cut": "wc_seamstress_c"
+  },
+  {
+    "id": "behind_ship",
+    "weight": 33,
+    "head": "WHO WAS SHE?",
+    "deck": "She Had a Green Bottle.",
+    "body": "A young woman was found in a seat on the Ninth avenue elevated, going up and down the line. She had landed on the Thursday. There was an address pinned to her coat, and nobody at it had been told. Nobody can say who sold it to her.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "behind_ship_2",
+    "weight": 33,
+    "head": "AT CASTLE GARDEN",
+    "deck": "There Is Some Baggage Over.",
+    "body": "A trunk, a feather bed and a cradle have been standing by the pump since the last boat. The people were seen to sit down there for a rest.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "behind_ship_3",
+    "weight": 32,
+    "head": "IT COMES FROM ALL OVER",
+    "deck": "Omaha Has Written to Us.",
+    "body": "A doctor in Omaha would like to know what New-York is giving people. They come to him from the train with a bottle, he says, and they can’t tell him what for, and then they can’t tell him anything.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "behind_feeney",
+    "weight": 29,
+    "head": "MR. FEENEY’S IMPROVEMENT",
+    "deck": "It Works Quicker.",
+    "body": "His cordial is stronger than it was, and has been well spoken of. There were several in the ward this month who can’t speak of it. Mr. Feeney sent flowers to them all. He always has.",
+    "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "behind_feeney_2",
+    "weight": 29,
+    "head": "WREATHS",
+    "deck": "Mr. Feeney Has an Account.",
+    "body": "The florist in Canal street says that Mr. Feeney’s custom has doubled. He asked if it was a large family. “It’s getting smaller,” said Mr. Feeney.",
+    "cut": "wc_longshoreman_c"
+  }
+]

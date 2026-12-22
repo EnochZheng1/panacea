@@ -93,6 +93,55 @@
     "notice": "FEENEY, Michael"
   },
   {
+    "id": "weiss",
+    "name": "Mr. Jakob Weiss",
+    "sex": "he",
+    "cut": "wc_oldman_b",
+    "year": 1886
+  },
+  {
+    "id": "kehoe",
+    "name": "Mr. Dennis Kehoe",
+    "sex": "he",
+    "cut": "wc_longshoreman_c",
+    "year": 1886
+  },
+  {
+    "id": "strang",
+    "name": "Mr. Percival Strang",
+    "sex": "he",
+    "cut": "wc_topper",
+    "year": 1886
+  },
+  {
+    "id": "grady",
+    "name": "Mrs. Agnes Grady",
+    "sex": "she",
+    "cut": "wc_widow_b",
+    "year": 1886
+  },
+  {
+    "id": "vance",
+    "name": "Mr. Lionel Vance",
+    "sex": "he",
+    "cut": "wc_floorwalker",
+    "year": 1886
+  },
+  {
+    "id": "brandt",
+    "name": "Mr. Otto Brandt",
+    "sex": "he",
+    "cut": "wc_purser",
+    "year": 1886
+  },
+  {
+    "id": "lucia",
+    "name": "Miss Lucia Marino",
+    "sex": "she",
+    "cut": "wc_girl",
+    "year": 1886
+  },
+  {
     "id": "stranger",
     "name": "A stranger",
     "sex": "they",

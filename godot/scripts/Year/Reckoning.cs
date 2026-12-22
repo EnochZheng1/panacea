@@ -143,14 +143,17 @@ public partial class ReckoningScreen : Control
 			sheet.AddChild(Kit.Figure(cut, 196, new Vector2(x, 594), G.P(id).Alive ? 1f : 0.24f));
 			x += 150;
 		}
-		sheet.AddChild(Kit.At(Kit.Italic("This is the first chapter. The other twenty-one years are not written yet.", 20, C), 190, 608, 900));
-		var again = Kit.Lever("ANOTHER JANUARY ☞", 420, 64, _main.Again, 23);
-		again.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0));
-		sheet.AddChild(Kit.At(again, 200, 650, 420, 64));
-		var home = Kit.Lever("THE TITLE PAGE ☞", 420, 64, _main.Leave, 23);
-		home.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0));
-		sheet.AddChild(Kit.At(home, 660, 650, 420, 64));
-		YearMain.Start(again);
+		sheet.AddChild(Kit.At(Kit.Italic("The still is warm, and it’s only January.", 20, C), 190, 608, 900));
+		var next = Kit.Lever("ON TO 1886 ☞", 420, 74, _main.NextYear, 28);
+		next.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0));
+		sheet.AddChild(Kit.At(next, 430, 638, 420, 74));
+		var again = Print.Button("BEGIN 1885 AGAIN", 15);
+		again.Pressed += _main.Again;
+		sheet.AddChild(Kit.At(again, 430, 730, 204, 40));
+		var home = Print.Button("THE TITLE PAGE", 15);
+		home.Pressed += _main.Leave;
+		sheet.AddChild(Kit.At(home, 646, 730, 204, 40));
+		YearMain.Start(next);
 	}
 }
 
@@ -178,9 +181,10 @@ public partial class BookCard : Control
 		grid.AddThemeConstantOverride("h_separation", 20);
 		grid.AddThemeConstantOverride("v_separation", 1);
 		foreach (var h in new[] { "", "Sold", "Took", "Drugs, rent", "Page", "Till" }) grid.AddChild(Kit.Italic(h, 17, HorizontalAlignment.Right, wrap: false));
-		var names = new[] { "", "Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec." };
+		var months = new[] { "", "Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec." };
+		var names = Enumerable.Range(0, 25).Select(m => m <= 12 ? months[m] : $"{months[m - 12]} ’86").ToArray();
 		foreach (var b in g.S.Books)
-			foreach (var s in new[] { names[b.Month], b.Bottles.ToString(), Game.Money(b.Taken), Game.Money(b.Drugs + b.Rent), Game.Money(b.Space), Game.Money(b.CashEnd) })
+			foreach (var s in new[] { names[b.Month], (b.Bottles + b.Round).ToString(), Game.Money(b.Taken + b.Doors), Game.Money(b.Drugs + b.Rent), Game.Money(b.Space), Game.Money(b.CashEnd) })
 				grid.AddChild(Kit.Roman(s, 18, HorizontalAlignment.Right, wrap: false));
 		if (g.S.Books.Count == 0) money.AddChild(Kit.Italic("Nothing has been entered yet.", 19)); else money.AddChild(grid);
 		money.AddChild(Kit.Roman($"In the till, {Game.Money(g.S.Cash)}. Owed to Mr. Tuttle, {Game.Money(g.S.Debt)}. Rent and the boy, {Game.Money(g.S.Rent)} a month.", 19));
@@ -188,7 +192,10 @@ public partial class BookCard : Control
 		if (g.S.Books.Count > 0 && g.S.Books[^1].By.Count > 1)
 			money.AddChild(Kit.Italic("Last month, over the counter: " + string.Join(", ", g.S.Books[^1].By.Select(b => $"{b.Value} of the {g.Short(g.Remedy(b.Key)!)}")) + ".", 18));
 		foreach (var r in g.S.Remedies.Where(r => r.Made))
-			money.AddChild(Kit.Roman($"The {g.Short(r)}: {string.Join(", ", r.Pours.Select(p => $"{Drugs.Get(p.Key).Name.ToLowerInvariant()} {Half(p.Value)}"))}, and water. Costs {r.Cost}c.", 18));
+			money.AddChild(Kit.Roman($"The {g.Short(r)}: {string.Join(", ", r.Pours.Select(p => $"{Drugs.Get(p.Key).Name.ToLowerInvariant()} {Half(p.Value)}"))}, and water. Costs {g.CostOf(r)}c.", 18));
+		if (g.Year > 1885)
+			foreach (var d in g.C.Doors.Where(d => g.D(d.Id).Editions > 0))
+				money.AddChild(Kit.Roman($"{d.Name}: {Game.Count(g.D(d.Id).Bottles)} bottles.", 18));
 		cols.AddChild(money);
 		var people = Kit.Column(5);
 		people.SizeFlagsHorizontal = SizeFlags.ExpandFill;

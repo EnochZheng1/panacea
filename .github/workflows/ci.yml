@@ -54,3 +54,6 @@ jobs:
         run: dotnet test sim-cs/Panacea.Slice.Tests -c Release
       - name: Balance of 1885
         run: dotnet run --project sim-cs/Panacea.Slice.Play -c Release -- 40
+
+      - name: 1886, played by scripted proprietors
+        run: dotnet run --project sim-cs/Panacea.Slice.Play -c Release -- 30 --1886

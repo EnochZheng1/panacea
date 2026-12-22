@@ -6,7 +6,7 @@ Three to five people are enough. Pick at least one who plays story games, one wh
 
 1. On GitHub, open **Actions**, then **Build the game**, then the newest run with a green tick.
 2. Download the file for their computer (Windows, macOS or Linux) from the foot of that page. It has to be a person signed in to GitHub who downloads it; send them the file.
-3. They unzip it and run it. On the title page they choose **1885: THE NEW GAME, A TRIAL**.
+3. They unzip it and run it. On the title page they choose **1885 AND 1886: THE NEW GAME, A TRIAL**.
 
 ## What to say
 
@@ -38,3 +38,14 @@ If they have the time, have them play twelve editions of the current game (**A N
 ## What would count
 
 The trial is worth building out if most of them can name three people without help, can say one thing they regret, and answer yes to the last question. It isn't if they talk mainly about how it looks.
+
+## 1886
+
+The second year follows on from the first: on the last card of 1885, press **ON TO 1886**. To test it on its own, press **BEGIN AT 1886, WITH SOMEBODY ELSE'S 1885** on the first card.
+
+It is six editions of two months each. What is new is the round: a map of the ward, with doors that take bottles by the dozen. Things to watch for, without asking about them until afterwards:
+
+- Do they work out that the still can only make so many, and that the counter goes short if the doors have them all?
+- Do they ever press **GO AND LOOK**? When? Does it change what they send?
+- Do they have something they are saving for, and can they say what it is?
+- On the December map, do they read all eight doors? Do they shut any, and what do they say as they do it?

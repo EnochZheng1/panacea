@@ -18,6 +18,7 @@ public partial class CounterScreen : Control
 	private readonly Control _bench = new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 	private const float Floor = 528, Band = 536;
 	private string? _figure;
+	private bool _out;
 
 	private Game G => _main.G;
 
@@ -61,6 +62,24 @@ public partial class CounterScreen : Control
 		if (G.S.Flags.Contains("clock") || G.S.Flags.Contains("clock_shop")) _stage.AddChild(new Clock { Position = new Vector2(388, 112) });
 	}
 
+	/// <summary>The door the proprietor has gone round to; null in his own shop.</summary>
+	private DoorDef? Out => G.S.Visiting == null ? null : G.C.DoorBy[G.C.SceneBy[G.S.Visiting].Door!];
+
+	/// <summary>Somebody else's premises: their board, and where it is.</summary>
+	private void Street(DoorDef d)
+	{
+		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 424, 34, 500, 84));
+		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 430, 40, 488, 72));
+		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 434, 44, 480, 64));
+		_stage.AddChild(Kit.At(Kit.Wood(d.Name.ToUpperInvariant(), 32, HorizontalAlignment.Center, Print.Paper, wrap: false), 434, 52, 480));
+		var v = Kit.Column(2);
+		v.AddChild(Kit.Wood(d.Street, 23, HorizontalAlignment.Right));
+		v.AddChild(Kit.Italic(d.Is, 19, HorizontalAlignment.Right));
+		var gone = G.D(d.Id);
+		if (gone.Bottles > 0) v.AddChild(Kit.Italic($"{Game.Cap(Game.Count(gone.Bottles))} bottles so far.", 19, HorizontalAlignment.Right));
+		_stage.AddChild(Kit.At(v, 950, 34, 300));
+	}
+
 	private void Queue(IEnumerable<SceneDef> waiting, float from)
 	{
 		var x = from;
@@ -80,7 +99,7 @@ public partial class CounterScreen : Control
 	private void Date(string under)
 	{
 		var v = Kit.Column(0);
-		v.AddChild(Kit.Wood($"{G.MonthName}, 1885", 25, HorizontalAlignment.Right));
+		v.AddChild(Kit.Wood(G.When, G.Year == 1885 ? 25 : 20, HorizontalAlignment.Right));
 		v.AddChild(Kit.Italic(under, 20, HorizontalAlignment.Right));
 		_stage.AddChild(Kit.At(v, 850, 12, 402));
 	}
@@ -99,9 +118,9 @@ public partial class CounterScreen : Control
 			news.Add(r.Id == "syrup" ? "The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle. Some of them have been buying the tall one." : "There is a crate of square bottles in the back. They would do for bitters.");
 		if (G.S.Month == 1) news.Add("None of them has been in before. None of them knows what is in the bottle.");
 		if (G.Trade() is { Length: > 0 } trade) news.Add(trade);
-		news.Add($"In the till, {Game.Money(G.S.Cash)}. " + (G.S.Debt > 0 ? $"Owed on Christmas Eve, {Game.Money(G.S.Debt)}." : "Nothing is owed to anyone."));
+		news.Add($"In the till, {Game.Money(G.S.Cash)}. " + (G.S.Debt > 0 ? $"Owed {(G.Year == 1885 ? "on Christmas Eve" : "to Mr. Tuttle")}, {Game.Money(G.S.Debt)}." : "Nothing is owed to anyone."));
 		var v = Kit.Column(10);
-		v.AddChild(Kit.Wood(G.S.Month == 1 ? "The first morning" : "Before you open", 26));
+		v.AddChild(Kit.Wood(G.S.Month == 1 ? "The first morning" : G.S.Month == Game.First86 ? "Another year" : "Before you open", 26));
 		foreach (var n in news) v.AddChild(Kit.Roman(n, 21));
 		_stage.AddChild(Kit.At(Kit.Slip(v, 3, 20, Kit.White), 60, 232, 520));
 		var open = Kit.Lever("UNBOLT THE DOOR ☞", 420, 96, () => { Sfx.Play("coin", -10f); Serve(); }, 28);
@@ -110,7 +129,7 @@ public partial class CounterScreen : Control
 		foreach (var r in G.S.Remedies)
 		{
 			var id = r.Id;
-			_bench.AddChild(Kit.At(Kit.Choice(r.Made ? $"Change the {G.Short(r)}" : $"Mix {(r.Id == "syrup" ? "a syrup" : "a bitters")}", r.Made ? $"Costs {r.Cost}c. Sells for {r.Price}c." : "There is nothing in it yet.", 248, 124, () => _main.ShowBackRoom(id), r.Id switch { "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" }), x, 606, 248, 124));
+			_bench.AddChild(Kit.At(Kit.Choice(r.Made ? $"Change the {G.Short(r)}" : $"Mix {(r.Id == "syrup" ? "a syrup" : "a bitters")}", r.Made ? $"Costs {G.CostOf(r)}c. Sells for {r.Price}c." : "There is nothing in it yet.", 248, 124, () => _main.ShowBackRoom(id), r.Id switch { "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" }), x, 606, 248, 124));
 			x += 260;
 		}
 		YearMain.Start(open);
@@ -124,12 +143,12 @@ public partial class CounterScreen : Control
 		var s = G.Scene;
 		if (s == null) { _main.Show(); return; }
 		var (name, cut) = Who(s);
-		Shelf();
+		if (Out is { } door) Street(door); else Shelf();
 		var waiting = G.S.Queue.Skip(G.S.At + 1).Select(q => G.C.SceneBy[q]).ToList();
-		Date(waiting.Count == 0 ? "Nobody else is waiting." : waiting.Count == 1 ? "One more is waiting." : $"{Game.Cap(Game.Count(waiting.Count))} more are waiting.");
-		Queue(waiting, 1006);
+		if (Out == null) Date(waiting.Count == 0 ? "Nobody else is waiting." : waiting.Count == 1 ? "One more is waiting." : $"{Game.Cap(Game.Count(waiting.Count))} more are waiting.");
+		if (Out == null) Queue(waiting, 1006);
 		// a child on his feet, or a woman in a chair, is seen down to the floor
-		var whole = cut is "wc_mother_walk" or "wc_widow_chair";
+		var whole = cut is "wc_mother_walk" or "wc_widow_chair" or "wc_boy" or "wc_girl";
 		var fig = Kit.Figure(cut, whole ? 338 : 456, new Vector2(226, whole ? Floor : Floor + 118));
 		var clip = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 0, 184, 520, Band - 184);
 		fig.Position -= clip.Position;
@@ -160,7 +179,7 @@ public partial class CounterScreen : Control
 			var r = o.Remedy == null ? null : G.Remedy(o.Remedy);
 			var cut = o.Remedy switch { null => null, "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" };
 			var note = o.Note;
-			if (YearMain.Figures && r != null) note += $" ({r.Price}c.; clears {r.Price - r.Cost}c.; opium {r.Opiate:0} pours)";
+			if (YearMain.Figures && r != null) note += $" ({r.Price}c.; clears {r.Price - G.CostOf(r)}c.; opium {r.Opiate:0} pours)";
 			var b = Kit.Choice(o.Label, note, w, h, () => Pick(o.Id), cut, o.Warning, w < 260 ? 19 : 20);
 			_bench.AddChild(Kit.At(b, x, y, w, h));
 			first ??= b;
@@ -185,6 +204,7 @@ public partial class CounterScreen : Control
 	{
 		var s = G.Scene!;
 		var (name, _) = Who(s);
+		_out = G.S.Visiting != null;
 		var last = G.S.Queue.LastOrDefault();
 		if (!G.Choose(id)) return;
 		_main.Save();
@@ -214,7 +234,7 @@ public partial class CounterScreen : Control
 			_bench.AddChild(Kit.At(t, 32, 600, 700));
 		}
 		var more = G.S.Phase == Phase.Counter && G.Scene != null;
-		var on = Kit.Lever(more ? "NEXT ☞" : "SHUT THE DOOR ☞", 380, 84, () => { if (more) Serve(); else _main.Show(); }, 28);
+		var on = Kit.Lever(more ? "NEXT ☞" : G.S.Phase == Phase.Round && _out ? "BACK TO THE MAP ☞" : "SHUT THE DOOR ☞", 380, 84, () => { if (more) Serve(); else _main.Show(); }, 28);
 		_bench.AddChild(Kit.At(on, 868, 622, 380, 84));
 		YearMain.Start(on);
 	}

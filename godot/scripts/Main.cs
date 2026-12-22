@@ -311,7 +311,7 @@ public partial class Main : Control
 			NewShop(null);
 			CloseCard();
 		}, resumable ? (_confirmNew ? "The shop on the books will be lost." : null) : "Twenty years of the trade, from January 1885.", solid: !resumable);
-		if (!OS.GetCmdlineUserArgs().Contains("--no-trial")) c.Choice("1885: THE NEW GAME, A TRIAL", () => GetTree().ChangeSceneToFile("res://scenes/Year.tscn"), Year1885.YearMain.SavedLine() ?? "One year, twelve editions, about an hour.");
+		if (!OS.GetCmdlineUserArgs().Contains("--no-trial")) c.Choice("1885 AND 1886: THE NEW GAME, A TRIAL", () => GetTree().ChangeSceneToFile("res://scenes/Year.tscn"), Year1885.YearMain.SavedLine() ?? "Two years, eighteen editions, about two hours.");
 		c.Choice("SETTINGS", () => ShowSettings(ShowTitle));
 		c.Choice("QUIT", () => GetTree().Quit());
 		ShowCard(c);

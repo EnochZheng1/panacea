@@ -119,7 +119,7 @@ public partial class BackRoom : Control
 			row.AddChild(w);
 			_does.AddChild(row);
 		}
-		_cost.Text = trial.Made ? $"It costs {trial.Cost}c. to fill, and sells for {_r.Price}c." : "There is nothing in it.";
+		_cost.Text = trial.Made ? $"It costs {_main.G.CostOf(trial)}c. to fill, and sells for {_r.Price}c." : "There is nothing in it.";
 		_done.Disabled = !trial.Made;
 	}
 }

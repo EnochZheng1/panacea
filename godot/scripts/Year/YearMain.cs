@@ -31,8 +31,11 @@ public partial class YearMain : Control
 	public static string? SavedLine()
 	{
 		var g = Read();
-		return g == null ? null : g.S.Phase == Phase.Closed ? null : $"Dr. {g.Doctor} · {g.MonthName} 1885 · {Game.Money(g.S.Cash)}";
+		return g == null || Done(g) ? null : g.S.Phase == Phase.Closed ? $"Dr. {g.Doctor} · 1886 is waiting · {Game.Money(g.S.Cash)}" : $"Dr. {g.Doctor} · {g.When} · {Game.Money(g.S.Cash)}";
 	}
+
+	/// <summary>Nothing further has been written: the second year is over.</summary>
+	private static bool Done(Game g) => g.S.Phase == Phase.Closed && g.Year > 1885;
 
 	private static Game? Read()
 	{
@@ -76,13 +79,13 @@ public partial class YearMain : Control
 			var phase = Enum.Parse<Phase>(at[1], true);
 			var want = at.Length > 2 ? at[2] : "";
 			string? held = null;
-			Players.Play(kind, _seed.Length > 0 ? _seed : "dev", g =>
+			var end = Players.Play(kind, _seed.Length > 0 ? _seed : "dev", g =>
 			{
 				if (stop || g.S.Month < month || g.S.Phase != phase || want.Length > 0 && g.Scene?.Id != want) return;
 				stop = true;
 				held = g.Save();
-			});
-			_g = held == null ? null : Game.Load(held);
+			}, on: month > Game.LastMonth);
+			_g = held != null ? Game.Load(held) : phase == Phase.Closed ? Game.Load(end.Save()) : null;
 		}
 		else if (!_dev) _g = Read();
 		if (int.TryParse(Arg("--driver", ""), out var port))
@@ -90,14 +93,14 @@ public partial class YearMain : Control
 			Engine.MaxFps = 20;
 			Driver.Start(this, port, StateOf);
 		}
-		if (_g == null || _g.S.Phase == Phase.Closed) ShowOpening(); else Show();
+		if (_g == null || Done(_g) && !_dev) ShowOpening(); else Show();
 	}
 
 	/// <summary>The game as the player sees it, for the driver.</summary>
 	private JsonObject StateOf() => _g == null ? new JsonObject { ["screen"] = "opening" } : new JsonObject
 	{
 		["screen"] = _g.S.Phase.ToString().ToLowerInvariant(), ["month"] = _g.S.Month, ["cash"] = _g.S.Cash, ["debt"] = _g.S.Debt,
-		["at"] = _g.S.At, ["waiting"] = _g.Waiting.Count(), ["notices"] = _g.S.Ads.Count,
+		["at"] = _g.S.At, ["waiting"] = _g.Waiting.Count(), ["notices"] = _g.S.Ads.Count, ["visiting"] = _g.S.Visiting, ["still"] = $"{_g.Committed}/{_g.Capacity}", ["putby"] = _g.S.PutBy,
 	};
 
 	public override void _Notification(int what)
@@ -137,18 +140,35 @@ public partial class YearMain : Control
 		{
 			Phase.Mix => new BackRoom(this, "panacea", () => { G.Open(); Show(); }),
 			Phase.Counter => new CounterScreen(this),
+			Phase.Round => G.S.Visiting != null ? new CounterScreen(this) : new RoundScreen(this),
 			Phase.Desk => new CopyDesk(this),
 			Phase.Paper => new FrontPage(this),
-			_ => new ReckoningScreen(this),
+			_ => G.Year > 1885 ? new DecemberScreen(this) : new ReckoningScreen(this),
 		});
 	}
 
 	public DeskDraft? Desk;
+	/// <summary>The door last looked at on the map.</summary>
+	public string? Door;
 	public void ShowBackRoom(string remedy) => Set(new BackRoom(this, remedy, Show));
 
-	private void ShowOpening() => Set(new Opening(name =>
+	/// <summary>The shop goes on into the next year.</summary>
+	public void NextYear()
 	{
-		_g = new Game(_seed.Length > 0 ? _seed : Guid.NewGuid().ToString("N")[..10], name);
+		if (!G.NextYear()) return;
+		Desk = null;
+		Door = null;
+		Show();
+	}
+
+	private void ShowOpening() => Set(new Opening((name, late) =>
+	{
+		var seed = _seed.Length > 0 ? _seed : Guid.NewGuid().ToString("N")[..10];
+		Desk = null;
+		Door = null;
+		// 1886 needs an 1885 behind it: somebody kinder than most has had the shop
+		_g = late ? Players.Play("kind", seed, doctor: name) : new Game(seed, name);
+		if (late) _g.NextYear();
 		_saved = -1;
 		Show();
 	}, Leave));
@@ -231,7 +251,7 @@ public partial class YearMain : Control
 /// <summary>The first card: whose shop it is.</summary>
 public partial class Opening : Control
 {
-	public Opening(Action<string> signed, Action back)
+	public Opening(Action<string, bool> signed, Action back)
 	{
 		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
 		AddChild(Kit.Figure("wc_proprietor", 610, new Vector2(292, 770)));
@@ -255,10 +275,14 @@ public partial class Opening : Control
 		name.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 10));
 		line.AddChild(name);
 		v.AddChild(line);
-		var go = Kit.Lever("HANG OUT THE SIGN ☞", 430, 62, () => signed(name.Text));
+		var go = Kit.Lever("HANG OUT THE SIGN ☞", 430, 62, () => signed(name.Text, false));
 		go.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 		v.AddChild(go);
-		name.TextSubmitted += t => signed(t);
+		name.TextSubmitted += t => signed(t, false);
+		var late = Print.Button("BEGIN AT 1886, WITH SOMEBODY ELSE’S 1885", 14);
+		late.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+		late.Pressed += () => signed(name.Text, true);
+		v.AddChild(late);
 		var leave = Print.Button("BACK TO THE TITLE PAGE", 14);
 		leave.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 		leave.Pressed += back;

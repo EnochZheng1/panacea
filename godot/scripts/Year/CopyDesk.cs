@@ -62,7 +62,7 @@ public partial class CopyDesk : Control
 		var left = Kit.Column(9);
 		left.AddChild(Kit.Wood("DEATHS.", 19, HorizontalAlignment.Center));
 		// the dead of the last edition, in the column beside the notice
-		var dead = G.S.Deaths.Where(d => d.Month == G.S.Month - 1).Take(5).ToList();
+		var dead = G.S.Deaths.Where(d => d.Month == G.S.Month - G.Step).Take(5).ToList();
 		foreach (var d in dead) left.AddChild(Kit.Roman(d.Name + ".", 17));
 		left.AddChild(Grey(dead.Count == 0 ? 10 : Math.Max(3, 9 - dead.Count * 2)));
 		left.AddChild(Kit.Wood("PERSONAL.", 19, HorizontalAlignment.Center));
@@ -73,7 +73,7 @@ public partial class CopyDesk : Control
 		var right = Kit.Column(9);
 		right.AddChild(Kit.Wood("CORONER’S COURT.", 17, HorizontalAlignment.Center));
 		right.AddChild(Grey(9));
-		var fe = G.C.Copy["feeney"][G.S.Month - 1];
+		var fe = G.Monthly("feeney");
 		right.AddChild(Kit.Slip(Kit.Roman(fe, 17, HorizontalAlignment.Center), 3, 9));
 		right.AddChild(Grey(34));
 		var clip2 = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 612, 98, 186, 694);
@@ -88,7 +88,7 @@ public partial class CopyDesk : Control
 		Kit.Clear(_case);
 		const float X = 848, W = 410;
 		var top = _main.TopLine("", dark: true);
-		_case.AddChild(Kit.At(Kit.Wood($"{G.MonthName.ToUpperInvariant()}’S NOTICE", 23, color: Print.Paper, wrap: false), X, 12, W));
+		_case.AddChild(Kit.At(Kit.Wood(G.Year == 1885 ? $"{G.MonthName.ToUpperInvariant()}’S NOTICE" : "THIS EDITION’S NOTICE", 23, color: Print.Paper, wrap: false), X, 12, W));
 		Control? grab = null;
 		Button Tab(string text, bool on, float x, float y, float w, Action pressed, string key, int size = 15)
 		{
@@ -201,10 +201,11 @@ public partial class CopyDesk : Control
 		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
 		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
 		_case.AddChild(Kit.At(go, X, 684, W, 58));
-		var none = Tab("PRINT NOTHING THIS MONTH", false, X, 750, 262, () => _main.Press(null), "none", 13);
+		var none = Tab(G.Year == 1885 ? "PRINT NOTHING THIS MONTH" : "PRINT NOTHING", false, X, 750, G.Year == 1885 ? 262 : 160, () => _main.Press(null), "none", 13);
 		_ = none;
-		var small = Tab("BACK ROOM", false, X + 270, 750, 140, () => { _main.Desk = new(G.S.Month, _remedy, _head, _claim, _quote, _size, _tab); _main.ShowBackRoom(_remedy); }, "back", 13);
+		var small = Tab("BACK ROOM", false, G.Year == 1885 ? X + 270 : X + 168, 750, G.Year == 1885 ? 140 : 122, () => { _main.Desk = new(G.S.Month, _remedy, _head, _claim, _quote, _size, _tab); _main.ShowBackRoom(_remedy); }, "back", 13);
 		_ = small;
+		if (G.Year > 1885) Tab("THE MAP", false, X + 298, 750, 112, () => { _main.Desk = new(G.S.Month, _remedy, _head, _claim, _quote, _size, _tab); if (G.ToRound()) _main.Show(); }, "map", 13);
 		// the menu and the book, on the page's own corner
 		top.OffsetLeft = 30;
 		top.OffsetTop = 760;

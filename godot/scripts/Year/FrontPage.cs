@@ -43,7 +43,7 @@ public partial class FrontPage : Control
 		{
 			left.AddChild(Print.Rule(1.4f, 0));
 			left.AddChild(Kit.Wood("PERSONAL.", 19, C));
-			left.AddChild(Kit.Italic(g.C.Copy["personal"][g.S.Month - 1], 20));
+			left.AddChild(Kit.Italic(g.Monthly("personal"), 20));
 		}
 		sheet.AddChild(Kit.At(left, 24, 72, 300));
 		sheet.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 338, 74, 2, 620));
@@ -81,7 +81,7 @@ public partial class FrontPage : Control
 		tl.OffsetTop = 738; tl.OffsetLeft = 24; tl.OffsetRight = -1080;
 		AddChild(tl);
 		AddChild(Kit.At(till, 206, p.Till.Count > 2 ? 722 : 732, 620));
-		var on = Kit.Lever(g.S.Month == Game.LastMonth ? "THE LAST DAY OF THE YEAR ☞" : $"{Next(g)} ☞", 400, 58, () => { Sfx.Play("page"); g.Turn(); main.Show(); }, 21);
+		var on = Kit.Lever(g.S.Month is Game.LastMonth or Game.Last86 ? "THE LAST DAY OF THE YEAR ☞" : $"{Next(g)} ☞", 400, 58, () => { Sfx.Play("page"); g.Turn(); main.Show(); }, g.Step == 2 ? 18 : 21);
 		AddChild(Kit.At(on, 856, 730, 400, 58));
 		YearMain.Start(on);
 		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.5f, "knell", -8f);
@@ -106,6 +106,6 @@ public partial class FrontPage : Control
 	private static string Next(Game g)
 	{
 		var names = new[] { "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER" };
-		return "ON TO " + names[g.S.Month];
+		return "ON TO " + names[Game.Of(g.S.Month + 1) - 1] + (g.Step == 2 ? " AND " + names[Game.Of(g.S.Month + 2) - 1] : "");
 	}
 }

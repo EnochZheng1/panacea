@@ -1,0 +1,46 @@
+[
+  {
+    "id": "l_guaranteed",
+    "slot": "label",
+    "text": "GUARANTEED Under the Food and Drugs Act, June 30, 1906.",
+    "aside": "They’ll all have it on. It means that you’ve promised to be telling the truth. They’ll think that it’s the Government."
+  },
+  {
+    "id": "l_infants",
+    "slot": "label",
+    "text": "Not to Be Given to Infants.",
+    "aside": "It’s five words. You’ve had room for it since 1885."
+  },
+  {
+    "id": "l_stairs",
+    "slot": "label",
+    "text": "Not for Anyone Who Has to Stop on the Stairs.",
+    "aside": "They won’t know that it’s them. Some of them will.",
+    "when": "word.STAIRS"
+  },
+  {
+    "id": "l_nothing",
+    "slot": "label",
+    "text": "It Doesn’t Cure Anything.",
+    "aside": "The printer has asked if there’s some more to come."
+  },
+  {
+    "id": "l_names",
+    "slot": "label",
+    "text": "The Names, as Many as Will Go On.",
+    "aside": "It would have to be a longer label. You’d have to fold it.",
+    "when": "all>=1"
+  },
+  {
+    "id": "l_same",
+    "slot": "label",
+    "text": "The Same as Ever.",
+    "aside": "It’s what they want to hear. You could look into whether it’s so."
+  },
+  {
+    "id": "l_ask",
+    "slot": "label",
+    "text": "Ask at the Counter.",
+    "aside": "There’d have to be somebody at it."
+  }
+]

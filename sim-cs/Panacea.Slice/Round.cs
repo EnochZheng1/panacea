@@ -69,6 +69,7 @@ public sealed class BuyDef
     public required string Label { get; init; }
     public required string Note { get; init; }
     public required int Cost { get; init; }
+    public int Year { get; init; } = 1886;
     public string When { get; init; } = "";
     public List<string> Do { get; init; } = new();
 }
@@ -86,9 +87,9 @@ public sealed partial class Game
     public static int Of(int month) => (month - 1) % 12 + 1;
     public int Year => YearOf(S.Month);
     /// <summary>How many months an edition covers.</summary>
-    public int Step => Year == 1885 ? 1 : 2;
+    public int Step => Year == 1885 ? 1 : Year == 1886 ? 2 : 3;
     /// <summary>"March, 1885", or "March and April, 1886".</summary>
-    public string When => Step == 1 ? $"{MonthName}, 1885" : $"{MonthNames[Of(S.Month) - 1]} and {MonthName}, {Year}";
+    public string When => Year > 1887 ? $"{Year}" : Step == 1 ? $"{MonthName}, 1885" : Step == 2 ? $"{MonthNames[Of(S.Month) - 1]} and {MonthName}, {Year}" : $"{MonthNames[Of(S.Month) - 2]} to {MonthName}, {Year}";
 
     /// <summary>What a bottle costs to fill, now that the glass is bought by the gross or isn't.</summary>
     public int CostOf(Remedy r) => r.Cost - (S.Flags.Contains("glass") ? 2 : 0);
@@ -98,6 +99,8 @@ public sealed partial class Game
     /// <summary>The shop goes on into 1886, with everything 1885 did to it.</summary>
     public bool NextYear()
     {
+        if (S.Phase == Phase.Closed && S.Month == Last86) return ToThePost();
+        if (S.Phase == Phase.Closed && S.Month == Last87) return ToTheYears();
         if (S.Phase != Phase.Closed || S.Month != LastMonth) return false;
         Log("year");
         S.Flags.Add("art_" + Article!.Kind);
@@ -141,7 +144,7 @@ public sealed partial class Game
         get
         {
             var b = S.Books[^1];
-            return (int)Math.Ceiling((b.By.Values.Sum() + b.Turned) / 12.0 / (b.Month > LastMonth ? 2 : 1));
+            return (int)Math.Ceiling((b.By.Values.Sum() + b.Turned) / 12.0 / (b.Month > Last86 ? 3 : b.Month > LastMonth ? 2 : 1));
         }
     }
 
@@ -193,7 +196,7 @@ public sealed partial class Game
     /// <summary>Sends a bottle to a door from now on, or nothing.</summary>
     public bool Send(string door, string? remedy)
     {
-        if (S.Phase != Phase.Round || S.Visiting != null || !S.Doors.TryGetValue(door, out var d) || !d.Open || d.Shut) return false;
+        if (S.Phase is not (Phase.Round or Phase.Post) || S.Visiting != null || !S.Doors.TryGetValue(door, out var d) || !d.Open || d.Shut) return false;
         if (remedy != null && (Remedy(remedy) is not { Made: true } || Refusal(door, remedy) != null)) return false;
         Log("send", door, remedy ?? "");
         if (remedy != null && Word(door, remedy) != null)
@@ -229,12 +232,12 @@ public sealed partial class Game
         return true;
     }
 
-    public IEnumerable<BuyDef> Buys => C.Buys.Where(b => !S.Bought.Contains(b.Id) && Holds(b.When));
+    public IEnumerable<BuyDef> Buys => C.Buys.Where(b => b.Year == Year && !S.Bought.Contains(b.Id) && Holds(b.When));
 
     public bool Buy(string id)
     {
         var b = Buys.FirstOrDefault(b => b.Id == id);
-        if (S.Phase != Phase.Round || b == null || S.Cash < b.Cost) return false;
+        if (S.Phase is not (Phase.Round or Phase.Post) || b == null || S.Cash < b.Cost) return false;
         Log("buy", id);
         S.Cash -= b.Cost;
         _other -= b.Cost;
@@ -245,19 +248,21 @@ public sealed partial class Game
 
     /// <summary>What the year's money is for, once it has been said.</summary>
     public string? Goal => S.Flags.Contains("goal_works") ? "works" : S.Flags.Contains("goal_ward") ? "ward" : S.Flags.Contains("goal_house") ? "house" : null;
-    public int GoalCost => Goal switch { "works" => 70000, "ward" => 19000, "house" => 33000, _ => 0 };
+    /// <summary>The first thing it is for, and when that is done, the next; what was put off until 1887 is dearer.</summary>
+    public int GoalCost => S.Flags.Contains("goal2") ? Goal switch { "works" => 65000, "ward" => 16000, "house" => 28000, _ => 0 } : Goal switch { "works" => 70000, "ward" => 19000, "house" => 33000, _ => 0 } * (Year == 1887 ? 115 : 100) / 100;
     public bool GoalDone => Goal != null && S.PutBy >= GoalCost;
 
     /// <summary>Puts money by towards it, where the till can't get at it.</summary>
     public bool PutBy(int cents)
     {
         // the last of it may be paid on the last day of the year, out of December
-        if (S.Phase != Phase.Round && !(S.Phase == Phase.Reckoning && Year == 1886) || Goal == null || GoalDone || cents <= 0 || cents > S.Cash || S.Debt > 0) return false;
+        if (S.Phase is not (Phase.Round or Phase.Post) && !(S.Phase == Phase.Reckoning && Year is 1886 or 1887) || Goal == null || GoalDone || cents <= 0 || cents > S.Cash || S.Debt > 0) return false;
         Log("putby", cents.ToString(Inv));
         cents = Math.Min(cents, GoalCost - S.PutBy);
         S.Cash -= cents;
         S.PutBy += cents;
-        if (GoalDone) { S.Flags.Add("goal_done"); S.News.Add("goal_" + Goal + (Goal == "ward" && Value("babies86") >= 1 ? "_dead" : "")); }
+        if (GoalDone && Year == 1887) { S.News.Add((S.Flags.Contains("goal2") ? "goal2_" : "goal87_") + Goal); S.Flags.Add(S.Flags.Contains("goal2") ? "goal2_done" : "goal_done"); }
+        else if (GoalDone) { S.Flags.Add("goal_done"); S.News.Add("goal_" + Goal + (Goal == "ward" && Value("babies86") >= 1 ? "_dead" : "")); }
         if (S.Phase == Phase.Reckoning) JudgeRound();
         return true;
     }
@@ -265,7 +270,7 @@ public sealed partial class Game
     /// <summary>Pays down whatever Mr. Tuttle has had to lend.</summary>
     public bool Settle(int cents)
     {
-        if (S.Phase != Phase.Round || cents <= 0 || cents > S.Cash || cents > S.Debt) return false;
+        if (S.Phase is not (Phase.Round or Phase.Post) || cents <= 0 || cents > S.Cash || cents > S.Debt) return false;
         Log("settle", cents.ToString(Inv));
         S.Cash -= cents;
         S.Debt -= cents;
@@ -275,6 +280,7 @@ public sealed partial class Game
 
     public bool ToDesk()
     {
+        if (S.Phase == Phase.Post && CanSend) { Log("desk"); S.Phase = Phase.Desk; return true; }
         if (S.Phase != Phase.Round || S.Visiting != null) return false;
         Log("desk");
         S.Phase = Phase.Desk;
@@ -285,7 +291,7 @@ public sealed partial class Game
     {
         if (S.Phase != Phase.Desk || Year == 1885) return false;
         Log("round");
-        S.Phase = Phase.Round;
+        S.Phase = Year == 1886 ? Phase.Round : Phase.Post;
         return true;
     }
 

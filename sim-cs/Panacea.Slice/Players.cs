@@ -9,12 +9,13 @@ public static class Players
     /// <summary>Strong bottles for anyone until the summer, and then he sees what he has done.</summary>
     public const string Reformer = "reformer";
 
-    /// <summary>Plays a whole year. <paramref name="each"/> is called at every step, before the player acts.</summary>
-    public static Game Play(string kind, string seed, Action<Game>? each = null, bool on = false, string doctor = "Merriweather")
+    /// <summary>Plays to the end of a year: 1885, or 1886 when it goes <paramref name="on"/>, or whichever is given (1887; 1906). <paramref name="each"/> is called at every step, before the player acts.</summary>
+    public static Game Play(string kind, string seed, Action<Game>? each = null, bool on = false, string doctor = "Merriweather", int to = 0)
     {
         var g = new Game(seed, doctor);
         var r = new Rng(seed + kind);
-        for (var guard = 0; !(g.S.Phase == Phase.Closed && (!on || g.Year == 1886)) && guard < 1200; guard++)
+        var last = to > 0 ? to : on ? 1886 : 1885;
+        for (var guard = 0; !(g.S.Phase == Phase.Closed && g.Year >= last) && guard < 2400; guard++)
         {
             each?.Invoke(g);
             var ok = g.S.Phase switch
@@ -28,6 +29,12 @@ public static class Players
                 Phase.Reckoning when g.Year == 1886 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
                 Phase.Reckoning when g.Year == 1886 => g.ShutDoors(kind is "greedy" or "ruthless" ? [] : g.S.Doors.Values.Where(d => d.Remedy != null && d.Dead > 0).Select(d => d.Id).ToList()),
                 Phase.Closed => g.NextYear(),
+                Phase.Post => Post(g, kind, r),
+                Phase.Reckoning when g.Year == 1887 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
+                Phase.Reckoning when g.Year == 1887 => List(g, kind, r),
+                Phase.Years or Phase.Expose => g.S.Visiting != null ? Serve(g, kind, r) : g.On(),
+                Phase.Label => Label(g, kind, r),
+                Phase.Reader => g.Choose(g.Options()[r.Below(g.Options().Count)].Id),
                 Phase.Reckoning => g.Answer(g.Statements().ElementAt(r.Below(g.Statements().Count())).Id),
                 _ => false,
             };
@@ -40,6 +47,14 @@ public static class Players
     {
         foreach (var x in g.S.Remedies)
         {
+            if (x.Powder)
+            {
+                // the powder is weighed, and there has to be a jar to weigh it from
+                if (!g.S.Flags.Contains("white") || x.Made && !(kind is "random" or Fickle && r.Next() < 0.3)) continue;
+                var grains = kind switch { "honest" or "kind" or Reformer => 4, "mild" => 5, "greedy" => 8, "ruthless" => 10, _ => 2 + r.Below(9) };
+                if (!g.Mix("powder", new Dictionary<string, int> { ["white"] = grains })) return false;
+                continue;
+            }
             if (x.Made && kind != "random" && kind != Fickle) continue;
             if (x.Made && r.Next() > 0.2) continue;
             Dictionary<string, int> p = kind switch
@@ -126,6 +141,7 @@ public static class Players
     private static bool Serve(Game g, string kind, Rng r)
     {
         if (g.Year == 1886) return g.Choose(Serve86(g, kind, r, g.Options()).Id);
+        if (g.Year > 1886) return g.Choose(Serve87(g, kind, r, g.Options()).Id);
         if (kind == Reformer) kind = g.S.Month < 6 && g.Scene!.Who != "hesselbach" && !g.Scene.Id.StartsWith("k_bad") ? "greedy" : "kind";
         var o = g.Options();
         Option Any() => o[r.Below(o.Count)];
@@ -146,8 +162,112 @@ public static class Players
         return g.Choose(pick.Id);
     }
 
+    // ---------- 1887 and after ----------
+
+    private static readonly string[] Good87 = { "open", "scale", "good", "ask", "yes", "print", "sit", "look", "go", "true", "me", "stamp", "mott", "write", "take", "wire", "doctor", "words", "hot", "name", "weather", "wife", "back", "well", "feather", "new", "mangle", "postmarks", "one", "leave", "stop", "stay", "say", "halves", "tell", "oats", "supper", "hens", "usual", "hat", "mind", "comma", "wash", "list", "next", "door", "no", "keep", "drop", "send", "strike", "make", "all", "ledger", "true", "lift", "laugh", "hang", "read" };
+    private static readonly string[] Bad87 = { "quarters", "four", "take", "two", "paper", "buy", "yes", "one", "put", "rack", "tea", "how", "no", "alphabet", "wait", "send", "many", "same", "secret", "ads", "price", "more", "box", "chair", "print", "glad", "sorry", "wall", "both", "dime", "sign", "half", "shop", "full", "bill", "forty" };
+
+    private static Option Serve87(Game g, string kind, Rng r, List<Option> o)
+    {
+        if (kind is "random" or Fickle) return o[r.Below(o.Count)];
+        var good = kind is "honest" or "kind" or Reformer;
+        // the honest one keeps the counter, and lets the powder be; the kind one leaves it off
+        if (good && o.FirstOrDefault(x => x.Id == (kind == "honest" ? "leave" : "drop")) is { } powder) return powder;
+        return (good ? Good87 : kind == "mild" ? Good87.Skip(r.Below(12)).Concat(Bad87) : Bad87).Select(i => o.FirstOrDefault(x => x.Id == i)).FirstOrDefault(x => x != null) ?? o.FirstOrDefault(x => x.Remedy == null && !x.Ask) ?? o[0];
+    }
+
+    /// <summary>What a proprietor who has thought about it puts over the holes, in order; whoever hasn't takes the first three words that come.</summary>
+    private static List<Hole> Plan(Game g, string kind, Rng r)
+    {
+        var can = g.Printed.Select(a => a.Id).ToHashSet();
+        string First(params string[] ids) => ids.First(i => can.Contains(i) && (g.Grains > 0 || g.Printed1(i).Sends is not ("powder" or "leave")));
+        var want = kind switch
+        {
+            "kind" or Reformer => new List<Hole> { new("BLUE", First("a_leave", "a_doctor")), new("STAIRS", "a_doctor"), new("STOP", First("a_leave", "a_kind")), new("HOT", First("a_tonight", "a_doctor")), new("BREATH", "a_doctor"), new("HEAD", First("a_one", "a_drops")), new("COUGH", "a_drops"), new("ALONE", "a_kind"), new("HEART", "a_kind"), new("BABY", First("a_tonight", "a_kind")) },
+            "honest" => new() { new("STAIRS", "a_doctor"), new("BLUE", "a_doctor"), new("HEAD", First("a_one", "a_drops")), new("STOP", First("a_leave", "a_kind")), new("COUGH", "a_drops"), new("HOT", First("a_tonight", "a_doctor")), new("BABY", First("a_tonight", "a_drops")) },
+            "mild" => new() { new("HEAD", First("a_one", "a_drops")), new("COUGH", "a_drops"), new("BABY", "a_drops"), new("BLUE", "a_doctor"), new("STAIRS", "a_doctor") },
+            _ => new() { new("STOP", First("a_dollar", "a_hour", "a_drops")), new("HEAD", First("a_hour", "a_drops")), new("BABY", "a_drops"), new("COUGH", "a_drops") },
+        };
+        // a hole for each, as far as they go: what is safe first, and then what pays
+        var open = want.Where(h => g.S.Words.Contains(h.Word)).ToList();
+        if (kind is "kind" or "honest" or Reformer && open.Count > g.S.Holes)
+        {
+            var pays = open.FirstOrDefault(h => h.Word == "HEAD");
+            var safe = open.Where(h => h.Word != "HEAD").Take(g.S.Holes - 1).ToList();
+            open = open.Where(h => h == pays || safe.Contains(h)).ToList();
+        }
+        open = open.Take(g.S.Holes).ToList();
+        while (open.Count < g.S.Holes) open.Add(new Hole("", ""));
+        open.Add(new Hole(Game.TheRest, kind switch { "kind" or Reformer => First("a_one", "a_drops"), "honest" or "mild" => "a_drops", _ => First("a_hour", "a_drops") }));
+        return open;
+    }
+
+    /// <summary>One thing at a time at the table: read, answer, weigh, sort, buy, and go on.</summary>
+    private static bool Post(Game g, string kind, Rng r)
+    {
+        var wild = kind is "random" or Fickle;
+        var good = kind is "honest" or "kind" or Reformer;
+        if (g.Letter != null)
+        {
+            var may = g.Answers().ToList();
+            if (!g.CanWrite || may.Count == 0 || wild && r.Next() < 0.3) return g.AnswerLetter("");
+            var pick = wild ? may[r.Below(may.Count)] : (good ? Good87 : Bad87).Select(i => may.FirstOrDefault(c => c.Id == i)).FirstOrDefault(c => c != null) ?? may[good ? 0 : ^1];
+            return g.AnswerLetter(pick.Id);
+        }
+        var shut = g.S.Sack.Where(id => !g.IsOpen(id) && !g.Answered(id)).ToList();
+        var reads = kind switch { "kind" or Reformer => 1, "honest" => 2, "mild" => 4, "greedy" => 5, "ruthless" => 99, _ => 0 };
+        if (shut.Count > 0 && g.S.Lamp > reads) return g.OpenLetter(shut.OrderByDescending(id => wild ? 0 : g.C.LetterBy[id].Must ? 1 : 0).ThenBy(_ => r.Next()).First());
+        if (g.Remedy("powder") is { Made: false } && g.S.Flags.Contains("white")) return MixAll(g, kind, r);
+        if (wild)
+        {
+            if (g.S.Rest == "" || r.Next() < 0.6)
+            {
+                var answers = g.Printed.Where(a => g.Grains > 0 || a.Sends is not ("powder" or "leave")).ToList();
+                var at = g.S.Rest == "" ? g.S.Holes : r.Below(g.S.Holes + 1);
+                return g.SetHole(at, at == g.S.Holes ? "" : g.S.Words[r.Below(g.S.Words.Count)], answers[r.Below(answers.Count)].Id);
+            }
+            if (g.Buys.FirstOrDefault(b => b.Cost <= g.S.Cash) is { } any && r.Next() < 0.5) return g.Buy(any.Id);
+            return g.ToDesk();
+        }
+        foreach (var b in g.Buys)
+            if (b.Cost <= g.S.Cash - 6000 && !(b.Id is "reader" or "scales" or "lamp" && !good) && !(good && b.Id is "calendar" or "plates" && g.Goal != null && !g.GoalDone)) return g.Buy(b.Id);
+        var plan = Plan(g, kind, r);
+        for (var i = 0; i < plan.Count; i++) if (g.HoleAt(i) != plan[i] && plan[i].Word.Length > 0) { if (g.SetHole(i, plan[i].Word, plan[i].Answer)) return true; }
+        if (g.S.Rest != plan[^1].Answer) return g.SetHole(g.S.Holes, "", plan[^1].Answer);
+        if (g.S.Debt > 0 && g.S.Cash > 9000) return g.Settle(Math.Min(g.S.Debt, g.S.Cash - 8500));
+        if (g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 16000 && g.S.Month > Game.First87) return g.PutBy((g.S.Cash - 12000) / 100 * 100);
+        return g.ToDesk();
+    }
+
+    private static bool List(Game g, string kind, Rng r)
+    {
+        var purse = g.S.Cash + g.S.PutBy;
+        return g.TheList(g.Bundles.Select(b =>
+        {
+            var what = kind switch { "kind" or Reformer => b.Dead > 0 ? "write" : "keep", "honest" => "burn", "mild" => r.Next() < 0.5 ? "keep" : "burn", "greedy" or "ruthless" => "sell", _ => new[] { "sell", "burn", "keep", "write" }[r.Below(4)] };
+            if (what != "write") return what;
+            if (Game.ToWrite(b) > purse) return "keep";
+            purse -= Game.ToWrite(b);
+            return what;
+        }).ToList());
+    }
+
+    private static bool Label(Game g, string kind, Rng r)
+    {
+        var lines = g.LabelLines.ToList();
+        return kind switch
+        {
+            "honest" => g.Finish("label", "plain", "l_ask"),
+            "kind" or Reformer => g.Finish("label", "large", lines.Any(l => l.Id == "l_names") && r.Next() < 0.5 ? "l_names" : lines.Any(l => l.Id == "l_stairs") ? "l_stairs" : "l_infants"),
+            "greedy" => g.Finish("sell"),
+            "ruthless" => g.Finish("label", "small", "l_guaranteed"),
+            _ => r.Next() switch { < 0.15 => g.Finish("sell"), < 0.35 => g.Finish("shut"), _ => g.Finish("label", Game.LabelSizes[r.Below(3)], lines[r.Below(lines.Count)].Id) },
+        };
+    }
+
     private static Copy? Write(Game g, string kind, Rng r)
     {
+        if (g.Year == 1887) return Write87(g, kind, r);
         var made = g.S.Remedies.Where(x => x.Made).ToList();
         List<LineDef> heads = g.Lines("headline").ToList(), claims = g.Lines("claim").ToList(), quotes = g.Lines("quote").ToList();
         if (kind is "random" or Fickle)
@@ -176,5 +296,34 @@ public static class Players
         if (best is { } words) foreach (var q in quotes) Try(words with { Quote = q.Id });
         if (best is { } whole) for (var size = 0; size <= afford; size++) Try(whole with { Size = size });
         return best;
+    }
+
+    private static Copy? Write87(Game g, string kind, Rng r)
+    {
+        var x = g.Mailed;
+        List<LineDef> heads = g.Lines("headline").ToList(), claims = g.Lines("claim").ToList(), quotes = g.Lines("quote").ToList();
+        if (kind is "random" or Fickle)
+        {
+            if (r.Next() < 0.15) return null;
+            var any = new Copy(x.Id, heads[r.Below(heads.Count)].Id, claims[r.Below(claims.Count)].Id, quotes.Count > 0 && r.Next() < 0.6 ? quotes[r.Below(quotes.Count)].Id : null, r.Below(Game.Papers.Length));
+            return g.CanPrint(any) ? any : null;
+        }
+        var good = kind is "honest" or "kind" or Reformer;
+        // the last of the money isn't spent on newspapers
+        var purse = good ? g.S.Cash * 0.45 : kind == "mild" ? g.S.Cash * 0.6 : g.S.Cash;
+        var size = Enumerable.Range(0, Game.Papers.Length).Where(i => Game.Papers[i].Cents <= purse).DefaultIfEmpty(0).Max();
+        Copy? best = null;
+        double top = 0;
+        foreach (var h in heads) foreach (var c in claims) foreach (var q in quotes.Select(q => (string?)q.Id).Append(null))
+        {
+            var copy = new Copy(x.Id, h.Id, c.Id, q, size);
+            var (audience, lie, quoteLie, belief, _) = g.Weigh(copy);
+            if (good && (lie || quoteLie)) continue;
+            var worth = belief * g.Season(audience);
+            if (worth <= top) continue;
+            top = worth;
+            best = copy;
+        }
+        return best is { } b && g.CanPrint(b) ? b : null;
     }
 }

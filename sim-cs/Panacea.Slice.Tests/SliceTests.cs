@@ -29,6 +29,8 @@ public class SliceTests
         var set = C.Scenes.SelectMany(s => s.Do.Concat(s.SellDo).Concat(s.Choices.SelectMany(c => c.Do))).Where(e => e.StartsWith("flag ")).Select(e => e[5..]).ToHashSet();
         set.UnionWith(["inquest", "named", "cleared", "paid_coroner", "canpay", "labelled", "short", "sold_opium", "art_ruin", "art_dead", "art_liar", "art_plain", "art_silent", "goal_done"]);
         set.UnionWith(C.Buys.SelectMany(b => b.Do).Where(e => e.StartsWith("flag ")).Select(e => e[5..]));
+        // what the post, the years and the label leave behind them
+        set.UnionWith(Game.LaterFlags(C));
         // a word given at a door, and gone back on
         set.UnionWith(C.Doors.SelectMany(d => new[] { "word_" + d.Id, "broke_" + d.Id }));
         var g = Begin();

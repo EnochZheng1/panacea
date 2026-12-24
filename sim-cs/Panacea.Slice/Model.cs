@@ -1,7 +1,7 @@
 namespace Panacea.Slice;
 
 /// <summary>Where the player is in the month.</summary>
-public enum Phase { Mix, Counter, Round, Desk, Paper, Reckoning, Closed }
+public enum Phase { Mix, Counter, Round, Desk, Paper, Reckoning, Closed, Post, Years, Expose, Label, Reader }
 
 /// <summary>A jar on the shelf, and what one pour (half an ounce) of it does.</summary>
 public sealed record Drug(string Id, string Name, string Note, int CostTenths, double Calm, double Lift, double Cough, double Stomach, double Sweet, double Habit, double Opiate);
@@ -21,10 +21,13 @@ public sealed class Remedy
     public double Calm => Sum(d => d.Calm);
     public double Lift => Sum(d => d.Lift);
     public double Habit => Sum(d => d.Habit);
-    /// <summary>What a bottle costs to fill, in cents, glass and cork included.</summary>
-    public int Cost => 4 + (int)Math.Ceiling(Pours.Sum(p => Drugs.Get(p.Key).CostTenths * p.Value) / 10.0);
+    /// <summary>What a bottle costs to fill, in cents, glass and cork included; or a box of a dozen powders.</summary>
+    public int Cost => Powder ? 3 + (int)Math.Ceiling(Pours.Sum(p => Drugs.Get(p.Key).CostTenths * p.Value) / 10.0) : 4 + (int)Math.Ceiling(Pours.Sum(p => Drugs.Get(p.Key).CostTenths * p.Value) / 10.0);
     public bool Has(string drug) => Pours.GetValueOrDefault(drug) > 0;
     public bool Narcotic => Has("laudanum") || Has("coca");
+    /// <summary>Folded in paper, and sent by post; its pours are grains.</summary>
+    public bool Powder => Id == "powder";
+    public int White => Pours.GetValueOrDefault("white");
 }
 
 public static class Drugs
@@ -39,7 +42,10 @@ public static class Drugs
         new("laudanum", "Laudanum", "Opium in spirit. It stops nearly everything.", 22, 3.0, 0, 1.2, 0.6, -0.3, 2.0, 1.0),
         new("coca", "Coca Extract", "They will not feel tired. They will not feel much.", 48, 0, 3.2, 0, 0, -0.2, 1.4, 0.2),
     };
-    private static readonly Dictionary<string, Drug> ById = All.ToDictionary(d => d.Id);
+    /// <summary>What goes in a folded paper, by the grain. The scale goes up to ten.</summary>
+    public const int Paper = 10;
+    public static readonly Drug White = new("white", "The White Powder", "Out of coal tar. It stops a headache in ten minutes. They haven’t looked at what else it stops.", 3, 0.9, 0, 0, 0, 0, 0.3, 0);
+    private static readonly Dictionary<string, Drug> ById = All.Append(White).ToDictionary(d => d.Id);
     public static Drug Get(string id) => ById[id];
     public static bool Exists(string id) => ById.ContainsKey(id);
 }
@@ -116,7 +122,14 @@ public sealed class MonthBook
     public int Turned { get; set; }
     public int Passing => Math.Max(0, Bottles - FromNotice - CameBack);
     public int CashEnd { get; set; }
-    public int Net => Taken + Doors - Drugs - Rent - Space + Other;
+    /// <summary>By post: letters that came, boxes that went, what was in the envelopes, what the stamps cost; how many had written before, and how many who had didn't.</summary>
+    public int Letters { get; set; }
+    public int Boxes { get; set; }
+    public int Post { get; set; }
+    public int Stamps { get; set; }
+    public int Again { get; set; }
+    public int Silent { get; set; }
+    public int Net => Taken + Doors + Post - Stamps - Drugs - Rent - Space + Other;
 }
 
 public sealed class State
@@ -168,4 +181,32 @@ public sealed class State
     /// <summary>Doors looked behind this edition, and the scene behind the one that is open.</summary>
     public int Looked { get; set; }
     public string? Visiting { get; set; }
+
+    // ---------- from 1887 ----------
+
+    /// <summary>The quarter's letters, by what is really the matter with whoever wrote them, which nobody can see.</summary>
+    public Dictionary<string, int> Heap { get; } = new(StringComparer.Ordinal);
+    /// <summary>The eight laid face up; the one that is being read; those that have been opened; and lamp-oil for so many evenings.</summary>
+    public List<string> Sack { get; } = new();
+    public string? Reading { get; set; }
+    public HashSet<string> Opened { get; } = new(StringComparer.Ordinal);
+    public int Lamp { get; set; }
+    /// <summary>Every letter that was laid out, and what was done about it.</summary>
+    public Dictionary<string, Mail> Mail { get; } = new(StringComparer.Ordinal);
+    /// <summary>Words that have been read, and may go over a hole; the holes, in order; and what everybody else gets.</summary>
+    public List<string> Words { get; } = new();
+    public int Holes { get; set; } = 3;
+    public List<Hole> Rack { get; } = new();
+    public string Rest { get; set; } = "";
+    public List<Sorting> Sorts { get; } = new();
+    /// <summary>Everybody who has ever written; those of this quarter's who had written before; and those it did some good.</summary>
+    public int Names { get; set; }
+    public int Known { get; set; }
+    public int Eased { get; set; }
+    /// <summary>What was done with each bundle at the end of the year, and how many names were sold, or written to.</summary>
+    public List<string> Bundles { get; } = new();
+    public int Sold { get; set; }
+    public int Wrote { get; set; }
+    /// <summary>The people who were dead when the postman got there.</summary>
+    public List<Far> Far { get; } = new();
 }

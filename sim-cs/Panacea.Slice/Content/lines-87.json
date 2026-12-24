@@ -1,0 +1,208 @@
+[
+  {
+    "id": "hm_head",
+    "kind": "headline",
+    "text": "HAVE YOU A HEAD?",
+    "bold": 1,
+    "mail": true,
+    "audience": "workers",
+    "month": 27
+  },
+  {
+    "id": "hm_tell",
+    "kind": "headline",
+    "text": "TELL ME WHAT IS THE MATTER",
+    "bold": 0,
+    "mail": true,
+    "audience": "nerves",
+    "month": 27
+  },
+  {
+    "id": "hm_cross",
+    "kind": "headline",
+    "text": "IS HE CROSS?",
+    "bold": 1,
+    "mail": true,
+    "audience": "mothers",
+    "month": 27
+  },
+  {
+    "id": "hm_cough",
+    "kind": "headline",
+    "text": "THAT COUGH HAS A NAME",
+    "bold": 1,
+    "mail": true,
+    "audience": "cough",
+    "month": 27,
+    "season": [1, 2, 3, 4, 9, 10, 11, 12]
+  },
+  {
+    "id": "hm_all",
+    "kind": "headline",
+    "text": "SEND A QUARTER. SAY WHAT IT IS",
+    "bold": 1,
+    "mail": true,
+    "audience": "everyone",
+    "month": 27
+  },
+  {
+    "id": "hm_ten",
+    "kind": "headline",
+    "text": "GONE IN TEN MINUTES",
+    "bold": 2,
+    "mail": true,
+    "audience": "workers",
+    "lie": "nowhite",
+    "month": 30,
+    "aside": "There isn’t enough in it to stop anything."
+  },
+  {
+    "id": "hm_nobody",
+    "kind": "headline",
+    "text": "NOBODY AT HOME NEED KNOW THAT YOU WROTE",
+    "bold": 1,
+    "mail": true,
+    "audience": "nerves",
+    "month": 30
+  },
+  {
+    "id": "h_mother",
+    "kind": "headline",
+    "text": "WRITE TO MOTHER",
+    "bold": 1,
+    "mail": true,
+    "audience": "mothers"
+  },
+  {
+    "id": "hm_harvest",
+    "kind": "headline",
+    "text": "WHO LIFTS IT WHEN YOU CAN’T?",
+    "bold": 1,
+    "mail": true,
+    "audience": "workers",
+    "month": 33,
+    "season": [7, 8, 9, 10]
+  },
+  {
+    "id": "hm_dark",
+    "kind": "headline",
+    "text": "IT IS DARK BY FOUR O’CLOCK",
+    "bold": 0,
+    "mail": true,
+    "audience": "nerves",
+    "month": 36,
+    "season": [10, 11, 12]
+  },
+  {
+    "id": "cm_read",
+    "kind": "claim",
+    "text": "Every Letter Read by the Doctor Himself",
+    "bold": 2,
+    "mail": true,
+    "lie": "always",
+    "month": 27,
+    "aside": "You read eight."
+  },
+  {
+    "id": "cm_plain",
+    "kind": "claim",
+    "text": "Sent in a Plain Wrapper",
+    "bold": 0,
+    "mail": true,
+    "month": 27
+  },
+  {
+    "id": "cm_back",
+    "kind": "claim",
+    "text": "Your Quarter Back if I Can’t Help",
+    "bold": 1,
+    "mail": true,
+    "month": 27
+  },
+  {
+    "id": "cm_harm",
+    "kind": "claim",
+    "text": "Can Not Harm a Child",
+    "bold": 2,
+    "mail": true,
+    "lie": "white",
+    "month": 27,
+    "aside": "It can."
+  },
+  {
+    "id": "cm_nopoison",
+    "kind": "claim",
+    "text": "Contains No Opium, No Morphine, No Chloral",
+    "bold": 1,
+    "mail": true,
+    "month": 30,
+    "when": "white>=1"
+  },
+  {
+    "id": "cm_heart",
+    "kind": "claim",
+    "text": "Good for the Heart",
+    "bold": 3,
+    "mail": true,
+    "lie": "white",
+    "month": 30,
+    "aside": "It stops it."
+  },
+  {
+    "id": "cm_stairs",
+    "kind": "claim",
+    "text": "Not for Anyone Who Has to Stop on the Stairs",
+    "bold": 0,
+    "mail": true,
+    "month": 33,
+    "when": "f.h87_ask | f.pruitt_told"
+  },
+  {
+    "id": "c_mother",
+    "kind": "claim",
+    "text": "Signed by Mother’s Own Hand",
+    "bold": 2,
+    "mail": true,
+    "lie": "always",
+    "aside": "It’s a rubber one."
+  },
+  {
+    "id": "q_holm",
+    "kind": "quote",
+    "text": "I showed him your paper. HOT. QUIET. GO. We went in the night.",
+    "bold": 0,
+    "mail": true,
+    "audience": "mothers",
+    "signed": "Mrs. B. H——, Nebraska"
+  },
+  {
+    "id": "q_pett",
+    "kind": "quote",
+    "text": "It has done me more good than anything he could name.",
+    "bold": 0,
+    "mail": true,
+    "audience": "nerves",
+    "signed": "A Sergeant, Ohio"
+  },
+  {
+    "id": "q_senator",
+    "kind": "quote",
+    "text": "I had been given up by two physicians, and by the other party.",
+    "bold": 1,
+    "mail": true,
+    "audience": "workers",
+    "lie": "always",
+    "aside": "He has never been ill. It was $40.",
+    "signed": "A Member of the State Senate"
+  },
+  {
+    "id": "qm_dozen",
+    "kind": "quote",
+    "text": "I can not now remember what was the matter with me.",
+    "bold": 0,
+    "mail": true,
+    "audience": "everyone",
+    "month": 30,
+    "signed": "Mrs. L. C——, Kentucky"
+  }
+]

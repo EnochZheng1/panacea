@@ -1,0 +1,925 @@
+[
+  {
+    "id": "y88_ells",
+    "who": "ellsworth",
+    "year": 1888,
+    "cut": "wc_blizzard",
+    "when": "thomas.alive & !ellsworth.gone & ellsworth.trust>=8 | thomas.alive & !ellsworth.gone & kraus.dead | thomas.alive & !ellsworth.gone & kraus.gone",
+    "stage": "There has been no post for four days. The snow’s up to the lamp. A small red hat is coming along the top of it.",
+    "text": "“He wanted to see if you were still there,” says Mrs. Ellsworth. She has come down in through the fanlight, and has had Thomas handed to her. “He says that you’d got no letters. He’s brought you some.” He has. He’s done eleven. She sees the carpenter’s pencil line across the middle of the counter. The post wants the room. “Where do I come in?” says Mrs. Ellsworth.",
+    "choices": [
+      {
+        "id": "keep",
+        "label": "Keep the counter",
+        "note": "It takes up nine feet. It sells about four bottles a day.",
+        "do": ["flag counter", "size 0.92", "name 4"],
+        "reply": "Thomas is stood on it, to be dried. There’s a ring still, where his boots were."
+      },
+      {
+        "id": "wall",
+        "label": "Let the carpenter have it",
+        "note": "There’ll be room for ninety holes. You’d only be about the place upstairs.",
+        "do": ["flag no_counter", "grow 0.01"],
+        "reply": "“You’d get used to it, I suppose,” says Mrs. Ellsworth. Thomas has put a letter in every hole. He has kept one back, and he looks about for you, to give it to."
+      }
+    ]
+  },
+  {
+    "id": "y88_kraus",
+    "who": "kraus",
+    "year": 1888,
+    "cut": "wc_blizzard",
+    "when": "kraus.alive & !kraus.gone",
+    "stage": "There has been no post for four days. The snow’s up to the lamp. Somebody has been digging, since six o’clock, in the direction of your door.",
+    "text": "“I’ve found you,” says Mr. Kraus. It’s him, or it’s a good deal of ice with a mustache. “I dug up the butcher’s first. I was out by a yard.” He looks round for the counter. There’s a carpenter’s pencil line across the middle of it. The post wants the room. “What’s that for?” says Mr. Kraus. “Where would a person stand?”",
+    "choices": [
+      {
+        "id": "keep",
+        "label": "Keep the counter",
+        "note": "It takes up nine feet. It sells about four bottles a day.",
+        "do": ["flag counter", "size 0.92", "name 4"],
+        "reply": "He leans on it. He leaves a puddle that’s there until April. The carpenter has to go round the outside."
+      },
+      {
+        "id": "wall",
+        "label": "Let the carpenter have it",
+        "note": "There’ll be room for ninety holes. You’d only be about the place upstairs.",
+        "do": ["flag no_counter", "grow 0.01"],
+        "reply": "“Ah,” says Mr. Kraus. He helps you to carry it out, when it thaws. He takes the one end. He says that it’s lighter than it looks."
+      }
+    ]
+  },
+  {
+    "id": "y88_other",
+    "who": "stranger",
+    "year": 1888,
+    "name": "Somebody in two shawls",
+    "cut": "wc_blizzard",
+    "stage": "There has been no post for four days. The snow’s up to the lamp. Somebody has walked here, over the top of it, from Canal street.",
+    "text": "“You’re the only light,” she says. She has a shawl over a hat, over another shawl. “I don’t want anything. I only saw that there was somebody.” She gets her hands to the stove. She’s looking at the carpenter’s pencil line, across the middle of the counter. The post wants the room. “Are you moving?” she says. “That’s a pity. I was going to say that I’d come in.”",
+    "choices": [
+      {
+        "id": "keep",
+        "label": "Keep the counter",
+        "note": "It takes up nine feet. It sells about four bottles a day.",
+        "do": ["flag counter", "size 0.92", "name 4"],
+        "reply": "She does come in. It’s on the fourth of June, for a cork. She doesn’t mention it, and you don’t."
+      },
+      {
+        "id": "wall",
+        "label": "Let the carpenter have it",
+        "note": "There’ll be room for ninety holes. You’d only be about the place upstairs.",
+        "do": ["flag no_counter", "grow 0.01"],
+        "reply": "She has a last look, from the door. “Well, it was lovely and warm,” she says."
+      }
+    ]
+  },
+  {
+    "id": "y90_both",
+    "who": "stranger",
+    "year": 1890,
+    "name": "The traveler in chemicals",
+    "cut": "wc_scales",
+    "when": "white>=1",
+    "stage": "He was the traveler in chemicals. He has a carriage now, and still has very clean hands.",
+    "text": "“They’re all putting it in the bottle,” he says. “The one thing, with everything in it! They don’t have to unfold it. They don’t have to count.” He has done the sum for you, on his cuff. “And they can’t leave it out,” he says, “that’s the beauty of it. You wouldn’t believe the number of people who’ll take half of a paper, and keep the rest for their sister.”",
+    "choices": [
+      {
+        "id": "both",
+        "label": "Put it in the bottle",
+        "note": "It’s cheaper than the spirit. It’ll go down very easily.",
+        "do": ["flag y_both", "grow 0.03", "per 1.35"],
+        "reply": "It’s in every bottle by the summer. Nobody writes to say that they’ve noticed. A good many write."
+      },
+      {
+        "id": "leave",
+        "label": "Leave it in its paper",
+        "note": "They can see it, there. They can count.",
+        "do": ["flag y_paper"],
+        "reply": "“It’s your name,” he says. He has some more of the cuff to show you, but he does it up."
+      },
+      {
+        "id": "drop",
+        "label": "Leave it off altogether",
+        "note": "It’s two thirds of what you sell. Buffalo will have it.",
+        "do": ["flag y_drop", "size 0.45", "per 0.1", "name 8"],
+        "reply": "“What’ll you sell them?” he says. He really would like to know. “What was there, before?”"
+      }
+    ]
+  },
+  {
+    "id": "y90_barn",
+    "who": "stranger",
+    "year": 1890,
+    "name": "A man who does barns",
+    "cut": "wc_driver",
+    "when": "white=0",
+    "stage": "He has a ladder, and a great deal of yellow on him.",
+    "text": "“I do barns,” he says. “I do them for nothing, both sides, and all the farmer has to do is have your name on it. You can see it from the train! There’s people in Ohio think that it’s the name of the town.” He has got one in mind. “It’s a lovely long one,” he says. “It’d take the whole of CURES. I’d not have to go round the corner.”",
+    "choices": [
+      {
+        "id": "cures",
+        "label": "Let him have the barn",
+        "note": "It’s four hundred feet from the line. They’ll be seeing it for forty years.",
+        "do": ["flag y_barns", "grow 0.02"],
+        "reply": "He does nineteen hundred of them. You go by one, once, on the way to Buffalo. The cow under it has its back to you."
+      },
+      {
+        "id": "name",
+        "label": "Let him have it, without CURES",
+        "note": "It’ll look a bit bare.",
+        "do": ["flag y_barns", "grow 0.01", "name 4"],
+        "reply": "“What does it do, then?” he says. You tell him. He paints that. It just goes on the door."
+      },
+      {
+        "id": "no",
+        "label": "Say that you’d sooner not be on a barn",
+        "note": "He has heard that from a bishop.",
+        "do": ["name 2", "flag y_nobarn"],
+        "reply": "“I’ll do you a small one,” he says, “where nobody’ll see.”"
+      }
+    ]
+  },
+  {
+    "id": "y93_buttons",
+    "who": "stranger",
+    "year": 1893,
+    "name": "A clerk",
+    "cut": "wc_seamstress_b",
+    "stage": "It’s the clerk at the long table. You don’t know her name. There are thirty of them.",
+    "text": "“They’ve started putting in buttons,” she says. The banks have been shut since May. She has a cigar box full: shirt, boot, one off a uniform. “It’s where the quarter should be. They’ve written, ‘I’ll make it good.’ There’s one has sent the baby’s spoon.” She waits, with her pen up. “It’s nearly half of them,” she says. “What do I put?”",
+    "choices": [
+      {
+        "id": "send",
+        "label": "Send it to them anyway",
+        "note": "It’s half of what comes in. It’s half of what goes out.",
+        "do": ["flag y_buttons", "size 0.82", "name 8"],
+        "reply": "It takes until 1896 for the last of them to make it good. There are four hundred dollars of it, in nickels. You keep the buttons. You couldn’t say whose they were."
+      },
+      {
+        "id": "back",
+        "label": "Send back the buttons, and wait",
+        "note": "Business is business. They’ll want their buttons.",
+        "do": ["flag y_back", "size 0.93"],
+        "reply": "She sews. It turns out that all of the thirty of them do. They’re on cards, very neat, in the end, with a note to say that you hope to hear."
+      },
+      {
+        "id": "dime",
+        "label": "Make it a dime, and make it stronger",
+        "note": "Fewer in the box, more in the paper. It’s all the go.",
+        "do": ["flag y_cheap", "grow 0.03", "per 1.6"],
+        "reply": "It’s the only house in the street with its lamps lit. They put on a night table."
+      }
+    ]
+  },
+  {
+    "id": "y98_red",
+    "who": "stranger",
+    "year": 1898,
+    "name": "Mr. Lysander Bunce",
+    "cut": "wc_bunce",
+    "stage": "Mr. Bunce is stout, and has a stick. He has a nephew to carry the papers.",
+    "text": "“I thought of it in the bath,” says Mr. Bunce. He has the contract for you, for nine thousand newspapers. There’s a line across it in red. “‘Void, if any law is passed, in your State, against medicines.’ You see? If there’s ever a law, then you needn’t pay them. So they’ll see to it that there isn’t!” He’s as pleased as a child. “And nobody has to say a word to anybody. It’s only printed there.”",
+    "choices": [
+      {
+        "id": "sign",
+        "label": "Sign it",
+        "note": "They all have.",
+        "do": ["flag y_red", "grow 0.02"],
+        "reply": "In Massachusetts they debate a law, about labels, for the whole of an afternoon. You wouldn’t know. There’s one paper in the State that mentions it."
+      },
+      {
+        "id": "strike",
+        "label": "Strike out the line",
+        "note": "They’ll wonder what you know.",
+        "do": ["flag y_struck", "size 0.7", "name 8"],
+        "reply": "“But it’s in red,” says Mr. Bunce. He looks at the place, where you’ve ruled through it. He really is upset. A good third of the papers find that they haven’t the room for you."
+      }
+    ]
+  },
+  {
+    "id": "y01_name",
+    "who": "stranger",
+    "year": 1901,
+    "name": "A gentleman from Philadelphia",
+    "cut": "wc_philadelphia",
+    "stage": "He’s the son. He has his father’s hands, and he’s wiped his feet.",
+    "text": "“My father always spoke of you,” says the gentleman from Philadelphia. “He said, there’s one still goes in to work.” He has the figure ready. It’s for half: {half}. “You’d go on being the Doctor. You’d go on being on the bottle. It’s only that you wouldn’t have to come in.” He looks at your desk. There’s nothing on it. “When did you last make any?” he asks you. He’s being polite.",
+    "choices": [
+      {
+        "id": "half",
+        "label": "Let them have the half",
+        "note": "You’d only have to sign for it. You’ve got very quick at that.",
+        "do": ["flag y_half", "grow 0.03"],
+        "reply": "They send you one, every Christmas, in a box with a ribbon. You wouldn’t have known it. It’s very good."
+      },
+      {
+        "id": "no",
+        "label": "Say that you still come in",
+        "note": "You do. You like the noise.",
+        "do": ["flag y_mine", "name 2"],
+        "reply": "“He said that you’d say that,” says the gentleman. He shakes hands with the boy, who’s forty."
+      },
+      {
+        "id": "make",
+        "label": "Make some, now, and see",
+        "note": "It’s only the still. You’d have to ask somebody where it was.",
+        "do": ["flag y_made", "name 5"],
+        "reply": "They find it for you in the end. It’s behind some boxes. You burn your thumb, on the left side, just where you always did. The whole of the second floor comes down to look."
+      }
+    ]
+  },
+  {
+    "id": "y04_bought",
+    "who": "stranger",
+    "year": 1904,
+    "name": "A man from a magazine",
+    "cut": "wc_clerk",
+    "when": "f.list_sell",
+    "stage": "He writes for a magazine. He’s thirty, and has very bad boots. He has put a bundle on your desk. You know the string.",
+    "text": "“I bought them in Newark,” he says. “They were half a cent. The man said that they’d been round eleven firms, and there was hardly anything left in them.” It’s your own word that’s on the top. It’s in the boy’s printing. “I’ve been writing to them,” he says. “I’ve written to four hundred. I’ve had back nineteen.” He gets out a pencil. “I wondered if there was anything that you’d like to say?”",
+    "choices": [
+      {
+        "id": "all",
+        "label": "Give him the ledgers as well",
+        "note": "They’re in the cellar. You’ve the key on you.",
+        "do": ["flag y_gave", "name 10"],
+        "reply": "It takes him three days. He has to go up into the yard, now and then. He has it all in the one notebook. “I’d thought that I’d have to find it out,” he says."
+      },
+      {
+        "id": "no",
+        "label": "Say that it was a long time ago",
+        "note": "It was seventeen years.",
+        "do": ["flag y_said"],
+        "reply": "“That’s what I’ve been hearing from them,” he says. “They say it as if they were letting you off.”"
+      }
+    ]
+  },
+  {
+    "id": "y04_kept",
+    "who": "stranger",
+    "year": 1904,
+    "name": "A man from a magazine",
+    "cut": "wc_clerk",
+    "when": "f.list_keep",
+    "stage": "He writes for a magazine. He’s thirty, and has very bad boots.",
+    "text": "“They told me that you’d have burned them,” he says. “Everybody did. Or they’d sold them. There’s a man in Newark has four million, by weight.” You’ve kept yours. They’re in the cellar, in the string. You don’t know why you did. “Would you let me see one?” he says. “I’ve written about all this for two years, and I’ve never held one.”",
+    "choices": [
+      {
+        "id": "all",
+        "label": "Give him the key",
+        "note": "They’re all down there. So are the ledgers.",
+        "do": ["flag y_gave", "name 12"],
+        "reply": "He’s down there three days. On the second you take him some coffee. He’s on the floor, among them, reading somebody aloud. You stop on the stairs till he’s finished."
+      },
+      {
+        "id": "one",
+        "label": "Let him have one",
+        "note": "You’ll choose it.",
+        "do": ["flag y_one", "name 3"],
+        "reply": "It takes you until dark to choose. You’ve got a good way in, by then. You’d never known that they were like this."
+      },
+      {
+        "id": "no",
+        "label": "Say that they’re private",
+        "note": "They are.",
+        "do": ["flag y_said"],
+        "reply": "“They are,” he says. He seems to be thinking about it. “Who from?”"
+      }
+    ]
+  },
+  {
+    "id": "y04_burnt",
+    "who": "stranger",
+    "year": 1904,
+    "name": "A man from a magazine",
+    "cut": "wc_clerk",
+    "stage": "He writes for a magazine. He’s thirty, and has very bad boots.",
+    "text": "“I’ve got the bottles,” he says. “I’ve had them boiled. I’ve got the notices, they’re in every library. What nobody’s got is who.” He asks you whether you’d kept any of the letters. You say that you had a fire that winter. It was only in the stove. “That’s all right,” he says. He’s writing it down. “That’s a sort of an answer.”",
+    "choices": [
+      {
+        "id": "ledger",
+        "label": "Give him the ledgers",
+        "note": "There’s no names in them. There’s how many.",
+        "do": ["flag y_gave", "name 9"],
+        "reply": "He turns over a good many pages. He puts his finger on a column, and looks up. You tell him what the column is. He doesn’t write that down. He doesn’t need to."
+      },
+      {
+        "id": "no",
+        "label": "Say that you’ve nothing to add",
+        "note": "He could do the adding himself.",
+        "do": ["flag y_said"],
+        "reply": "“No,” he says. He looks round, before he goes, for somebody to say good-by to."
+      }
+    ]
+  },
+  {
+    "id": "z01_law",
+    "who": "thomas",
+    "year": 1906,
+    "cut": "wc_thomas_grown",
+    "when": "thomas.alive & !f.thomas_wait & !f.second_quiet & !f.rose_told & !f.rose_lied",
+    "must": true,
+    "stage": "He’s twenty-two, and has a bag, and a badge. There’s an old lady, about ten feet behind, pretending that she isn’t with him.",
+    "text": "“I’m from the Bureau of Chemistry,” says Thomas Ellsworth. “It’s the new Act. You can sell what you like. It’s only that you have to say what’s in it, on the outside, from the first of January.” He puts down a sheet of paper. He has gone rather red. “They gave me the list, and I saw that it was you. I said that I’d do this one.” He sits down on the scale, without thinking. It’s got a hundred and sixty on it.",
+    "choices": [
+      {
+        "id": "list",
+        "label": "Ask him what’s on the list",
+        "note": "There are eleven things. You’ve had most of them in here.",
+        "do": ["flag z_law", "name 2"],
+        "reply": "“Alcohol,” says Thomas. “Opium. Cocaine. Acetanilid. It’s only eleven words.” He looks about him, at the shelf, and at the back room. “I don’t know why I thought that it’d be bigger,” he says."
+      },
+      {
+        "id": "mother",
+        "label": "Ask the lady if she’d like to come in",
+        "note": "She has been reading the same label for some time.",
+        "do": ["flag z_law", "name 3"],
+        "reply": "“I was only passing,” says Mrs. Ellsworth. She’s seventy. She wipes something off his collar. “He’s never been any trouble,” she tells you. “I wish you’d heard him, though, when he was two.”"
+      }
+    ]
+  },
+  {
+    "id": "z01_law2",
+    "who": "stranger",
+    "year": 1906,
+    "name": "A young man with a badge",
+    "cut": "wc_clerk_c",
+    "when": "f.thomas_wait & thomas.alive | f.second_quiet & thomas.alive | f.rose_told & thomas.alive | f.rose_lied & thomas.alive | thomas.dead",
+    "must": true,
+    "stage": "He’s about twenty-two, and has a bag, and a badge. He has wiped his feet.",
+    "text": "“I’m from the Bureau of Chemistry,” he says. “It’s the new Act. You can sell what you like. It’s only that you have to say what’s in it, on the outside, from the first of January.” He puts down a sheet of paper. He’s looking about him, at the shelf, and at the back room. “We’d this at home,” he says. “It was on the mantelpiece. My mother used to say that you’d written to her.”",
+    "choices": [
+      {
+        "id": "list",
+        "label": "Ask him what’s on the list",
+        "note": "There are eleven things. You’ve had most of them in here.",
+        "do": ["flag z_law", "name 2"],
+        "reply": "“Alcohol,” he says. “Opium. Cocaine. Acetanilid. It’s only eleven words.” He shuts the bag. “It took them twenty-six years,” he says. “They kept on being told that nobody had asked.”"
+      },
+      {
+        "id": "did",
+        "label": "Ask if you had",
+        "note": "He was hoping that you’d know.",
+        "do": ["flag z_law", "name 1"],
+        "reply": "“She’d a letter,” he says. “It said that you had read every word.” He seems to be waiting. You say that you hope she was better. “Oh, yes,” he says. “She was better till 1889.”"
+      }
+    ]
+  },
+  {
+    "id": "z02_haviland",
+    "who": "haviland",
+    "year": 1906,
+    "must": true,
+    "stage": "She’s sixty-one, and has a gold watch that somebody made her have. She has the Act with her, in her bag. She’s had it bound.",
+    "text": "“It’s twenty years, less a month,” says Miss Haviland. “I looked it up. They did butter in two months.” She puts it on the counter, and squares it up. “I went to Washington eleven times. They were always very civil. There was a senator who said that he had never had a complaint. I said no, Senator, you wouldn’t have.” She looks at your shelf. “What will you put?” says Miss Haviland.",
+    "choices": [
+      {
+        "id": "true",
+        "label": "Say that you’ll put what’s in it",
+        "note": "She’ll be in to read it.",
+        "do": ["name 3", "flag z_true"],
+        "reply": "“I’d like to be there,” she says, “when somebody turns it round.” She stops at the door. She has thought of something. “They won’t, you know,” says Miss Haviland. “Not at first.”"
+      },
+      {
+        "id": "would",
+        "label": "Ask her what she’d put",
+        "note": "She has it ready. She had it ready in 1886.",
+        "do": ["name 2", "flag z_would", "word STAIRS"],
+        "reply": "“Who isn’t to have it,” says Miss Haviland. “It’s all I ever wanted to know, about anything.”"
+      }
+    ]
+  },
+  {
+    "id": "z03_lucia",
+    "who": "lucia",
+    "year": 1906,
+    "cut": "wc_lucia_grown",
+    "when": "f.lucia_learns",
+    "must": true,
+    "stage": "She’s thirty-three, and has a very good coat, with the sleeves the right length.",
+    "text": "She puts down {lucia_owes}. She counts it out, onto the wood. “{Lucia_lent} dollars, twenty years, at four per cent,” says Miss Lucia Marino. “I said that I could do interest.” She waits for the receipt. She reads it, and she folds it up. “Now I don’t owe you anything,” she says, and opens the other bag. It’s your ledger. She’s been the auditor since March. “I’ve added up a column,” says Lucia. “I’d like you to look at it.”",
+    "choices": [
+      {
+        "id": "look",
+        "label": "Look at it",
+        "note": "It’s the one that’s headed Returned.",
+        "do": ["name 5", "flag z_looked", "flag z_column"],
+        "reply": "It’s nineteen pages. She has shown the working. She goes down it with you, a year at a time, with the end of the pencil, and doesn’t say the figures aloud."
+      },
+      {
+        "id": "tell",
+        "label": "Tell her what it comes to",
+        "note": "You’ve had it by heart for some time.",
+        "do": ["name 4", "flag z_knew", "flag z_column"],
+        "reply": "She checks it. “Yes,” says Lucia. She’d hoped to have caught you out. She does up the bag again, and it takes her three tries."
+      }
+    ]
+  },
+  {
+    "id": "z03_lucia2",
+    "who": "lucia",
+    "year": 1906,
+    "cut": "wc_lucia_grown",
+    "when": "!f.lucia_learns",
+    "must": true,
+    "stage": "She’s thirty-three. She has a decent black coat, and one glove on.",
+    "text": "“I’m Lucia,” she says. “I was Filomena’s. You won’t know me. I did your corks, or I did somebody’s.” She has the magazine with her. She has turned down the page. “I do the books, for a hat firm. I got it up at nights. And I thought, they’ve printed the boxes, for every year, and they’ve printed the ones who were sent back, and nobody’s divided it.” She has a piece of paper. “So I did,” says Lucia.",
+    "choices": [
+      {
+        "id": "look",
+        "label": "Ask her what it comes to",
+        "note": "She’s shown the working.",
+        "do": ["name 4", "flag z_looked", "flag z_column"],
+        "reply": "She goes through it, with the end of the pencil. It’s perfectly clear. “I’d have liked to stay on at school,” says Lucia. “I’d have been good.” She leaves you the piece of paper."
+      },
+      {
+        "id": "coat",
+        "label": "Say that you’re sorry",
+        "note": "You are. It’s about the one thing that you’ve got a good deal of.",
+        "do": ["name 1", "flag z_sorry"],
+        "reply": "“What for?” says Lucia. She waits, with her head on one side, to see if you know. It’s a longer list than you’d thought."
+      }
+    ]
+  },
+  {
+    "id": "z04_marino",
+    "who": "marino",
+    "year": 1906,
+    "when": "marino.alive",
+    "must": true,
+    "stage": "She’s brown, and broad, and has a crate under each arm. There are three children with her, and they’ve all been told about you.",
+    "text": "“I said that I could lift you,” says Miss Filomena Marino. She’s been Mrs. Somebody for eighteen years, but she says it as she used to. She puts down the crates. “I told the postman. I told the children. They don’t believe me.” They don’t. They’ve got their arms folded, all three of them, in a row, just the way that she has. “I’ve come ninety miles,” she says. “It’s that, or it’s eggs.”",
+    "choices": [
+      {
+        "id": "lift",
+        "label": "Let her",
+        "note": "You’re sixty. You’ve put on some flesh.",
+        "do": ["name 5", "flag z_lift"],
+        "reply": "She does it. She does it with one arm, right up, so that you can see the top of the shelf, and the dust on it. “There,” says Miss Marino, to the children. She isn’t even breathing. That’s what you notice."
+      },
+      {
+        "id": "eggs",
+        "label": "Take the eggs",
+        "note": "You’ve your dignity.",
+        "do": ["name 2", "flag z_eggs"],
+        "reply": "There are six dozen. She has written a name on each of the crates. One of them’s yours. “She’s still got something to sell,” says Miss Marino."
+      }
+    ]
+  },
+  {
+    "id": "z05_kraus",
+    "who": "kraus",
+    "year": 1906,
+    "when": "kraus.alive & !kraus.gone",
+    "must": true,
+    "stage": "He’s fifty-four, and his mustache has gone white. He says that it’s only frost.",
+    "text": "“The river didn’t freeze,” says Mr. Kraus. “I went to look. I go every year, and I stand there, and I tell it about the others.” He puts his hands on the counter, the both of them, flat. You both have a look at them. He has got into the way of doing it. “Do you know what I like about you, Doctor?” says Mr. Kraus. “You were never once out of ice.” He laughs until he has to hold on to the wood.",
+    "choices": [
+      {
+        "id": "laugh",
+        "label": "Laugh",
+        "note": "You held out as long as you could.",
+        "do": ["name 3", "trust kraus 1", "flag z_laugh"],
+        "reply": "It’s not even funny. You’re both of you quite helpless. When it’s over he wipes his eyes, and says that he only came in for a cork."
+      },
+      {
+        "id": "hands",
+        "label": "Ask him about his hands",
+        "note": "They’re what he has put there for you to see.",
+        "do": ["name 3", "flag z_hands"],
+        "reply": "“That’s twenty years,” says Mr. Kraus. He turns them over. “Some of them were long ones.”"
+      }
+    ]
+  },
+  {
+    "id": "z05_kraus2",
+    "who": "stranger",
+    "year": 1906,
+    "name": "Mrs. Anna Kraus",
+    "cut": "wc_widow_c",
+    "when": "kraus.dead",
+    "must": true,
+    "stage": "She’s an old woman, in black. She has walked by your window every day for twenty years, on the other side.",
+    "text": "“I’m Kraus’s wife,” she says. “I’ve never been in, since.” She has the magazine. She has it folded open, at the names. “They’ve got him down as Karl Kraus, ice-handler. Is that all they had?” She’s looking at the place on the floor, where he used to stand. There’s nothing there to see. “He was very funny,” says Mrs. Kraus. “They might have put that.”",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell her the one about the wet hands",
+        "note": "You’ve still got it. It was only half a joke.",
+        "do": ["name 5", "flag z_joke"],
+        "reply": "You tell it badly. She puts her hand over her mouth. “Yes,” says Mrs. Kraus. “That’s it. That was the way he did the face.”"
+      },
+      {
+        "id": "write",
+        "label": "Say that you’ll write to them",
+        "note": "You will. They’d put it in.",
+        "do": ["name 3", "flag z_wrote"],
+        "reply": "It’s in the next number, on the last page, in small type. KRAUS, Karl. Add: He was funny."
+      }
+    ]
+  },
+  {
+    "id": "z06_clock",
+    "who": "stranger",
+    "year": 1906,
+    "name": "A man with a clock",
+    "cut": "wc_clerk_b",
+    "when": "bradford.dead",
+    "must": true,
+    "stage": "He’s about thirty, and has it in his arms, like a dog.",
+    "text": "“You’ll not remember,” he says. “I was nine. It’s from the lady over the stables. They’d told me to throw it out.” It’s a clock. “I’ve had it going, all this time. It’s charming, isn’t it? It’s flat.” He puts it on the counter, and it strikes. It’s ten past two, and it strikes six. “I saw about you in the magazine,” he says. “I thought, that’s who it belongs to.”",
+    "choices": [
+      {
+        "id": "hang",
+        "label": "Hang it up",
+        "note": "There’s been a nail in the wall for twenty years.",
+        "do": ["name 3", "flag z_clock"],
+        "reply": "It does the quarter, and it does the half. He tells you to wind it on a Sunday. When he has gone you find that you’re standing with your hat off."
+      },
+      {
+        "id": "keep",
+        "label": "Tell him to keep it",
+        "note": "He’s the one who wound it.",
+        "do": ["name 4", "flag z_clockgone"],
+        "reply": "“She used to be at the window,” he says. “She’d wave. I thought that I’d better wave back, but I never knew who it was to.”"
+      }
+    ]
+  },
+  {
+    "id": "z06_bradford",
+    "who": "bradford",
+    "year": 1906,
+    "when": "bradford.alive",
+    "must": true,
+    "stage": "She’s very small now, and quite clear. She has come up from the ferry on somebody’s arm.",
+    "text": "“I was going by,” says Mrs. Bradford. She’s eighty-four. She has the stool brought round, to the side where she used to sit. “I only wanted to see if it had all been a dream,” she says. “People do come up to me, you know. There was a man in Yonkers who took off his hat, and said that I’d been a mother to him.” She does up her glove. “I said, was I any good?”",
+    "choices": [
+      {
+        "id": "good",
+        "label": "Say that you’re sure she was",
+        "note": "He’d taken his hat off.",
+        "do": ["name 3", "flag z_good"],
+        "reply": "“I did wonder,” says Mrs. Bradford. She minds the door for you, till four. She says good morning to eleven people, and gets it right every time."
+      },
+      {
+        "id": "pie",
+        "label": "Ask if there’s any pie",
+        "note": "There always is. It’s in the bag.",
+        "do": ["name 3", "flag z_pie"],
+        "reply": "It’s mince. You have it on the counter, off a label. “You were always so thin,” says Mrs. Bradford, looking at you kindly. It’s been fifteen years since anybody could have said so."
+      }
+    ]
+  },
+  {
+    "id": "z07_ells",
+    "who": "ellsworth",
+    "year": 1906,
+    "when": "thomas.dead",
+    "must": true,
+    "stage": "She hasn’t been in since. She’s seventy. She has her good hat on.",
+    "text": "“They’ve printed him,” says Mrs. Ellsworth. She has it in her hand, but she doesn’t hold it out. “‘Thomas, infant son.’ They spelled Prudence wrong.” She has got as far as the counter, and has put one finger on the scale, to see if it goes down. It does. “He’d be twenty-two,” she says. “I always think of him as having gone into an office.”",
+    "choices": [
+      {
+        "id": "name",
+        "label": "Ask her what she’d like it to have said",
+        "note": "She has had twenty years.",
+        "do": ["name 5", "flag z_thomas"],
+        "reply": "“That he’d a tooth,” says Mrs. Ellsworth."
+      },
+      {
+        "id": "sorry",
+        "label": "Say that it was the bottle",
+        "note": "She knows. She’d like to have been told.",
+        "do": ["name 6", "flag z_told"],
+        "reply": "“Yes,” she says. She takes her finger off, and it comes up again. “I’ve been in this street every day,” says Mrs. Ellsworth, “and I thought, he’s only got to come out.”"
+      }
+    ]
+  },
+  {
+    "id": "z07_ells2",
+    "who": "ellsworth",
+    "year": 1906,
+    "cut": "wc_seamstress_b",
+    "when": "thomas.alive & f.thomas_wait | thomas.alive & f.second_quiet | thomas.alive & f.rose_told | thomas.alive & f.rose_lied",
+    "must": true,
+    "stage": "She’s seventy. There’s a big quiet man with her, in a clean collar, and she has him by the sleeve.",
+    "text": "“You’ll remember Thomas,” says Mrs. Ellsworth. He looks at the shelf. He looks at it for some time after you’d have thought that he’d finished. “He’s very good,” she says. “He’s with me. He does the coal.” She has read the magazine. You can see that she has. She’s waiting to see if it’s you who’ll begin. “It said that it was in the small one,” says Mrs. Ellsworth.",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Say that it was",
+        "note": "She asked you, twenty years ago. She stood just there.",
+        "do": ["name 6", "flag z_told"],
+        "reply": "“I thought that it was him,” says Mrs. Ellsworth. “I thought that it was how he was.” Thomas turns round, presently. He’s seen something that he knows. It’s the scale. He goes and sits on it."
+      },
+      {
+        "id": "hand",
+        "label": "Give him your hand",
+        "note": "He’s holding his out.",
+        "do": ["name 2", "flag z_hand"],
+        "reply": "He doesn’t shake it. He keeps it. You go round the shop together, looking at things, until it’s time for them to go."
+      }
+    ]
+  },
+  {
+    "id": "z08_pell",
+    "who": "pell",
+    "year": 1906,
+    "when": "pell.alive",
+    "must": true,
+    "stage": "He’s fifty, and has his own magazine, and somebody to carry his umbrella. He still turns his hat round.",
+    "text": "“You’ll have seen it,” says Mr. Pell. You have. Everybody has. “I had it all by 1887, you know. I had it in the drawer. It was two scrapbooks, and a map.” He has got a proof with him. He would like you to look it over, for the spelling. “I used to think that if I once printed it,” says Mr. Pell. He stops. He’s never got to the end of that. “I’ve put that you were always very civil,” he says.",
+    "choices": [
+      {
+        "id": "read",
+        "label": "Read it",
+        "note": "It’s nine pages. They’re quite well written.",
+        "do": ["name 5", "flag z_read"],
+        "reply": "You find one mistake. It’s a woman in Mott street. She’d two l’s. He writes it in the margin, and his hand is perfectly steady."
+      },
+      {
+        "id": "glove",
+        "label": "Ask after his wife",
+        "note": "She has the glove framed. It’s in the hall.",
+        "when": "f.pell_personal",
+        "do": ["name 2", "flag z_glove"],
+        "reply": "“She counts everything,” says Mr. Pell. “She counted these.” He puts his hand flat on the pages, for a moment, as if they might be warm."
+      },
+      {
+        "id": "no",
+        "label": "Say that you’re sure it’s all right",
+        "note": "He was always careful.",
+        "do": ["flag z_unread"],
+        "reply": "He goes on holding it out for a little. “It’s only that you’d know,” says Mr. Pell."
+      }
+    ]
+  },
+  {
+    "id": "z08_pell2",
+    "who": "stranger",
+    "year": 1906,
+    "name": "The other Mr. Pell",
+    "cut": "wc_clerk_b",
+    "when": "pell.dead",
+    "must": true,
+    "stage": "He’s forty, and does the baseball. He has a scrapbook under his arm that’s older than he looks.",
+    "text": "“I never soaked them off,” says the other Mr. Pell. “I got as far as June, and then I got reading. It’s him that they ought to have asked.” He opens it for you. It’s all of your notices, pasted in, and it’s names, and it’s the last page: your name, and a line under it. “I took it round to the magazine,” he says. “They’ve printed what’s in it. But I told them it’s got to say who by.”",
+    "choices": [
+      {
+        "id": "see",
+        "label": "Look for it",
+        "note": "It’s at the end, in small type. “From the papers of N. Pell.”",
+        "do": ["name 5", "flag z_read"],
+        "reply": "“He’d have liked the type,” says the other Mr. Pell. He shuts the book very gently. “It’s good paste,” he says."
+      }
+    ]
+  },
+  {
+    "id": "z09_voss",
+    "who": "stranger",
+    "year": 1906,
+    "name": "A mail clerk",
+    "cut": "wc_postman",
+    "when": "f.voss_ten | f.voss_mangle | f.voss_post | f.voss_told | f.voss_doctor | f.voss_lied | f.voss_dead",
+    "must": true,
+    "stage": "He’s thirty, and has the cap on, of the Railway Mail. He has got both of his feet exactly together.",
+    "text": "“William Voss,” he says. “Altoona. I’m on the Buffalo train, I sort. I’ve been doing it since I could reach.” He knows the shop. He has had it on a map. “I’ve had your letters through my hands for eleven years,” he says. “I do about nine hundred an hour. And every so often there’s one in pencil, and I don’t throw that. I walk it down the car.” He looks at you, to see if you’d know why.",
+    "choices": [
+      {
+        "id": "know",
+        "label": "Say that you know why",
+        "note": "You had one in pencil. It had the stamp on upside down.",
+        "do": ["name 5", "flag z_voss"],
+        "reply": "“I never could see that it mattered,” says William Voss. “It gets there.” He stays till ten past four, as his train’s at the half hour. He looks at every one of the holes."
+      },
+      {
+        "id": "ten",
+        "label": "Give him the ten powders",
+        "note": "They’re in the drawer. They’ve been there since 1887.",
+        "when": "f.voss_ten",
+        "do": ["name 6", "flag z_ten"],
+        "reply": "He counts them. He does it twice. “I did wonder,” he says. He gives them back to you. “I think that they ought to stay where they are,” says William Voss. “So long as somebody knows how many.”"
+      }
+    ]
+  },
+  {
+    "id": "z10_pett",
+    "who": "stranger",
+    "year": 1906,
+    "name": "A landlady",
+    "cut": "wc_widow_b",
+    "when": "f.pett_hand",
+    "must": true,
+    "stage": "She’s from Chillicothe, and she has a wooden box. She has had it on her knee since Ohio.",
+    "text": "“I’m only the landlady,” she says. “The Sergeant went in March. He was eighty-one. He’d no one, he always said, only he’d got a doctor in New York.” It’s your letters. He’d numbered them. It goes up to 212. “I couldn’t have it thrown out,” she says. There’s one on the top that he hadn’t finished. It’s about the pigeons. “It was only that he’d got such a lot of them,” she says. “I thought that you must have been very good friends.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Say that you were",
+        "note": "You’d never set eyes on him.",
+        "do": ["name 5", "flag z_pett"],
+        "reply": "“He used to come down for the post,” she says. “Eleven steps. He did it that morning.”"
+      },
+      {
+        "id": "read",
+        "label": "Read the last one",
+        "note": "He’d got to the end of a line.",
+        "do": ["name 4", "flag z_pett"],
+        "reply": "“Dear Doctor,” it says. “212. There is still nothing the matter with me.”"
+      }
+    ]
+  },
+  {
+    "id": "z11_feeney",
+    "who": "stranger",
+    "year": 1906,
+    "name": "A Miss Feeney",
+    "cut": "wc_shopgirl",
+    "must": true,
+    "stage": "She’s a young woman with red hands, and a parcel. It’s hot. She keeps changing the side that she’s holding.",
+    "text": "“I’m a Feeney,” she says. “I’m a great-niece. He’d a shop, two doors down, and he sold a cordial.” She gets the string off. It’s a potato. “He’s ninety next week, in Hoboken, and he can’t get out. He read about you in the magazine. He read all of it, and then he went very quiet, and he said, you’re to take the Doctor this.” She’s been told what to say, and she has it by heart. “‘It’s good advice,’” she says. “‘I used to charge for the other.’”",
+    "choices": [
+      {
+        "id": "eat",
+        "label": "Eat it, then and there",
+        "note": "It’s eleven o’clock. It’s got salt in it.",
+        "do": ["name 3", "flag z_potato"],
+        "reply": "She watches you to the end. “He said that you would,” she says. “He said, if he doesn’t, then you’re to bring it back.”"
+      }
+    ]
+  },
+  {
+    "id": "z12_tuttle",
+    "who": "tuttle",
+    "year": 1906,
+    "must": true,
+    "stage": "He’s eighty-nine. He’s been carried up the step, chair and all, by a grandson, and has told him that he did it wrong.",
+    "text": "“I won’t stop,” says Mr. Tuttle. “I can’t stop, I’ve to be asleep by six.” He has a very old dog on his knee, in a very old coat. He gets his breath. He looks at the counter, and the stool, and the ceiling. “I asked you a thing once,” says Mr. Tuttle. “It was twenty years ago. You’d paid me, or you hadn’t. I said, what’s it for? And you told me, and I went away quite easy in my mind.” He leans forward. “I’ve forgotten what it was,” he says.",
+    "choices": [
+      {
+        "id": "works",
+        "label": "Tell him that it was for the works",
+        "note": "There was going to be an engine in it.",
+        "when": "f.goal_works",
+        "do": ["name 1", "flag z_for"],
+        "reply": "“Was that it?” says Mr. Tuttle. He thinks about it. “And did it go?”"
+      },
+      {
+        "id": "ward",
+        "label": "Tell him that it was for six beds",
+        "note": "They’re still there. They’re painted every spring. It still shows the dirt.",
+        "when": "f.goal_ward",
+        "do": ["name 4", "flag z_for"],
+        "reply": "“You never put your name up,” says Mr. Tuttle. “I went to look. I was that annoyed.” He shuts his eyes. “I told the matron that it was you,” he says."
+      },
+      {
+        "id": "house",
+        "label": "Tell him that it was for the house",
+        "note": "You’re in it. So’s he.",
+        "when": "f.goal_house",
+        "do": ["name 2", "flag z_for"],
+        "reply": "“I lie awake, still,” says Mr. Tuttle, “and I think, there’s that ceiling.” He looks up at it. “It’s yours,” he says, with great satisfaction."
+      },
+      {
+        "id": "forgot",
+        "label": "Say that you’ve forgotten, too",
+        "note": "It was something with a sum of money in it.",
+        "do": ["name 2", "flag z_forgot"],
+        "reply": "“Ah,” says Mr. Tuttle. He sits back. He seems more pleased with that than with anything. “Then it can’t have been just me.”"
+      }
+    ]
+  },
+  {
+    "id": "zz_sell",
+    "who": "stranger",
+    "year": 1907,
+    "name": "A druggist",
+    "cut": "wc_proprietor_old",
+    "when": "f.end_sell",
+    "stage": "You’re in a druggist’s, on Broadway, on a wet day. There’s a counter, and a queue, and a boy putting in corks. You don’t know anybody.",
+    "text": "You’ve asked for it by name. He gives it to you, and it’s your own face, a good deal younger. You turn it round. You’ve never had to do that before. It says what it says. It isn’t what you’d put. “It’s very good,” says the druggist. “It’s an old firm. I believe that there really was a doctor, once.” He’s got the paper round it already. “That’s a dollar,” he says.",
+    "choices": [
+      {
+        "id": "sell",
+        "label": "Buy it",
+        "note": "You’d like to see what’s in it.",
+        "do": ["flag r_sell"],
+        "reply": "You’ve got it home, and you’ve got the cork out, before you find that you can’t tell. It’s warm. It has cloves in it."
+      },
+      {
+        "id": "no",
+        "label": "Put it back",
+        "note": "With the label to the front. You can’t help that.",
+        "do": ["flag r_no"],
+        "reply": "“Something else?” says the druggist. You look along the shelf. You say no, that you’ve had all of these."
+      },
+      {
+        "id": "ask",
+        "label": "Ask him what it’s for",
+        "note": "You had an answer to that, once.",
+        "do": ["flag r_ask"],
+        "reply": "He looks at it. He’s very willing. He turns it one way, and he turns it the other. “Well,” he says, “what have you got?”"
+      }
+    ]
+  },
+  {
+    "id": "zz_shut",
+    "who": "stranger",
+    "year": 1907,
+    "name": "A lady, out of the wet",
+    "cut": "wc_widow_c",
+    "when": "f.end_shut",
+    "stage": "It’s a hat shop. They’ve been very nice about it. They let you sit by the stove, if you don’t put people off.",
+    "text": "She has come in out of the wet. She’s sixty or so, and she’s looking for the shelf. It’s all ribbon. “There was a doctor here,” she says to you. “You wouldn’t know. I had it for my mother, and I had it for the children.” She has an empty one with her. It’s so old that the label is only a stain, and some of the green has worn off the corners. “I don’t want anything,” she says. “I only wondered what had been in it.”",
+    "choices": [
+      {
+        "id": "sell",
+        "label": "Tell her what was in it",
+        "note": "You’ve got it by heart. It doesn’t take long.",
+        "do": ["flag r_sell"],
+        "reply": "She hears it out. “Is that all?” she says. You say that it was, mostly. She puts it back in her bag. She does it as carefully as if you hadn’t said anything."
+      },
+      {
+        "id": "no",
+        "label": "Say that it was before your time",
+        "note": "It was. It was all before your time.",
+        "do": ["flag r_no"],
+        "reply": "“Oh, he was lovely,” she says. “He’d a stool, and he’d ask you.” She has a look at the hats."
+      },
+      {
+        "id": "ask",
+        "label": "Ask her what it was for",
+        "note": "Nobody ever tells you how it came out.",
+        "do": ["flag r_ask"],
+        "reply": "She sits down. She takes her gloves off. It’s for her mother that she begins with. By the time she’s got to the children they have had to light the lamps."
+      }
+    ]
+  },
+  {
+    "id": "zz_holm",
+    "who": "stranger",
+    "year": 1907,
+    "name": "Mrs. Berta Holm",
+    "cut": "wc_reader",
+    "when": "f.end_label & f.holm_boy",
+    "stage": "She’s sixty or so, in a good hat. There’s a tall young man behind her, carrying everything, and he’s got the door with his foot.",
+    "text": "“GOOD MORNING,” she says. She says it in capitals. “I am Berta Holm, eleven miles from the post. This is Doctor. It’s his first name.” He puts down what he can, and shakes hands. She’s already got the bottle. She has turned it round, and she has her finger on it, and she’s reading it aloud, as she did in the winter of 1887, to a cow. “{law}” She gets to the end of it. {reads}",
+    "choices": [
+      {
+        "id": "sell",
+        "label": "Sell it to her",
+        "note": "She has come fourteen hundred miles.",
+        "do": ["flag r_sell"],
+        "reply": "She counts it out. She has the right money. “I don’t want to drink it,” says Mrs. Holm. “I have it to read.”"
+      },
+      {
+        "id": "no",
+        "label": "Say no",
+        "note": "She’s never been ill in her life.",
+        "do": ["flag r_no"],
+        "reply": "“No?” says Mrs. Holm. She looks at you. She looks at the bottle. She’s the best reader in Loup City. “I know that word,” she says. “It was on the first one, on the back. It said NO CURE, NO PAY.”"
+      },
+      {
+        "id": "ask",
+        "label": "Ask her what it’s for",
+        "note": "You’d like to know.",
+        "do": ["flag r_ask"],
+        "reply": "“It’s for the shelf,” says Mrs. Holm. “In the kitchen. I had all my words off it.” She lets the tall young man have a turn. He gets it all, first time, and he laughs at SHAKE WELL."
+      }
+    ]
+  },
+  {
+    "id": "zz_reader",
+    "who": "stranger",
+    "year": 1907,
+    "name": "Somebody new",
+    "cut": "wc_reader",
+    "when": "f.end_label & !f.holm_boy",
+    "stage": "She’s thirty or so, and she’s in a hurry. She has a child by one hand. You’ve never seen her before.",
+    "text": "“I’ll have one of those,” she says, and you give it to her. She has got her purse out. Then she turns the bottle round. You’ve been behind this counter for twenty-one years, and you’ve never seen anybody do that. She holds it up to the window. She’s reading it, aloud, with her finger, for the child. “{law}” The child says the last word after her. {reads}",
+    "choices": [
+      {
+        "id": "sell",
+        "label": "Sell it to her",
+        "note": "It’s what it says. She has read it.",
+        "do": ["flag r_sell"],
+        "reply": "She counts it out. She stops, with the purse open, and has another look, on the back, in case there’s more. “It’s only that I never knew you could ask,” she says."
+      },
+      {
+        "id": "no",
+        "label": "Say no",
+        "note": "You don’t say why. It’s all down there.",
+        "do": ["flag r_no"],
+        "reply": "She puts it back on the shelf herself, with the label to the front. The child turns it round again."
+      },
+      {
+        "id": "ask",
+        "label": "Ask her what it’s for",
+        "note": "You’ve asked it in here a good many times. You used to have only the one stool.",
+        "do": ["flag r_ask"],
+        "reply": "She tells you. It’s nothing very much. She sits down to do it. After a time you find that you’ve put the cork back in, and that neither of you has noticed."
+      }
+    ]
+  }
+]

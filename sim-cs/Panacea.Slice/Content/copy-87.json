@@ -1,0 +1,174 @@
+{
+  "feeney87:27": [
+    "f.f_no :: MR. FEENEY Has Nothing to Sell, and Would Like It Known That He Is Very Well.",
+    "month>=1 :: FEENEY’S CORDIAL. Now by Post. Say What Is Wrong with You, and It Will Be That."
+  ],
+  "feeney87:30": [
+    "f.f_no :: THE SHOP TWO DOORS DOWN Is Still to Let. It Would Suit Somebody with No Sense of Smell.",
+    "month>=1 :: FEENEY’S CORDIAL. We Have Had a Letter."
+  ],
+  "feeney87:33": [
+    "f.feeney_supper :: TO MRS. MICHAEL, a Widow. Please to Come Again on the Thursday. Bring Mr. Feeney.",
+    "f.f_no :: MR. FEENEY Wishes to Thank Whoever It Was, for the Potato.",
+    "month>=1 :: FEENEY’S CORDIAL. We Have Had a Second Letter. It Was from the First Lady’s Brother."
+  ],
+  "feeney87:36": [
+    "f.f_no :: A MERRY CHRISTMAS from Two Doors Down. The Shelves Are Sold. The Shopkeeper Is Still to Be Had.",
+    "month>=1 :: FEENEY’S CORDIAL. We Answer Everything Ourself. It Has Been a Lovely Year."
+  ],
+  "city87": [
+    "THE CANARSIE LINE.—A whole trainload of coffins has been sent to the wrong end of the city. The company regrets the delay, and says that nobody has complained.",
+    "THE JUBILEE.—A Queen has been on her throne for fifty years, in London. There’s to be a procession here, by people who left there so as not to have one.",
+    "LABOR DAY.—It has been made a holiday, by law. The men marched for five miles in the sun, in their good boots, to show how they’d spend it.",
+    "THE SPIRITS.—A lady in Lexington avenue will bring back anybody for $5. The dead have been asked if they’re happy. They all say yes. They’re said to be short."
+  ],
+  "personal87": [
+    "WILL the gentleman who has been writing to “Matrimony, Box 40” please stop? It’s a horse. It was a mistake in the column.",
+    "FOUND, in the street, a letter that begins ‘My dear friend.’ It’s very kind. Whose friend is it?",
+    "LOST, a widow, between Albany and here. She has the tickets.",
+    "TO H. It has come. It fits. How did you know? Who are you?"
+  ],
+  "back:head": [
+    "“It’s my head. It has been my head since the wedding.” She had put, below that, that she’d taken seven.",
+    "“Only a headache. My sister had some of yours, and she took them like almonds.” It’s on the back of a seed list.",
+    "“I’d a head on me like a church. I’ll take the lot, and see.” He’d drawn the church."
+  ],
+  "back:heart": [
+    "“It’s only my head. I have to stop on the STAIRS with it.” She’d put a chair there. She doesn’t say why.",
+    "“I get to the turn of the STAIRS, and I hold on to the post, and it goes by. Would that be the head?”",
+    "“I have no BREATH for the washing. My daughter says it’s my HEART, but she would. She reads.”",
+    "“It’s a sort of tightness. I sit on the STAIRS till it passes, and they all have to step over me. We laugh about it.”"
+  ],
+  "back:cough": [
+    "“A cough, only a cough. It’s kept the dog up.”",
+    "“I’ve had it since the river. I can’t SLEEP for listening to it.”"
+  ],
+  "back:lungs": [
+    "“There was some BLOOD, but it was quite a good color.” She’d thought you would want to know the color.",
+    "“I’m short of BREATH, and I’ve got thin, and everyone says that it suits me.”"
+  ],
+  "back:baby": [
+    "“He’s cross with his teeth. He’s five months. Would half of one hurt him?” It had been sent without the half being looked at.",
+    "“She has not let us SLEEP. I gave it as it says, and she’s so good now that I keep on looking at her.”"
+  ],
+  "back:fever": [
+    "“He’s so HOT, and he has gone quiet. I’ll do nothing till I hear.” It was posted on the Tuesday. Yours was posted on the Saturday.",
+    "“The BABY is HOT, and pulls at her ear, and won’t look at me. How soon could you write?”",
+    "“He was HOT, and I’ve sponged him, and he lies there. I am sitting by him with the pen.”"
+  ],
+  "back:habit": [
+    "“I can’t STOP. I’ve tried it with my hands tied. I’d be glad of another box, and a word.”",
+    "“I would like to STOP, and my husband would like me to. I’ve got it down to eleven.”"
+  ],
+  "back:lonely": [
+    "“There’s nothing the matter with me, really. I’m ALONE a good deal. I took them because you’d sent them.”",
+    "“I took one because you said to, and I thought that you’d ask.”"
+  ],
+  "back:blue": [
+    "“My lips are BLUE, and I feel quite all right! Send the same again.” It said HEAD further down. It had been put under HEAD.",
+    "“They stopped it beautifully. My nails have gone BLUE. My niece says that it’s very becoming.”",
+    "“I’m a funny color, but I never felt so well. I have to laugh. Another two boxes.”"
+  ],
+  "goal87": [
+    "f.goal2_done & f.goal_works :: The second engine came in the autumn. They’ve put it where the first one was going to be. It does ninety papers a minute, and folds them, and there’s a girl to watch it, who isn’t to put her hand in.",
+    "f.goal2 & f.goal_works :: The works has the one engine. You’d put by {putby} toward the second. It’s going day and night.",
+    "f.goal2_done & f.goal_ward :: There are twelve white beds in Mott street now. They’d thought that it’d be too many. There’s one in a drawer.",
+    "f.goal2 & f.goal_ward :: There are six white beds in Mott street. You’d put by {putby} for the others. Miss Haviland has bought the coal with it. It’s the coal that they forget.",
+    "f.goal2_done & f.goal_house :: You’ve the house next door as well. They’re all very civil on the stairs. You lie awake, and you can hear them being quiet.",
+    "f.goal2 & f.goal_house :: You’ve the one house. You’d put by {putby} toward the next. You’ve seen the drains there.",
+    "f.goal_done & f.goal_works :: You took the lease of the works on Water street, a year late. The engine’s in. You can feel it through your boots.",
+    "f.goal_works :: The works went to a man from Philadelphia. You’ve put by {putby}. You do it in the back room still, with four lamps.",
+    "f.goal_done & f.goal_ward :: There are six white beds in Mott street. It took you the two years. There’s somebody in all of them.",
+    "f.goal_ward :: There are two beds in Mott street, and a kettle. You’ve put by {putby}. Miss Haviland says that she’ll have the third one in March.",
+    "f.goal_done & f.goal_house :: You bought the house, a year late, from Mr. Tuttle, who wept. He’d put it up fifteen per cent.",
+    "month>=1 :: You’d put by {putby}. You still aren’t sure what it was for."
+  ],
+  "end87": [
+    "far>=12 :: You go up to bed at two. {Far} of them have been sent back this year, by the postmasters. You’d thought that you would be able to say which hole it was. It was mostly the first one.",
+    "far>=1 :: You go up to bed at two. {Far} of them {havefar} been sent back this year. It’s fewer than anybody would have thought. You know what was in {theirfar}. You’ve been down twice, to look.",
+    "month>=1 :: You go up to bed at two. There wasn’t one sent back. There’s nobody that you could tell it to, who wouldn’t want to know what you meant."
+  ],
+  "list:sell": ["It’s sold."],
+  "list:burn": ["It’s in the stove."],
+  "list:keep": ["It’s in the cellar."],
+  "list:write": ["It’s all been written to."],
+  "fate87:holm": [
+    "f.holm_boy :: Mrs. Berta Holm|There’s a boy in Nebraska called Doctor. He has a tooth.",
+    "f.holm_wrote :: Mrs. Berta Holm|She has written that she got yours. She has read it to the cow. She says that it’s the only one she had where all of the words were easy.",
+    "f.holm_lost :: Mrs. Berta Holm|She has taken your labels down from the wall. She’s put up something of her husband’s. It’s got no words in it.",
+    "got.holm1 :: Mrs. Berta Holm|She has the whole of your printed letter by heart, and says it to people."
+  ],
+  "fate87:pett": [
+    "f.pett_thrice :: Sergeant Pettibone|He’s up to number 9. The larger one has built on the sill.",
+    "f.pett_hand :: Sergeant Pettibone|He goes down for the post, eleven steps, whether there’s any or not.",
+    "got.pett1 :: Sergeant Pettibone|He hasn’t written since the summer. He knows what you’d say."
+  ],
+  "fate87:voss": [
+    "f.voss_ten :: William Voss|He was twelve in November. He’s in the yards. He’s asked to be put on where the mail comes in.",
+    "f.voss_dead :: William Voss|He was twelve in November. He’s in the yards. He’s said to be very careful.",
+    "f.voss_post | f.voss_mangle :: William Voss|He sorts, on Saturdays. He has a box to stand on. She does the collars sitting down.",
+    "f.voss_doctor | f.voss_told :: William Voss|He does the sheets. She’s never to do sheets.",
+    "f.voss_same :: William Voss|He has kept the cushion."
+  ],
+  "fate87:opr": [
+    "f.opr_night :: The operator at Grand Island|He’s to go to Kearney, at Easter. They’re both of them very nervous about it.",
+    "f.opr_told :: The operator at Grand Island|He’s been let go. He’s on a farm. He says that it’s the quiet that he can’t get used to.",
+    "f.opr_nine :: The operator at Grand Island|Somebody else has the key there now. Kearney still says good night. They’ve not told him.",
+    "f.opr_leave :: The operator at Grand Island|He’s on a quarter, on Sundays."
+  ],
+  "fate87:pruitt": [
+    "f.pruitt_label :: Dr. Hosea Pruitt|He has sent the eleven words again, in case you’d lost them.",
+    "f.pruitt_told :: Dr. Hosea Pruitt|He reads your letter out, at meetings. He’s asked not to, now.",
+    "f.pruitt_journal :: Dr. Hosea Pruitt|The Journal will have him in the spring, if there’s room.",
+    "f.pruitt_no :: Dr. Hosea Pruitt|He’s boiled another one."
+  ],
+  "fate87:kraus": [
+    "kraus.dead :: Mrs. Kraus|She takes in washing. She walks past, on the other side.",
+    "f.k87_river :: Mr. Kraus|He’s on the river. It’s eleven inches. He put a leaf in one.",
+    "f.kraus_clean :: Mr. Kraus|He writes to a man in Ohio, on Sundays, about boots.",
+    "kraus.habit>=4 :: Mr. Kraus|He’s done eighty thousand stamps. They’re not so straight.",
+    "f.kraus_hand | bought.kraus :: Mr. Kraus|He has read the whole of the hole marked STOP. He did it nights. He’s written in some of the margins.",
+    "kraus.alive & !kraus.gone :: Mr. Kraus|He’s on the ice. He’s heard of a machine."
+  ],
+  "fate87:bradford": [
+    "f.mother_dead :: Mrs. Bradford|She has had four thousand letters. She’s been asked in marriage eleven times. They all say how well she’s looking.",
+    "bradford.dead :: Mrs. Bradford|There’s a photograph in your drawer. It was windy.",
+    "f.stitt :: Mrs. Bradford|She writes to a man in Iowa. It’s about chairs.",
+    "f.mother & !f.mother_aunt :: Mrs. Bradford|She has had four thousand letters. She’s answered nineteen of them herself, that you know of.",
+    "f.b_lodger :: Mrs. Bradford|She’s Mrs. Tully. The clock was at the wedding, and struck eleven, at two.",
+    "bradford.alive & !bradford.gone :: Mrs. Bradford|She was going by."
+  ],
+  "fate87:ellsworth": [
+    "thomas.dead :: Mrs. Ellsworth|She sent back the letter that you had printed, with one word changed. She was quite right.",
+    "f.e87_wrote :: Thomas Ellsworth|He has written to you eleven times. It’s mostly circles. The legs are coming on.",
+    "f.thomas_wait :: Thomas Ellsworth|He gives things to people. He’s very good about it.",
+    "thomas.alive :: Thomas Ellsworth|He’s three. He has asked where all the letters go. Nobody could tell him."
+  ],
+  "fate87:feeney": [
+    "f.feeney_supper :: Mr. Feeney|He comes to supper, on Thursdays. Mrs. Michael couldn’t get away.",
+    "f.f_no :: Mr. Feeney|He can do it with four at once, now. He’s wrong about one in ten.",
+    "f.f87_dozen :: Mr. Feeney|He has eleven friends in Indiana. They’ve all asked after the knee.",
+    "month>=1 :: Mr. Feeney|He’s had nineteen letters. He’s kept them."
+  ],
+  "fate87:tuttle": [
+    "f.t87_yes :: Mr. Tuttle|He has it in his inside pocket. It’s worn through at the folds.",
+    "f.t87_no :: Mr. Tuttle|He wrote again, as the dog.",
+    "month>=1 :: Mr. Tuttle|He’s asked if there’s an answer."
+  ],
+  "fate87:lucia": [
+    "f.lucia_learns :: Lucia Marino|She’s fifteen. She’s on to compound interest. She says that it’s the only thing they’ve taught her that frightens her.",
+    "f.lucia_school | f.country :: Lucia Marino|She’s fifteen, and first. The hens have been told.",
+    "f.lucia_store :: Lucia Marino|She’s in Hosiery. She does your sums in her dinner hour. It’s ten minutes.",
+    "month>=1 :: Lucia Marino|She’s fifteen. She does your sums, at nights, when the corks are done."
+  ],
+  "fate87:pell": [
+    "pell.dead :: The new Mr. Pell|He’s asked if he might have the rack, when you’ve finished with it.",
+    "f.p87_me :: Mr. Pell|He’s written the two words at the top of a clean page. He’s left it like that.",
+    "month>=1 :: Mr. Pell|He’s bought a third book. It’s the biggest that they had."
+  ],
+  "fate87:came": [
+    "f.n87_found :: A man from Corry|He’s sent you a ham. There isn’t any letter with it.",
+    "f.n87_rack :: A man from Corry|He went home, and was sent for. There was one of yours still in the box.",
+    "f.n87_out :: A man from Corry|He called again. He was told that you were out."
+  ]
+}

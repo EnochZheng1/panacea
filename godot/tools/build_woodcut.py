@@ -125,6 +125,13 @@ ASSETS = {
     'wc_lucia_grown': ('MISS MARINO, 1906.', 'She did the arithmetic.', 600, 1000, PAPER),
     'wc_thomas_grown': ('MR. ELLSWORTH, 1906.', 'He is on his way to work.', 600, 1000, PAPER),
     'wc_reader': ('THE READER.', 'She has turned it round.', 600, 1000, PAPER),
+    # the mail-order years
+    'wc_bunce': ('AN AGENT.', 'For eleven hundred newspapers. He has never read one.', 600, 1000, PAPER),
+    'wc_cope': ('MR. COPE.', 'He deals in names. These have moved him.', 600, 1000, PAPER),
+    'wc_mother_frame': ('MOTHER.', 'She has been told whose.', 600, 1000, PAPER),
+    'wc_gravestone': ('NO SUCH ADDRESS.', 'They are still writing to her.', 900, 760, PAPER),
+    'wc_blizzard': ('MARCH, 1888.', 'Open as usual.', 900, 760, PAPER),
+    'wc_scales': ('BY EYE.', 'It is near enough.', 900, 760, PAPER),
     'wc_elephant': ('JUMBO.', 'Late of Mr. Barnum, and of the Grand Trunk line.', 600, 1000, PAPER),
     'wc_proprietor': ('THE PROPRIETOR.', 'Hand on heart. The other hand is his own business.', 600, 1000, PAPER),
     'wc_death': ('THE SILENT PARTNER.', 'Keeps the books. Takes his share in kind.', 600, 1000, PAPER),

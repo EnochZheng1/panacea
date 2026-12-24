@@ -1,0 +1,69 @@
+[
+  {
+    "id": "a_one",
+    "label": "A dozen powders, and to take one",
+    "sends": "powder",
+    "take": 1.5,
+    "text": "My dear friend: I have read every word about your {word}, and had to put it down for a moment. I enclose a dozen powders. Take one, and lie down. If it does no good, don’t take another.",
+    "aside": "It’s nearly what a doctor would say. He’d have come."
+  },
+  {
+    "id": "a_hour",
+    "label": "A dozen powders, one every hour",
+    "sends": "powder",
+    "take": 5,
+    "text": "My dear friend: I have read every word about your {word}, and had to put it down for a moment. It is the very one that I made them for. Take one every hour until it leaves you. It will.",
+    "aside": "They send for more a good deal sooner."
+  },
+  {
+    "id": "a_drops",
+    "label": "The drops",
+    "sends": "drops",
+    "text": "My dear friend: I was so sorry to hear of your {word}. I enclose two dozen drops. Let one melt upon the tongue, night and morning. They are what I give to my own.",
+    "aside": "It’s your small bottle, boiled down. Whatever was in it still is."
+  },
+  {
+    "id": "a_doctor",
+    "label": "Their quarter back, and to see a doctor",
+    "sends": "doctor",
+    "back": true,
+    "text": "Dear friend: Your quarter is enclosed. Your {word} isn’t a thing that can be done by post. See a doctor, and tell him that I said so. If there isn’t one, sit down more.",
+    "aside": "It costs you the stamp. It’s two cents, to say that you can’t help."
+  },
+  {
+    "id": "a_kind",
+    "label": "Their quarter back, and a kind word",
+    "sends": "kind",
+    "back": true,
+    "text": "My dear friend: I was so sorry to hear of your {word}. There’s nothing in the envelope but your own quarter. Write again, and tell me how it goes on, and what you had for dinner.",
+    "aside": "They do write again. There are more of them every time."
+  },
+  {
+    "id": "a_leave",
+    "label": "A dozen powders, to leave off with",
+    "sends": "leave",
+    "take": 0.4,
+    "when": "f.a_leave",
+    "text": "Dear friend: About your {word}. I enclose a dozen powders, and you’re to make them last. A whole one today, a half on Sunday, and after that a quarter. When they’re gone, don’t send.",
+    "aside": "It’s a strange thing to sell. It’s the only box with an end to it."
+  },
+  {
+    "id": "a_tonight",
+    "label": "Their quarter back, and to go tonight",
+    "sends": "tonight",
+    "back": true,
+    "when": "f.a_tonight",
+    "text": "If this is about your {word}, put this down, and go to a doctor, tonight, whatever o’clock it is. Don’t write to me first. I am four days away.",
+    "aside": "It’s no use to whoever has it now. It’s for the next time."
+  },
+  {
+    "id": "a_dollar",
+    "label": "To persevere, and send a dollar",
+    "sends": "powder",
+    "take": 6,
+    "more": 100,
+    "when": "f.a_dollar",
+    "text": "My dear friend: This is the most important letter that I have ever written to you. Your {word} is a stubborn one. I have seen worse give way. Take one every hour, and send a dollar for the stronger kind.",
+    "aside": "There is no stronger kind. Mr. Bunce says to put in two."
+  }
+]

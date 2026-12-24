@@ -1,0 +1,72 @@
+[
+  {
+    "id": "hole4",
+    "label": "A fourth pigeonhole",
+    "note": "It’s another crate. You can put a word over it.",
+    "cost": 1500,
+    "year": 1887,
+    "do": ["hole"]
+  },
+  {
+    "id": "hole5",
+    "label": "A fifth",
+    "note": "The boy says that he’ll have to stand further back.",
+    "cost": 3500,
+    "year": 1887,
+    "when": "bought.hole4",
+    "do": ["hole"]
+  },
+  {
+    "id": "hole6",
+    "label": "A sixth",
+    "note": "It’s as many as anybody can hold in his head.",
+    "cost": 8000,
+    "year": 1887,
+    "when": "bought.hole5",
+    "do": ["hole"]
+  },
+  {
+    "id": "lamp",
+    "label": "A second lamp",
+    "note": "Two more evenings to read in, each quarter. You’d only have been asleep.",
+    "cost": 1200,
+    "year": 1887,
+    "do": ["lamp 2"]
+  },
+  {
+    "id": "scales",
+    "label": "A proper scale",
+    "note": "The little one’s out by a grain or two, either way. It’s who gets the two.",
+    "cost": 4500,
+    "year": 1887,
+    "when": "white>=1",
+    "do": []
+  },
+  {
+    "id": "calendar",
+    "label": "A calendar, with a kitten",
+    "note": "It goes in with every box. A few more of them will write again.",
+    "cost": 2600,
+    "year": 1887,
+    "when": "month>=30",
+    "do": []
+  },
+  {
+    "id": "reader",
+    "label": "Somebody who can read",
+    "note": "$11 a month. She takes sixty letters a quarter out of the wrong holes, and sends them what they want. It isn’t always a thing that you sell.",
+    "cost": 2000,
+    "year": 1887,
+    "when": "month>=30",
+    "do": ["rent 1100", "flag reader", "name 3"]
+  },
+  {
+    "id": "plates",
+    "label": "Another town of printers",
+    "note": "$14 a month. Every notice goes out in three papers for each two that you pay for.",
+    "cost": 9000,
+    "year": 1887,
+    "when": "month>=30 & cash>=150",
+    "do": ["rent 1400", "flag plates"]
+  }
+]

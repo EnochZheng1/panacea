@@ -1,0 +1,1557 @@
+[
+  {
+    "id": "holm1",
+    "kind": "head",
+    "place": "Loup City, Neb.",
+    "outside": "The address is your own label, cut off a bottle and pasted on.",
+    "hand": "type",
+    "who": "holm",
+    "when": "month=27",
+    "must": true,
+    "text": "HONORED DOCTOR {DR}. SHAKE WELL. I am Berta Holm, eleven miles from the post. One man came with your bottle, and I have read it until I can English. TAKE AT NIGHT. My [head] is full. It is the wind, it does not [stop]. A SPOONFUL FOR LADIES. Is there more to read? I send a quarter.",
+    "signed": "BERTA HOLM. NONE GENUINE WITHOUT.",
+    "choices": [
+      {
+        "id": "words",
+        "label": "Write her out some words",
+        "note": "HUSBAND. BREAD. TODAY. GOOD MORNING. You could do forty.",
+        "do": ["flag holm_words", "name 2"],
+        "reply": "You do them in a column, with a drawing beside each of the hard ones. You can’t draw WIND. You draw a hat."
+      },
+      {
+        "id": "wall",
+        "label": "Tell her to stop up the north wall with rags",
+        "note": "It’s free, and it’s what is the matter with her.",
+        "do": ["flag holm_wall", "name 2"],
+        "reply": "You tell her rags, and flour paste, and to stand on the bed for the high ones. You find that you’ve signed it SHAKE WELL."
+      }
+    ],
+    "got": {
+      "any": ["flag holm_printed"]
+    },
+    "asked": "I have read your bottle until I can English. Is there more to read?",
+    "weight": 6
+  },
+  {
+    "id": "holm2a",
+    "kind": "baby",
+    "place": "Loup City, Neb.",
+    "outside": "It is addressed in capitals, very carefully, to THE DOCTOR, GOOD MORNING.",
+    "hand": "type",
+    "who": "holm",
+    "when": "month=30 & f.holm_words | month=30 & f.holm_wall",
+    "must": true,
+    "text": "DEAR DOCTOR. GOOD MORNING. I have your letter, and I say it to the cow. TODAY. BREAD. She likes BREAD. The [head] is better. In August is coming a [baby]. My [husband] says, ask the Doctor, the doctor here is forty miles. What do we do? THANK YOU FOR HAT.",
+    "signed": "Berta Holm",
+    "choices": [
+      {
+        "id": "hot",
+        "label": "Tell her what to do if he’s ever hot, and quiet",
+        "note": "Go. Don’t write first. It’s forty miles.",
+        "do": ["flag holm_told", "flag a_tonight", "name 3"],
+        "reply": "You print it in capitals. HOT. QUIET. GO. You put in a horse, in case. It’s a better horse than you had expected."
+      },
+      {
+        "id": "glad",
+        "label": "Say how glad you are",
+        "note": "You are. You’ve never set eyes on her.",
+        "do": ["flag holm_glad", "name 1"],
+        "reply": "You ask what they will call him. You don’t mention that there is anything to be afraid of. She’d have had to look it up."
+      }
+    ],
+    "got": {
+      "tonight": ["flag holm_told"]
+    },
+    "asked": "In August is coming a baby. The doctor here is forty miles. What do we do?",
+    "weight": 8
+  },
+  {
+    "id": "holm2b",
+    "kind": "baby",
+    "place": "Loup City, Neb.",
+    "outside": "It is addressed in capitals, very carefully, to MY DEAR FRIEND.",
+    "hand": "type",
+    "who": "holm",
+    "when": "month=30 & f.holm_printed",
+    "must": true,
+    "text": "MY DEAR FRIEND. I have read every word about your letter, and had to put it down for a moment. Now I have picked it up. It is all new words. In August is coming a [baby]. My [husband] says, ask the friend, the doctor here is forty miles. What do we do? I was so sorry to hear of you.",
+    "signed": "Berta Holm",
+    "choices": [
+      {
+        "id": "hot",
+        "label": "Tell her what to do if he’s ever hot, and quiet",
+        "note": "Go. Don’t write first. It’s forty miles.",
+        "do": ["flag holm_told", "flag a_tonight", "name 3"],
+        "reply": "You print it in capitals. HOT. QUIET. GO. You put in a horse, in case. It’s a better horse than you had expected."
+      },
+      {
+        "id": "glad",
+        "label": "Say how glad you are",
+        "note": "You are. You’ve never set eyes on her.",
+        "do": ["flag holm_glad", "name 1"],
+        "reply": "You ask what they will call him. You don’t mention that there is anything to be afraid of. She’d have had to look it up."
+      }
+    ],
+    "got": {
+      "tonight": ["flag holm_told"]
+    },
+    "asked": "In August is coming a baby. The doctor here is forty miles. What do we do?",
+    "weight": 8
+  },
+  {
+    "id": "holm3a",
+    "kind": "lonely",
+    "place": "Loup City, Neb.",
+    "outside": "It is addressed in capitals. There is a horse on the back.",
+    "hand": "type",
+    "who": "holm",
+    "when": "month=33 & f.holm_told",
+    "must": true,
+    "text": "DEAR DOCTOR. He came the second of August. He was good. Then he was [hot], and he did not cry. My [husband] said, wait for the morning. I showed him your paper. HOT. QUIET. GO. We went in the night. The doctor said, who told you to come? I said, a man I do not know. He said, morning is too late.",
+    "signed": "Berta Holm. (and one more)",
+    "choices": [
+      {
+        "id": "name",
+        "label": "Ask her what they’ve called him",
+        "note": "You find that you have to know.",
+        "do": ["flag holm_boy", "name 3"],
+        "reply": "She writes by return. They haven’t yet. They’re waiting to hear what you’re called, in front of the Doctor."
+      },
+      {
+        "id": "print",
+        "label": "Ask if you may print it",
+        "note": "It’s the best that you’ve ever had.",
+        "do": ["flag holm_boy", "line q_holm"],
+        "reply": "She says YES in capitals. She’s so pleased that you see what she thinks printing is for."
+      }
+    ],
+    "got": {
+      "any": ["flag holm_boy"]
+    },
+    "asked": "I showed him your paper. HOT. QUIET. GO. We went in the night.",
+    "weight": 3
+  },
+  {
+    "id": "holm3b",
+    "kind": "fever",
+    "place": "Loup City, Neb.",
+    "outside": "It isn’t a letter. It’s a telegram. The boy who brought it hasn’t sat down.",
+    "hand": "type",
+    "who": "holm",
+    "when": "month=33 & !f.holm_told & got.holm1",
+    "must": true,
+    "text": "[BABY] [HOT] DOES NOT CRY WHAT TODAY HOLM",
+    "signed": "(It’s seven words. She has paid for ten.)",
+    "do": ["flag a_tonight"],
+    "choices": [
+      {
+        "id": "go",
+        "label": "Telegraph: GO NOW. GO TONIGHT. DO NOT WAIT",
+        "note": "It’s a dollar for ten words. You’ve two over.",
+        "do": ["cash -100", "flag holm_boy", "flag holm_told", "flag a_tonight", "name 4"],
+        "reply": "“You’ve two over,” says the boy. “People mostly put LOVE.” You put GOOD MORNING. He counts it, and says that it’ll do."
+      },
+      {
+        "id": "how",
+        "label": "Telegraph: HOW HOT",
+        "note": "It’s only two words. It’s a proper question.",
+        "do": ["cash -100", "flag holm_lost"],
+        "reply": "The answer comes on the Thursday. It’s one word. It isn’t one that you taught her."
+      }
+    ],
+    "got": {
+      "any": ["flag holm_lost"]
+    },
+    "asked": "BABY HOT DOES NOT CRY WHAT TODAY",
+    "weight": 12
+  },
+  {
+    "id": "holm4a",
+    "kind": "lonely",
+    "place": "Loup City, Neb.",
+    "outside": "It’s addressed in ink, and in a hurry, like anybody’s.",
+    "hand": "ink",
+    "who": "holm",
+    "when": "month=36 & f.holm_boy",
+    "must": true,
+    "text": "Dear Doctor. He has a tooth! We were a long time to find what you are called, and no one knows it here, and the priest would not wait. So we have called him Doctor. It is his first name. Doctor Holm. I read to him from your bottle and he laughs at SHAKE WELL. The [husband] has made a door that shuts.",
+    "signed": "Berta",
+    "choices": [
+      {
+        "id": "hat",
+        "label": "Send him a hat",
+        "note": "It’s only right. It will be too big until about 1895.",
+        "do": ["cash -75", "flag holm_hat", "name 2"],
+        "reply": "You put a list of words inside the band. You’ve run out of the useful ones. You put ELEPHANT."
+      },
+      {
+        "id": "well",
+        "label": "Write that you’re very well, and who you are",
+        "note": "It takes some time. You leave out a good deal.",
+        "do": ["flag holm_true", "name 3"],
+        "reply": "It’s four pages. You leave out so much that in the end you put some of it back."
+      }
+    ],
+    "asked": "We did not know what you are called. So we have called him Doctor. It is his first name.",
+    "weight": 4
+  },
+  {
+    "id": "holm4b",
+    "kind": "lonely",
+    "place": "Loup City, Neb.",
+    "outside": "It’s addressed in capitals. They’ve got smaller.",
+    "hand": "type",
+    "who": "holm",
+    "when": "month=36 & f.holm_lost",
+    "must": true,
+    "text": "HONORED DOCTOR. I have your letter about our [baby]. It came on the Friday. My [husband] asked what does it say. I said, it says that he is sorry. We put him by the north wall, where there is less wind. I did not have the word for it. I have now looked it up.",
+    "signed": "Berta Holm",
+    "choices": [
+      {
+        "id": "write",
+        "label": "Write to her, yourself, in small letters",
+        "note": "There’s nothing to sell her. There’s nothing on the back.",
+        "do": ["flag holm_wrote", "name 4"],
+        "reply": "It takes both of the evenings that you’ve left, and a good deal of the floor. You don’t print anything in capitals."
+      },
+      {
+        "id": "money",
+        "label": "Send back all her quarters",
+        "note": "There have been three.",
+        "do": ["cash -75", "flag holm_quarters"],
+        "reply": "You put them in a paper, so that they won’t clink."
+      }
+    ],
+    "asked": "It says that he is sorry. We put him by the north wall, where there is less wind.",
+    "weight": 11
+  },
+  {
+    "id": "pett1",
+    "kind": "lonely",
+    "place": "Chillicothe, O.",
+    "outside": "A firm hand, and a great deal of it. It has cost him four cents.",
+    "hand": "ink",
+    "who": "pett",
+    "when": "month=27",
+    "text": "Dear Sir: There is nothing the matter with me. I saw that you answer. I left an arm at Chancellorsville, and have been meaning ever since to write to somebody with the other. It is very quiet on the [stairs]. My wife had a [heart]. I don’t know that I have, in that line. How is your weather?",
+    "signed": "C. Pettibone, late Sergeant, 73d Ohio",
+    "choices": [
+      {
+        "id": "weather",
+        "label": "Tell him about your weather",
+        "note": "It’s raining. You could put in the pigeons.",
+        "do": ["flag pett_hand", "name 2"],
+        "reply": "You find that there’s a page and a half in the pigeons alone."
+      },
+      {
+        "id": "wife",
+        "label": "Ask him about his wife",
+        "note": "He has left a space for it.",
+        "do": ["flag pett_hand", "flag pett_wife", "name 3"],
+        "reply": "You ask what she was like. You ask nothing else, and leave the rest of the sheet blank, so that he will see there’s room."
+      }
+    ],
+    "got": {
+      "powder": ["flag pett_powder"],
+      "any": ["flag pett_printed"]
+    },
+    "asked": "There is nothing the matter with me. I saw that you answer.",
+    "weight": 6
+  },
+  {
+    "id": "pett2a",
+    "kind": "lonely",
+    "place": "Chillicothe, O.",
+    "outside": "The firm hand again. He has numbered it: 2.",
+    "hand": "ink",
+    "who": "pett",
+    "when": "month=30 & f.pett_hand",
+    "text": "Dear Doctor: I read yours aloud, as there was nobody to say that I shouldn’t. I was a good deal taken up with it. I have moved my chair, so as to have the window, and there are two pigeons, and I have written them down for you on a separate sheet. I’m [alone] here, but not so much as I was on Monday.",
+    "signed": "C. Pettibone",
+    "choices": [
+      {
+        "id": "back",
+        "label": "Write back about the two pigeons",
+        "note": "He’ll want to know if they’re like yours.",
+        "do": ["flag pett_twice", "name 2"],
+        "reply": "They aren’t. It takes some explaining."
+      },
+      {
+        "id": "come",
+        "label": "Tell him that he ought to see yours",
+        "note": "It’s a thing that people say.",
+        "do": ["flag pett_twice", "flag pett_asked", "name 1"],
+        "reply": "It’s a thing that people say. You’ve licked the envelope before you think who you’ve said it to."
+      }
+    ],
+    "asked": "There are two pigeons. I have written them down for you on a separate sheet.",
+    "weight": 4
+  },
+  {
+    "id": "pett2b",
+    "kind": "lonely",
+    "place": "Chillicothe, O.",
+    "outside": "The firm hand again. He has numbered it: 2.",
+    "hand": "ink",
+    "who": "pett",
+    "when": "month=30 & got.pett1 & !f.pett_hand",
+    "text": "Dear Doctor: I have yours. My neighbor had the same one, about his bowels, and I was glad to find you unchanged. You say that you had to put mine down for a moment. I’ve been uneasy about that. Are you well? I’m [alone] here, and have the time to hear about it. I have not taken anything, but I did lie down.",
+    "signed": "C. Pettibone",
+    "choices": [
+      {
+        "id": "well",
+        "label": "Tell him that you’re well",
+        "note": "Nobody else has asked.",
+        "do": ["flag pett_hand", "name 2"],
+        "reply": "It’s a short letter. You read it over, and there’s nothing in it that isn’t so, and you wonder who wrote it."
+      },
+      {
+        "id": "ill",
+        "label": "Tell him how you are",
+        "note": "You’d have to think about it.",
+        "do": ["flag pett_hand", "flag pett_twice", "name 3"],
+        "reply": "It’s eleven at night when you begin it. You put in the pigeons at the end, so that he won’t worry."
+      }
+    ],
+    "asked": "You had to put my letter down for a moment. I’ve been uneasy about that. Are you well?",
+    "weight": 9
+  },
+  {
+    "id": "pett3a",
+    "kind": "lonely",
+    "place": "Chillicothe, O.",
+    "outside": "The firm hand. He has numbered it: 3. There’s something flat in it.",
+    "hand": "ink",
+    "who": "pett",
+    "when": "month=33 & f.pett_hand",
+    "text": "Dear Doctor: You’ll find a feather in this. It’s from the larger of the two. I’ve been down the [stairs] every day this month to see if you had written. It’s eleven steps, and I had left off doing it. The doctor here says that it’s done me more good than anything he could name. I told him that it was you, and he laughed a good deal.",
+    "signed": "C. Pettibone",
+    "choices": [
+      {
+        "id": "feather",
+        "label": "Send him one of yours",
+        "note": "There’s one on the sill.",
+        "do": ["flag pett_thrice", "name 2"],
+        "reply": "It’s from the one with the bad foot. You tell him so. You’d like him to know which."
+      },
+      {
+        "id": "print",
+        "label": "Ask if you may print what the doctor said",
+        "note": "“It has done me more good than anything.” You’d leave off the rest.",
+        "do": ["line q_pett", "flag pett_thrice"],
+        "reply": "He says that you may, and that he’d be proud. He asks you to put in about the pigeons."
+      }
+    ],
+    "asked": "I’ve been down the stairs every day this month to see if you had written.",
+    "weight": 8
+  },
+  {
+    "id": "pett3b",
+    "kind": "lonely",
+    "place": "Chillicothe, O.",
+    "outside": "The firm hand. He has numbered it: 3.",
+    "hand": "ink",
+    "who": "pett",
+    "when": "month=33 & got.pett2b & !f.pett_hand",
+    "text": "Dear Doctor: I see from yours that you’ve been put to the trouble of reading every word again. I’ll be shorter. I’ve had the same letter twice now, and I find that I know it by [heart], and say it on the [stairs]. Take one, and lie down. It’s a good plain letter. It has kept very well.",
+    "signed": "C. Pettibone",
+    "choices": [
+      {
+        "id": "new",
+        "label": "Write him a new one",
+        "note": "It’s the least that he can expect, for four cents.",
+        "do": ["flag pett_hand", "name 3"],
+        "reply": "You begin it, “My dear friend,” and then you have to stop, and think what you’d call him."
+      },
+      {
+        "id": "sorry",
+        "label": "Say that it was a printed letter",
+        "note": "He has been in the Army. He may have thought so.",
+        "do": ["flag pett_hand", "flag pett_twice", "name 2"],
+        "reply": "“I had thought so,” he writes. “I didn’t like to say.”"
+      }
+    ],
+    "asked": "I’ve had the same letter twice now, and I find that I know it by heart.",
+    "weight": 9
+  },
+  {
+    "id": "voss1",
+    "kind": "heart",
+    "place": "Altoona, Penna.",
+    "outside": "In pencil. The stamp is on upside down, and somebody has sat on it to make it stick.",
+    "hand": "child",
+    "who": "voss",
+    "when": "month=27",
+    "must": true,
+    "text": "Dear Sir, I am writing for my mother as she is lying down. She does washing. It is her [head] and she has to sit down on the [stairs] half way with the basket. She says it is only the head. I am eleven. I can carry the basket if it is not sheets. She says please to send the powders and has put in the quarter.",
+    "signed": "Yours truly, William Voss",
+    "choices": [
+      {
+        "id": "doctor",
+        "label": "Put in a dollar, and tell him to fetch a doctor to her",
+        "note": "It isn’t the head. It’s the stairs.",
+        "do": ["cash -100", "flag voss_doctor", "name 3"],
+        "reply": "You put the dollar in one envelope, inside another, inside a third, so that he’ll know how much of a secret it isn’t."
+      },
+      {
+        "id": "send",
+        "label": "Send the powders",
+        "note": "She asked for them.",
+        "when": "white>=1",
+        "do": ["flag voss_powder"],
+        "reply": "You wrap them so that they won’t rattle. You put in a stamp, for him to send for more."
+      }
+    ],
+    "got": {
+      "powder": ["flag voss_powder"],
+      "doctor": ["flag voss_told"],
+      "any": ["flag voss_drops"]
+    },
+    "asked": "It is her head, and she has to sit down on the stairs half way with the basket.",
+    "weight": 9
+  },
+  {
+    "id": "voss2a",
+    "kind": "lonely",
+    "place": "Altoona, Penna.",
+    "outside": "In pencil. The stamp is on the right way up. He has been shown.",
+    "hand": "child",
+    "who": "voss",
+    "when": "month=30 & f.voss_doctor | month=30 & f.voss_told",
+    "text": "Dear Sir, The doctor came. He listened to her back with a thing like a trumpet. He says it is not the head it is lower down and she is never to do sheets. So I do the sheets. I have left school until it is better. I am not [tired]. She does the collars sitting down. She says thank you and what do we owe.",
+    "signed": "Yours truly, William Voss",
+    "choices": [
+      {
+        "id": "mangle",
+        "label": "Send $6, for a mangle",
+        "note": "He could turn it, and learn his tables. It’s what the money comes to in powders.",
+        "when": "cash>=6",
+        "do": ["cash -600", "flag voss_mangle", "name 5"],
+        "reply": "You write PAID on a sheet of paper, and put that in as well. She’s the sort who would keep it."
+      },
+      {
+        "id": "good",
+        "label": "Tell him that he’s a good boy",
+        "note": "He knows that. He’d sooner have a mangle.",
+        "do": ["flag voss_good", "name 1"],
+        "reply": "You look at it when it’s written. You add that sheets are very good for the arms."
+      }
+    ],
+    "asked": "So I do the sheets. I have left school until it is better. What do we owe?",
+    "weight": 6
+  },
+  {
+    "id": "voss2b",
+    "kind": "lonely",
+    "place": "Altoona, Penna.",
+    "outside": "In pencil. It’s thicker than the last, and it has a black line round it, done with a ruler.",
+    "hand": "black",
+    "who": "voss",
+    "when": "month=30 & f.voss_powder & white>=4",
+    "must": true,
+    "text": "Dear Sir, You sent twelve and she only had the two. I have put in the other ten, as it says on the paper that you are the only one who makes them, and somebody may want them. She was not cross. My aunt has come. She says that we can not ask for the quarter.",
+    "signed": "Yours truly, William Voss",
+    "choices": [
+      {
+        "id": "write",
+        "label": "Write to him",
+        "note": "You make nine beginnings.",
+        "do": ["far Altoona, Penna.", "flag voss_dead", "flag voss_wrote", "name 3"],
+        "reply": "The one that you send is the shortest. You say that it was what was in the paper. You say that it wasn’t the sheets, and it wasn’t anybody who carried them."
+      },
+      {
+        "id": "quarter",
+        "label": "Send him the quarter",
+        "note": "It’s what he was told that he couldn’t ask for.",
+        "do": ["far Altoona, Penna.", "flag voss_dead", "flag voss_quarter"],
+        "reply": "You put it in. You take it out again, and put in a dollar. You put the quarter back in with it, as he’ll have been thinking of a quarter."
+      }
+    ],
+    "got": {
+      "any": ["far Altoona, Penna.", "flag voss_dead"]
+    },
+    "asked": "You sent twelve and she only had the two. I have put in the other ten.",
+    "weight": 14
+  },
+  {
+    "id": "voss2c",
+    "kind": "heart",
+    "place": "Altoona, Penna.",
+    "outside": "In pencil. The stamp is upside down again. It must be how he does it.",
+    "hand": "child",
+    "who": "voss",
+    "when": "month=30 & f.voss_drops | month=30 & f.voss_powder & white<4",
+    "must": true,
+    "text": "Dear Sir, She says that it is very nice of you, and they are very nice. She still sits down on the [stairs]. I have put a cushion there. She goes a funny color by the top and has no [breath] to tell me about it. Is it the same thing or is it a different thing? She says not to ask you as you are busy.",
+    "signed": "Yours truly, William Voss",
+    "choices": [
+      {
+        "id": "doctor",
+        "label": "Put in a dollar, and tell him to fetch a doctor to her",
+        "note": "It’s a different thing.",
+        "do": ["cash -100", "flag voss_doctor", "name 3"],
+        "reply": "You tell him that it was a very good question. You tell him to run."
+      },
+      {
+        "id": "same",
+        "label": "Say that it’s the same thing",
+        "note": "It’s easier to spell.",
+        "do": ["flag voss_same"],
+        "reply": "It’s only one line. You’ve put his name on the envelope, and not hers, as he’s the one who’ll be looking out for it."
+      }
+    ],
+    "got": {
+      "doctor": ["flag voss_doctor"],
+      "any": ["flag voss_same"]
+    },
+    "asked": "Is it the same thing or is it a different thing? She says not to ask you as you are busy.",
+    "weight": 10
+  },
+  {
+    "id": "voss3a",
+    "kind": "lonely",
+    "place": "Altoona, Penna.",
+    "outside": "In ink. It has been blotted twice, and he has made the blots into something.",
+    "hand": "child",
+    "who": "voss",
+    "when": "month=33 & f.voss_mangle | month=33 & f.voss_doctor & !f.voss_dead & f.voss_good | month=33 & f.voss_doctor & got.voss2c",
+    "text": "Dear Sir, She is sitting up and says that I am to write in ink. I am back at school. I am first in geography. It is because of the postmarks. I have looked for you on the map and there is a dot. The postmaster says I may sort on Saturdays if I can reach. I can reach. She did a [stairs] on Sunday, all of it.",
+    "signed": "Yours truly, W. Voss",
+    "choices": [
+      {
+        "id": "postmarks",
+        "label": "Send him the envelopes from this quarter",
+        "note": "There are towns in there that nobody has heard of.",
+        "do": ["flag voss_post", "name 3"],
+        "reply": "It’s four pounds of envelopes. He writes back that there are two Springfields. He writes back that there are nine."
+      }
+    ],
+    "asked": "I am first in geography. It is because of the postmarks.",
+    "weight": 2
+  },
+  {
+    "id": "voss3b",
+    "kind": "lonely",
+    "place": "Tyrone, Penna.",
+    "outside": "In pencil. It’s a different town.",
+    "hand": "child",
+    "who": "voss",
+    "when": "month=33 & f.voss_dead",
+    "must": true,
+    "text": "Dear Sir, I am at my aunt’s now. I am to go in the yards when I am twelve, which is November. Did you get the ten? I only wondered as you did not say. It would be all right if somebody else has had them so long as they were told about the [stairs].",
+    "signed": "Yours truly, William Voss",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Tell him that you have them",
+        "note": "They’re in the drawer. They’ve not gone to anybody.",
+        "do": ["flag voss_ten", "name 3"],
+        "reply": "You go and look at them, before you write it. There are ten. You leave them where they are."
+      },
+      {
+        "id": "no",
+        "label": "Tell him that they came in useful",
+        "note": "It’s what he would like to hear.",
+        "do": ["flag voss_lied", "name -3"],
+        "reply": "It isn’t what he would like to hear. You think of that on the Tuesday."
+      }
+    ],
+    "asked": "Did you get the ten? I only wondered as you did not say.",
+    "weight": 13
+  },
+  {
+    "id": "voss3c",
+    "kind": "lonely",
+    "place": "Altoona, Penna.",
+    "outside": "In pencil. It has a black line round it, done with a ruler.",
+    "hand": "black",
+    "who": "voss",
+    "when": "month=33 & f.voss_same & !f.voss_dead",
+    "must": true,
+    "text": "Dear Sir, It was a different thing. The doctor said so after. He said why was he not sent for and I said that I had asked. I am not cross with you as you said that you were busy. I have kept the cushion.",
+    "signed": "Yours truly, William Voss",
+    "choices": [
+      {
+        "id": "write",
+        "label": "Write to him",
+        "note": "You make nine beginnings.",
+        "do": ["flag voss_dead", "flag voss_wrote", "name 3"],
+        "reply": "You tell him that he asked the right man the right question. You tell him that it’s all you’ll ever have to say for yourself, that he asked."
+      },
+      {
+        "id": "sorry",
+        "label": "Say how sorry you are",
+        "note": "You are. It’s printed on the paper already.",
+        "do": ["flag voss_dead", "name -1"],
+        "reply": "It’s very like the printed one. He’ll have both."
+      }
+    ],
+    "got": {
+      "any": ["flag voss_dead"]
+    },
+    "asked": "It was a different thing. The doctor said so after.",
+    "weight": 14
+  },
+  {
+    "id": "opr1",
+    "kind": "head",
+    "place": "Grand Island, Neb.",
+    "outside": "It’s on a telegraph form. The address leaves out your name, and your street, and has still got here.",
+    "hand": "type",
+    "who": "opr",
+    "when": "month=27",
+    "text": "Night operator here. [Head] bad. Is the sounder. Clicks all night, also after. Pay by the word at work so got the habit. Send papers. How many at once. Trains do not wait while I ask.",
+    "signed": "OPR., Grand Island",
+    "choices": [
+      {
+        "id": "one",
+        "label": "“One. Then lie down.”",
+        "note": "It’s four words. He’ll think that you’ve a gift.",
+        "do": ["flag opr_one", "name 1"],
+        "reply": "He writes back, “OK.” It’s the longest answer that he has given anybody this year."
+      },
+      {
+        "id": "many",
+        "label": "“As many as it wants.”",
+        "note": "It’s five. He’ll respect it.",
+        "when": "white>=1",
+        "do": ["flag opr_many", "talk 1"],
+        "reply": "He writes back, “OK.” You can’t think why it should worry you."
+      }
+    ],
+    "got": {
+      "powder": ["flag opr_many"],
+      "any": ["flag opr_one"]
+    },
+    "asked": "How many at once. Trains do not wait while I ask.",
+    "weight": 7
+  },
+  {
+    "id": "opr2a",
+    "kind": "habit",
+    "place": "Grand Island, Neb.",
+    "outside": "It’s on a telegraph form. It has been folded very small.",
+    "hand": "type",
+    "who": "opr",
+    "when": "month=30 & f.opr_many",
+    "must": true,
+    "text": "Papers good. Take six. Do not [sleep]. Do not want to. Can not [stop]. Put No. 9 through on wrong track Tuesday. Nobody on it. Is this usual.",
+    "signed": "OPR., Grand Island",
+    "do": ["flag a_leave"],
+    "choices": [
+      {
+        "id": "leave",
+        "label": "“No. Half tonight. Half that Sunday. Write.”",
+        "note": "It’s eight words. You could spare more.",
+        "do": ["flag opr_leave", "flag a_leave", "name 4"],
+        "reply": "You put in a ninth. It’s “please.” You can hear him counting it."
+      },
+      {
+        "id": "usual",
+        "label": "“Quite usual.”",
+        "note": "It’s two words. He has another train at four.",
+        "do": ["flag opr_usual", "talk 2"],
+        "reply": "He writes back, “OK.”"
+      }
+    ],
+    "got": {
+      "leave": ["flag opr_leave"],
+      "any": ["flag opr_usual"]
+    },
+    "asked": "Take six. Can not stop. Put No. 9 through on wrong track Tuesday. Is this usual.",
+    "weight": 10
+  },
+  {
+    "id": "opr2b",
+    "kind": "head",
+    "place": "Grand Island, Neb.",
+    "outside": "It’s on a telegraph form, and there are nearly two lines of it.",
+    "hand": "type",
+    "who": "opr",
+    "when": "month=30 & f.opr_one",
+    "text": "Took one. Lay down. [Head] gone. Got up and could hear everything. Found out what it says between trains. It is Kearney, saying good night. He has done so four years. Had thought it was a fault on the line. No need to reply.",
+    "signed": "OPR., Grand Island",
+    "choices": [
+      {
+        "id": "good",
+        "label": "“Good night.”",
+        "note": "There’s no need to reply.",
+        "do": ["flag opr_night", "name 2"],
+        "reply": "He writes back, “GN.” It’s how they say it. You’re rather proud of having been told."
+      }
+    ],
+    "asked": "It is Kearney, saying good night. He has done so four years.",
+    "weight": 2
+  },
+  {
+    "id": "opr3a",
+    "kind": "lonely",
+    "place": "Grand Island, Neb.",
+    "outside": "It’s on a telegraph form, and he has gone on to the back.",
+    "hand": "type",
+    "who": "opr",
+    "when": "month=33 & f.opr_leave",
+    "text": "Down to a quarter Sundays. Nine days bad. Did not know how loud it is with nothing on it. Heard Kearney last night, saying good night. Has been saying it four years. Said it back. He dropped something. Will not need more papers. Thank you for the ninth word.",
+    "signed": "OPR., Grand Island",
+    "choices": [
+      {
+        "id": "good",
+        "label": "“Good night.”",
+        "note": "It’s two words. He’d see that you could have saved them.",
+        "do": ["flag opr_night", "name 3"],
+        "reply": "He writes back, “GN.” It’s how they say it. You’re rather proud of having been told."
+      }
+    ],
+    "asked": "Did not know how loud it is with nothing on it.",
+    "weight": 2
+  },
+  {
+    "id": "opr3b",
+    "kind": "lonely",
+    "place": "Grand Island, Neb.",
+    "outside": "It’s on a telegraph form. It’s the shortest yet.",
+    "hand": "type",
+    "who": "opr",
+    "when": "month=33 & f.opr_usual",
+    "must": true,
+    "text": "No. 9 again. Somebody on it.",
+    "signed": "OPR., Grand Island",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "“Who?”",
+        "note": "It’s one word. You’d have to have the answer.",
+        "do": ["flag opr_nine", "flag opr_asked", "news nine", "name 1"],
+        "reply": "He gives you all of them. It’s the only time that he hasn’t counted."
+      },
+      {
+        "id": "stop",
+        "label": "“It was the powder.”",
+        "note": "It’s four words. He could show them to the Company.",
+        "do": ["flag opr_nine", "flag opr_told", "news nine_told", "name 5", "talk 8"],
+        "reply": "He does show them. The Company writes to thank you, and would like it on a sheet with your name at the top."
+      }
+    ],
+    "got": {
+      "any": ["flag opr_nine", "news nine"]
+    },
+    "asked": "No. 9 again. Somebody on it.",
+    "weight": 13
+  },
+  {
+    "id": "pruitt1",
+    "kind": "blue",
+    "place": "Brattleboro, Vt.",
+    "outside": "It’s good paper, and it’s from a doctor. He has underlined “Doctor,” on yours, twice.",
+    "hand": "copper",
+    "who": "pruitt",
+    "when": "month>=30 & month<=33 & day>=7",
+    "must": true,
+    "text": "Sir: I have three patients with [blue] lips. They are very pleased with them. One keeps the school, and has bought a hat to go. All three have had a paper of yours. As one professional man to another, what’s in it? I don’t like to ask how much. How much?",
+    "signed": "Hosea Pruitt, M.D.",
+    "do": ["word BLUE"],
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell him what it is, and how much",
+        "note": "It’s acetanilid. You have to go and copy it off the jar.",
+        "do": ["flag pruitt_told", "flag a_leave", "word STAIRS", "name 4"],
+        "reply": "He answers by return. “Then tell them to leave off by halves, and sit up,” writes Dr. Pruitt. “And for God’s sake keep it from anybody who has to stop on the stairs. It isn’t their head. It never is.”"
+      },
+      {
+        "id": "secret",
+        "label": "Say that it’s a secret of the trade",
+        "note": "It’s a secret from the trade, too.",
+        "do": ["flag pruitt_no", "talk 3"],
+        "reply": "“I had thought it would be,” writes Dr. Pruitt. “I have therefore boiled one.”"
+      },
+      {
+        "id": "name",
+        "label": "Ask if he’d put his name to it",
+        "note": "It’s $10, and a photograph.",
+        "when": "cash>=10",
+        "do": ["cash -1000", "cash 1000", "flag pruitt_no", "talk 4"],
+        "reply": "The ten dollars comes back, with a pin through it."
+      }
+    ],
+    "got": {
+      "any": ["flag pruitt_no"]
+    },
+    "asked": "I have three patients with blue lips. As one professional man to another, what’s in it?",
+    "weight": 10
+  },
+  {
+    "id": "pruitt2",
+    "kind": "blue",
+    "place": "Brattleboro, Vt.",
+    "outside": "It’s the good paper again. He hasn’t underlined anything.",
+    "hand": "copper",
+    "who": "pruitt",
+    "when": "month=36 & f.pruitt_told | month=33 & f.pruitt_told & hand.pruitt1 & lately>=1",
+    "text": "Sir: The schoolmistress is pink. She has had to give away the hat. I put your letter in front of our county society, and read them the figure, and nobody spoke. It appears that you’re the first who has ever said. One of them asked if you’d mind being thanked. I said that I would find out.",
+    "signed": "H. Pruitt",
+    "choices": [
+      {
+        "id": "mind",
+        "label": "Say that you’d sooner it was on the paper",
+        "note": "What’s in it. He could tell you how to put it.",
+        "do": ["flag pruitt_label", "name 4"],
+        "reply": "He sends the words. There are eleven of them. They’re very small, and they take up the whole of the back."
+      },
+      {
+        "id": "thank",
+        "label": "Say that you wouldn’t mind",
+        "note": "It’s never come up.",
+        "do": ["flag pruitt_thanked", "name 1"],
+        "reply": "They thank you, by eleven votes to nine."
+      }
+    ],
+    "asked": "It appears that you’re the first who has ever said.",
+    "weight": 3
+  },
+  {
+    "id": "pruitt3",
+    "kind": "blue",
+    "place": "Brattleboro, Vt.",
+    "outside": "It’s the good paper again. He has pressed so hard that you can read it from the back.",
+    "hand": "copper",
+    "who": "pruitt",
+    "when": "month>=33 & f.pruitt_no",
+    "must": true,
+    "text": "Sir: It’s nine now, and one of them had a weak [heart], and I wasn’t sent for until she was past being [blue]. I have written to the Journal. I’ve given your name, and what I found when I boiled it. They’re glad to have it, and will print it in the spring, unless there’s a press of advertisements.",
+    "signed": "Hosea Pruitt, M.D.",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell him what it is, and how much",
+        "note": "He knows. He’d like to hear it from you.",
+        "do": ["flag pruitt_told", "flag a_leave", "word STAIRS", "name 3", "far Brattleboro, Vt."],
+        "reply": "“Thank you,” writes Dr. Pruitt. “I find that I had it right to the half grain. I’d hoped that I was a worse chemist.”"
+      },
+      {
+        "id": "ads",
+        "label": "Take a page in the Journal",
+        "note": "It’s $15. It’s for the spring.",
+        "when": "cash>=15",
+        "do": ["cash -1500", "flag pruitt_ads", "far Brattleboro, Vt.", "talk -4"],
+        "reply": "There’s a press of advertisements."
+      }
+    ],
+    "got": {
+      "any": ["flag pruitt_journal", "far Brattleboro, Vt."]
+    },
+    "asked": "I have written to the Journal. I’ve given your name.",
+    "weight": 11
+  },
+  {
+    "id": "pike1",
+    "kind": "lonely",
+    "place": "Painted Post, N.Y.",
+    "outside": "“Weather fair,” somebody has put under the stamp. “This one is from me. A. Pike, P.M.”",
+    "hand": "ink",
+    "who": "pike",
+    "when": "month=30",
+    "text": "Sir: I’ve taken in sixty of yours this winter, and given out sixty, and I’d never read what is in a letter, but I can’t help what’s said over my counter. You’ve told Mrs. Teeter to lie down for her [husband], and her sister to keep on with hers. It’s the one husband. He’s between two houses. Who is it sorts these?",
+    "signed": "Mrs. Almira Pike, Postmistress",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask what else is said over her counter",
+        "note": "She’ll need more paper.",
+        "do": ["word STAIRS", "word ALONE", "word STOP", "flag pike_friend", "name 2"],
+        "reply": "It’s eleven sheets. You learn that whoever says STAIRS has it worse than they’ll own to; that whoever says HEART has mostly been left by somebody; and that the Baptists aren’t speaking."
+      },
+      {
+        "id": "boy",
+        "label": "Say that it’s the boy",
+        "note": "It is, on Thursdays.",
+        "do": ["flag pike_boy"],
+        "reply": "“Then I’m sorry for the boy,” writes Mrs. Pike, on the outside of the next eight."
+      }
+    ],
+    "asked": "It’s the one husband. Who is it sorts these?",
+    "weight": 7
+  },
+  {
+    "id": "pike2",
+    "kind": "lonely",
+    "place": "Painted Post, N.Y.",
+    "outside": "“Eleven, tied with tape,” it says, under the stamp. “Handle as you would eggs. A. Pike, P.M.”",
+    "hand": "ink",
+    "who": "pike",
+    "when": "month=36 & got.pike1 & returned>=1",
+    "must": true,
+    "text": "Sir: The rule is that I send these on to Washington, to the Dead Letters, and they’re opened there by a gentleman, and he burns them. I’ve not done it. They’re yours. Nobody at this office was in to have them. I’ve put on each, in pencil, who it was, and what they were like, as I didn’t think that you would know.",
+    "signed": "Mrs. A. Pike",
+    "choices": [
+      {
+        "id": "read",
+        "label": "Read what she has put",
+        "note": "It’s in pencil. It’s very small.",
+        "do": ["flag pike_read", "name 4"],
+        "reply": "“Kept bees.” “Sang alto, or thought so.” “Would never sit down.” “Had just got the porch how she wanted.”"
+      },
+      {
+        "id": "thank",
+        "label": "Thank her, and put them in the drawer",
+        "note": "You’ll read them when there’s time.",
+        "do": ["flag pike_drawer"],
+        "reply": "It’s quite a deep drawer."
+      }
+    ],
+    "asked": "I’ve put on each, in pencil, who it was, and what they were like, as I didn’t think that you would know.",
+    "weight": 12
+  },
+  {
+    "id": "horse",
+    "kind": "lonely",
+    "place": "New York City",
+    "outside": "It has come from Canal street, by way of the General Post Office. The hand is one that’s paid for it.",
+    "hand": "ink",
+    "when": "month=30 & pell.alive & !f.bribed_pell",
+    "text": "Dear Sir: I’m nine. I stand all night, and I’m [tired] by Canal street. My feet are bad. I can’t read, but my driver has read me your notice, and it was as if you knew me. I weigh eleven hundred. Would it be one powder, or several? I enclose a quarter. I had it from a passenger.",
+    "signed": "Dolly",
+    "choices": [
+      {
+        "id": "oats",
+        "label": "Tell her oats, and a blanket, and to ask for Sundays",
+        "note": "You know that pencil. It has teeth in it.",
+        "do": ["flag horse_oats", "trust pell 3", "name 2", "news horse_oats"],
+        "reply": "Mr. Pell comes in on the Friday for no reason at all, and looks at you, and goes away again. He seems a good deal happier."
+      },
+      {
+        "id": "price",
+        "label": "Say that it’d be four powders, for a horse",
+        "note": "It’s by weight. It’s only a joke.",
+        "do": ["flag horse_sold", "talk 3", "news horse"],
+        "reply": "You see it on the Saturday. It’s not so much of a joke, set in type."
+      }
+    ],
+    "got": {
+      "powder": ["flag horse_sold", "talk 5", "news horse"],
+      "any": ["flag horse_printed", "talk 1", "news horse_kind"]
+    },
+    "asked": "I’m nine. I stand all night. I weigh eleven hundred. Would it be one powder, or several?",
+    "weight": 10
+  },
+  {
+    "id": "krausl",
+    "kind": "habit",
+    "place": "New York City",
+    "outside": "It’s been wet through, and dried flat. It’s from four minutes away.",
+    "hand": "pencil",
+    "when": "month>=30 & kraus.alive & kraus.habit>=4 & !kraus.gone",
+    "must": true,
+    "text": "Dear Sir, It’s for a friend, who was in ice. He’s a funny man. He can’t [stop], and it’s got so that he doesn’t like to say so to anybody who knows him. What would you say to him, if you didn’t?",
+    "signed": "A Friend of His",
+    "choices": [
+      {
+        "id": "go",
+        "label": "Go round there, and say it",
+        "note": "It’s four minutes. You could take soup.",
+        "do": [
+          "habit kraus -20",
+          "harm kraus -6",
+          "trust kraus 5",
+          "flag kraus_clean",
+          "flag k87_went",
+          "name 6"
+        ],
+        "reply": "He’s on the stairs, with his hat on. “My friend’s out,” says Mr. Kraus. You say that you’ll wait. You wait for three days. On the second he throws the soup."
+      },
+      {
+        "id": "write",
+        "label": "Write to the friend",
+        "note": "You could say that you don’t know him.",
+        "do": ["habit kraus -5", "trust kraus 1", "flag k87_wrote"],
+        "reply": "You put that he’s a great loss to ice. You put that nobody minds if he isn’t funny. It’s two sheets, and he has it in his hat for the rest of the year."
+      }
+    ],
+    "got": {
+      "leave": ["habit kraus -7"],
+      "powder": ["habit kraus 2", "harm kraus 1", "flag k87_sold"],
+      "any": ["flag k87_printed"]
+    },
+    "asked": "He can’t stop. What would you say to him, if you didn’t know him?",
+    "weight": 13
+  },
+  {
+    "id": "michael",
+    "kind": "lonely",
+    "place": "New York City",
+    "outside": "It’s from two doors down. It has gone up to the General Post Office, and come back.",
+    "hand": "ink",
+    "when": "month>=30 & f.f_no | month>=33",
+    "text": "Dear Sir: I’m a widow of sixty-one, and quite unknown to you. My late [husband] was a druggist, and very well thought of. He has shut. I mean that he’s dead. I get up at five as he did, and go down, and there’s nobody comes in. What does a person do? I only ask for her.",
+    "signed": "(Mrs.) Michael",
+    "choices": [
+      {
+        "id": "supper",
+        "label": "Ask Mrs. Michael to supper",
+        "note": "It’s two doors. She needn’t dress.",
+        "do": ["flag feeney_supper", "name 3", "news supper"],
+        "reply": "He comes at seven, with a bottle of the cordial, and is Mr. Feeney by the soup. “She couldn’t get away,” says Mr. Feeney."
+      },
+      {
+        "id": "shop",
+        "label": "Ask what she’d take for the shelves",
+        "note": "They were very good shelves.",
+        "do": ["flag feeney_shelves", "cash -300", "cash 300", "talk 1"],
+        "reply": "They’re brought round on a barrow, by a gentleman with a mustache, who says that she cried."
+      }
+    ],
+    "got": {
+      "any": ["flag feeney_printed"]
+    },
+    "asked": "I go down at five, and there’s nobody comes in. What does a person do?",
+    "weight": 8
+  },
+  {
+    "id": "hen",
+    "kind": "lonely",
+    "place": "Vineland, N.J.",
+    "outside": "There’s a feather stuck in the flap. It isn’t a pigeon’s.",
+    "hand": "ink",
+    "when": "month>=30 & marino.alive & marino.gone",
+    "text": "Dear Doctor: I wrote to you at the New Year, with the hen’s love, and I’ve had a printed letter. It says that you were so sorry to hear of my [cough]. I haven’t got one! That was you. You did that, and you’ve forgotten. I’ve put it up in the hen house, where they can all see it.",
+    "signed": "Filomena Marino",
+    "choices": [
+      {
+        "id": "hens",
+        "label": "Write properly, and ask after them all by name",
+        "note": "You’ll have to send for the names.",
+        "do": ["flag hen_wrote", "name 3"],
+        "reply": "There are thirty-one. One of them has yours. “She’s the one that’s always got something to sell,” writes Miss Marino."
+      },
+      {
+        "id": "print",
+        "label": "Put in the printed one that says you’re sorry",
+        "note": "She would see the joke. You think she would.",
+        "do": ["flag hen_joke", "name -1"],
+        "reply": "She sees it. It’s some time before she writes again."
+      }
+    ],
+    "asked": "It says that you were so sorry to hear of my cough. I haven’t got one! That was you.",
+    "weight": 9
+  },
+  {
+    "id": "chair",
+    "kind": "heart",
+    "place": "Galena, Ill.",
+    "outside": "A neat small hand. She has thanked the postman, on the back.",
+    "hand": "ink",
+    "when": "month<=30",
+    "text": "Dear Doctor: It is only a [head] like anybody’s. I have to stop on the [stairs] for it. I have put a chair on the landing, and my [husband] has put a plant on the chair, so now I stop and look at the plant. I don’t want to be any trouble. A dozen, please.",
+    "signed": "Mrs. E. Truax",
+    "choices": [
+      {
+        "id": "doctor",
+        "label": "Tell her to see a doctor about the stairs",
+        "note": "It isn’t the head that stops there.",
+        "do": ["flag chair_saved", "name 3"],
+        "reply": "She writes that he came, and sat her down in the chair, and that the plant is doing much better on the floor."
+      },
+      {
+        "id": "send",
+        "label": "Send her the dozen",
+        "note": "She asks so nicely.",
+        "when": "white>=4",
+        "do": ["far Galena, Ill."],
+        "reply": "You put in thirteen, as she’d thanked the postman."
+      }
+    ],
+    "got": {
+      "powder": ["far Galena, Ill."]
+    },
+    "asked": "I have put a chair on the landing, and my husband has put a plant on the chair.",
+    "weight": 8
+  },
+  {
+    "id": "hay",
+    "kind": "heart",
+    "place": "Red Wing, Minn.",
+    "outside": "There’s a bit of straw under the stamp.",
+    "hand": "pencil",
+    "when": "month>=30",
+    "text": "Doctor {dr}: I’ve to sit down half way up the ladder to the hay. I’ve no [breath] past the fourth rung. My [husband] says that the hay can’t tell. It takes me about the [heart], like somebody leaning on it, and then I go on. It’s forty rungs, up and down, by night. Have you something to take before?",
+    "signed": "Mrs. Nils Aune",
+    "choices": [
+      {
+        "id": "stay",
+        "label": "Tell her to stay off the ladder, and see somebody",
+        "note": "It’s forty rungs.",
+        "do": ["flag hay_saved", "name 3"],
+        "reply": "She writes that she put it to her husband, and he went up himself, and had to sit down on the sixth. They’ve both been."
+      },
+      {
+        "id": "send",
+        "label": "Send her something to take before",
+        "note": "She has asked for that.",
+        "do": ["flag hay_sold"],
+        "reply": "You put, “Half way up.” It’s the first time that you’ve ever been so exact."
+      }
+    ],
+    "got": {
+      "powder": ["far Red Wing, Minn."]
+    },
+    "asked": "I’ve to sit down half way up the ladder to the hay. Have you something to take before?",
+    "weight": 8
+  },
+  {
+    "id": "pillow",
+    "kind": "lungs",
+    "place": "Bangor, Me.",
+    "outside": "A round hand, very careful. It smells of camphor.",
+    "hand": "ink",
+    "text": "Dear Doctor: I’ve a [cough] and it’s nothing. There was some [blood] on the good pillow, on the Sunday, and I’ve turned it over. Nobody has said anything, and so I haven’t. I’m to be married in the fall. Would it be gone by the fall?",
+    "signed": "L. M.",
+    "choices": [
+      {
+        "id": "say",
+        "label": "Tell her to turn the pillow back, and say something",
+        "note": "And to go where it’s dry, if she has to go by herself.",
+        "do": ["flag pillow_told", "name 3"],
+        "reply": "She does say something. It turns out that everybody had seen it, and hadn’t liked to."
+      },
+      {
+        "id": "fall",
+        "label": "Say that it may well be gone by the fall",
+        "note": "It’s one way to put it.",
+        "do": ["flag pillow_lied", "name -3"],
+        "reply": "You have got better at these."
+      }
+    ],
+    "got": {
+      "doctor": ["flag pillow_told"]
+    },
+    "asked": "There was some blood on the good pillow, and I’ve turned it over. Nobody has said anything, and so I haven’t.",
+    "weight": 9
+  },
+  {
+    "id": "election",
+    "kind": "baby",
+    "place": "Terre Haute, Ind.",
+    "outside": "It has been begun in ink, and finished in something else.",
+    "hand": "ink",
+    "text": "Dear Sir: He is called a [baby] but I have my doubts. He weighs nineteen pounds, and has not let anybody [sleep] since the election. My [husband] walks him round the table. We have had to get a new table. My mother says that you have a thing which will put him out. I mean, put him off. Send it by return.",
+    "signed": "Mrs. J. Coyle",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Tell her that they all leave off",
+        "note": "They do. It’s the only thing about them that you’re sure of.",
+        "do": ["flag coyle_told", "name 3"],
+        "reply": "She writes to say that he has, and that it was the same week, and that you’re a wonder."
+      },
+      {
+        "id": "drops",
+        "label": "Send the drops",
+        "note": "They’re what everybody sends for.",
+        "do": ["flag coyle_drops"],
+        "reply": "You put, “One, at night.” You think of nineteen pounds, and put, “One.”"
+      }
+    ],
+    "asked": "He has not let anybody sleep since the election. We have had to get a new table.",
+    "weight": 5
+  },
+  {
+    "id": "wait",
+    "kind": "fever",
+    "place": "Keokuk, Iowa",
+    "outside": "It’s marked IN HASTE. It’s four days old.",
+    "hand": "ink",
+    "when": "month=33",
+    "must": true,
+    "text": "Dear Doctor: The [baby] was [hot] all Tuesday, and screamed so, and now he has left off, and lies there so good, and looks at the wall. I’m sure it’s a mercy. My mother-in-law is for sending to town, but it’s nine miles, and he’s quiet, and I said that I’d not do anything until I had heard from you.",
+    "signed": "Mrs. R. Sayles",
+    "do": ["flag a_tonight"],
+    "choices": [
+      {
+        "id": "wire",
+        "label": "Telegraph: GO TO TOWN NOW",
+        "note": "It’s a dollar. It’s already Saturday.",
+        "do": ["cash -100", "flag sayles_wired", "flag a_tonight", "name 4"],
+        "reply": "It goes in four minutes. It’s eleven o’clock at night, there. You think of somebody being got up to carry it nine miles, and you’ll never know if he grumbled."
+      },
+      {
+        "id": "write",
+        "label": "Write and tell her to go",
+        "note": "It’s two cents. It’ll be there by Wednesday.",
+        "do": ["far Keokuk, Iowa", "flag a_tonight", "flag sayles_late"],
+        "reply": "It’s a very good letter. It says everything that there is to say."
+      }
+    ],
+    "got": {
+      "any": ["far Keokuk, Iowa"]
+    },
+    "asked": "He’s quiet, and I said that I’d not do anything until I had heard from you.",
+    "weight": 14
+  },
+  {
+    "id": "ribbon",
+    "kind": "blue",
+    "place": "Elmira, N.Y.",
+    "outside": "A cheerful hand. It’s from somebody who has written before.",
+    "hand": "ink",
+    "when": "month>=30 & day>=7 & f.blue",
+    "must": true,
+    "text": "Dear Doctor: The second one stopped it in ten minutes! My lips have gone [blue], but I feel quite all right. My sister says that it’s the light. I went to church with it, and was asked if I’d been at the berries. It’s my [head], the same as before, and I enclose a quarter for the same again.",
+    "signed": "Miss Dora Finney",
+    "do": ["flag a_leave"],
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Tell her to leave off, and sit up, and send for somebody",
+        "note": "You don’t know why. You only know that lips aren’t.",
+        "do": ["flag dora_saved", "flag a_leave", "name 4"],
+        "reply": "She writes that she’s pink again by the Sunday, and it’s a great disappointment to the choir."
+      },
+      {
+        "id": "how",
+        "label": "Ask her how blue",
+        "note": "You’d like to know.",
+        "do": ["flag dora_ribbon", "talk 1"],
+        "reply": "She sends a piece of ribbon, to match. It’s a very pretty shade. You put it in the drawer, and then you find that you know where in the drawer it is."
+      }
+    ],
+    "got": {
+      "powder": ["far Elmira, N.Y."],
+      "any": ["flag dora_other"]
+    },
+    "asked": "My lips have gone blue, but I feel quite all right. My sister says that it’s the light.",
+    "weight": 12
+  },
+  {
+    "id": "one4that",
+    "kind": "habit",
+    "place": "Paducah, Ky.",
+    "outside": "There are two stamps on it, side by side, where one would have done.",
+    "hand": "ink",
+    "when": "month>=30",
+    "text": "Dear Doctor: I take one to get up, and one for having got up. I had a [head] once, in January. I believe it’s gone, but I don’t like to look. I’d be glad to [stop]. Have you one for that?",
+    "signed": "Mrs. Lettie Crane",
+    "do": ["flag a_leave"],
+    "choices": [
+      {
+        "id": "halves",
+        "label": "Tell her how: by halves, and on a Sunday",
+        "note": "It takes a month. She’ll write to you every day of it.",
+        "do": ["flag crane_off", "flag a_leave", "name 3"],
+        "reply": "She writes every day of it. The one from the eleventh day is only a drawing. The last says that it was the coffee, all along, or that it was him."
+      },
+      {
+        "id": "box",
+        "label": "Send her another box",
+        "note": "She’ll want them, while she’s stopping.",
+        "when": "white>=1",
+        "do": ["flag crane_on"],
+        "reply": "You put it in the ledger, under “regular.”"
+      }
+    ],
+    "got": {
+      "leave": ["flag crane_off"]
+    },
+    "asked": "I’d be glad to stop. Have you one for that?",
+    "weight": 9
+  },
+  {
+    "id": "stove",
+    "kind": "lonely",
+    "place": "Bismarck, Dak.",
+    "outside": "The ink has been frozen, and has come out brown.",
+    "hand": "pencil",
+    "text": "Dear Doctor: I’ve begun saying good night to the stove. I’d like to know if it’s usual, or if I ought to take something. I wouldn’t say that I was [alone], as there is the stove. It’s been four months since the last man came by, and I believe he was lost.",
+    "signed": "H. Ostrander",
+    "choices": [
+      {
+        "id": "usual",
+        "label": "Tell him that it’s quite usual",
+        "note": "You do the clock.",
+        "do": ["flag stove_told", "name 3"],
+        "reply": "You put that it’s only manners. He writes to say that he was glad to hear it, and the stove was, too."
+      },
+      {
+        "id": "ask",
+        "label": "Ask who used to sit there",
+        "note": "There’ll have been somebody.",
+        "do": ["flag stove_told", "name 2"],
+        "reply": "He tells you. It’s fourteen pages, and the ink has been frozen twice."
+      }
+    ],
+    "asked": "I’ve begun saying good night to the stove. I’d like to know if it’s usual, or if I ought to take something.",
+    "weight": 7
+  },
+  {
+    "id": "mule",
+    "kind": "head",
+    "place": "Sedalia, Mo.",
+    "outside": "The stamp has been licked by something else.",
+    "hand": "pencil",
+    "when": "white>=1",
+    "text": "Dear Sir: I gave one of yours to a mule that had a [head] on him, and he has sat down. I’d like to know for how long. He’s in the road. It’s the county road, and there are four wagons behind him, and one of them is the judge.",
+    "signed": "T. Burdock",
+    "choices": [
+      {
+        "id": "thursday",
+        "label": "Say until about Thursday",
+        "note": "It’s a guess.",
+        "do": ["flag mule", "name 1", "news mule"],
+        "reply": "He writes to say that it was the Wednesday. He says that the judge has asked for your address, for a brother-in-law."
+      },
+      {
+        "id": "more",
+        "label": "Say to give him another",
+        "note": "He’d have to stand him up to do it.",
+        "do": ["flag mule", "talk 2"],
+        "reply": "You don’t hear again. In the summer there’s a piece in the Sedalia paper about a new road."
+      }
+    ],
+    "asked": "I gave one of yours to a mule, and he has sat down. I’d like to know for how long. He’s in the road.",
+    "weight": 6
+  },
+  {
+    "id": "dog",
+    "kind": "head",
+    "place": "Vandalia, Ill.",
+    "outside": "A big slow hand. He has ruled the lines himself.",
+    "hand": "pencil",
+    "when": "month>=30 & day>=7 | month>=30 & white>=5",
+    "text": "Dear Sir: I left yours on the chair, and the dog had it. He was a good dog. He didn’t know any better. I’ve the same [head] on me this morning as I had then, and would be glad of another box.",
+    "signed": "O. Swayne",
+    "choices": [
+      {
+        "id": "no",
+        "label": "Tell him not to have another box",
+        "note": "The dog was sixty pounds.",
+        "do": ["flag swayne_told", "name 3"],
+        "reply": "He writes to ask what he should take for it, then. You say to go and get another dog. He says it’s a funny kind of doctor. He says it’s brindled."
+      },
+      {
+        "id": "chair",
+        "label": "Send it, and say not to leave it on the chair",
+        "note": "It’s good advice, as far as it goes.",
+        "do": ["flag swayne_sold"],
+        "reply": "You put it in the letter, above the part about the dose."
+      }
+    ],
+    "asked": "The dog had it. He was a good dog. I would be glad of another box.",
+    "weight": 10
+  },
+  {
+    "id": "eleven",
+    "kind": "lonely",
+    "place": "Staunton, Va.",
+    "outside": "It’s heavy, for its size. There’s something folded in it.",
+    "hand": "ink",
+    "when": "month>=30 & returned>=1 & answer.a_one | month>=30 & returned>=1 & answer.a_hour | month>=30 & returned>=1 & answer.a_dollar",
+    "must": true,
+    "text": "Dear Sirs: She won’t be wanting the other eleven. They’ve not been opened. Is it usual to take them back? It’s only a quarter, but my [husband] had counted on it. She was his mother. She’d gone up the [stairs] to lie down, as it says.",
+    "signed": "Mrs. P. Gandy",
+    "choices": [
+      {
+        "id": "back",
+        "label": "Send back the quarter, and write",
+        "note": "You don’t know what to put. You put that.",
+        "do": ["cash -25", "flag gandy", "name 3"],
+        "reply": "You say what was in it, and that you’re sorry, and that you’d like the other eleven as soon as she can send them."
+      },
+      {
+        "id": "rule",
+        "label": "Say that it isn’t usual",
+        "note": "It’s come up before.",
+        "do": ["flag gandy_no", "name -4"],
+        "reply": "It has come up before. You’ve a sheet for it."
+      }
+    ],
+    "asked": "She won’t be wanting the other eleven. Is it usual to take them back?",
+    "weight": 13
+  },
+  {
+    "id": "comma",
+    "kind": "head",
+    "place": "Nashua, N.H.",
+    "outside": "A schoolroom hand. She has corrected the spelling of New York.",
+    "hand": "copper",
+    "when": "month>=30",
+    "text": "Sir: I return your letter, marked. You’ve read “every word about your [HEAD],” which is not English, as it’s my head. You “had to put it down for a moment,” and I can’t find what. I’d have given it four out of ten. It’s signed, I see, by a doctor.",
+    "signed": "Miss Abigail Thorne",
+    "choices": [
+      {
+        "id": "comma",
+        "label": "Thank her, and mend it",
+        "note": "It’s eight thousand letters. It’s a very small mark.",
+        "do": ["flag thorne", "name 2"],
+        "reply": "She gives the next one a six. She says that it’s now clear what isn’t true."
+      },
+      {
+        "id": "gold",
+        "label": "Send her a gold star",
+        "note": "You’d have to buy a sheet of them.",
+        "do": ["flag thorne", "name 1"],
+        "reply": "It comes back, with “See me” on it."
+      }
+    ],
+    "asked": "You had to put it down for a moment, and I can’t find what.",
+    "weight": 6
+  },
+  {
+    "id": "jail",
+    "kind": "lonely",
+    "place": "Auburn, N.Y.",
+    "outside": "It’s from the State Prison. Somebody else has read it first, and has initialed it.",
+    "hand": "pencil",
+    "text": "Dear Sir: I had your notice round a cheese. I’ve been here nine years, and I never had half the things it speaks of, and I feel that I’ve missed something. Have you a list? I share with a man who sings. It isn’t that I’m [alone]. I’d give you a quarter to be.",
+    "signed": "No. 1,140",
+    "choices": [
+      {
+        "id": "list",
+        "label": "Write him out the list",
+        "note": "You know it by heart. There are forty-four.",
+        "do": ["flag jail", "name 2"],
+        "reply": "He goes through it with the man who sings. They find that between them they’ve had thirty-one."
+      },
+      {
+        "id": "song",
+        "label": "Ask what the other one sings",
+        "note": "It might be something that you know.",
+        "do": ["flag jail", "name 2"],
+        "reply": "It is. You wish that you hadn’t asked. It’s with you till the summer."
+      }
+    ],
+    "asked": "I never had half the things that it speaks of, and I feel that I’ve missed something. Have you a list?",
+    "weight": 5
+  },
+  {
+    "id": "deaf",
+    "kind": "head",
+    "place": "Xenia, O.",
+    "outside": "It’s addressed very small.",
+    "hand": "ink",
+    "text": "Dear Sir: I am deaf, and you needn’t shout. Your notice is all in capitals. My [head] is well enough. It’s only that it is so quiet in there. I wondered whether you had one that made a small noise.",
+    "signed": "J. Purdy",
+    "choices": [
+      {
+        "id": "clock",
+        "label": "Tell him to have a clock in the bed",
+        "note": "He’d feel it. It’s as good as a cat.",
+        "do": ["flag deaf", "name 2"],
+        "reply": "He writes that it’s better, as it doesn’t want to be let out."
+      },
+      {
+        "id": "caps",
+        "label": "Write it in small letters",
+        "note": "It’s the least that you can do.",
+        "do": ["flag deaf", "name 1"],
+        "reply": "He says that it’s the kindest letter he has ever had, and what did it say?"
+      }
+    ],
+    "asked": "You needn’t shout. Your notice is all in capitals.",
+    "weight": 6
+  },
+  {
+    "id": "suitor",
+    "kind": "lonely",
+    "place": "Ottumwa, Iowa",
+    "outside": "It’s to MOTHER, and it’s scented. It’s also from a man.",
+    "hand": "copper",
+    "when": "month>=30 & f.mother",
+    "text": "Dear Mother {dr}: I’ve your letter. Nobody has ever had to put me down for a moment before. I’ve eighty acres, and a chair on the other side of the fire with nobody in it. I’m not young, and I can see from the picture that you’ve been through a good deal. I’m quite [alone]. Would you care to?",
+    "signed": "Ezra Stitt",
+    "choices": [
+      {
+        "id": "taken",
+        "label": "Tell him that Mother isn’t free",
+        "note": "She has never existed. It takes up the whole of her time.",
+        "do": ["flag stitt_no", "name 1"],
+        "reply": "He writes that he had been afraid of it. He asks if she has a sister."
+      },
+      {
+        "id": "eliza",
+        "label": "Give it to Mrs. Bradford",
+        "note": "It’s her picture.",
+        "when": "bradford.alive & !bradford.gone & !f.mother_dead & !f.mother_aunt & !f.b_lodger",
+        "do": ["flag stitt", "trust bradford 2", "name 2"],
+        "reply": "She reads it standing up. She reads it sitting down. “He’s put his acres first,” says Mrs. Bradford. “But he’s put the chair.”"
+      }
+    ],
+    "asked": "I’ve a chair on the other side of the fire with nobody in it. Would you care to?",
+    "weight": 9
+  },
+  {
+    "id": "senator",
+    "kind": "head",
+    "place": "Albany, N.Y.",
+    "outside": "It’s heavy paper, and there’s an eagle on it. The eagle looks hopeful.",
+    "hand": "copper",
+    "when": "month>=33",
+    "text": "Sir: I act for a Member of the State Senate, who has never had a [head]. He is willing to have had one. For $40 he will have been cured. For $75 he’ll have been given up by two physicians. He’d have to see a proof.",
+    "signed": "(Confidential.)",
+    "choices": [
+      {
+        "id": "forty",
+        "label": "Send the $40",
+        "note": "A senator. It’s cheaper than a column.",
+        "when": "cash>=60",
+        "do": ["cash -4000", "line q_senator", "talk 1"],
+        "reply": "He sends his picture. He looks as if nothing had ever been the matter with him, or with anybody."
+      },
+      {
+        "id": "less",
+        "label": "Ask what he’d do for $2",
+        "note": "It’s only to find out.",
+        "do": ["flag senator_two", "name 1"],
+        "reply": "He would have been seen with the box."
+      }
+    ],
+    "asked": "He has never had a head. For $40 he will have been cured.",
+    "weight": 5
+  },
+  {
+    "id": "bazaar",
+    "kind": "lonely",
+    "place": "Utica, N.Y.",
+    "outside": "It’s from the Ladies’ Aid. All of them have signed the back.",
+    "hand": "ink",
+    "text": "Dear Doctor: We are holding a bazaar for the heathen, and wondered if you’d give something. We had two dozen of your bottles last year, and sold them all by noon, and the minister bought four. This year we would like them empty. We found that it was the bottles people wanted. Would you wash them?",
+    "signed": "Mrs. Dwight Loomis, and nineteen others",
+    "choices": [
+      {
+        "id": "wash",
+        "label": "Send two dozen, washed",
+        "note": "It’s forty-eight cents’ worth of glass. You’ve never sent any out before that did so little harm.",
+        "do": ["cash -48", "flag bazaar", "name 3"],
+        "reply": "They make $11. The heathen are to have a stove."
+      },
+      {
+        "id": "full",
+        "label": "Send them full",
+        "note": "They needn’t have taken the trouble to say.",
+        "do": ["flag bazaar", "talk 1"],
+        "reply": "The minister buys six."
+      }
+    ],
+    "asked": "This year we would like them empty. We found that it was the bottles people wanted.",
+    "weight": 5
+  },
+  {
+    "id": "calend",
+    "kind": "lonely",
+    "place": "Rutland, Vt.",
+    "outside": "It’s addressed to THE CALENDAR.",
+    "hand": "ink",
+    "when": "month>=33 & bought.calendar",
+    "text": "Dear Sir: Yours is very nice, with the kitten, but we have used it. Would you send another? My [husband] says that they only do the one a year. I said that you’d know.",
+    "signed": "Mrs. A. Buell",
+    "choices": [
+      {
+        "id": "next",
+        "label": "Send her 1888",
+        "note": "She may as well see what’s coming.",
+        "do": ["flag calend", "name 2"],
+        "reply": "She writes that she’s looked right through it, and there’s nothing in it that she’d change."
+      }
+    ],
+    "asked": "Yours is very nice, with the kitten, but we have used it.",
+    "weight": 4
+  }
+]

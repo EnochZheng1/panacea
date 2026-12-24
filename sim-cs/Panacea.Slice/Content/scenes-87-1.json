@@ -1,0 +1,934 @@
+[
+  {
+    "id": "n87_bunce",
+    "who": "stranger",
+    "year": 1887,
+    "name": "Mr. Lysander Bunce",
+    "cut": "wc_bunce",
+    "when": "month=27",
+    "must": true,
+    "stage": "He has come in backwards, talking to somebody in the street, and has shut the door on him.",
+    "text": "“Eleven hundred newspapers,” says Mr. Lysander Bunce. “Nebraska. Ohio. You couldn’t find some of them. I couldn’t tell you what’s in them. Matter, I believe. It goes between the notices.” He puts a sack down on your counter. “I ran you in forty, in December, for a sample. I didn’t ask, as you’d have said no. That’s a hundred and seventy people. They’ve each put in a quarter.”",
+    "choices": [
+      {
+        "id": "open",
+        "label": "Open one",
+        "note": "It’s on the top. It’s in pencil.",
+        "do": ["flag bunce", "name 1"],
+        "reply": "“Oh, you needn’t read them,” says Mr. Bunce. “I’ve a man in Rochester has had four hundred thousand, and he can’t read.”"
+      },
+      {
+        "id": "quarters",
+        "label": "Ask what happens to the quarters",
+        "note": "He was hoping that you would.",
+        "do": ["flag bunce", "talk 1"],
+        "reply": "“Whatever you like,” says Mr. Bunce. “That’s what is so restful about it. They’re in Nebraska.”"
+      }
+    ]
+  },
+  {
+    "id": "n87_jar",
+    "who": "stranger",
+    "year": 1887,
+    "name": "A traveler in chemicals",
+    "cut": "wc_clerk_c",
+    "when": "month=27 & f.jar",
+    "must": true,
+    "stage": "He looks for his jar. It’s where you put it. There’s a ring of dust round it.",
+    "text": "“It’s got a name now,” says the traveler in chemicals. “And they’ve looked! It’s only the lips. They go a sort of blue, at ten grains, and then they go back.” He has brought you a box of folded papers. “It’s the very thing for the post. It’s dry, it’s light, and it does what you say. The doctors give four. I’ve a house in Buffalo gives eight. He gets a great many letters.”",
+    "choices": [
+      {
+        "id": "four",
+        "label": "Ask what happens at eight",
+        "note": "He has a friend who knows.",
+        "do": ["flag white", "flag grains", "name 1"],
+        "reply": "“They write again sooner,” he says. He thinks. “Most of them.”"
+      },
+      {
+        "id": "scale",
+        "label": "Take the papers, and the little scale",
+        "note": "You’ll have to weigh it out yourself, in the back room.",
+        "do": ["flag white"],
+        "reply": "It’s a very pretty scale. It’ll weigh an eyelash. The boy has tried it."
+      }
+    ]
+  },
+  {
+    "id": "n87_jar2",
+    "who": "stranger",
+    "year": 1887,
+    "name": "A traveler in chemicals",
+    "cut": "wc_clerk_c",
+    "when": "month=27 & !f.jar",
+    "must": true,
+    "stage": "He has the jar with him. He’s had it under his coat, like a cat.",
+    "text": "“You said to come back when somebody had looked,” says the traveler in chemicals. “They’ve looked! It’s only the lips. They go a sort of blue, at ten grains, and then they go back. And it stops a headache, Doctor. It isn’t like the rest of this.” He means your shelves. “It really does it. The doctors give four. I’ve a house in Buffalo gives eight.”",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Take a pound of it",
+        "note": "It’s the first thing that anybody ever brought in here that does what it says.",
+        "do": ["cash -200", "flag white", "flag jar", "line c_science"],
+        "reply": "He gives you a box of folded papers, and a very small scale. “You can’t post a bottle,” he says. “I don’t know if you’d thought.”"
+      },
+      {
+        "id": "no",
+        "label": "Tell him that you’d sooner they kept their color",
+        "note": "You can boil down the small bottle, and send that. It won’t stop a headache.",
+        "do": ["flag nowhite", "name 4"],
+        "reply": "He puts it back under his coat. “They’ll only get it from Buffalo,” he says. He’s quite right."
+      }
+    ]
+  },
+  {
+    "id": "n87_rack",
+    "who": "stranger",
+    "year": 1887,
+    "name": "The boy",
+    "cut": "wc_boy",
+    "when": "month=27 & !f.lucia_learns & !f.lucia_school & !f.country & !f.lucia_bench",
+    "must": true,
+    "stage": "He has built it out of a bottle crate, and is standing in front of it so that you’ll ask.",
+    "text": "“It’s pigeonholes,” says the boy. “You put a word up, over each. If they’ve put that word in the letter, it goes in there, and they get what’s in there. Whatever’s left over goes in the end one.” You ask him what happens if they’ve put two. “It goes in the first that I come to. I go left to right.” You ask what happens if they mean something else. “I can’t go by what they mean,” says the boy. “I’d be here all night.”",
+    "choices": [
+      {
+        "id": "good",
+        "label": "Say that it’s a very good rack",
+        "note": "It is. He has sanded it.",
+        "do": ["flag rack", "name 1"],
+        "reply": "He goes red. “There’s only three,” he says. “It was only the one crate.”"
+      },
+      {
+        "id": "two",
+        "label": "Ask how he’ll know which to look for first",
+        "note": "He’s waiting to be told.",
+        "do": ["flag rack"],
+        "reply": "“That’s you,” says the boy. “I only do the putting.”"
+      }
+    ]
+  },
+  {
+    "id": "l87_rack",
+    "who": "lucia",
+    "year": 1887,
+    "when": "month=27 & f.lucia_learns | month=27 & f.lucia_school | month=27 & f.country | month=27 & f.lucia_bench",
+    "must": true,
+    "stage": "She has built it out of a bottle crate, and has ruled a line under each hole.",
+    "text": "“You put a word up, over each,” says Lucia. “If they’ve put that word in the letter, it goes in there, and they get what’s in there. Whatever is left over goes in the end one.” You ask her what happens if they’ve put two. “It goes in the first that I come to. I go left to right. It has to be a rule, or it isn’t one.” You ask what happens if they mean something else. “I can’t go by what they mean,” says Lucia. “I’d be here all night.”",
+    "choices": [
+      {
+        "id": "good",
+        "label": "Say that it’s a very good rack",
+        "note": "It is. She has sanded it.",
+        "do": ["flag rack", "name 1"],
+        "reply": "“It’s only three,” says Lucia. “If you had four it would be a third more. I’ve worked it out for up to six.”"
+      },
+      {
+        "id": "two",
+        "label": "Ask how she’ll know which to look for first",
+        "note": "She’s waiting to be told.",
+        "do": ["flag rack"],
+        "reply": "“That’s you,” says Lucia. “The order’s the only part that isn’t arithmetic.”"
+      }
+    ]
+  },
+  {
+    "id": "h87_blue",
+    "who": "haviland",
+    "year": 1887,
+    "when": "month=30 & white>=1",
+    "must": true,
+    "stage": "She has one of your papers, folded small, and a man’s glove.",
+    "text": "“I had a man in on Tuesday,” says Miss Haviland, “who had a headache. He’d taken four of these. He hadn’t a headache any longer. He had blue finger-nails, and he felt all right, and he was very short with me about it.” She puts the paper on the counter. “It works,” she says, as if she’d caught it at something. “I’ve used it since. Four grains, sitting down, with me there. How will you be there?”",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask her what she’d want to know, if she couldn’t be",
+        "note": "She has to think. Nobody could ever not be there before.",
+        "do": [
+          "word STAIRS",
+          "word BLUE",
+          "flag h87_ask",
+          "flag a_leave",
+          "name 3",
+          "trust haviland 2"
+        ],
+        "reply": "“I’d ask if they have to stop on the stairs,” says Miss Haviland. “They’ll never say that it’s the heart. They’ll tell you it’s the head, and then they’ll tell you about a chair.”"
+      },
+      {
+        "id": "paper",
+        "label": "Say that it’s all written on the paper",
+        "note": "It is. It’s on the inside.",
+        "do": ["flag h87_paper", "talk 2", "word BLUE"],
+        "reply": "“I read it,” says Miss Haviland. “It says to lie down.” She picks up the glove. “He was a hod carrier. He was on a ladder.”"
+      }
+    ]
+  },
+  {
+    "id": "h87_none",
+    "who": "haviland",
+    "year": 1887,
+    "when": "month=30 & white=0",
+    "must": true,
+    "stage": "She has a paper, folded small. It isn’t one of yours.",
+    "text": "“It’s from Buffalo,” says Miss Haviland. “It’s eight grains. I had a man in on Tuesday who had taken four of them, and he’d blue finger-nails, and felt all right, and was very short with me about it.” She turns it over. “It works, that’s what is so annoying. I give it. Four grains, sitting down, with me there. I came to see if you’d got it in, and I find that you’re the only one who hasn’t.”",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask her how she knows who oughtn’t to have it",
+        "note": "They’ll write to you, once they’ve had it from him.",
+        "do": [
+          "word STAIRS",
+          "word BLUE",
+          "flag h87_ask",
+          "flag a_leave",
+          "name 3",
+          "trust haviland 2"
+        ],
+        "reply": "“I ask them if they have to stop on the stairs,” says Miss Haviland. “They’ll never say that it’s the heart. They’ll tell you it’s the head, and then they’ll tell you about a chair.”"
+      },
+      {
+        "id": "buy",
+        "label": "Say that you’d been thinking of it",
+        "note": "People do ask.",
+        "do": ["flag white", "word BLUE", "trust haviland -1"],
+        "reply": "“Of course,” she says. “It’s two dollars a pound. I shouldn’t have brought it in.”"
+      }
+    ]
+  },
+  {
+    "id": "b87_mother",
+    "who": "bradford",
+    "year": 1887,
+    "when": "month=30 & bradford.alive & !bradford.gone & bradford.habit<4 & !f.b_lodger & !f.b_island & !f.b_step",
+    "must": true,
+    "stage": "Mr. Bunce has a camera on legs, and is under the cloth. She has her good collar on, and doesn’t know where to look.",
+    "text": "“He says that it ought to be a mother,” says Mrs. Bradford. “Signing them. He says that they’ll tell a mother what they wouldn’t tell a doctor.” The cloth agrees with her. “I’ve never been anybody’s mother. I did tell him. I said, would they mind?” She touches the collar. “He says that I needn’t do anything. I’d only have to look as if I had read it.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Say that she’d do it better than anyone",
+        "note": "They’ll write a good deal more. It’ll be her that they’re writing to.",
+        "do": ["flag mother", "trust bradford 2", "line h_mother", "line c_mother"],
+        "reply": "She looks as if she had read it. The cloth is quite silent. “Oh, that’s very good,” says Mr. Bunce, from underneath. “That’s eleven thousand a year.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that it had better be you who signs them",
+        "note": "You’ve a face like a druggist.",
+        "do": ["name 3", "trust bradford 1"],
+        "reply": "“I’d have worried,” says Mrs. Bradford. “I’d have wanted to know how they all got on.”"
+      }
+    ]
+  },
+  {
+    "id": "b87_mother2",
+    "who": "stranger",
+    "year": 1887,
+    "name": "Mr. Lysander Bunce",
+    "cut": "wc_mother_frame",
+    "when": "month=30 & bradford.dead | month=30 & f.b_bottles",
+    "must": true,
+    "stage": "He has a photograph with him, in a sleeve, and has already had it made into a block.",
+    "text": "“It ought to be a mother,” says Mr. Bunce. “Signing them. They’ll tell a mother what they wouldn’t tell a doctor.” He has a picture. It’s of Mrs. Bradford, on a pier, in a wind, laughing at somebody. “It came from the stables. It was in the back of a clock. Nobody has claimed it. She’s got just the face! She looks as if she’d sit up with you.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Let him use it",
+        "note": "She’s nobody’s mother. She isn’t anything, now.",
+        "do": ["flag mother", "flag mother_dead", "line h_mother", "line c_mother", "name -3"],
+        "reply": "“They’ll love her,” says Mr. Bunce. He’s right about that. You find that you can’t have the block face up."
+      },
+      {
+        "id": "no",
+        "label": "Take it away from him",
+        "note": "He has two more. They’re of other people.",
+        "do": ["flag b87_kept", "name 4"],
+        "reply": "You put it in the drawer. You find out, some time after that, who it was that she was laughing at. He’s on the back. “J. B., Coney Island. Windy.”"
+      }
+    ]
+  },
+  {
+    "id": "b87_mother3",
+    "who": "stranger",
+    "year": 1887,
+    "name": "Mr. Lysander Bunce",
+    "cut": "wc_mother_frame",
+    "when": "month=30 & bradford.alive & bradford.gone & !f.b_bottles | month=30 & bradford.alive & f.b_lodger | month=30 & bradford.alive & bradford.habit>=4 | month=30 & bradford.alive & f.b_island | month=30 & bradford.alive & f.b_step",
+    "must": true,
+    "stage": "He has a photograph with him, in a sleeve, and has already had it made into a block.",
+    "text": "“It ought to be a mother,” says Mr. Bunce. “Signing them. They’ll tell a mother what they wouldn’t tell a doctor.” He shows you her. She’s very good. She’s knitting. “That’s Mrs. Wintle. She was a cough drop, up to last year. Before that she was a boiler, in Albany. She’s never been the least trouble. She can’t abide children.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Have Mrs. Wintle",
+        "note": "They’ll write a good deal more. It’ll be her that they’re writing to.",
+        "do": ["flag mother", "flag mother_aunt", "line h_mother", "line c_mother"],
+        "reply": "“She’ll be so pleased,” says Mr. Bunce. “She doesn’t like to be idle.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that it had better be you who signs them",
+        "note": "You’ve a face like a druggist.",
+        "do": ["name 3"],
+        "reply": "“It’s an honest face,” says Mr. Bunce sadly. He puts the block away."
+      }
+    ]
+  },
+  {
+    "id": "e87_late",
+    "who": "ellsworth",
+    "year": 1887,
+    "when": "month=30 & thomas.alive & !f.rose_told & !f.rose_lied & !f.second_quiet",
+    "must": true,
+    "stage": "She only came in for a cork. She has picked up a letter from the table, as you’d pick up a child’s shoe.",
+    "text": "“‘He’s hot, and he has gone so quiet,’” reads Mrs. Ellsworth. “‘What ought I to do?’” She has got her coat half on. “When did she write it?” You look at the postmark. It was the Tuesday. It’s Saturday. She sits down, with the one arm in. “You’d want to have told her before,” says Mrs. Ellsworth. “When there was nothing the matter. You’d want to tell all of them.”",
+    "choices": [
+      {
+        "id": "print",
+        "label": "Ask her how she’d put it",
+        "note": "She has it ready. She’s had it ready for two years.",
+        "do": ["flag a_tonight", "name 4", "trust ellsworth 2"],
+        "reply": "“If he’s hot, and quiet, go,” says Mrs. Ellsworth. “Go tonight. Don’t write to me first.” She thinks. “And then I’d put, I’m four days away. So that they’d see.”"
+      },
+      {
+        "id": "one",
+        "label": "Say that it’s only the one letter",
+        "note": "It’s only the one that she picked up.",
+        "do": ["trust ellsworth -1", "talk 1"],
+        "reply": "She looks at the table. She puts it down again, very carefully, just where it was."
+      }
+    ]
+  },
+  {
+    "id": "e87_late2",
+    "who": "ellsworth",
+    "year": 1887,
+    "when": "month=30 & thomas.dead",
+    "must": true,
+    "stage": "She hasn’t been in for a year. She has picked up a letter from the table, and has read it before you could get there.",
+    "text": "“‘He’s hot, and he has gone so quiet,’” reads Mrs. Ellsworth. “‘I’m sure that it’s a mercy.’” She looks at the postmark. It was the Tuesday. It’s Saturday. “She’ll be by the window,” she says. “She’ll be listening out for the post.” She folds it, along its own folds. “I’d not want to be the one that it’s too late to tell. You’d have to tell the ones who aren’t asking.”",
+    "choices": [
+      {
+        "id": "print",
+        "label": "Ask her how she’d put it",
+        "note": "She has it ready.",
+        "do": ["flag a_tonight", "name 4", "trust ellsworth 2"],
+        "reply": "“If he’s hot, and quiet, go,” says Mrs. Ellsworth. “Go tonight. Don’t write to me first.” She gives you back the letter. “You can put that it’s from somebody who knows.”"
+      },
+      {
+        "id": "one",
+        "label": "Say that it’s only the one letter",
+        "note": "It’s only the one that she picked up.",
+        "do": ["talk 2", "name -2"],
+        "reply": "“So was mine,” says Mrs. Ellsworth."
+      }
+    ]
+  },
+  {
+    "id": "e87_late3",
+    "who": "stranger",
+    "year": 1887,
+    "name": "Mrs. Ellsworth’s sister",
+    "cut": "wc_seamstress_c",
+    "when": "month=30 & thomas.alive & f.rose_told | month=30 & thomas.alive & f.rose_lied | month=30 & thomas.alive & f.second_quiet",
+    "must": true,
+    "stage": "She has her sister’s way of standing. She has read a letter off your table, upside down.",
+    "text": "“‘He’s hot, and he’s gone so quiet,’” she reads. “It’s the same words. It’s just what Prudence said.” She turns it round, to be sure. It was posted on the Tuesday. It’s Saturday. “How many of these do you get?” she says. You tell her. She does up a button. “Then somebody should tell them beforehand,” she says. “Somebody should have it printed.”",
+    "choices": [
+      {
+        "id": "print",
+        "label": "Ask her how she’d put it",
+        "note": "She has thought of nothing else since August.",
+        "do": ["flag a_tonight", "name 4"],
+        "reply": "“If he’s hot, and quiet, go,” she says. “Go tonight. Don’t write to me first.” She watches you take it down. “And don’t sign it,” she says. “She might see it.”"
+      },
+      {
+        "id": "one",
+        "label": "Say that it’s only the one letter",
+        "note": "It’s only the one that she picked up.",
+        "do": ["talk 3", "name -2"],
+        "reply": "“Yes,” she says. “That’s what it always is.”"
+      }
+    ]
+  },
+  {
+    "id": "k87_ice",
+    "who": "kraus",
+    "year": 1887,
+    "when": "month=30 & kraus.alive & kraus.habit<4 & f.kraus_hand | month=30 & kraus.alive & kraus.habit<4 & bought.kraus",
+    "stage": "He has a sack of post on each shoulder, and one of them has come open. It has come a bit open.",
+    "text": "“There’s one from a man in ice,” says Mr. Kraus. “In Toledo. I thought that I might know him.” He has it in his apron. “He says that he had yours for a cough, and he can’t leave off. He puts it very funny. And you’ve put, ‘Take one at night, and write to me.’” He reads it again, to be fair to it. “He will,” says Mr. Kraus.",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask Mr. Kraus what he’d put",
+        "note": "He’s the only one here who has done it.",
+        "do": ["word STOP", "flag a_leave", "flag k87_wrote", "trust kraus 2", "name 4"],
+        "reply": "“I’d say by halves,” says Mr. Kraus. “And I’d say, it’s worst on the Thursday. Nobody tells you which day.” It takes him the whole evening. He puts in a drawing of a boot."
+      },
+      {
+        "id": "put",
+        "label": "Say that they get a good many",
+        "note": "You do. It’s the ones who are on Toledo time.",
+        "do": ["word STOP", "trust kraus -2", "talk 1"],
+        "reply": "“I’m sure,” says Mr. Kraus. He takes both the sacks upstairs. He comes down again, after a time, without the letter."
+      }
+    ]
+  },
+  {
+    "id": "k87_machine",
+    "who": "kraus",
+    "year": 1887,
+    "when": "month=33 & kraus.alive & kraus.habit<4 & !f.kraus_hand & !bought.kraus",
+    "stage": "He has taken his hat off, and is holding it as if there’d been a funeral.",
+    "text": "“I’ve seen a machine,” says Mr. Kraus. “Up at the brewery. You put in coal at the one end, and it makes ice. It was August! It comes out square.” He shows you how square. “It was very good ice. I stood there an hour. I said to the man, where’s the river? He said that there wasn’t one.”",
+    "choices": [
+      {
+        "id": "beer",
+        "label": "Say that people will always want it with a river in it",
+        "note": "You don’t think so. He doesn’t, either.",
+        "do": ["name 2", "trust kraus 1", "flag k87_river"],
+        "reply": "“It hadn’t a leaf in it,” says Mr. Kraus. “It hadn’t a fish. I asked could I put in a leaf.”"
+      },
+      {
+        "id": "stamps",
+        "label": "Offer him the stamps",
+        "note": "There are nine thousand to lick. He could do it in the dry.",
+        "do": ["cash -300", "name 2", "trust kraus 2", "flag k87_stamps"],
+        "reply": "He does four hundred, and stops. “It’s the taste,” says Mr. Kraus, with some difficulty. “It’s like a horse that you’ve been sorry for.”"
+      }
+    ]
+  },
+  {
+    "id": "k87_sick",
+    "who": "kraus",
+    "year": 1887,
+    "when": "month>=27 & month<=33 & kraus.alive & kraus.habit>=4 & !kraus.gone & !f.kraus_clean",
+    "stage": "He’s licking stamps for you, for a bottle. He has one on his chin.",
+    "text": "“It’s steady work,” says Mr. Kraus. “I’m in the post.” He puts one on, and it’s very nearly straight. “I read them, you know, while I’m drying. There’s a good many like me. I thought that I was the only one! There’s one in Ohio does the thing with the hands.” He holds his up. “Go on, Doctor. I’ve done four hundred.”",
+    "sell": true,
+    "sellReply": "He drinks it at the counter. There’s a stamp on it, when he puts it back. It’s quite straight.",
+    "choices": [
+      {
+        "id": "sit",
+        "label": "Shut the shop, and sit with him till it passes",
+        "note": "Three nights. It will cost you $6.",
+        "do": [
+          "cash -600",
+          "habit kraus -20",
+          "harm kraus -4",
+          "trust kraus 5",
+          "name 7",
+          "flag kraus_clean",
+          "word STOP",
+          "flag a_leave",
+          "flag k87_wrote",
+          "news kraus_sat"
+        ],
+        "reply": "On the third night he asks for the one from Ohio. He writes to him himself. It’s mostly about boots. You have it printed, after, with a gap in it."
+      },
+      {
+        "id": "no",
+        "label": "Refuse him",
+        "note": "There’s always somebody who won’t.",
+        "do": ["trust kraus -2", "feeney kraus"],
+        "reply": "“That’s right,” says Mr. Kraus. He finishes the row that he’s on."
+      }
+    ]
+  },
+  {
+    "id": "n87_came",
+    "who": "stranger",
+    "year": 1887,
+    "name": "A man from Corry",
+    "cut": "wc_longshoreman_b",
+    "when": "month>=33 & returned>=1 & !f.n87_came",
+    "must": true,
+    "stage": "He’s in his good boots, and there’s hay in the turnup. He has one of your envelopes. He has been holding it since the train.",
+    "text": "“I’m from Corry, in Pennsylvania,” he says. “She had this off you. It’s got ‘my dear friend’ on it, and it says that you had read every word, and had to put it down.” He turns his hat round. “I’ve not come to make trouble. It’s only that I hadn’t known she’d got a friend. I’d like to know what she said.”",
+    "choices": [
+      {
+        "id": "look",
+        "label": "Look for it, till you find it",
+        "note": "There are eleven hundred in that hole. You’ve the whole of the night.",
+        "do": ["name 6", "talk 3", "flag n87_came", "flag n87_found"],
+        "reply": "It’s light when you find it. It’s under HEAD. He reads it standing up. “She’d said about the stairs,” he says. “She never told me about the stairs.” He asks if he might have it. You say that it’s his."
+      },
+      {
+        "id": "rack",
+        "label": "Show him how it’s done",
+        "note": "The rack, and the word, and the printed letter. He’ll see it in a minute.",
+        "do": ["name 1", "talk 9", "flag n87_came", "flag n87_rack", "far Corry, Penna."],
+        "reply": "He looks at the word over the hole. He looks at it for so long that the boy leaves off sorting. “It’s spelled right,” he says."
+      },
+      {
+        "id": "out",
+        "label": "Say that the Doctor’s out",
+        "note": "He is, in a way.",
+        "do": ["name -6", "talk 2", "flag n87_came", "flag n87_out"],
+        "reply": "“I’ll wait, then,” he says. He waits until you close. He says good night to you, very civilly, and asks you to say that he called."
+      }
+    ]
+  },
+  {
+    "id": "n87_real",
+    "who": "stranger",
+    "year": 1887,
+    "name": "A lady from Utica",
+    "cut": "wc_lady_c",
+    "when": "month>=33 & returned=0 & !f.n87_came",
+    "must": true,
+    "stage": "She has a very large hat, and a very small husband, who has been told to wait by the door.",
+    "text": "“I’m HUSBAND,” she says. “From Utica. That’s what it said, ‘I was so sorry to hear of your HUSBAND.’ I’ve had it framed.” The man at the door lifts his hat. “I was in the city about a stove, and I thought, I’ll go and see if there’s anyone there.” She looks at you, up and down. “You put me down for a moment. I’ve always wanted to ask you. What did you do?”",
+    "choices": [
+      {
+        "id": "true",
+        "label": "Say that you didn’t read it",
+        "note": "It was the boy. He was looking for a word.",
+        "do": ["name 5", "flag n87_came", "flag n87_told"],
+        "reply": "She laughs until she has to hold on to the stool. “Forty years I’ve been telling people things,” she says, “and you’re the first one who ever owned up to it.” She buys two, for the company."
+      },
+      {
+        "id": "tea",
+        "label": "Say that you had to go and look at the pigeons",
+        "note": "You’d like to have.",
+        "do": ["name 1", "talk 1", "flag n87_came"],
+        "reply": "“There,” she says to the husband. “I said that it’d be something like that.”"
+      }
+    ]
+  },
+  {
+    "id": "n87_cope1",
+    "who": "stranger",
+    "year": 1887,
+    "name": "Mr. Cope",
+    "cut": "wc_cope",
+    "when": "month=33",
+    "stage": "He has a flat cap, and a flat voice, and he has put a very small scale on your counter.",
+    "text": "“Cope,” he says. “I deal in names. You’ll have a lot, by now, and you’ll have used them the once.” He takes an envelope off the pile, and weighs it, without looking to see who it’s from. “There’s a man in Boston does trusses. There’s a Consumption, in Kalamazoo. He’d never get to hear of these people. They’re just sitting out there, with things the matter with them, and nobody writes.”",
+    "choices": [
+      {
+        "id": "no",
+        "label": "Say that they wrote to you",
+        "note": "He has heard that before. It’s about the third thing that people say.",
+        "do": ["name 3", "flag cope_no"],
+        "reply": "“They did,” says Mr. Cope. “It’s got your name on the front, and theirs on the back. I’m only interested in the back.” He leaves a card, for Christmas."
+      },
+      {
+        "id": "how",
+        "label": "Ask how much",
+        "note": "It’s by the thousand. He has a list.",
+        "do": ["talk 1", "flag cope_how"],
+        "reply": "“It depends how ill they are,” says Mr. Cope. He isn’t being unkind. He says it as you might of eggs."
+      }
+    ]
+  },
+  {
+    "id": "t87_wrote",
+    "who": "tuttle",
+    "year": 1887,
+    "when": "month=33",
+    "stage": "He has one of your envelopes. He’s holding it as if somebody might want it back.",
+    "text": "“I’ve had a letter from you,” says Mr. Tuttle. “I wrote in. I put that I was a Mrs. Tuttle, of Ithaca, so as you wouldn’t know. I only wanted to see how it was done.” He smooths it out. “You’ve never said that you had to put me down before. I read it to the dog.” He looks at you. He looks at the rack. “Is it true?” says Mr. Tuttle. “I don’t mind. I only thought that I’d ask.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Say that it is",
+        "note": "He’d been hoping that it was.",
+        "do": ["flag t87_yes", "name -1", "trust tuttle 2"],
+        "reply": "“I thought so,” says Mr. Tuttle. He puts it in his inside pocket. “I said to her, he’s been wanting to say it for years.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that it’s eight thousand people",
+        "note": "He’d counted on its being about four.",
+        "do": ["flag t87_no", "name 2"],
+        "reply": "“Is it?” says Mr. Tuttle. He reads it through again. “It’s still the only one I’ve had,” he says."
+      }
+    ]
+  },
+  {
+    "id": "f87_weight",
+    "who": "feeney",
+    "year": 1887,
+    "when": "month>=30 & month<=33 & f.f_no",
+    "stage": "He comes in, mornings, to be out of the rain. He has a letter in each hand, and his eyes shut.",
+    "text": "“You needn’t open them,” says Mr. Feeney. “I had thirty years of people telling me what was wrong with them, and none of it was so. It’s all in the weight.” He holds one up. “That’s not ill. That’s married.” He tries the other, and doesn’t say anything for a bit. “I’d open that one, now,” says Mr. Feeney.",
+    "choices": [
+      {
+        "id": "open",
+        "label": "Open that one",
+        "note": "You don’t believe in it at all.",
+        "do": ["flag f87_open", "name 3", "lamp 1"],
+        "reply": "He’s right. You don’t tell him how right. He goes on down the pile, with his eyes shut, humming."
+      },
+      {
+        "id": "potato",
+        "label": "Give him a hot potato",
+        "note": "It’s his own prescription.",
+        "do": ["flag f87_potato", "name 2"],
+        "reply": "“I used to charge for the other thing,” says Mr. Feeney. He holds it in both hands. He doesn’t weigh it."
+      }
+    ]
+  },
+  {
+    "id": "f87_one",
+    "who": "feeney",
+    "year": 1887,
+    "when": "month>=30 & month<=33 & !f.f_no",
+    "stage": "He has a sack over his shoulder, for the look of it. There’s one letter in it.",
+    "text": "“I’ve gone into the post,” says Mr. Feeney. “I’m in nine papers. It’s a great thing, you never have to see them.” He puts the letter on your counter. “That’s for you. They’d the wrong address.” He has steamed it open, and shut it up again very nicely. “She’d a good deal to say about you,” says Mr. Feeney. “It was all lovely. I’d no idea.”",
+    "choices": [
+      {
+        "id": "give",
+        "label": "Give him a dozen of yours to answer",
+        "note": "They’ll never know. He’s been wanting to be written to.",
+        "do": ["flag f87_dozen", "name 2"],
+        "reply": "He brings back the answers for you to see. He’s told all twelve of them about his knee."
+      },
+      {
+        "id": "steam",
+        "label": "Ask what else he has steamed",
+        "note": "It’s only so as to be sure.",
+        "do": ["flag f87_steam", "talk 1"],
+        "reply": "“Only the ones that I thought might be mine,” says Mr. Feeney. That’d be all of them."
+      }
+    ]
+  },
+  {
+    "id": "y87_phil",
+    "who": "stranger",
+    "year": 1887,
+    "name": "A gentleman from Philadelphia",
+    "cut": "wc_philadelphia",
+    "when": "month=33 & !f.phil_match",
+    "stage": "He has wiped his feet. He’s standing in front of the rack, with his hat off, as he might at a cradle.",
+    "text": "“Six holes!” says the gentleman from Philadelphia. “We began with six. We’ve four hundred, now, and a girl to each, and they’re none of them allowed to know what the next one’s got.” He looks in at the end one. “What do you do for the ones who aren’t ill?” he says. “We found that it was nearly half. They only want to be written to. We’d a terrible year with those, until somebody thought of sending them a bill.”",
+    "choices": [
+      {
+        "id": "bill",
+        "label": "Ask if they pay it",
+        "note": "You’re only curious.",
+        "do": ["talk 1", "flag y87_bill"],
+        "reply": "“Every one,” says the gentleman. “With a note.”"
+      },
+      {
+        "id": "answer",
+        "label": "Say that you answer them",
+        "note": "Some of them. It’s the one with the pigeons.",
+        "do": ["name 3", "flag y87_answer"],
+        "reply": "He puts on his hat. “Oh, I shouldn’t do that,” he says. He’s quite concerned. “They’ll only write again.”"
+      }
+    ]
+  },
+  {
+    "id": "l87_count",
+    "who": "lucia",
+    "year": 1887,
+    "when": "month=36 & returned>=1",
+    "must": true,
+    "stage": "She has been at the back since four o’clock, with the ledger, and the pencil has gone down to the wood.",
+    "text": "“I did how many have written,” says Lucia, “and I did how many got sent back, with the black on.” She turns the sheet round, so that it’s your way up. She has shown the working. “It’s one in {odds},” says Lucia. “Do you want it as a decimal?”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Say yes",
+        "note": "She has it ready. It goes on for some time.",
+        "do": ["name 3", "flag l87_decimal"],
+        "reply": "She reads it out to you. It’s mostly noughts. She does them all. “It’s a very small number,” says Lucia. “I kept thinking that it’d stop.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that one in {odds} is very good",
+        "note": "It’s a good deal better than the counter was.",
+        "do": ["talk 1", "flag l87_good", "name -2"],
+        "reply": "“It is very good,” says Lucia. She looks at it. “It’s who it is,” she says. “You can’t tell from here who it is.”"
+      }
+    ]
+  },
+  {
+    "id": "l87_none",
+    "who": "lucia",
+    "year": 1887,
+    "when": "month=36 & returned=0",
+    "must": true,
+    "stage": "She has been at the back since four o’clock, with the ledger, and the pencil has gone down to the wood.",
+    "text": "“I did how many have written,” says Lucia, “and I did how many got sent back, with the black on.” She turns the sheet round, so that it’s your way up. There’s a good deal of rubbing out. “It’s nought,” says Lucia. “I thought that I’d gone wrong. I did it by the other way, and it’s nought again. You can’t divide by it. I’ve never had one that you can’t divide by.”",
+    "choices": [
+      {
+        "id": "good",
+        "label": "Tell her that she hasn’t gone wrong",
+        "note": "She’d sooner that it came out.",
+        "do": ["name 4", "flag l87_nought"],
+        "reply": "“It looks like nothing,” says Lucia. She draws a box round it all the same, as you do with an answer."
+      }
+    ]
+  },
+  {
+    "id": "p87_rack",
+    "who": "pell",
+    "year": 1887,
+    "when": "month=36 & pell.alive",
+    "must": true,
+    "stage": "He has his book out. He’s in front of the rack, and has been for a good while.",
+    "text": "“So they write HEAD,” says Mr. Pell, “and it goes in there.” Yes. “And if they’ve put HEAD, and they’ve put STAIRS?” It goes in the first one it comes to. “So it’s only the order that they’re in.” Yes. He puts out a finger, and doesn’t quite touch the wood. “Who put them in that order?” says Mr. Pell.",
+    "choices": [
+      {
+        "id": "me",
+        "label": "Say that you did",
+        "note": "Nobody has asked before.",
+        "do": ["name 4", "talk 4", "trust pell 3", "flag p87_me"],
+        "reply": "He writes it down. It’s two words. He looks at them, and then he crosses out the date, which he’d got wrong. “I thought that it would be longer,” says Mr. Pell."
+      },
+      {
+        "id": "alphabet",
+        "label": "Say that it’s alphabetical",
+        "note": "It isn’t.",
+        "do": ["talk -2", "trust pell -3", "name -3", "flag p87_alphabet"],
+        "reply": "He looks along it. You can see him doing it. “Yes,” says Mr. Pell, after a time. He was always very polite."
+      }
+    ]
+  },
+  {
+    "id": "p87_rack2",
+    "who": "stranger",
+    "year": 1887,
+    "name": "The new Mr. Pell",
+    "cut": "wc_clerk_c",
+    "when": "month=36 & pell.dead",
+    "must": true,
+    "stage": "He’s in front of the rack. He has been putting the pencil behind his ear, and taking it out.",
+    "text": "“So they write HEAD,” says the new Mr. Pell, “and it goes in there. And if they’ve put HEAD, and they’ve put STAIRS?” It goes in the first one that it comes to. “So it’s like the batting,” he says. “It’s only the order.” He’s pleased to have got it. Then he thinks about it. “Who does the order?” he says.",
+    "choices": [
+      {
+        "id": "me",
+        "label": "Say that you do",
+        "note": "Nobody has asked before.",
+        "do": ["name 4", "talk 4", "flag p87_me"],
+        "reply": "He writes it down. “He’d got as far as you,” he says. “In the book. The last page is just your name, and a line under it. I’d thought that it was a heading.”"
+      },
+      {
+        "id": "alphabet",
+        "label": "Say that it’s alphabetical",
+        "note": "It isn’t.",
+        "do": ["talk -2", "name -3", "flag p87_alphabet"],
+        "reply": "“Oh,” he says. He’s nineteen. He was taught it in a row, with a tune, and you watch him sing it."
+      }
+    ]
+  },
+  {
+    "id": "n87_cope2",
+    "who": "stranger",
+    "year": 1887,
+    "name": "Mr. Cope",
+    "cut": "wc_cope",
+    "when": "month=36",
+    "must": true,
+    "stage": "He has the small scale, and a big one, and a boy with a ball of string.",
+    "text": "“I’ve seen the lot,” says Mr. Cope. “Your lad let me look in from the yard. They’re beautifully kept.” He goes along the rack with one finger. “Heads are a tenth. Everybody has heads. But you’ve got them sorted, Doctor! You don’t know how rare that is.” He has stopped. “These, now,” says Mr. Cope. He has taken his cap off. “They’re really ill, aren’t they?”",
+    "choices": [
+      {
+        "id": "wait",
+        "label": "Say that you’ll tell him on the last day of the year",
+        "note": "He’s in no hurry. They keep.",
+        "do": ["flag cope"],
+        "reply": "“I’ll bring the string,” says Mr. Cope."
+      },
+      {
+        "id": "door",
+        "label": "Show him the door",
+        "note": "He’ll be back on the thirty-first. He always is.",
+        "do": ["flag cope", "name 3"],
+        "reply": "“That’s all right,” he says. “They mostly say that in October.”"
+      }
+    ]
+  },
+  {
+    "id": "e87_post",
+    "who": "ellsworth",
+    "year": 1887,
+    "when": "month=36 & thomas.alive & !f.thomas_wait & !f.rose_lied & !f.second_quiet",
+    "stage": "Thomas has let go of her hand. He has something for you, and it has been sat on.",
+    "text": "“He’s written you a letter,” says Mrs. Ellsworth. “He saw them all, on the table, and he wanted to know who they were from. I said, people who aren’t well.” It’s a sheet of wrapping paper. It has a great many circles on it, and one of them has legs. “He says that he isn’t well,” says Mrs. Ellsworth. “He is. He only wants to get one back.”",
+    "choices": [
+      {
+        "id": "stamp",
+        "label": "Write back, and put a stamp on it",
+        "note": "It’s two cents. It’s forty yards.",
+        "do": ["cash -2", "name 4", "trust ellsworth 2", "flag e87_wrote"],
+        "reply": "You do him a circle, with legs. You hear on the Tuesday that he’s had it under his pillow, and that nobody’s to see it, as it’s private."
+      },
+      {
+        "id": "now",
+        "label": "Read it to him, then and there",
+        "note": "He’ll tell you if you go wrong.",
+        "do": ["name 3", "trust ellsworth 1", "flag e87_read"],
+        "reply": "You go wrong at the third circle. He takes it off you. It seems that it was all about a cat."
+      }
+    ]
+  },
+  {
+    "id": "e87_slow",
+    "who": "ellsworth",
+    "year": 1887,
+    "when": "month=36 & thomas.alive & f.thomas_wait",
+    "must": true,
+    "stage": "She has him by the hand. He’s looking at the letters, one at a time, with great care.",
+    "text": "“They’ll have him at the school when he’s five,” says Mrs. Ellsworth. “I’ve been to see. I said that he’s no trouble. She said, that isn’t what we’re asking.” Thomas has found an envelope that he likes. He holds it out to you. You wait for him to say something. You all wait. “He’d like you to have it,” says Mrs. Ellsworth.",
+    "choices": [
+      {
+        "id": "mott",
+        "label": "Tell her about the small bottle. All of it",
+        "note": "It’s two years late. It’s about four words long.",
+        "do": [
+          "name 4",
+          "talk 5",
+          "flag thomas_mott",
+          "unflag thomas_wait",
+          "harm thomas -9",
+          "habit thomas -20",
+          "trust ellsworth 1"
+        ],
+        "reply": "She hears it out. Then she picks him up, which he’s too big for. “I asked you,” says Mrs. Ellsworth. “I stood here, and I asked you.”"
+      },
+      {
+        "id": "take",
+        "label": "Take it, and thank him",
+        "note": "It’s your own envelope.",
+        "do": ["name -2", "flag e87_took"],
+        "reply": "He goes on holding out his hand, after. It’s some time before he sees that it’s empty."
+      }
+    ]
+  },
+  {
+    "id": "n87_stamps",
+    "who": "stranger",
+    "year": 1887,
+    "name": "A boy with a basin",
+    "cut": "wc_boy",
+    "when": "month=30 | month=33",
+    "stage": "He is about nine, and has a book with nothing in it.",
+    "text": "“I’m collecting,” he says. “Can I have the stamps? You’ve got thousands. You’ve got one from Dakota that’s upside down.” He has brought a basin, and a sponge. You tell him that they’re all the same stamp. “They aren’t,” he says. “They’ve all been to different places.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Let him soak them off",
+        "note": "The names on the backs may run a bit. You’d hardly notice.",
+        "do": ["name 3", "flag stamps"],
+        "reply": "He does it for a week, on the step, with his tongue out. He has them by towns. He knows where everybody lives. He tells you that nobody ever writes from Delaware."
+      },
+      {
+        "id": "no",
+        "label": "Say that they’re wanted",
+        "note": "They are, in a way. There’s a man who’ll pay for them.",
+        "do": ["talk 1", "name -1"],
+        "reply": "“What for?” he says. It’s a fair question. He stands there until you’ve thought of something."
+      }
+    ]
+  },
+  {
+    "id": "n87_god",
+    "who": "stranger",
+    "year": 1887,
+    "name": "A gentleman from the Post Office",
+    "cut": "wc_clerk_b",
+    "when": "month=30 | month=33",
+    "stage": "He’s from the General Post Office, uptown. He has gloves on, and eleven envelopes, tied with tape.",
+    "text": "“We’ve a difficulty,” he says. “They’re addressed to God. We get them, about Easter. We’ve no carrier for it.” He puts them down, a little to one side of the others. “It’s only that somebody noticed the handwriting. They’re all from people who’ve written to you. We wondered whether you’d care to have them. They’re stamped.”",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Answer them",
+        "note": "You needn’t say who it’s from.",
+        "do": ["name 5", "flag god", "lamp -1"],
+        "reply": "It takes the whole of an evening. They’re not asking for much. One of them only wanted to say that the coal had come."
+      },
+      {
+        "id": "no",
+        "label": "Say that it isn’t your department",
+        "note": "You’d only be able to send them a dozen powders.",
+        "do": ["name 1", "flag god_no"],
+        "reply": "“No,” he says. “That’s what the Bishop said.” He takes them away again, looking for somebody."
+      }
+    ]
+  },
+  {
+    "id": "n87_postman",
+    "who": "stranger",
+    "year": 1887,
+    "name": "The postman",
+    "cut": "wc_postman",
+    "when": "month=33 | month=36",
+    "stage": "There are two of them now. The other one’s holding the horse.",
+    "text": "“I used to know who they were for,” says the postman. “I’d one for the butcher, and one for the lady with the parrot. Now I come here, and I tip it out, and I go home.” He has a look at the rack. He tries to be civil about it. “I had a dream that I’d one for me,” he says. “It was from you. It’d got my name in it, but the rest was the same.”",
+    "choices": [
+      {
+        "id": "write",
+        "label": "Write him one",
+        "note": "You know his name. It’s Mr. Dunphy. It’s on his cap.",
+        "do": ["name 4", "flag postman"],
+        "reply": "He brings it round himself, on the Monday, and stands on your step, and delivers it, and goes a little way off to read it."
+      },
+      {
+        "id": "coffee",
+        "label": "Give him some coffee",
+        "note": "The other one can have some too. The horse has been.",
+        "do": ["name 2", "flag postman_coffee"],
+        "reply": "He tells you about the parrot. It can do the bell."
+      }
+    ]
+  },
+  {
+    "id": "v87_vance",
+    "who": "stranger",
+    "year": 1887,
+    "name": "A girl with a list",
+    "cut": "wc_shopgirl",
+    "when": "month=30 & sending>=1 | month=33 & sending>=1",
+    "stage": "It’s a girl from the round. She has come on foot, and she’s got a list.",
+    "text": "“They’ve sent me from the shops,” she says. “All of them. We’ve not seen you since Christmas. It comes on a Tuesday, and it’s quite all right, and there’s nobody with it.” She unfolds the list. They’ve each put something. Somebody has only put a question mark. “They want to know if you’re well,” she says.",
+    "choices": [
+      {
+        "id": "go",
+        "label": "Go round, on the Sunday, and be looked at",
+        "note": "There’s nothing to sell. You’d only be calling.",
+        "do": ["name 5", "flag v87_went"],
+        "reply": "They’ve all got something the matter with them, and none of it’s what you send. You don’t get home until ten."
+      },
+      {
+        "id": "say",
+        "label": "Say that you’re very well, and very busy",
+        "note": "You are.",
+        "do": ["name -1", "flag v87_busy"],
+        "reply": "She writes it down, by each of the names. “That’s what they thought,” she says."
+      }
+    ]
+  },
+  {
+    "id": "n87_dollar",
+    "who": "stranger",
+    "year": 1887,
+    "name": "Mr. Lysander Bunce",
+    "cut": "wc_bunce",
+    "when": "month>=30 & word.STOP & f.bunce & !f.a_dollar & !f.a_leave",
+    "stage": "He has come in for his hat. He hasn’t got a hat.",
+    "text": "“You’ve a hole there marked STOP,” says Mr. Bunce. He has hardly looked at it. “They can’t leave it off. They’ve put so. They’ve put it in writing, and signed it.” He sits down, as if somebody had handed him a baby. “Now, I’d never tell a man his business. But there’s a letter that Rochester sends, to those. It says to persevere. It says to send a dollar.”",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Have it printed",
+        "note": "There’s no stronger kind. You’d put two in.",
+        "do": ["flag a_dollar", "talk 2"],
+        "reply": "“It’s the only customer there is,” says Mr. Bunce, “who writes to tell you that he can’t go to anybody else.”"
+      },
+      {
+        "id": "no",
+        "label": "Say that you’d as soon help them to stop",
+        "note": "You’ve nothing that would.",
+        "do": ["name 4", "flag bunce_no"],
+        "reply": "“Help them?” says Mr. Bunce. He isn’t shocked. He’s turning it over, to see if there’s a dollar on the back."
+      }
+    ]
+  }
+]

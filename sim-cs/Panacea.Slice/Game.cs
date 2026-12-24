@@ -60,7 +60,9 @@ public sealed partial class Game
         var r = Remedy(id);
         if (r == null || !CanMix) return false;
         var clean = pours.Where(p => p.Value > 0).ToList();
-        if (clean.Count == 0 || clean.Any(p => !Drugs.Exists(p.Key)) || clean.Sum(p => p.Value) > Drugs.Capacity) return false;
+        if (clean.Count == 0 || clean.Any(p => r.Powder ? p.Key != "white" : Drugs.All.All(d => d.Id != p.Key)) || clean.Sum(p => p.Value) > (r.Powder ? Drugs.Paper : Drugs.Capacity)) return false;
+        // the white powder has to be bought of somebody
+        if (r.Powder && !S.Flags.Contains("white")) return false;
         var next = new SortedDictionary<string, int>(clean.ToDictionary(p => p.Key, p => p.Value), StringComparer.Ordinal);
         if (r.Made && !r.Pours.SequenceEqual(next)) r.Changes++;
         r.Pours = next;
@@ -109,7 +111,7 @@ public sealed partial class Game
     /// <summary>How good a name can be: kindness adds to it, but not past what the dead allow.</summary>
     public double BestName => Math.Max(0, 100 - 14 * S.Deaths.Count(d => d.Of == "bottle"));
 
-    public bool CanMix => S.Phase is Phase.Mix or Phase.Desk || S.Phase == Phase.Round && S.Visiting == null || S.Phase == Phase.Counter && S.At == 0 && !_midScene;
+    public bool CanMix => S.Phase is Phase.Mix or Phase.Desk || S.Phase == Phase.Round && S.Visiting == null || S.Phase == Phase.Post && S.Reading == null || S.Phase == Phase.Label || S.Phase == Phase.Counter && S.At == 0 && !_midScene;
     private bool _midScene;
 
     /// <summary>Unbolts the door: the first month opens on the back room.</summary>
@@ -139,15 +141,16 @@ public sealed partial class Game
         var found = new List<SceneDef>();
         foreach (var c in C.Cast)
         {
-            if (!S.People.TryGetValue(c.Id, out var p) || !p.Alive || p.Gone) continue;
+            if (!S.People.TryGetValue(c.Id, out var p) || !p.Alive || p.Gone && Year < 1906) continue;
+            // (whoever went away in the ’eighties has had time to come back)
             var ready = C.Scenes.Where(x => x.Year == Year && x.Door == null && x.Who == c.Id && !x.Follow && !S.Seen.Contains(x.Id) && Holds(x.When));
             // the people who last have one thing on their mind; strangers are whoever is passing
             if (c.Id != "stranger") { if (ready.FirstOrDefault() is { } s) found.Add(s.Id.Contains("_same", StringComparison.Ordinal) ? Any(ready.Where(x => x.Id.Contains("_same", StringComparison.Ordinal)).ToList()) : s); }
-            else found.AddRange(ready.Select(x => (x, k: x.Must ? -1 : _rng.Next())).OrderBy(t => t.k).Select(t => t.x).Take(2));
+            else found.AddRange(ready.Select(x => (x, k: x.Must ? -1 : _rng.Next())).OrderBy(t => t.k).Select(t => t.x).Take(Year == 1906 ? 99 : 2));
         }
         // habit has no order to it: any of the same visits may come next
         SceneDef Any(List<SceneDef> of) => of[_rng.Below(of.Count)];
-        var most = Year == 1885 ? 4 : 5;
+        var most = Year switch { 1885 => 4, 1886 => 5, 1887 => S.Month == First87 ? 3 : 4, _ => 99 };
         // those who must be seen come first; then whoever can't stay away; then whoever has been away longest; a stranger fills a gap
         var must = found.Where(x => x.Must).ToList();
         var rest = found.Where(x => !x.Must && x.Who != "stranger").Select(x => (x, k: _rng.Next())).OrderBy(t => P(BodyOf(t.x.Who)).Habit >= 3 ? -1 : P(t.x.Who).LastVisit).ThenBy(t => t.k).Select(t => t.x).ToList();
@@ -159,7 +162,8 @@ public sealed partial class Game
         // the queue's order is the morning's own, but nobody who must be seen is last
         var order = chosen.Where(x => !x.Must).Select(x => (x, k: _rng.Next())).OrderBy(t => t.k).Select(t => t.x).ToList();
         order.InsertRange(0, must);
-        S.Queue.AddRange(order.Select(x => x.Id));
+        // the last morning has an order of its own
+        S.Queue.AddRange((Year == 1906 ? order.OrderBy(x => x.Id, StringComparer.Ordinal) : order.AsEnumerable()).Select(x => x.Id));
     }
 
     public string Fill(string text) => Fill(text, null);
@@ -168,6 +172,7 @@ public sealed partial class Game
     {
         var t = text.Replace("{dr}", Doctor).Replace("{DR}", Doctor.ToUpperInvariant()).Replace("{putby}", Money(S.PutBy)).Replace("{debt}", Money(S.Debt)).Replace("{cash}", Money(S.Cash));
         if (r != null) t = t.Replace("{remedy}", r.Name);
+        if (S.Month >= First87) t = Later(t);
         return t.Replace("{panacea}", S.Remedies[0].Name);
     }
 
@@ -179,7 +184,7 @@ public sealed partial class Game
         var list = new List<Option>();
         if (s == null) return list;
         if (s.Sell)
-            foreach (var r in S.Remedies.Where(r => r.Made))
+            foreach (var r in S.Remedies.Where(r => r.Made && !r.Powder))
                 list.Add(new Option("sell:" + r.Id, $"Sell {Him(s.Who)} the {Short(r)}", SaleNote(s.Who, r), r.Id, false, ""));
         foreach (var c in s.Choices.Where(c => Holds(c.When)))
         {
@@ -288,14 +293,23 @@ public sealed partial class Game
         foreach (var e in s.Do) Do(e);
     }
 
-    private Phase AfterCounter => Year == 1885 ? Phase.Desk : Phase.Round;
+    private Phase AfterCounter => Year switch { 1885 => Phase.Desk, 1886 => Phase.Round, 1887 => Phase.Post, _ => Phase.Label };
 
     private void Next()
     {
-        if (S.Visiting != null) { S.Visiting = null; _midScene = false; return; }
+        if (S.Visiting != null)
+        {
+            S.Visiting = null;
+            _midScene = false;
+            // a year is written up when what had to be decided in it has been
+            if (S.Phase == Phase.Years) Ledger[^1] = Ledger[^1] with { Remark = First("year:" + Year) };
+            if (S.Phase == Phase.Reader) S.Phase = Phase.Closed;
+            return;
+        }
         S.At++;
         _midScene = false;
-        if (S.At >= S.Queue.Count) S.Phase = AfterCounter;
+        if (S.At < S.Queue.Count) return;
+        if (Year == 1887) ToTheSack(); else S.Phase = AfterCounter;
     }
 
     // ---------- conditions and effects ----------
@@ -320,7 +334,7 @@ public sealed partial class Game
             case "babies": return S.Deaths.Count(d => d.Of == "bottle" && Infant(d));
             case "ads": return S.Ads.Count;
             case "lies": return S.Ads.Count(a => a.Lie || a.QuoteLie);
-            case "opiate": return S.Remedies.Where(r => r.Made).Select(r => r.Opiate).DefaultIfEmpty(0).Max();
+            case "opiate": return S.Remedies.Where(r => r.Made && !r.Powder).Select(r => r.Opiate).DefaultIfEmpty(0).Max();
             case "sent": return S.People.Values.Sum(p => p.Feeney);
             case "coca": return B(S.Remedies.Any(r => r.Has("coca")));
             case "horehound": return B(S.Remedies.Any(r => r.Has("horehound")));
@@ -338,6 +352,24 @@ public sealed partial class Game
             case "looks": return S.Doors.Values.Sum(d => d.Looks);
             case "putby": return S.PutBy / 100.0;
             case "capacity": return S.Capacity;
+            // by post: the grains in a paper; how many letters came, and how many people have written; and how many of them the post has killed
+            case "white": return Grains;
+            case "letters": return Letters;
+            case "names": return S.Names;
+            case "far": return FarDead;
+            case "returned": return S.Far.Count;
+            case "lately": return LastSort?.Holes.Sum(h => h.Dead) ?? 0;
+            case "opened": return S.Opened.Count;
+            case "byhand": return S.Mail.Values.Count(m => m.How.StartsWith("hand", StringComparison.Ordinal));
+            case "holes": return S.Holes;
+            case "eased": return S.Eased;
+            case "sold": return S.Sold;
+            case "wrote": return S.Wrote;
+            // the most a day that any printed letter tells them to take
+            case "day": return LastSort is { } ls0 ? ls0.Holes.Max(h => C.AnswerBy[h.Answer].Take) * ls0.White : 0;
+            case "dropsopiate": return Drops.Opiate;
+            case "all": return S.Deaths.Count(d => d.Of == "bottle") + S.Doors.Values.Sum(d => d.Dead) + FarDead;
+            case "firm": return _size;
             case "last.any": return B(lastAd != null);
             case "last.lie": return B(lastAd is { } l && (l.Lie || l.QuoteLie));
             case "last.size": return lastAd?.Size ?? -1;
@@ -352,6 +384,8 @@ public sealed partial class Game
             case "f": return B(S.Flags.Contains(tail));
             // somebody's words, printed over a bottle with opium in it
             case "misused": return S.Ads.Count(a => a.Quote == tail && a.Opiate >= 1);
+            case "printed": return S.Ads.Count(a => a.Headline == tail || a.Claim == tail || a.Quote == tail);
+            case "last": return B(lastAd != null && (lastAd.Headline == tail || lastAd.Claim == tail || lastAd.Quote == tail || lastAd.Audience == tail));
             case "r": return B(Remedy(tail) is { Made: true });
             case "slot": return B(Remedy(tail) != null);
             case "line": return B(S.Lines.Contains(tail));
@@ -365,8 +399,15 @@ public sealed partial class Game
             case "felt": return B(S.Doors.TryGetValue(tail, out var fe) && fe.Felt);
             case "left": return B(S.Doors.TryGetValue(tail, out var le) && le.Left);
             case "bought": return B(S.Bought.Contains(tail));
-            case "printed": return S.Ads.Count(a => a.Headline == tail || a.Claim == tail || a.Quote == tail);
-            case "last": return B(lastAd != null && (lastAd.Headline == tail || lastAd.Claim == tail || lastAd.Quote == tail || lastAd.Audience == tail));
+            case "hand": return B(S.Mail.TryGetValue(tail, out var mh) && mh.How.StartsWith("hand", StringComparison.Ordinal));
+            case "unopened": return B(S.Mail.TryGetValue(tail, out var ms) && !ms.Opened);
+            case "got": return B(S.Mail.ContainsKey(tail));
+            case "word": return B(S.Words.Contains(tail));
+            case "hole": return B(LastSort is { } hs && hs.Holes.Any(h => h.Word == tail));
+            // what was sent, to a letter, or to a word
+            case "powder" or "drops" or "doctor" or "kind" or "leave" or "tonight":
+                return B(S.Mail.TryGetValue(tail, out var mg) ? C.AnswerBy.TryGetValue(mg.How, out var ga) && ga.Sends == head : LastSort is { } hw && hw.Holes.Any(h => h.Word == tail && C.AnswerBy[h.Answer].Sends == head));
+            case "answer": return B(LastSort is { } an && an.Holes.Any(h => h.Answer == tail));
         }
         if (!S.People.TryGetValue(head, out var p)) throw new InvalidOperationException($"unknown condition \"{name}\"");
         return tail switch
@@ -429,6 +470,13 @@ public sealed partial class Game
             case "capacity": S.Capacity += (int)N(1); break;
             case "reach": S.Reach += (int)N(1); break;
             case "bought": S.Bought.Add(w[1]); break;
+            case "hole": S.Holes++; break;
+            case "word": if (!S.Words.Contains(w[1])) S.Words.Add(w[1]); break;
+            case "lamp": S.Lamp += (int)N(1); break;
+            case "far": S.Far.Add(new Far(S.Month, effect[4..], "powder", "")); break;
+            case "grow": _grow += N(1); break;
+            case "size": _size *= N(1); break;
+            case "per": _per *= N(1); break;
             default: throw new InvalidOperationException($"unknown effect \"{effect}\"");
         }
     }
@@ -479,6 +527,12 @@ public sealed partial class Game
                     "desk" => g.ToDesk(),
                     "round" => g.ToRound(),
                     "shut" => g.ShutDoors(w[1] == "" ? [] : w[1].Split(',')),
+                    "letter" => g.OpenLetter(w[1]),
+                    "reply" => g.AnswerLetter(w[1]),
+                    "hole" => g.SetHole(int.Parse(w[1], Inv), w[2], w[3]),
+                    "list" => g.TheList(w[1].Split(',')),
+                    "on" => g.On(),
+                    "finish" => g.Finish(w[1], w[2], w[3]),
                     _ => false,
                 };
                 if (!ok) return null;

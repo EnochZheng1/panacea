@@ -1,0 +1,138 @@
+[
+  {
+    "id": "month_27",
+    "weight": 26,
+    "head": "IT CANNOT BE LEFT OUT",
+    "deck": "Eleven Hundred Newspapers Agree.",
+    "body": "Persons traveling in Nebraska report that they have seen the same notice in every newspaper there, and beside it a different murder. The murders are local. The notice is from Mulberry street.",
+    "cut": "wc_bunce"
+  },
+  {
+    "id": "month_30",
+    "weight": 26,
+    "head": "FIFTY YEARS A QUEEN",
+    "deck": "She Has Not Sat Down.",
+    "body": "They’ve lit a fire on every hill in England. It’s thought that she would sooner have had a chair. A hundred and eleven remedies have been named after her, and she has been asked not to say which.",
+    "cut": "wc_lady_c"
+  },
+  {
+    "id": "month_33",
+    "weight": 26,
+    "head": "IT IS HOT EVERYWHERE",
+    "deck": "We Have Sent to Find Out.",
+    "body": "It’s ninety in Omaha, and ninety-six in Troy. A gentleman who was found asleep in the reservoir said that he’d been told to lie down. He had it in a letter, which he showed to the constable.",
+    "cut": "wc_policeman"
+  },
+  {
+    "id": "month_36",
+    "weight": 26,
+    "head": "NO MORE LETTERS THIS YEAR",
+    "deck": "The Post Office Is Full.",
+    "body": "They have carried three thousand million of them. A clerk was asked what’s in them all. He said that he’d only seen the outsides, but that it’s his impression that people aren’t very well.",
+    "cut": "wc_sack"
+  },
+  {
+    "id": "horse",
+    "weight": 44,
+    "head": "A HORSE HAS BEEN TREATED BY POST",
+    "deck": "Four Powders, for Eleven Hundred Pounds.",
+    "body": "Dolly, a car horse, of Canal street, wrote to Dr. {dr}, and had an answer. She was told how many to take. She hasn’t taken them. She has shown the letter to the other horses.",
+    "cut": "wc_horsecar"
+  },
+  {
+    "id": "horse_kind",
+    "weight": 44,
+    "head": "A HORSE HAS HAD A LETTER",
+    "deck": "“My Dear Friend.”",
+    "body": "Dolly, a car horse, of Canal street, wrote to Dr. {dr} about her feet. He replies that he has read every word, and had to put it down for a moment. She’s said to have been a good deal moved.",
+    "cut": "wc_horsecar"
+  },
+  {
+    "id": "horse_oats",
+    "weight": 44,
+    "head": "A HORSE IS ANSWERED",
+    "deck": "Oats, a Blanket, and Sundays.",
+    "body": "Dolly, a car horse, of Canal street, wrote to Dr. {dr} to say that she was tired. He has told her what to ask for. The Company says that if one of them has it, then they’ll all want it.",
+    "cut": "wc_horsecar"
+  },
+  {
+    "id": "nine",
+    "weight": 58,
+    "head": "NO. 9 WAS ON THE WRONG TRACK",
+    "deck": "A Collision Near Grand Island.",
+    "body": "It was at a quarter to four in the morning. The operator put her through. He’d been at the key for eleven hours, and had never been known to be wrong. There were five. He gave us all of their names himself.",
+    "cut": "wc_death"
+  },
+  {
+    "id": "nine_told",
+    "weight": 58,
+    "head": "NO. 9 WAS ON THE WRONG TRACK",
+    "deck": "A New York Doctor Says That It Was His.",
+    "body": "The operator at Grand Island had been taking six powders a day. Dr. {dr} has telegraphed to say so. The railroad was asked if it had thanked him. It’s thinking about it. There were five.",
+    "cut": "wc_death"
+  },
+  {
+    "id": "mule",
+    "weight": 36,
+    "head": "THE MULE HAS GOT UP",
+    "deck": "It Was the Wednesday.",
+    "body": "The county road at Sedalia, Missouri, is open again. A mule that had been given a headache powder sat down in it, and four wagons waited two days. The judge has written to Mulberry street. He would like a dozen.",
+    "cut": "wc_driver"
+  },
+  {
+    "id": "supper",
+    "weight": 34,
+    "head": "A WIDOW GOES OUT TO SUPPER",
+    "deck": "She Sent Her Husband.",
+    "body": "A Mrs. Michael, who’s in deep mourning for a druggist, was asked to supper at Dr. {dr}’s, on Tuesday. Mr. Feeney came. He said that she couldn’t get away. He had two helpings, and one for her.",
+    "cut": "wc_feeney"
+  },
+  {
+    "id": "goal87_works",
+    "weight": 46,
+    "head": "AN ENGINE FOR WATER STREET",
+    "deck": "The Neighbors Have Been Told That They’ll Get Used to It.",
+    "body": "Dr. {dr} has the lease of the works. There’s nowhere to go in, for a customer. It’s been pointed out that there needn’t be, now. They’re in Nebraska.",
+    "cut": "wc_topper"
+  },
+  {
+    "id": "goal87_ward",
+    "weight": 46,
+    "head": "SIX WHITE BEDS",
+    "deck": "They Are in Use.",
+    "body": "They’re in Mott street, at the Dispensary, and were a year in coming. Miss C. Haviland will only say who gave them if you ask her twice.",
+    "cut": "wc_lady_b"
+  },
+  {
+    "id": "goal87_house",
+    "weight": 46,
+    "head": "SOLD, WITH THE DRAINS",
+    "deck": "A Landlord Weeps.",
+    "body": "Mr. A. Tuttle has parted with the house in Mulberry street, to the tenant. He’d put it up fifteen per cent, and was found on the stairs afterward, patting them.",
+    "cut": "wc_oldman"
+  },
+  {
+    "id": "goal2_works",
+    "weight": 46,
+    "head": "A SECOND ENGINE",
+    "deck": "It Folds.",
+    "body": "The works on Water street can now put a powder in a paper, the paper in a box, the box in a wrapper, and a wrapper round the lot. It was asked if it could do a letter. It’s doing those already.",
+    "cut": "wc_scales"
+  },
+  {
+    "id": "goal2_ward",
+    "weight": 46,
+    "head": "TWELVE WHITE BEDS",
+    "deck": "It Was Thought That Six Would Do.",
+    "body": "The Mott street Dispensary has knocked through a wall. The matron says that you can hear them from the ferry. She says it as though somebody had given her a present.",
+    "cut": "wc_lady_b"
+  },
+  {
+    "id": "goal2_house",
+    "weight": 46,
+    "head": "AND THE ONE NEXT DOOR",
+    "deck": "Dr. {dr} Has the Pair.",
+    "body": "The tenants have sent him a clock. It’s said that he goes up and down the stairs at night, in his stockings, to hear if anybody’s complaining.",
+    "cut": "wc_oldman"
+  }
+]

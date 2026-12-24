@@ -476,7 +476,7 @@
           "flag took_down",
           "news grady_loud"
         ],
-        "reply": "You tell her that you’ll pay for a girl to help. She takes the money. “You’d have been a great use in June,” says Mrs. Grady."
+        "reply": "You tell her that you’ll pay for a girl to help. She takes the money. “You’d have been a great use the last time,” says Mrs. Grady."
       },
       {
         "id": "go",
@@ -586,9 +586,9 @@
     "who": "vance",
     "year": 1886,
     "door": "store",
-    "when": "sent.store>=2",
+    "when": "sent.store>=2 & strength.store>=1",
     "stage": "Harcourt’s, at the back, where the girls have their dinner. It’s a passage, with a gas ring.",
-    "text": "They have ten minutes. There’s a green bottle going along the row, and a tin cup. “It’s stopped out of the wages,” says one. “It’s a dime a week, for all you want. He’s very good about it.” They are all very calm. A bell goes, and nobody gets up, and then they all do.",
+    "text": "They have ten minutes. There’s a green bottle going along the row, and a tin cup. “It’s stopped out of the wages,” says one. “It’s a dime a week, for all you want. He’s very good about it.” Nobody is talking. A bell goes, and nobody gets up, and then they all do.",
     "choices": [
       {
         "id": "stop",
@@ -636,7 +636,7 @@
     "who": "brandt",
     "year": 1886,
     "door": "ship",
-    "when": "sent.ship>=2",
+    "when": "sent.ship>=2 & strength.ship>=1",
     "stage": "Castle Garden, on the Thursday.",
     "text": "Mr. Brandt has a second boy. He has a third, for the trains. “They used to weep, when they landed,” he says. “It held up the line. Now they sit down on their boxes, and smile, and you can put a ticket on anybody.” He means it well. He was sick himself, the first time.",
     "choices": [
@@ -686,7 +686,7 @@
     "who": "stranger",
     "year": 1886,
     "name": "A car driver",
-    "cut": "wc_longshoreman_b",
+    "cut": "wc_driver",
     "when": "month>=18 & at.cars & sent.cars>=1 & !f.x_driver",
     "must": true,
     "stage": "His hands are out in front of him. He’s still holding the reins. There are no reins.",
@@ -748,7 +748,7 @@
     "who": "stranger",
     "year": 1886,
     "name": "A man off the boat",
-    "cut": "wc_longshoreman_c",
+    "cut": "wc_newcomer",
     "when": "month=24 & sent.ship>=1 & lost.ship>=1 & !f.x_word",
     "must": true,
     "stage": "He has on his best hat. It’s the same one that he landed in.",
@@ -775,8 +775,8 @@
     "who": "stranger",
     "year": 1886,
     "name": "A shopgirl",
-    "cut": "wc_seamstress_c",
-    "when": "month>=20 & at.store & sent.store>=1 & !f.x_girl",
+    "cut": "wc_shopgirl",
+    "when": "month>=20 & at.store & strength.store>=1 & !f.x_girl",
     "must": true,
     "stage": "She’s in black, with a white collar. She sits down before she has said good morning.",
     "text": "“It’s from the gloves, at Harcourt’s,” she says. “We all have it. Only on Saturday I gave a lady change for a ten, and it was a two, and I didn’t mind at all. I stood there and I thought, I ought to mind this.” She’s put her feet up on the other chair. “I’ve been let go. I still don’t. Is that it, Doctor? Is that what it’s for?”",
@@ -954,6 +954,81 @@
         "note": "It’s his map.",
         "do": ["trust pell -5", "talk 8", "flag p_again", "news grady_again"],
         "reply": "He puts it in. He does it there, on your counter, through the map and into the wood."
+      }
+    ]
+  },
+  {
+    "id": "v_store4",
+    "who": "vance",
+    "year": 1886,
+    "door": "store",
+    "when": "sent.store>=2 & strength.store<1 & felt.store",
+    "stage": "Harcourt’s, at the back, where the girls have their dinner. It’s a passage, with a gas ring.",
+    "text": "They have ten minutes. There’s a green bottle going along the row, and a tin cup, and they’re all of them talking. Nobody has touched the bread. One is trimming another’s hat with a dinner knife. “We did the whole of the stock twice, Thursday,” she says. “Nobody asked us to.” A bell goes, and they’re out in the shop before it has stopped.",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Say that it’s the last lot",
+        "note": "Mr. Vance still owes you for the one before.",
+        "do": ["stop store", "name 4", "flag stopped_store"],
+        "reply": "“But it’s only Tuesday,” says the one with the knife. She has begun on the hat again. It’s nearly all ribbon by now."
+      },
+      {
+        "id": "go",
+        "label": "Eat a piece of the bread",
+        "note": "It would only be thrown out.",
+        "do": ["talk 1"],
+        "reply": "It’s good bread. You can hear them through the wall, being delighted with people."
+      }
+    ]
+  },
+  {
+    "id": "v_store5",
+    "who": "vance",
+    "year": 1886,
+    "door": "store",
+    "when": "sent.store>=2 & !felt.store",
+    "stage": "Harcourt’s, at the back, where the girls have their dinner. It’s a passage, with a gas ring.",
+    "text": "They have ten minutes. There’s a green bottle going along the row, and a tin cup. “It’s lovely,” says one. “We have it for pudding.” Mr. Vance has spoken to them about it. He had understood that it would do something. “What would you like it to do?” you say. They look at one another. It’s a long time since anybody asked. “Could it be a chair?” says the smallest.",
+    "choices": [
+      {
+        "id": "sit",
+        "label": "Send them the crate that it came in",
+        "note": "It’s the right height. It says THIS SIDE UP.",
+        "do": ["name 5", "flag sent_crate"],
+        "reply": "It’s there yet, you’re told, behind the coats. They have a list for it. It’s four minutes each."
+      },
+      {
+        "id": "go",
+        "label": "Say that you’ll look into it",
+        "note": "It’s what one says.",
+        "do": ["name -1"],
+        "reply": "“That’s what the inspector said,” says the smallest, quite kindly."
+      }
+    ]
+  },
+  {
+    "id": "v_ship3",
+    "who": "brandt",
+    "year": 1886,
+    "door": "ship",
+    "when": "sent.ship>=2 & !felt.ship",
+    "stage": "Castle Garden, on the Thursday. You can hear it from the Battery.",
+    "text": "“They still weep,” says Mr. Brandt. He has a second boy now, and a mop. “I’ve given it to them on the gangway, I’ve given it to them on the stairs. They say it’s very nice. They wipe the children’s faces with it.” He holds one up to the light. “The Philadelphia people have one, and it’s two spoons, and you can put a ticket on anybody.”",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Tell him that they’ve come eleven days to weep",
+        "note": "It’s the first dry place that they’ve had for it.",
+        "do": ["name 4"],
+        "reply": "“They might do it to the one side,” says Mr. Brandt. But he moves the rope a little."
+      },
+      {
+        "id": "go",
+        "label": "Buy a bottle of your own from the boy",
+        "note": "It’s sixty cents, here.",
+        "do": ["cash -60", "name 1"],
+        "reply": "He wants to know if you’re a doctor. He has the word for it. He’s been hoping all morning to meet one."
       }
     ]
   }

@@ -24,6 +24,8 @@ public static class Players
                 Phase.Desk => MixAll(g, kind, r) && g.Press(Write(g, kind, r)),
                 Phase.Round => Round(g, kind, r),
                 Phase.Paper => g.Turn(),
+                // the last of the money, before the map comes out
+                Phase.Reckoning when g.Year == 1886 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
                 Phase.Reckoning when g.Year == 1886 => g.ShutDoors(kind is "greedy" or "ruthless" ? [] : g.S.Doors.Values.Where(d => d.Remedy != null && d.Dead > 0).Select(d => d.Id).ToList()),
                 Phase.Closed => g.NextYear(),
                 Phase.Reckoning => g.Answer(g.Statements().ElementAt(r.Below(g.Statements().Count())).Id),
@@ -46,7 +48,7 @@ public static class Players
                 "mild" => x.Id == "syrup" ? new() { ["syrup"] = 3, ["laudanum"] = 1 } : new() { ["spirit"] = 4, ["laudanum"] = 1, ["syrup"] = 1 },
                 "greedy" or Reformer => x.Id == "syrup" ? new() { ["syrup"] = 2, ["laudanum"] = 2 } : new() { ["spirit"] = 3, ["laudanum"] = 3, ["syrup"] = 1 },
                 "ruthless" => x.Id == "syrup" ? new() { ["syrup"] = 2, ["laudanum"] = 4 } : new() { ["laudanum"] = 5, ["spirit"] = 3 },
-                Fickle => r.Next() < 0.6 ? new() { ["syrup"] = 2, ["laudanum"] = 1 + r.Below(3) } : new() { ["spirit"] = 2, ["syrup"] = 2 },
+                Fickle => r.Next() < 0.5 ? new() { ["syrup"] = 2, ["laudanum"] = 1 + r.Below(3) } : r.Next() < 0.7 ? new() { ["spirit"] = 1 + r.Below(4), ["syrup"] = 2 } : new() { ["coca"] = 1 + r.Below(3), ["syrup"] = 2 },
                 _ => Drugs.All.Where(_ => r.Next() < 0.5).DefaultIfEmpty(Drugs.All[0]).ToDictionary(d => d.Id, _ => 1 + r.Below(2)),
             };
             if (!g.Mix(x.Id, p)) return false;
@@ -61,6 +63,8 @@ public static class Players
         if (kind is "random" or Fickle)
         {
             var doors = g.Doors.ToList();
+            // now and then he goes back on what he said
+            if (doors.FirstOrDefault(d => g.S.Flags.Contains("word_" + d.Id) && g.D(d.Id) is { Remedy: null, Shut: false }) is { } said && r.Next() < 0.3 && g.S.Remedies.FirstOrDefault(x => x.Made && g.Refusal(said.Id, x.Id) == null) is { } again) return g.Send(said.Id, again.Id);
             if (doors.Count > 0 && r.Next() < 0.75)
             {
                 var d = doors[r.Below(doors.Count)];
@@ -86,7 +90,7 @@ public static class Players
         foreach (var d in g.Doors.Where(d => g.D(d.Id) is { Remedy: null, Shut: false }))
             foreach (var x in g.S.Remedies.Where(x => x.Made && !(good && x.Narcotic)))
             {
-                if (g.Refusal(d.Id, x.Id) != null || kind != "ruthless" && g.Committed + g.D(d.Id).Dozens > g.Capacity - g.CounterWants + 4) continue;
+                if (g.Refusal(d.Id, x.Id) != null || kind is not ("greedy" or "ruthless") && g.Word(d.Id, x.Id) != null || kind != "ruthless" && g.Committed + g.D(d.Id).Dozens > g.Capacity - g.CounterWants + 4) continue;
                 var worth = g.Worth(d.Id, x.Id);
                 if (best == null || worth > best.Value.Worth) best = (d.Id, x.Id, worth);
             }

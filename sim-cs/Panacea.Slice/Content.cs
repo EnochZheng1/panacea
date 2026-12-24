@@ -78,6 +78,9 @@ public sealed class LineDef
     /// <summary>The month the type founder's boy brings it, if it isn't earned at the counter.</summary>
     public int Month { get; init; }
     public string When { get; init; } = "";
+    /// <summary>After 1885, the months of the calendar in which it is worth saying, and the last month in which anybody would know what it was about.</summary>
+    public List<int> Season { get; init; } = new();
+    public int Until { get; init; }
     /// <summary>What the copy desk says of it.</summary>
     public string Aside { get; init; } = "";
 }

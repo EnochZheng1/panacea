@@ -212,6 +212,12 @@ public partial class Notice : PanelContainer
 		"h_belt" => "wc_seamstress_b",
 		"h_boil" or "h_child" => "wc_mother_walk",
 		"h_summer" => "wc_mother_awake",
+		"h_stand" => "wc_shopgirl",
+		"h_liberty" => "wc_liberty",
+		"h_bride" => "wc_lady",
+		"h_aunt" => "wc_lady_c",
+		"h_two" => "wc_mother_walk",
+		"h_exposed" or "h_plate" or "h_year" => "wc_proprietor",
 		_ => audience switch { "mothers" => "wc_mother", "workers" => "wc_longshoreman", "nerves" => "wc_clerk", "cough" => "wc_oldman", _ => "wc_bottle_panacea" },
 	};
 }

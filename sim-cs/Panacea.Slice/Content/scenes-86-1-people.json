@@ -11,21 +11,21 @@
       {
         "id": "works",
         "label": "A works on Water street, with an engine in it",
-        "note": "$850 by Christmas. Nine thousand bottles a month.",
+        "note": "$700 by Christmas. Nine thousand bottles a month.",
         "do": ["flag goal_works"],
         "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
       },
       {
         "id": "ward",
         "label": "Six beds for infants, at the Dispensary",
-        "note": "$275 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "note": "$190 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
         "do": ["flag goal_ward"],
         "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
       },
       {
         "id": "house",
         "label": "This house, so that nobody can put me out of it",
-        "note": "$380 by Christmas. The drains go with it.",
+        "note": "$330 by Christmas. The drains go with it.",
         "do": ["flag goal_house"],
         "reply": "“I was hoping that you’d say that,” says Mr. Tuttle. “I’d have been hurt if you had wanted somebody else’s.”"
       }
@@ -43,21 +43,21 @@
       {
         "id": "works",
         "label": "A works on Water street, with an engine in it",
-        "note": "$850 by Christmas. Nine thousand bottles a month.",
+        "note": "$700 by Christmas. Nine thousand bottles a month.",
         "do": ["flag goal_works"],
         "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
       },
       {
         "id": "ward",
         "label": "Six beds for infants, at the Dispensary",
-        "note": "$275 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "note": "$190 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
         "do": ["flag goal_ward"],
         "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
       },
       {
         "id": "house",
         "label": "The house next door",
-        "note": "$380 by Christmas. There are nine families in it, and one tap.",
+        "note": "$330 by Christmas. There are nine families in it, and one tap.",
         "do": ["flag goal_house"],
         "reply": "“And then the one after,” says Mr. Tuttle. His eyes are wet. “I never had a son.”"
       }
@@ -75,21 +75,21 @@
       {
         "id": "works",
         "label": "A works on Water street, with an engine in it",
-        "note": "$850 by Christmas. Nine thousand bottles a month.",
+        "note": "$700 by Christmas. Nine thousand bottles a month.",
         "do": ["flag goal_works"],
         "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
       },
       {
         "id": "ward",
         "label": "Six beds for infants, at the Dispensary",
-        "note": "$275 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "note": "$190 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
         "do": ["flag goal_ward"],
         "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
       },
       {
         "id": "house",
         "label": "This house, so that nobody can put me out of it",
-        "note": "$380 by Christmas. The drains go with it.",
+        "note": "$330 by Christmas. The drains go with it.",
         "do": ["flag goal_house"],
         "reply": "“I was hoping that you’d say that,” says Mr. Tuttle. “I’d have been hurt if you had wanted somebody else’s.”"
       }
@@ -107,7 +107,7 @@
       {
         "id": "pay",
         "label": "Pay it",
-        "note": "He looked quite hurt, the last time somebody didn’t.",
+        "note": "He looks quite hurt, if somebody doesn’t.",
         "do": ["rent 200", "flag tuttle_up"],
         "reply": "“It isn’t for me,” he says. “It’s for the dog.”"
       },
@@ -116,7 +116,16 @@
         "label": "Ask if he would care to try mixing it again",
         "note": "The paper has only just been put back.",
         "do": ["name 3", "flag tuttle_up"],
-        "reply": "He looks at the still. The still ticks. “We’ll say the New Year,” says Mr. Tuttle."
+        "reply": "He looks at the still. The still ticks. “We’ll say the New Year,” says Mr. Tuttle.",
+        "when": "f.lost"
+      },
+      {
+        "id": "dog",
+        "label": "Ask him what the dog pays",
+        "note": "It sleeps upstairs. It has the front room.",
+        "when": "!f.lost",
+        "do": ["name 3", "flag tuttle_up"],
+        "reply": "He thinks about it. “Nothing,” says Mr. Tuttle. He looks down at the dog, and the dog looks at the wall. “We’ll say the New Year,” he says."
       }
     ]
   },
@@ -354,8 +363,24 @@
         "id": "ask",
         "label": "Ask him what she said",
         "note": "He has it by heart.",
+        "when": "dead>=1",
         "do": ["trust pell 2", "name 2", "news glove"],
         "reply": "“She said, ‘Is he the one, or is he one of the others?’” says Mr. Pell. “I said that it depended on the month.”"
+      },
+      {
+        "id": "ask2",
+        "label": "Ask him what she said",
+        "note": "He has it by heart.",
+        "when": "dead=0",
+        "do": ["trust pell 2", "name 2", "news glove"],
+        "reply": "“She said, ‘Is he the one, or is he one of the others?’” says Mr. Pell. “I said that you were the one. I said that I’d looked for another.”"
+      },
+      {
+        "id": "hat",
+        "label": "Admire the collar",
+        "note": "It’s celluloid. You can wash it.",
+        "do": ["trust pell 1", "news glove"],
+        "reply": "“She chose it,” says Mr. Pell. He takes it off to show you, and can’t get it on again."
       }
     ]
   },
@@ -389,7 +414,7 @@
     "year": 1886,
     "when": "month>=16 & bought.kraus & opiate>=2 & !f.k_poured",
     "stage": "He’s on your side of the counter now, in an apron that ties at the front.",
-    "text": "“I’ve a thing to ask, as a man who works here,” says Mr. Kraus. “That jar. It says two pours. I used to have this off you, and I never knew if it was a little spoon or a big one.” He holds it up. “It’s a big one, Doctor.”",
+    "text": "“I’ve a thing to ask, as a man who works here,” says Mr. Kraus. “That jar, with the red on it. When I’d a bottle off you, I never knew if it was a little spoon that went in, or a big one.” He holds it up. “It’s a big one, Doctor.”",
     "choices": [
       {
         "id": "sorry",
@@ -413,11 +438,11 @@
     "year": 1886,
     "when": "month>=16 & bought.kraus & opiate<2 & !f.k_poured",
     "stage": "He’s on your side of the counter now, in an apron that ties at the front.",
-    "text": "“I’ve a confession,” says Mr. Kraus. “The last two gross. It said three of the horehound, and I put four. It’s for people’s chests, I thought, and it’s a cold wind. You can take it out of my pay.”",
+    "text": "“I’ve a confession,” says Mr. Kraus. “The last two gross. There’s a spoon of honey in each of them that you never said. It’s for people’s chests, I thought, and it’s a cold wind. It’s our own honey. You can take it out of my pay.”",
     "choices": [
       {
         "id": "leave",
-        "label": "Tell him to leave it at four",
+        "label": "Tell him to go on with the honey",
         "note": "He has gone about for a week with that.",
         "do": ["trust kraus 2", "name 4", "flag k_poured"],
         "reply": "“I knew it!” says Mr. Kraus. He has to go and stand in the yard."
@@ -516,16 +541,23 @@
     "id": "b86_door",
     "who": "bradford",
     "year": 1886,
-    "when": "month>=14 & f.minds & sending>=1 & !f.b_asked",
+    "when": "month>=14 & f.minds & sending>=1 & !f.b_asked & !f.b_shops",
     "stage": "She has a list. She has always wanted a list.",
     "text": "“I’ve been counting what goes out,” says Mrs. Bradford. “If it’s over the counter, that’s people, and I know what to say. But the boy took five dozen off on a barrow, Tuesday, and I found that I’d said good morning to it. Where do they go, Doctor?”",
     "choices": [
       {
         "id": "mind",
         "label": "Ask her to mind the shop, so that you can go and see",
-        "note": "With her at the door you can get round to two in a morning.",
+        "note": "With her at the door you could get round to two of them, and not one.",
         "do": ["flag b_asked", "trust bradford 2"],
         "reply": "“I’ll tell them you’ve stepped out,” she says. She tries it again. “He has stepped out. He often does.”"
+      },
+      {
+        "id": "shops",
+        "label": "Tell her that they go to shops",
+        "note": "It’s quite true.",
+        "do": ["trust bradford -1", "name -1", "flag b_shops"],
+        "reply": "“Shops,” says Mrs. Bradford. She writes it down. She keeps the pencil where it is, in case there’s any more."
       }
     ]
   },
@@ -602,7 +634,7 @@
     "who": "stranger",
     "year": 1886,
     "name": "A policeman",
-    "cut": "wc_longshoreman_c",
+    "cut": "wc_policeman",
     "when": "month=14 & f.b_step",
     "must": true,
     "stage": "The step is empty. He has her bag.",
@@ -752,7 +784,7 @@
     "who": "stranger",
     "year": 1886,
     "name": "Mrs. Ellsworth’s sister",
-    "cut": "wc_seamstress_c",
+    "cut": "wc_mother_b",
     "when": "month=22 & f.second_quiet",
     "must": true,
     "stage": "She has her sister’s way of standing. You know who it is at once.",
@@ -841,7 +873,7 @@
     "when": "month>=20 & f.e_grady & at.grady & strength.grady>=1",
     "must": true,
     "stage": "She puts one of the small bottles on the counter. She has carried it the whole way in her hand.",
-    "text": "“It’s yours,” says Mrs. Ellsworth. “It’s on her shelf, by the door, with your name to the front. I asked where she got it, and she said, it comes on a barrow.” She can’t seem to leave go of it. “I’ve been giving it them, Doctor. Since June. I never looked. I’ve been giving it to them myself.”",
+    "text": "“It’s yours,” says Mrs. Ellsworth. “It’s on her shelf, by the door, with your name to the front. I asked where she got it, and she said, it comes on a barrow.” She can’t seem to leave go of it. “I’ve been giving it them, Doctor. All this time. I never looked. I’ve been giving it to them myself.”",
     "choices": [
       {
         "id": "stop",
@@ -864,7 +896,7 @@
     "who": "stranger",
     "year": 1886,
     "name": "The postman",
-    "cut": "wc_clerk_b",
+    "cut": "wc_postman",
     "when": "month>=16 & month<=18 & f.country & marino.alive & !f.lucia_told & !f.m_post",
     "stage": "He is the postman. He has your letter in his hand, and has read it.",
     "text": "“Vineland, New Jersey,” he says. “It’s from the one that coughed. She’s on strawberries. She says that she could lift you.” He hands it over, a little at a time. “I get a lot of the other kind. It’s nice, to bring round one like that.”",

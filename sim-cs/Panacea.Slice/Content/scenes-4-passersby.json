@@ -56,7 +56,7 @@
     "id": "s_soldier",
     "who": "stranger",
     "name": "Sergeant Teel, late 69th",
-    "cut": "wc_oldman",
+    "cut": "wc_sergeant",
     "when": "month>=2",
     "stage": "One sleeve is pinned. He stands as if there were a line of him.",
     "text": "“Army disease, Doctor. They gave it us in the wagons for the arm, and the arm went, and that stayed. Twenty-one years. I don’t want curing. I want it the same strength each time, that’s all, and nobody will say what strength it is.”",

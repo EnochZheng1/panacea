@@ -101,7 +101,7 @@
     "head": "THE EIGHT HOURS MARCH",
     "deck": "It Took Five.",
     "body": "Twenty thousand walked from the Bowery to Union square on behalf of the eight hours. A number of shopkeepers were seen to be carrying things. One of them had hold of a banner by the wrong end, and seemed very happy.",
-    "cut": "wc_longshoreman_c"
+    "cut": "wc_longshoreman_b"
   },
   {
     "id": "boat",
@@ -213,7 +213,7 @@
     "head": "TAKEN ILL ON A SUNDAY",
     "deck": "He Had Gone In for His Health.",
     "body": "A man was carried out of a house on the Bowery last Sunday by four friends. They thought that he was joking. The house was closed at the time, as the law requires.",
-    "cut": "wc_longshoreman_c"
+    "cut": "wc_policeman"
   },
   {
     "id": "behind_kehoe_2",
@@ -285,7 +285,7 @@
     "head": "FAINTED AT THE RIBBONS",
     "deck": "She Had Been Smiling.",
     "body": "One of the young ladies at Harcourt’s was taken ill on Saturday, at a quarter to ten. The customer she was serving did not notice for some time. The house has sent a wreath, less ten per cent.",
-    "cut": "wc_seamstress_c"
+    "cut": "wc_shopgirl"
   },
   {
     "id": "behind_store_2",
@@ -293,7 +293,7 @@
     "head": "ANOTHER YOUNG LADY",
     "deck": "From the Same House.",
     "body": "She had told her mother that she never felt tired now. She never felt anything, she said, it was lovely. She was in Gloves. It’s said to have been her heart.",
-    "cut": "wc_seamstress_c"
+    "cut": "wc_shopgirl"
   },
   {
     "id": "behind_store_3",
@@ -301,7 +301,7 @@
     "head": "WANTED",
     "deck": "Young Ladies, of Good Appearance.",
     "body": "Harcourt’s has advertised again. It is the fourth time this quarter. They must be able to stand.",
-    "cut": "wc_seamstress_c"
+    "cut": "wc_shopgirl"
   },
   {
     "id": "behind_ship",
@@ -309,7 +309,7 @@
     "head": "WHO WAS SHE?",
     "deck": "She Had a Green Bottle.",
     "body": "A young woman was found in a seat on the Ninth avenue elevated, going up and down the line. She had landed on the Thursday. There was an address pinned to her coat, and nobody at it had been told. Nobody can say who sold it to her.",
-    "cut": "wc_longshoreman_c"
+    "cut": "wc_newcomer"
   },
   {
     "id": "behind_ship_2",
@@ -317,7 +317,7 @@
     "head": "AT CASTLE GARDEN",
     "deck": "There Is Some Baggage Over.",
     "body": "A trunk, a feather bed and a cradle have been standing by the pump since the last boat. The people were seen to sit down there for a rest.",
-    "cut": "wc_longshoreman_c"
+    "cut": "wc_newcomer"
   },
   {
     "id": "behind_ship_3",
@@ -325,7 +325,7 @@
     "head": "IT COMES FROM ALL OVER",
     "deck": "Omaha Has Written to Us.",
     "body": "A doctor in Omaha would like to know what New-York is giving people. They come to him from the train with a bottle, he says, and they can’t tell him what for, and then they can’t tell him anything.",
-    "cut": "wc_longshoreman_c"
+    "cut": "wc_newcomer"
   },
   {
     "id": "behind_feeney",
@@ -333,7 +333,7 @@
     "head": "MR. FEENEY’S IMPROVEMENT",
     "deck": "It Works Quicker.",
     "body": "His cordial is stronger than it was, and has been well spoken of. There were several in the ward this month who can’t speak of it. Mr. Feeney sent flowers to them all. He always has.",
-    "cut": "wc_longshoreman_c"
+    "cut": "wc_feeney"
   },
   {
     "id": "behind_feeney_2",
@@ -341,7 +341,7 @@
     "head": "WREATHS",
     "deck": "Mr. Feeney Has an Account.",
     "body": "The florist in Canal street says that Mr. Feeney’s custom has doubled. He asked if it was a large family. “It’s getting smaller,” said Mr. Feeney.",
-    "cut": "wc_longshoreman_c"
+    "cut": "wc_feeney"
   },
   {
     "id": "door_left",

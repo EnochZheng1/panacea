@@ -4,7 +4,7 @@
     "FEENEY’S CORDIAL. Recommended by an Alderman, from Montreal.",
     "FEENEY’S CORDIAL. The Bride’s Mother Takes It.",
     "FEENEY’S CORDIAL. Contains No Butter.",
-    "FEENEY’S CORDIAL. Improved.",
+    "FEENEY’S CORDIAL. The Same as Ever. We Have Lost the Receipt for Changing It.",
     "FEENEY’S CORDIAL. The Compliments of the Season, While It Lasts."
   ],
   "city86": [
@@ -99,21 +99,23 @@
     "sent.dispensary>=1 :: {bottles} bottles went to Mott street, by the spoonful. That’s six thousand spoons. Miss Haviland says that it cured nobody, and that they came back to be given it, and that she got to look down their throats. She found nineteen things in time.",
     "open.dispensary :: Miss Haviland asked for four dozen, and they didn’t come. She has gone on with the advice.",
     "f.goal_ward :: Miss Haviland never asked to have any bottles from you. She did ask what you’d like the beds to be called.",
-    "month>=1 :: Miss Haviland buys from the druggist on Grand street, and has a good deal less than she needs. She didn’t ask you. She had been told what was in it, or she’d been told that it was a family receipt."
+    "f.h_door :: Miss Haviland buys from the druggist on Grand street, and has a good deal less than she needs. She had asked you, once. She thanked you for your trouble.",
+    "month>=1 :: Miss Haviland buys from the druggist on Grand street, and has a good deal less than she needs. She didn’t ask you. She had been told what was in it, and by you, or by somebody."
   ],
   "went:kehoe": [
     "lost.kehoe>=1 & !at.kehoe :: {bottles} bottles went to the Bowery, for use on Sundays. {N} of the men had to be carried. They have the tea out now. Mr. Kehoe has bought a piano, and is hoping for a fight.",
     "lost.kehoe>=1 :: {bottles} bottles went to the Bowery, for use on Sundays. {N} of the men had to be carried. There’s a hat on the hooks still. Mr. Kehoe doesn’t like to move it.",
+    "left.kehoe & sent.kehoe>=1 & lost.kehoe=0 :: {bottles} bottles went to the Bowery, for use on Sundays, until it was noticed that nobody was ill with them. Mr. Kehoe has another sort. He says that yours would have done for a Monday.",
     "sent.kehoe>=1 & strength.kehoe>=1 :: {bottles} bottles went to the Bowery, for use on Sundays. There’s no trouble there now at any time. The policeman has been commended for it.",
     "sent.kehoe>=1 :: {bottles} bottles went to the Bowery, for use on Sundays. It was mostly spirit. They were ill, they sang, and they were better by Tuesday. It’s the only one of all of these that did just what everyone knew that it would.",
     "month>=1 :: They have tea at Kehoe’s, on a Sunday. It is brown, and it’s in a teapot, and it comes from a barrel."
   ],
   "went:cars": [
     "lost.cars>=1 & !at.cars :: {bottles} bottles went to the barn, for the men, and then there were no more. {N} had been killed in the road by that time. Mr. Strang gets it from Philadelphia. He says that it isn’t as good.",
-    "lost.cars=1 :: {bottles} bottles went to the barn, for the men. They have been awake since April. Peter, who was seven, was going for milk. The cars have never been so punctual.",
-    "lost.cars>=1 :: {bottles} bottles went to the barn, for the men. They have been awake since April. {N} people have been killed in the road, and one of them was seven, and was going for milk. The cars have never been so punctual.",
+    "lost.cars=1 :: {bottles} bottles went to the barn, for the men. They have been awake ever since. Peter, who was seven, was going for milk. The cars have never been so punctual.",
+    "lost.cars>=1 :: {bottles} bottles went to the barn, for the men. They have been awake ever since. {N} people have been killed in the road, and one of them was seven, and was going for milk. The cars have never been so punctual.",
     "sent.cars>=1 & !at.cars :: {bottles} bottles went to the barn, for the men, before you stopped them. Mr. Strang has written to say that he’s disappointed. There’s a driver who touches his hat to you, from the platform. He looks dreadful. He looks tired.",
-    "sent.cars>=1 :: {bottles} bottles went to the barn, for the men. They have been awake since you sent them. You can hear them go by at four in the morning, talking.",
+    "sent.cars>=1 :: {bottles} bottles went to the barn, for the men. They have been awake ever since. You can hear them go by at four in the morning, talking.",
     "month>=1 :: Mr. Strang bought it in Philadelphia. The men are awake. You had thought that it might make some difference to somebody, and it has: it’s two cents dearer."
   ],
   "went:grady": [
@@ -121,14 +123,16 @@
     "lost.grady>=1 & !at.grady :: {bottles} bottles went to Cherry street, up three pair of stairs. {N} of the infants did not wake. Then the barrow stopped, and Mrs. Grady sent out to Feeney’s. She said that nobody had told her what else to do.",
     "lost.grady>=1 :: {bottles} bottles went to Cherry street, up three pair of stairs. {N} of the infants did not wake. Whoever asked was told that it was the country. There are eleven there now. There’s a barrow on Tuesday.",
     "f.grady_hands :: There’s a girl called Bridie in Cherry street, at $6 a month. All of the eleven are living. One of them has bitten the landlord.",
-    "sent.grady>=1 & strength.grady>=1 :: {bottles} bottles went to Cherry street, up three pair of stairs. All of the eleven are living, and not one of them has been heard to cry since June. Mrs. Grady says that she sometimes wakes one, to be sure.",
+    "sent.grady>=1 & strength.grady>=1 :: {bottles} bottles went to Cherry street, up three pair of stairs. All of the eleven are living, and not one of them has been heard to cry. Mrs. Grady says that she sometimes wakes one, to be sure.",
+    "left.grady & sent.grady>=1 & strength.grady<1 :: {bottles} bottles went to Cherry street, with nothing in them but sugar, and the infants thought very well of you. Then Mrs. Grady sent out to Feeney’s. She has eleven names on a card there, and some of them have been written over others.",
     "sent.grady>=1 :: {bottles} bottles went to Cherry street, with nothing in them but sugar. The infants think very well of you. The landlord has given Mrs. Grady notice twice.",
-    "month>=1 :: Mrs. Grady went to Feeney’s, as you’d known that she would. She has it on the shelf by the door. There are eleven names on a card there, and some have been written over others."
+    "month>=1 :: Mrs. Grady went to Feeney’s, as she had said that she would. She has it on the shelf by the door. There are eleven names on a card there, and some have been written over others."
   ],
   "went:store": [
     "lost.store>=1 & f.lucia_store :: {bottles} bottles went to Grand street, by the gloves, and through to the back, for the girls. {N} of them {have} died. Lucia Marino is in Hosiery. She has stopped doing the decimals. She says that she doesn’t need them now, the time just goes.",
     "lost.store>=1 :: {bottles} bottles went to Grand street, by the gloves, and through to the back, for the girls. {N} of them {have} died. Harcourt’s has lent the others a black ribbon each, to be returned.",
     "sent.store>=1 & f.sat_harcourts :: {bottles} bottles went to Grand street, by the gloves. And there was a day in the autumn when sixty girls sat down, by turns, three to a chair, until the lamps were out. Mr. Vance has had the seats taken away to be mended.",
+    "sent.store>=1 & !felt.store :: {bottles} bottles went to Grand street, by the gloves, and the girls had theirs for pudding. It did nothing for anybody’s head. Harcourt’s has one from Philadelphia now that does.",
     "sent.store>=1 :: {bottles} bottles went to Grand street, by the gloves. The ladies take them home for the head. The girls have theirs out of a tin cup, at a dime a week, and they’re smiling. They’ve been told that it’s for Christmas.",
     "f.sent_chair :: Harcourt’s sold your chair. A woman in Rivington street has it. She says that it’s a very good chair.",
     "month>=1 :: They have a thing from Philadelphia at Harcourt’s, by the gloves. The girls stand. There are twenty seats."
@@ -137,6 +141,7 @@
     "lost.ship>=1 & f.found_word :: {bottles} bottles went down to the boat. {N} of the people who had them {are} dead, that you know of. You know about one. She was four, and she was called Zofia, and he had given her two spoons.",
     "lost.ship>=1 :: {bottles} bottles went down to the boat. {N} of the people who bought them {are} dead, that you know of. The rest have gone to Nebraska, and Ohio, and Scranton. You’ll not hear. That’s what the forty cents was for.",
     "sent.ship>=1 & f.took_tray :: {bottles} bottles went down to the boat, before you took away the tray. The boy sells apples there now. He has kept the word. He says that it’s good for apples.",
+    "left.ship & sent.ship>=1 & !f.took_tray :: {bottles} bottles went down to the boat, and nobody could feel them. Mr. Brandt has the Philadelphia one now. They sit down on their boxes, and smile. You can put a ticket on anybody.",
     "sent.ship>=1 :: {bottles} bottles went down to the boat, and then to Nebraska, and Ohio, and Scranton. It was the first English that any of them had: DOCTOR {DR}.",
     "month>=1 :: They come off the Thursday boat, and nobody says anything to them. There’s a pump. Somebody has painted an arrow on the wall there, pointing up to Mott street."
   ],
@@ -144,13 +149,14 @@
     "lost.feeney>=1 & f.feeney_told :: {bottles} bottles went two doors down, and had another label put on them. {N} {people} died of Feeney’s Cordial. He told you each of their names, and what they’d been like. It was your bottle. He thinks that it was his.",
     "lost.feeney>=1 :: {bottles} bottles went two doors down, and had another label put on them. {N} {people} died of Feeney’s Cordial. There was a wreath to each. He thinks that it was his own fault, and that he must have been stirring it wrong.",
     "sent.feeney>=1 :: {bottles} bottles went two doors down, and had another label put on them. Mr. Feeney has never been so well thought of.",
-    "f.f_no :: Mr. Feeney shut at Michaelmas. He comes in here, mornings, to be out of the cold, and he tells people that they’d be better off with a hot potato. It’s good advice. He used to charge for the other.",
+    "f.f_no :: Mr. Feeney took his shutters down in the autumn. He comes in here, mornings, to be out of the cold, and he tells people that they’d be better off with a hot potato. It’s good advice. He used to charge for the other.",
     "month>=1 :: Mr. Feeney is still two doors down. He makes it himself, in the bath."
   ],
   "fate86:kraus": [
     "f.kraus_paid :: Mrs. Kraus owes you nothing. She crosses over, so as to walk by the window.",
-    "kraus.dead :: Mr. Kraus went two doors down, and had been told that it was improved.",
-    "f.kraus_hand :: Mr. Kraus minds the still. He talks to it. On Christmas Eve he found that he’d been out of the wet for nine months, and he went and stood in the rain for a bit, to see.",
+    "kraus.dead & kraus.offeeney :: Mr. Kraus went two doors down, and had been told that it was improved.",
+    "kraus.dead :: There’s somebody else on the ice. He’s very good. He doesn’t say anything.",
+    "f.kraus_hand :: Mr. Kraus minds the still. He talks to it. On Christmas Eve he found that he hadn’t been wet since you took him on, and he went and stood in the rain for a bit, to see.",
     "f.kraus_clean :: Mr. Kraus holds his hands out to people, in the street, so that they can see how still they are. They think that he’s begging. He explains.",
     "f.promised_wife & kraus.habit<4 :: Mr. Kraus isn’t so funny as he was. Mrs. Kraus says that she’ll get used to it.",
     "kraus.habit>=4 :: Mr. Kraus carries the bottles in for you, off the wagon, for one of them. He’s very careful with them.",
@@ -203,7 +209,7 @@
     "f.goal_house & f.goal_done :: Mr. Tuttle comes to look at the house that you bought. He brings a stool.",
     "debt>0 :: Mr. Tuttle has your paper again. He looks ten years younger.",
     "f.lost :: Mr. Tuttle has the key. He says that you must come and see him, if you ever want it for anything.",
-    "month>=1 :: Mr. Tuttle has nobody who owes him anything, on this street. He’s taken up whist."
+    "month>=1 :: Mr. Tuttle has only the rents now. Nobody on this street owes him anything that they can’t pay. He’s taken up whist."
   ],
   "goal86": [
     "f.goal_works & f.goal_done :: You have the lease of the works on Water street. There’s no counter in it. The architect asked if you would be wanting one, and you said that you’d let him know.",
@@ -264,5 +270,13 @@
   "why:ship:unfelt": ["Two dozen fewer. They drank it, he says, and went on weeping."],
   "why:feeney:more": ["A dozen more. He’s never been so asked for."],
   "why:feeney:less": ["A dozen fewer. They say that it used to be stronger."],
-  "unfelt": ["Nobody would feel it."]
+  "unfelt": ["Nobody would feel it."],
+  "feeney86:shut": [
+    "TO LET, Two Doors Down. A Druggist’s. The Smell Goes Off in Time. Ask for Mr. Feeney, Who Is in the Shop Next Door But One.",
+    "NOTICE. Mr. Feeney Thanks His Friends, Such as Are Left, and Says That They Would Do as Well with a Hot Potato."
+  ],
+  "feeney86:yours": [
+    "FEENEY’S CORDIAL. Improved Out of All Knowledge.",
+    "FEENEY’S CORDIAL. You Will Feel the Difference. Mr. Feeney Can’t Account for It."
+  ]
 }

@@ -232,7 +232,7 @@
         "id": "take",
         "label": "Take a pound of it, for the New Year",
         "note": "It has no name yet. You could give it one.",
-        "do": ["cash -200", "flag jar", "flag no_jar"],
+        "do": ["cash -200", "flag jar", "flag no_jar", "line c_science"],
         "reply": "You put it up on the shelf with the others. It’s the whitest thing in the shop. You notice that the boy goes round it."
       },
       {

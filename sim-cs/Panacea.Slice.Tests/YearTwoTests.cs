@@ -93,7 +93,7 @@ public class YearTwoTests
     public void EveryDoorAndSceneOfTheYearCanBeReached()
     {
         var seen = new HashSet<string>();
-        for (var i = 0; i < 260; i++)
+        for (var i = 0; i < 420; i++)
             foreach (var kind in All)
                 if (kind == Players.Fickle || i < 25) Players.Play(kind, $"s{i}", g => { if (g.Scene is { } s) seen.Add(s.Id); }, on: true);
         Assert.Equal([], C.Scenes.Where(s => s.Year == 1886 && !seen.Contains(s.Id)).Select(s => s.Id));

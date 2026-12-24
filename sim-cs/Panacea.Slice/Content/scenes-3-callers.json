@@ -815,7 +815,7 @@
     "id": "s_captain",
     "who": "stranger",
     "name": "Officer Dolan",
-    "cut": "wc_longshoreman_b",
+    "cut": "wc_policeman",
     "when": "month>=5 & month<=10",
     "stage": "He runs his stick along your bottles, one after another, not hard.",
     "text": "“The captain has a cough,” says Officer Dolan. “It comes on him the first of every month. It’s a thing he has with all the shops, he’s a very sickly man. Three dollars generally eases it.”",

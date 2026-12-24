@@ -37,7 +37,10 @@ public sealed partial class Game
 
     // ---------- the copy desk ----------
 
-    public IEnumerable<LineDef> Lines(string kind) => S.Lines.Select(l => C.LineBy[l]).Where(l => l.Kind == kind);
+    public IEnumerable<LineDef> Lines(string kind) => S.Lines.Select(l => C.LineBy[l]).Where(l => l.Kind == kind && (Year == 1885 || Current(l)));
+
+    /// <summary>Whether a line is in season, and not about something that everybody has forgotten.</summary>
+    private bool Current(LineDef l) => (l.Until == 0 || S.Month <= l.Until) && (l.Season.Count == 0 || l.Season.Contains(Of(S.Month)) || Step == 2 && l.Season.Contains(Of(S.Month - 1)));
 
     public string LineText(LineDef l) => Fill(l.Text);
 
@@ -367,7 +370,7 @@ public sealed partial class Game
         e.Cut = order[0].Cut;
         foreach (var s in order.Skip(1).Take(3)) e.Items.Add(new Item(Tell(s.Head), Tell(s.Body)));
         e.Dead.AddRange(dead.Select(d => d.Name + (d.Of == "bottle" ? C.Copy["dead:by"][_rng.Below(C.Copy["dead:by"].Count)] : d.Of == "feeney" ? C.Copy["dead:feeney"][0] : C.Copy["dead:ill"][0])));
-        e.Feeney = Monthly("feeney");
+        e.Feeney = Year > 1885 && S.Flags.Contains("f_no") ? C.Copy["feeney86:shut"][S.Month == Last86 ? 1 : 0] : Year > 1885 && D("feeney").Editions > 0 ? C.Copy["feeney86:yours"][S.Month == Last86 ? 1 : 0] : Monthly("feeney");
         e.City = Monthly("city");
         e.Till.Add($"{Cap(Count(book.Bottles))} bottles sold. Took {Money(book.Taken)}; paid out {Money(book.Drugs + book.Rent + book.Space)}.");
         if (book.Round > 0) e.Till.Add($"{Cap(Count(book.Round / 12))} dozen went out to {Count(Served)} door{(Served == 1 ? "" : "s")}, and {Money(book.Doors)} came back." + (S.Due > 0 ? $" {Money(S.Due)} is promised." : ""));

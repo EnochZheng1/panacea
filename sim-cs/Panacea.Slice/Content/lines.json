@@ -7,7 +7,8 @@
     "bold": 0,
     "lie": "always",
     "month": 1,
-    "aside": "You are not one."
+    "aside": "You are not one.",
+    "until": 12
   },
   {
     "id": "h_cough",
@@ -17,7 +18,8 @@
     "bold": 1,
     "lie": "nocough",
     "month": 1,
-    "aside": "There is nothing in it for a cough."
+    "aside": "There is nothing in it for a cough.",
+    "season": [1, 2, 3, 4, 10, 11, 12]
   },
   {
     "id": "h_sleep",
@@ -59,7 +61,8 @@
     "text": "THE SUMMER COMPLAINT",
     "audience": "mothers",
     "bold": 1,
-    "month": 6
+    "month": 6,
+    "season": [5, 6, 7, 8, 9]
   },
   {
     "id": "h_lonely",
@@ -83,7 +86,8 @@
     "text": "THE NATION MOURNS. DO NOT NEGLECT YOUR LIVER.",
     "audience": "everyone",
     "bold": 1,
-    "month": 8
+    "month": 8,
+    "until": 12
   },
   {
     "id": "h_fall",
@@ -91,7 +95,8 @@
     "text": "THE COUGHS ARE COMING",
     "audience": "cough",
     "bold": 1,
-    "month": 9
+    "month": 9,
+    "season": [9, 10, 11, 12]
   },
   {
     "id": "h_xmas",
@@ -99,7 +104,8 @@
     "text": "GIVE HER HEALTH THIS CHRISTMAS",
     "audience": "mothers",
     "bold": 1,
-    "month": 12
+    "month": 12,
+    "season": [11, 12]
   },
   {
     "id": "h_dock",
@@ -124,7 +130,8 @@
     "audience": "cough",
     "bold": 1,
     "by": "marino",
-    "aside": ""
+    "aside": "",
+    "until": 20
   },
   {
     "id": "h_child",
@@ -139,7 +146,8 @@
     "kind": "headline",
     "text": "ASK MR. FEENEY ABOUT HIS WREATHS",
     "audience": "everyone",
-    "bold": 1
+    "bold": 1,
+    "until": 24
   },
   {
     "id": "h_hair",
@@ -155,7 +163,8 @@
     "kind": "headline",
     "text": "THEY SPEEDED THE BELT IN MAY",
     "audience": "workers",
-    "bold": 0
+    "bold": 0,
+    "until": 12
   },
   {
     "id": "pleasant",
@@ -436,27 +445,31 @@
     "kind": "headline",
     "text": "BOIL THE MILK",
     "audience": "mothers",
-    "bold": 0
+    "bold": 0,
+    "season": [5, 6, 7, 8, 9]
   },
   {
     "id": "h_year",
     "kind": "headline",
     "text": "A NEW YEAR. THE SAME LIVER",
     "bold": 1,
-    "month": 14
+    "month": 14,
+    "season": [1, 2]
   },
   {
     "id": "h_exposed",
     "kind": "headline",
     "text": "AS EXPOSED IN THIS NEWSPAPER",
-    "bold": 2
+    "bold": 2,
+    "until": 18
   },
   {
     "id": "h_blood",
     "kind": "headline",
     "text": "IT IS SPRING. HAVE YOU SEEN YOUR BLOOD?",
     "bold": 1,
-    "month": 16
+    "month": 16,
+    "season": [3, 4, 5]
   },
   {
     "id": "h_feet",
@@ -472,7 +485,8 @@
     "text": "HE IS TWO, AND HAS OPINIONS",
     "audience": "mothers",
     "bold": 0,
-    "month": 18
+    "month": 18,
+    "until": 24
   },
   {
     "id": "h_bride",
@@ -480,7 +494,8 @@
     "text": "THE BRIDE TAKES IT",
     "audience": "nerves",
     "bold": 2,
-    "lie": "always"
+    "lie": "always",
+    "until": 22
   },
   {
     "id": "h_plate",
@@ -503,7 +518,8 @@
     "kind": "headline",
     "text": "SHE HAS HAD HER ARM UP SINCE THURSDAY",
     "audience": "workers",
-    "bold": 1
+    "bold": 1,
+    "until": 27
   },
   {
     "id": "h_again",
@@ -511,7 +527,8 @@
     "text": "YOU HAD THAT COUGH LAST YEAR",
     "audience": "cough",
     "bold": 1,
-    "month": 22
+    "month": 22,
+    "season": [10, 11, 12, 1, 2, 3]
   },
   {
     "id": "h_aunt",
@@ -519,7 +536,8 @@
     "text": "YOUR AUNT IS COMING FOR CHRISTMAS",
     "audience": "nerves",
     "bold": 1,
-    "month": 24
+    "month": 24,
+    "season": [11, 12]
   },
   {
     "id": "c_grocers",
@@ -541,7 +559,8 @@
     "id": "c_butter",
     "kind": "claim",
     "text": "Purer Than Butter",
-    "bold": 1
+    "bold": 1,
+    "until": 27
   },
   {
     "id": "c_imitated",
@@ -554,8 +573,7 @@
     "kind": "claim",
     "text": "The Discovery of Two Germans",
     "bold": 2,
-    "lie": "always",
-    "month": 22
+    "lie": "always"
   },
   {
     "id": "q_weiss",

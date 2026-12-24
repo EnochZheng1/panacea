@@ -212,7 +212,7 @@ public sealed partial class Game
     /// <summary>What a door that has been promised a bottle will do when the bottle has been changed under it.</summary>
     public bool Spoiled(DoorDef def) => D(def.Id).Remedy is { } r && !Suits(def.Needs, Remedy(r)!);
 
-    public int LooksLeft => Math.Max(0, (S.Flags.Contains("minds") && P("bradford").Alive && !P("bradford").Gone ? 2 : 1) - S.Looked);
+    public int LooksLeft => Math.Max(0, (S.Flags.Contains("b_asked") && P("bradford").Alive && !P("bradford").Gone ? 2 : 1) - S.Looked);
 
     private SceneDef? Behind(string door) => C.Scenes.FirstOrDefault(x => x.Door == door && !x.Follow && !S.Seen.Contains(x.Id) && Holds(x.When));
     public bool CanLook(string door) => S.Phase == Phase.Round && S.Visiting == null && LooksLeft > 0 && S.Doors.TryGetValue(door, out var d) && d.Open && Behind(door) != null;
@@ -245,7 +245,7 @@ public sealed partial class Game
 
     /// <summary>What the year's money is for, once it has been said.</summary>
     public string? Goal => S.Flags.Contains("goal_works") ? "works" : S.Flags.Contains("goal_ward") ? "ward" : S.Flags.Contains("goal_house") ? "house" : null;
-    public int GoalCost => Goal switch { "works" => 85000, "ward" => 27500, "house" => 38000, _ => 0 };
+    public int GoalCost => Goal switch { "works" => 70000, "ward" => 19000, "house" => 33000, _ => 0 };
     public bool GoalDone => Goal != null && S.PutBy >= GoalCost;
 
     /// <summary>Puts money by towards it, where the till can't get at it.</summary>

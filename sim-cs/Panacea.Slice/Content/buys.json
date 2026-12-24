@@ -91,5 +91,37 @@
     "note": "A few more people in at the door each month, who can read what it says.",
     "cost": 1400,
     "do": ["flag wrappers"]
+  },
+  {
+    "id": "doctor",
+    "label": "A doctor, on Thursdays",
+    "note": "For $9 a month he looks at whoever is in the shop, for nothing. Fewer of them will be hurt by what they buy.",
+    "cost": 1000,
+    "when": "month>=18",
+    "do": ["rent 900", "flag thursdays", "name 4"]
+  },
+  {
+    "id": "milk",
+    "label": "Milk, boiled, at the door",
+    "note": "For $6 a month, to any mother with a cup. It makes nothing at all. They talk about it as far as the river.",
+    "cost": 1200,
+    "when": "month>=18",
+    "do": ["rent 600", "flag milk", "name 6"]
+  },
+  {
+    "id": "boards",
+    "label": "Six men, in boards",
+    "note": "For $10 a month they walk up and down with you on them, front and back. More will come in.",
+    "cost": 600,
+    "when": "month>=20",
+    "do": ["rent 1000", "flag boards"]
+  },
+  {
+    "id": "lawyer",
+    "label": "A lawyer, by the year",
+    "note": "If there should be a jury, and you say nothing, he’ll be sitting next to it.",
+    "cost": 6000,
+    "when": "month>=18 & dead>=1",
+    "do": ["flag lawyer"]
   }
 ]

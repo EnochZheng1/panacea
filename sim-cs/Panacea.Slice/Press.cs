@@ -144,6 +144,7 @@ public sealed partial class Game
         if (Year == 1885) Strangers(ad, book);
         else { Deliver(book); Strangers(ad, book); Strangers(null, book); }
         Bodies(book);
+        if (S.Flags.Contains("milk")) S.GoodName = Math.Min(BestName, S.GoodName + 3);
         if (ad != null) S.Ads.Add(ad);
         Verdict();
         var mine = S.Deaths.Skip(deadBefore).Where(d => d.Of == "bottle").ToList();
@@ -180,7 +181,7 @@ public sealed partial class Game
         var made = S.Remedies.Where(r => r.Made).ToList();
         var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 11 : 0);
         // everybody read the article, and came to see
-        if (Year > 1885) walk += S.GoodName / 12 + (S.Flags.Contains("wrappers") ? 6 : 0) + (S.Flags.Contains("plate") ? 14 : 0) + (S.Month == First86 ? 9 : 3);
+        if (Year > 1885) walk += S.GoodName / 12 + (S.Flags.Contains("wrappers") ? 6 : 0) + (S.Flags.Contains("plate") ? 14 : 0) + (S.Flags.Contains("boards") ? 11 : 0) + (S.Month == First86 ? 9 : 3);
         var room = Room(made, ad, walk);
         foreach (var r in made)
         {
@@ -224,6 +225,7 @@ public sealed partial class Game
         var plain = ad != null && ad.Remedy == r.Id && ad.Claim == "honest_label";
         if (plain) S.Flags.Add("labelled");
         var per = (audience == "mothers" ? 0.0050 : audience is "nerves" or "cough" ? 0.0011 : 0.0007) * Math.Pow(r.Opiate, 1.35) * (S.Flags.Contains("labelled") && ad?.Claim != "safe_infant" ? 0.4 : 1);
+        if (S.Flags.Contains("thursdays")) per *= 0.55;
         var n = Math.Min(4, _rng.Round(buyers * per));
         for (var i = 0; i < n; i++)
         {
@@ -307,7 +309,7 @@ public sealed partial class Game
         S.Flags.Remove("inquest");
         // the jury has the bottle that did it, not the one on the shelf now
         var strong = S.Evidence;
-        var named = _verdict switch { "truth" => strong >= 3, "silent" => strong >= 2 || S.Talk >= 40, _ => false };
+        var named = _verdict switch { "truth" => strong >= 3, "silent" => (strong >= 2 || S.Talk >= 40) && !S.Flags.Contains("lawyer"), _ => false };
         S.News.Add(_verdict == "fee" ? "verdict_bought" : named ? _verdict == "truth" ? "verdict_truth" : "verdict_named" : "verdict_clear");
         S.Flags.Add(_verdict == "fee" ? "paid_coroner" : named ? "named" : "cleared");
         S.Talk += _verdict == "fee" ? 2 : named ? _verdict == "truth" ? 10 : 18 : -6;

@@ -25,6 +25,10 @@ public sealed class DoorDef
     public int Good { get; init; }
     /// <summary>When this holds they will have nothing with opium in it.</summary>
     public string? Closed { get; init; }
+    /// <summary>The price is for a small bottle; anywhere else a small one fetches half.</summary>
+    public bool Small { get; init; }
+    /// <summary>They want a bottle that is felt, and leave off if it isn't.</summary>
+    public bool Felt { get; init; }
     /// <summary>Pays for this edition's bottles in the next one.</summary>
     public bool Late { get; init; }
     /// <summary>Where it stands on the map, of a thousand by a thousand.</summary>
@@ -42,6 +46,8 @@ public sealed class Door
     public int Dozens { get; set; }
     public int Editions { get; set; }
     public double Opiate { get; set; }
+    /// <summary>Whether the last lot was a bottle that anybody would feel.</summary>
+    public bool Felt { get; set; }
     public int Bottles { get; set; }
     public int Dead { get; set; }
     /// <summary>How many times the proprietor has been to look, and the month he last did.</summary>
@@ -49,6 +55,11 @@ public sealed class Door
     public int Changed { get; set; }
     /// <summary>Shut by the proprietor for good.</summary>
     public bool Shut { get; set; }
+    /// <summary>What the last edition did to the order: dozens more or fewer, and why.</summary>
+    public int Moved { get; set; }
+    public string Why { get; set; } = "";
+    /// <summary>They got nothing from the bottle, and have sent elsewhere.</summary>
+    public bool Left { get; set; }
 }
 
 /// <summary>Something the shop can buy, once.</summary>
@@ -154,16 +165,30 @@ public sealed partial class Game
         var r = Remedy(remedy)!;
         if (!Suits(def.Needs, r)) return C.Copy["needs:" + def.Needs][0];
         if (def.Closed != null && Holds(def.Closed) && r.Opiate >= 1) return C.Copy["closed:" + door][0];
+        if (d.Left && !IsFelt(r)) return C.Copy["needs:felt"][0];
         if (d.Remedy == null && Served >= S.Reach) return C.Copy["needs:reach"][0].Replace("{n}", Count(S.Reach));
         if (Committed - (d.Remedy != null ? d.Dozens : 0) + d.Dozens > Capacity) return C.Copy["needs:room"][0].Replace("{n}", Count(d.Dozens));
         return null;
     }
 
-    /// <summary>What a door pays for a bottle, in cents: more, once Mr. Finch has been round.</summary>
-    public int PriceAt(DoorDef def) => def.Price + (S.Flags.Contains("finch") ? 3 : 0);
+    /// <summary>What a door pays for a bottle, in cents: half for a small one, more once Mr. Finch has been round, less once Philadelphia has.</summary>
+    public int PriceAt(DoorDef def, string remedy)
+    {
+        var small = remedy == "syrup" && !def.Small;
+        return (small ? def.Price / 2 + 1 : def.Price) + (S.Flags.Contains("finch") ? small ? 2 : 3 : 0) - (S.Flags.Contains("phil_match") ? small ? 2 : 4 : 0);
+    }
 
     /// <summary>What a door is worth a month, as things stand, in cents.</summary>
-    public int Worth(string door, string remedy) => D(door).Dozens * 12 * (PriceAt(C.DoorBy[door]) - CostOf(Remedy(remedy)!));
+    public int Worth(string door, string remedy) => D(door).Dozens * 12 * (PriceAt(C.DoorBy[door], remedy) - CostOf(Remedy(remedy)!));
+
+    /// <summary>Whether anybody would know that they had taken it.</summary>
+    public static bool IsFelt(Remedy r) => r.Narcotic || r.Pours.GetValueOrDefault("spirit") >= 3;
+
+    /// <summary>What was said to somebody about this door, if sending this there would go back on it.</summary>
+    public string? Word(string door, string remedy) => S.Flags.Contains("word_" + door) && !(door is "weiss" or "grady" or "dispensary" && !Remedy(remedy)!.Narcotic) ? C.Copy["word:" + door][0] : null;
+
+    /// <summary>A door the man from Philadelphia has been to, where nobody from the shop ever has.</summary>
+    public bool Courted(DoorDef def) => S.Flags.Contains("phil") && D(def.Id).Remedy != null && D(def.Id).Looks == 0;
 
     /// <summary>Sends a bottle to a door from now on, or nothing.</summary>
     public bool Send(string door, string? remedy)
@@ -171,7 +196,15 @@ public sealed partial class Game
         if (S.Phase != Phase.Round || S.Visiting != null || !S.Doors.TryGetValue(door, out var d) || !d.Open || d.Shut) return false;
         if (remedy != null && (Remedy(remedy) is not { Made: true } || Refusal(door, remedy) != null)) return false;
         Log("send", door, remedy ?? "");
-        if (d.Remedy != remedy) d.Changed = S.Month;
+        if (remedy != null && Word(door, remedy) != null)
+        {
+            // it was said to somebody's face
+            S.Flags.Remove("word_" + door);
+            S.Flags.Add("broke_" + door);
+            S.GoodName = Math.Max(0, S.GoodName - 6);
+        }
+        if (d.Remedy != remedy) { d.Changed = S.Month; d.Moved = 0; d.Why = ""; }
+        if (remedy != null && d.Left) { d.Left = false; d.Dozens = Math.Max(3, C.DoorBy[door].Dozens - 3); }
         d.Remedy = remedy;
         return true;
     }
@@ -212,18 +245,20 @@ public sealed partial class Game
 
     /// <summary>What the year's money is for, once it has been said.</summary>
     public string? Goal => S.Flags.Contains("goal_works") ? "works" : S.Flags.Contains("goal_ward") ? "ward" : S.Flags.Contains("goal_house") ? "house" : null;
-    public int GoalCost => Goal switch { "works" => 85000, "ward" => 27500, "house" => 45000, _ => 0 };
+    public int GoalCost => Goal switch { "works" => 85000, "ward" => 27500, "house" => 38000, _ => 0 };
     public bool GoalDone => Goal != null && S.PutBy >= GoalCost;
 
     /// <summary>Puts money by towards it, where the till can't get at it.</summary>
     public bool PutBy(int cents)
     {
-        if (S.Phase != Phase.Round || Goal == null || GoalDone || cents <= 0 || cents > S.Cash || S.Debt > 0) return false;
+        // the last of it may be paid on the last day of the year, out of December
+        if (S.Phase != Phase.Round && !(S.Phase == Phase.Reckoning && Year == 1886) || Goal == null || GoalDone || cents <= 0 || cents > S.Cash || S.Debt > 0) return false;
         Log("putby", cents.ToString(Inv));
         cents = Math.Min(cents, GoalCost - S.PutBy);
         S.Cash -= cents;
         S.PutBy += cents;
-        if (GoalDone) { S.Flags.Add("goal_done"); S.News.Add("goal_" + Goal); }
+        if (GoalDone) { S.Flags.Add("goal_done"); S.News.Add("goal_" + Goal + (Goal == "ward" && Value("babies86") >= 1 ? "_dead" : "")); }
+        if (S.Phase == Phase.Reckoning) JudgeRound();
         return true;
     }
 
@@ -267,13 +302,14 @@ public sealed partial class Game
             // a bottle that isn't what they asked for comes back
             if (Spoiled(def)) { d.Remedy = null; d.Dozens = Math.Max(2, d.Dozens - 2); if (!S.News.Contains("sent_back")) S.News.Add("sent_back"); continue; }
             var n = d.Dozens * 12 * Step;
-            var owed = n * PriceAt(def);
+            var owed = n * PriceAt(def, d.Remedy);
             if (def.Late) S.Due += owed; else book.Doors += owed;
             book.Drugs += n * CostOf(r);
             book.Round += n;
             d.Editions++;
             d.Bottles += n;
             d.Opiate = r.Opiate;
+            d.Felt = IsFelt(r);
             if (def.Good > 0) S.GoodName = Math.Min(BestName, S.GoodName + def.Good);
             // at the barn it is the waking that does it
             var dose = Math.Max(r.Opiate, def.Needs == "coca" ? r.Pours.GetValueOrDefault("coca") : 0);
@@ -284,9 +320,36 @@ public sealed partial class Game
                 d.Dead += dead;
                 if (dead > 0) { S.News.Add("behind_" + def.Id); S.Talk += dead; }
             }
-            // whoever is pleased wants more, and whoever isn't wants less
-            if (Holds(def.Pleased)) d.Dozens = Math.Min(def.Dozens + 4, d.Dozens + (Committed < Capacity ? 1 : 0)); else d.Dozens = Math.Max(2, d.Dozens - 1);
+            Reorder(def, d, r);
         }
+    }
+
+    /// <summary>Whoever is pleased wants more, and whoever isn't wants less, and either way there is a reason for it.</summary>
+    private void Reorder(DoorDef def, Door d, Remedy r)
+    {
+        var was = d.Dozens;
+        if (def.Felt && !IsFelt(r))
+        {
+            // they were given it to be quiet with, and it doesn't do it
+            d.Dozens -= 2;
+            d.Why = "unfelt";
+            if (d.Dozens < 2) { d.Dozens = 0; d.Remedy = null; d.Left = true; d.Changed = S.Month; if (!S.News.Contains("door_left")) S.News.Add("door_left"); }
+        }
+        else if (Courted(def)) { d.Dozens = Math.Max(2, d.Dozens - 2); d.Why = "phil"; }
+        else if (Holds(def.Pleased))
+        {
+            d.Why = d.Dozens >= def.Dozens + 4 ? "" : Committed < Capacity ? "more" : "full";
+            if (d.Why == "more") d.Dozens++;
+        }
+        else { d.Dozens = Math.Max(2, d.Dozens - 1); d.Why = "less"; }
+        d.Moved = d.Dozens - was;
+    }
+
+    /// <summary>Why a door's order is not what it was, in its keeper's words; empty if it is.</summary>
+    public string WhyMoved(string door)
+    {
+        var d = D(door);
+        return d.Why.Length == 0 ? "" : C.Copy.TryGetValue($"why:{door}:{d.Why}", out var own) ? own[0] : C.Copy["why:" + d.Why][0];
     }
 
     // ---------- the last map ----------

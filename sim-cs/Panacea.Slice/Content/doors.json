@@ -13,7 +13,8 @@
     "audience": "everyone",
     "risk": 0.9,
     "x": 700,
-    "y": 360
+    "y": 360,
+    "closed": "f.weiss_told"
   },
   {
     "id": "dispensary",
@@ -30,7 +31,8 @@
     "risk": 0,
     "good": 3,
     "x": 330,
-    "y": 330
+    "y": 330,
+    "small": true
   },
   {
     "id": "kehoe",
@@ -46,7 +48,8 @@
     "audience": "workers",
     "risk": 1,
     "x": 545,
-    "y": 230
+    "y": 230,
+    "felt": true
   },
   {
     "id": "cars",
@@ -79,7 +82,9 @@
     "risk": 1.5,
     "closed": "f.grady_hands",
     "x": 660,
-    "y": 700
+    "y": 700,
+    "small": true,
+    "felt": true
   },
   {
     "id": "store",
@@ -96,7 +101,8 @@
     "risk": 0.8,
     "late": true,
     "x": 850,
-    "y": 250
+    "y": 250,
+    "felt": true
   },
   {
     "id": "ship",
@@ -112,7 +118,8 @@
     "audience": "everyone",
     "risk": 2,
     "x": 250,
-    "y": 890
+    "y": 890,
+    "felt": true
   },
   {
     "id": "feeney",

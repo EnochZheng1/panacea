@@ -61,9 +61,10 @@ public partial class FrontPage : Control
 			frame.AddChild(picture);
 			mid.AddChild(frame);
 		}
-		mid.AddChild(Kit.Roman(p.Body, p.Body.Length > 300 ? 21 : 23));
+		var body = Kit.Roman(p.Body, p.Body.Length > 300 ? 21 : 23);
+		mid.AddChild(body);
 		sheet.AddChild(Kit.At(mid, 358, 68, 502));
-		mid.Ready += () => Fit(mid, 622, picture);
+		mid.Ready += () => Fit(mid, 622, picture, body);
 		left.Ready += () => Fit(left, 618, null);
 		sheet.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 876, 74, 2, 620));
 
@@ -71,8 +72,10 @@ public partial class FrontPage : Control
 		var right = Kit.Column(10);
 		if (p.Yours is { } ad) right.AddChild(new Notice(g, ad.Remedy, ad.Headline, ad.Claim, ad.Quote, 316, ad.Size == 0 ? 110 : (ad.Quote != null ? 190 : 230) - (ad.Size == 1 ? 40 : 0), ad.Size == 0 ? 0.74f : ad.Size == 1 ? 0.84f : 0.96f));
 		else right.AddChild(Kit.Slip(Kit.Italic("This space was not taken.", 20, C), 2, 30));
-		right.AddChild(Kit.Slip(Kit.Roman(p.Feeney, 18, C), 3, 10));
+		var rival = Kit.Roman(p.Feeney, 18, C);
+		right.AddChild(Kit.Slip(rival, 3, 10));
 		sheet.AddChild(Kit.At(right, 892, 72, 316));
+		right.Ready += () => Fit(right, 622, (right.GetChild(0) as Notice)?.Cut, rival);
 
 		// the till, on the black
 		var till = Kit.Column(0);
@@ -88,7 +91,7 @@ public partial class FrontPage : Control
 	}
 
 	/// <summary>Keeps a column on the sheet: the picture gives way first, and then the last of the small news.</summary>
-	private static async void Fit(Control column, float most, Control? picture)
+	private static async void Fit(Control column, float most, Control? picture, Label? small = null)
 	{
 		for (var i = 0; i < 12; i++)
 		{
@@ -99,8 +102,17 @@ public partial class FrontPage : Control
 			var over = column.GetCombinedMinimumSize().Y - most;
 			if (over <= 0) return;
 			if (picture != null && picture.CustomMinimumSize.Y > 130) picture.CustomMinimumSize = new Vector2(0, Math.Max(130, picture.CustomMinimumSize.Y - over));
-			else if (column.GetChildCount() > 2) { var last = column.GetChild(column.GetChildCount() - 1); column.RemoveChild(last); last.QueueFree(); }
+			else if (small != null && small.GetThemeFontSize("font_size") > 17) small.AddThemeFontSizeOverride("font_size", small.GetThemeFontSize("font_size") - 1);
+			else if (column.GetChildCount() > 2) Drop(column);
 		}
+	}
+
+	/// <summary>Takes the last piece of small news off a column, and its heading with it.</summary>
+	private static void Drop(Control column)
+	{
+		void Off() { var last = column.GetChild(column.GetChildCount() - 1); column.RemoveChild(last); last.QueueFree(); }
+		Off();
+		while (column.GetChildCount() > 2 && column.GetChild(column.GetChildCount() - 1) is var end && (end is not Label l || l.GetThemeFont("font") == Print.Rye)) Off();
 	}
 
 	private static string Next(Game g)

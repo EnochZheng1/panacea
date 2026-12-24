@@ -262,5 +262,109 @@
         "reply": "He puts three dollars down. “It’s for the stove,” says the undertaker. “I look at it, of an evening. It’s the only one on the street that I’ve not had a hand in.”"
       }
     ]
+  },
+  {
+    "id": "y86_phil",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A gentleman from Philadelphia",
+    "cut": "wc_philadelphia",
+    "when": "month=20 & sending>=2 & !f.phil_met",
+    "must": true,
+    "stage": "He has wiped his feet. He’s looking at your shelf as if it were very young.",
+    "text": "“We make eleven thousand a day,” says the gentleman from Philadelphia. “I don’t say it to upset you. I’ve only been round to your customers. I said that they could have it from us, for less.” He puts down a card. It’s a very good card. “They were so nice about you. They’ve all got used to your boy.”",
+    "choices": [
+      {
+        "id": "match",
+        "label": "Say that you’ll go as low as he does",
+        "note": "Four cents a bottle less, at every door, from now on. He’ll go away.",
+        "do": ["flag phil_match", "flag phil_met"],
+        "reply": "“That’s just what I would do,” he says. “For the first year.” He shakes hands with the boy as well. He has very dry hands."
+      },
+      {
+        "id": "let",
+        "label": "Let him try it",
+        "note": "He’ll get the ones that you’ve never been to see.",
+        "do": ["flag phil", "flag phil_met", "name 1"],
+        "reply": "“Oh, we have tried it,” he says. “There’s Baltimore, and Albany, and Providence. But I do like to come in first, and see who it was.”"
+      },
+      {
+        "id": "price",
+        "label": "Ask him what he’d give for the name",
+        "note": "He has the figure ready. He had it ready on the train.",
+        "ask": true,
+        "then": "y86_phil2"
+      }
+    ]
+  },
+  {
+    "id": "y86_phil2",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A gentleman from Philadelphia",
+    "cut": "wc_philadelphia",
+    "follow": true,
+    "text": "“Yours? Four hundred,” he says. “You’d sign a thing, and we should put you on the label. You needn’t ever come in again. We’ve one doctor who has been dead since the spring, and it’s been his best year.”",
+    "choices": [
+      {
+        "id": "match",
+        "label": "Say that you’ll go as low as he does",
+        "note": "Four cents a bottle less, at every door, from now on. He’ll go away.",
+        "do": ["flag phil_match", "flag phil_met"],
+        "reply": "“That’s just what I would do,” he says. “For the first year.” He shakes hands with the boy as well. He has very dry hands."
+      },
+      {
+        "id": "let",
+        "label": "Say that you’ll go on coming in",
+        "note": "He’ll get the doors that you’ve never been to see.",
+        "do": ["flag phil", "flag phil_met", "flag phil_asked", "name 2"],
+        "reply": "“They do say that,” says the gentleman. He leaves you the card. He’ll have others."
+      }
+    ]
+  },
+  {
+    "id": "y86_phil3",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A gentleman from Philadelphia",
+    "cut": "wc_philadelphia",
+    "when": "month=22 & sending<=1 & !f.phil_met",
+    "must": true,
+    "stage": "He has wiped his feet. He has a list in his hand, and there’s nothing on it.",
+    "text": "“I came to take away your customers,” says the gentleman from Philadelphia, “and they tell me that you haven’t any. You only sell it to people.” He looks at the counter, and at the stool. He seems quite shaken.",
+    "choices": [
+      {
+        "id": "sit",
+        "label": "Offer him the stool",
+        "note": "He has come ninety miles.",
+        "do": ["flag phil_met", "name 3"],
+        "reply": "He sits on it. He watches you do up a bottle for somebody, and ask after her brother. “But how do you know when to stop?” he says."
+      },
+      {
+        "id": "price",
+        "label": "Ask him what he’d give for the name",
+        "note": "He has the figure ready. He had it ready on the train.",
+        "ask": true,
+        "then": "y86_phil4"
+      }
+    ]
+  },
+  {
+    "id": "y86_phil4",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A gentleman from Philadelphia",
+    "cut": "wc_philadelphia",
+    "follow": true,
+    "text": "“Four hundred,” he says. “You’d sign a thing, and we should put you on the label. You needn’t ever come in again. We’ve one doctor who has been dead since the spring, and it’s been his best year.”",
+    "choices": [
+      {
+        "id": "no",
+        "label": "Say that you’ll go on coming in",
+        "note": "Somebody has to light the stove.",
+        "do": ["flag phil_met", "flag phil_asked", "name 2"],
+        "reply": "“They do say that,” says the gentleman. He leaves you the card. He’ll have others."
+      }
+    ]
   }
 ]

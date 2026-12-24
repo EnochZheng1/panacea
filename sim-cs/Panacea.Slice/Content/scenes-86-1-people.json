@@ -25,7 +25,7 @@
       {
         "id": "house",
         "label": "This house, so that nobody can put me out of it",
-        "note": "$450 by Christmas. The drains go with it.",
+        "note": "$380 by Christmas. The drains go with it.",
         "do": ["flag goal_house"],
         "reply": "“I was hoping that you’d say that,” says Mr. Tuttle. “I’d have been hurt if you had wanted somebody else’s.”"
       }
@@ -57,7 +57,7 @@
       {
         "id": "house",
         "label": "The house next door",
-        "note": "$450 by Christmas. There are nine families in it, and one tap.",
+        "note": "$380 by Christmas. There are nine families in it, and one tap.",
         "do": ["flag goal_house"],
         "reply": "“And then the one after,” says Mr. Tuttle. His eyes are wet. “I never had a son.”"
       }
@@ -89,7 +89,7 @@
       {
         "id": "house",
         "label": "This house, so that nobody can put me out of it",
-        "note": "$450 by Christmas. The drains go with it.",
+        "note": "$380 by Christmas. The drains go with it.",
         "do": ["flag goal_house"],
         "reply": "“I was hoping that you’d say that,” says Mr. Tuttle. “I’d have been hurt if you had wanted somebody else’s.”"
       }
@@ -1008,8 +1008,7 @@
     "id": "h86_butter",
     "who": "haviland",
     "year": 1886,
-    "when": "month=20 & !f.h_butter",
-    "must": true,
+    "when": "month>=20 & month<=22 & !f.h_butter",
     "stage": "She has a newspaper, and has been gripping it.",
     "text": "“Have you seen this?” says Miss Haviland. “It’s an Act of Congress, about butter. If it isn’t butter, then it must say on the tub that it’s not, and have a stamp, so that nobody shall eat it by mistake. They were at it for two months. There’s more law in that tub than in the whole of this street.”",
     "choices": [
@@ -1041,7 +1040,7 @@
     "id": "h86_beds",
     "who": "haviland",
     "year": 1886,
-    "when": "month>=16 & month<=22 & f.goal_ward & !f.h_beds",
+    "when": "month>=16 & month<=22 & f.goal_ward & babies86=0 & !f.h_beds",
     "stage": "She has a tape measure round her neck.",
     "text": "“I’ve measured the room,” says Miss Haviland. “It’s four, or six if they’re small.” She winds up the tape. “They’re always small. I don’t know why I said that.”",
     "choices": [
@@ -1191,6 +1190,135 @@
         "note": "They will.",
         "do": ["verdict silent", "flag c86c"],
         "reply": "They pass it along the bench. The last man puts the cork back very carefully, and wipes his fingers."
+      }
+    ]
+  },
+  {
+    "id": "k86_summer",
+    "who": "kraus",
+    "year": 1886,
+    "when": "month>=18 & month<=20 & !f.k_summer & kraus.habit<4 & !bought.kraus",
+    "stage": "He has a block of ice on his shoulder, in a sack. It’s running down his back. He doesn’t mind.",
+    "text": "“In January they cross over the road,” says Mr. Kraus. “In July I could be the Mayor. There’s a lady in Grand street kissed my hand.” He puts it down on your step, to change shoulders. “It’s not me, I know that. I say, madam, it’s only water. But I let her.”",
+    "choices": [
+      {
+        "id": "chip",
+        "label": "Take a chip of it",
+        "note": "Everybody does. He cuts it for them.",
+        "do": ["name 2", "trust kraus 1", "flag k_summer"],
+        "reply": "He gives you the clear end. “That’s from the middle of the river,” he says. “There’s nobody ever been there.”"
+      },
+      {
+        "id": "lift",
+        "label": "Help him to get it up again",
+        "note": "It’s eighty pounds.",
+        "do": ["name 3", "trust kraus 2", "flag k_summer"],
+        "reply": "You get it as far as your knee. He waits, very politely, and then he does it with the one hand. “It’s how you breathe,” says Mr. Kraus."
+      }
+    ]
+  },
+  {
+    "id": "k86_off",
+    "who": "kraus",
+    "year": 1886,
+    "when": "month=22 & kraus.habit<4 & !bought.kraus",
+    "stage": "He has a clean shirt on. It’s a Tuesday.",
+    "text": "“They let us go on the Friday. Sixty men. I’d said that it’d be sixty.” Mr. Kraus seems glad to have been right. “So I walk about. I’ve seen the Park. Did you know that there are sheep in it? She thinks that I’m looking for work, and I am. I look at it, and then I go on to the next one.”",
+    "choices": [
+      {
+        "id": "work",
+        "label": "Say that there’s a still wants minding",
+        "note": "Twelve dozen more a month, for $8. He’d be in the dry.",
+        "when": "bought.copper",
+        "do": [
+          "capacity 12",
+          "rent 800",
+          "bought kraus",
+          "flag kraus_hand",
+          "news kraus_hired",
+          "trust kraus 3"
+        ],
+        "reply": "He doesn’t say anything. He goes and looks at it, and then he takes off his hat to it. “Does she kick?” says Mr. Kraus."
+      },
+      {
+        "id": "lend",
+        "label": "Lend him $5, until there’s ice",
+        "note": "He won’t ask for it. He has looked at the till, and then at the ceiling.",
+        "do": ["cash -500", "name 3", "trust kraus 2", "flag kraus_lent"],
+        "reply": "He writes it in your book himself, so that it’ll be right. He puts down his own name, and yours, and hers."
+      },
+      {
+        "id": "sheep",
+        "label": "Ask him about the sheep",
+        "note": "He has been wanting to tell somebody.",
+        "do": ["name 2", "trust kraus 1"],
+        "reply": "“There’s one that’s like my uncle,” he says. It takes a quarter of an hour. When he goes out he’s walking quite differently."
+      }
+    ]
+  },
+  {
+    "id": "k86_back",
+    "who": "kraus",
+    "year": 1886,
+    "when": "month=24 & kraus.habit<4 & !bought.kraus",
+    "stage": "There’s ice on the river, and there’s ice in his mustache.",
+    "text": "“They’ve sent for me,” says Mr. Kraus. “The foreman came round himself. He said, Kraus, it’s not the same ice without you.” He thinks about it. “He didn’t. He said, is that fellow with the mustache still alive?”",
+    "choices": [
+      {
+        "id": "first",
+        "label": "Say that the first one’s true as well",
+        "note": "It is, a little.",
+        "do": ["name 2", "trust kraus 2"],
+        "reply": "“It is, a bit,” says Mr. Kraus. He goes out sideways, so as to get his shoulders through."
+      },
+      {
+        "id": "five",
+        "label": "Take the $5 that he’s holding out",
+        "note": "It’s in nickels. It’s very cold.",
+        "when": "f.kraus_lent",
+        "do": ["cash 500", "name 2", "trust kraus 1"],
+        "reply": "He watches you cross it out. He asks if he might do the last bit of the line himself."
+      }
+    ]
+  },
+  {
+    "id": "k86_ear",
+    "who": "kraus",
+    "year": 1886,
+    "when": "month=24 & bought.kraus & kraus.habit<4",
+    "stage": "He has his ear against the copper, and is holding up one finger.",
+    "text": "“She’s got a cough,” says Mr. Kraus. “I’ve the one at home who talks all night, and I’ve the one here, and I was never so happy.” He feels about in his apron. “It’s only a cake. She made two. She says that you’re to eat it sitting down.”",
+    "choices": [
+      {
+        "id": "sit",
+        "label": "Eat it sitting down",
+        "note": "He’s going to watch.",
+        "do": ["name 2", "trust kraus 2"],
+        "reply": "He stands over you until it’s finished. He’s a terrible man for crumbs."
+      }
+    ]
+  },
+  {
+    "id": "h86_beds2",
+    "who": "haviland",
+    "year": 1886,
+    "when": "month>=16 & month<=22 & f.goal_ward & babies86>=1 & !f.h_beds",
+    "stage": "She has a tape measure round her neck, and a cutting from the Gazette.",
+    "text": "“I’ve measured the room,” says Miss Haviland. “It’s six, if they’re small. I wanted to see if it would have been enough, so I went through the Deaths.” Your own notice is on the back of the cutting. You can see it through the paper. “It would have been,” she says. “Just.”",
+    "choices": [
+      {
+        "id": "out",
+        "label": "Ask her what she’d do",
+        "note": "She hasn’t been asked. She has it quite ready.",
+        "do": ["name 2", "trust haviland 2", "flag h_beds", "flag h_said"],
+        "reply": "“I’d leave it out of the small bottle,” says Miss Haviland. “It would come to a good deal less than six beds.”"
+      },
+      {
+        "id": "six",
+        "label": "Say six, then",
+        "note": "They’re to be painted white.",
+        "do": ["trust haviland -1", "flag h_beds"],
+        "reply": "“I’ll take the money,” she says. “I lay awake over whether I’d take it. And then one of them began to cry, downstairs.”"
       }
     ]
   }

@@ -167,6 +167,9 @@ public partial class Wall : Control
 /// <summary>An advertisement as it is printed, on the desk, on the page and in Mr. Pell's article.</summary>
 public partial class Notice : PanelContainer
 {
+	/// <summary>Its picture, which is the first thing to give way when the page is full.</summary>
+	public readonly TextureRect Cut;
+
 	public Notice(Game g, string? remedy, string? headline, string? claim, string? quote, float width, float picture, float scale = 1f)
 	{
 		AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, scale > 0.7f ? 4 : 3, (int)(14 * scale)));
@@ -182,7 +185,7 @@ public partial class Notice : PanelContainer
 		else v.AddChild(Kit.Italic("Your headline", S(24), C, new Color(Print.Ink, 0.5f)));
 		v.AddChild(Print.Rule(2f, 0));
 		var audience = h == null || h.Audience == "" ? "everyone" : h.Audience;
-		v.AddChild(Kit.Picture(CutOf(audience, headline), picture));
+		v.AddChild(Cut = Kit.Picture(CutOf(audience, headline), picture));
 		if (claim != null) v.AddChild(Kit.Wood(g.LineText(g.C.LineBy[claim]).ToUpperInvariant(), S(21), C));
 		else v.AddChild(Kit.Italic("What you promise", S(20), C, new Color(Print.Ink, 0.5f)));
 		if (quote != null)

@@ -342,5 +342,37 @@
     "deck": "Mr. Feeney Has an Account.",
     "body": "The florist in Canal street says that Mr. Feeney’s custom has doubled. He asked if it was a large family. “It’s getting smaller,” said Mr. Feeney.",
     "cut": "wc_longshoreman_c"
+  },
+  {
+    "id": "door_left",
+    "head": "IT DIDN’T DO ANYTHING",
+    "deck": "That Was the Complaint.",
+    "body": "A house in this ward has left off taking Dr. {dr}’s, and has one from Philadelphia. The Philadelphia one, it’s said, can be felt. We asked what it felt like, and were told that we should have to ask somebody who was awake.",
+    "weight": 31,
+    "cut": "wc_philadelphia"
+  },
+  {
+    "id": "door_left_2",
+    "head": "ANOTHER FOR PHILADELPHIA",
+    "deck": "They Would Like to Feel It.",
+    "body": "That’s the second customer Dr. {dr} has lost by selling something harmless. There is a remedy for it, and he’s understood to have some in a jar.",
+    "weight": 31,
+    "cut": "wc_philadelphia"
+  },
+  {
+    "id": "grady_again",
+    "head": "CHERRY STREET",
+    "deck": "A Correction.",
+    "body": "We said in these columns that a certain green bottle would go no more to a house in Cherry street. It goes there on Tuesdays. The writer had it from the proprietor. He ought to have had it from the barrow.",
+    "weight": 60,
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "goal_ward_dead",
+    "head": "SIX BEDS, PAINTED WHITE",
+    "deck": "They Are Very Short.",
+    "body": "The Dispensary on Mott street has a ward for infants, the gift of Dr. {dr}. The Gazette has printed the names of a number of infants, this year, who’d had his syrup. It has been pointed out to us that they would have fitted.",
+    "weight": 66,
+    "cut": "wc_lady_b"
   }
 ]

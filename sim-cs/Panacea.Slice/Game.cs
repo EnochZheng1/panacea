@@ -328,6 +328,8 @@ public sealed partial class Game
             case "asked": return S.Asked;
             // since the New Year of 1886
             case "dead86": return S.Deaths.Count(d => d.Of == "bottle" && d.Month > LastMonth);
+            case "babies86": return S.Deaths.Count(d => d.Of == "bottle" && d.Month > LastMonth && Infant(d));
+            case "refused": return S.Doors.Values.Count(d => !d.Open);
             case "lies86": return S.Ads.Count(a => (a.Lie || a.QuoteLie) && a.Month > LastMonth);
             case "behind": return S.Doors.Values.Sum(d => d.Dead);
             case "served": return S.Doors.Values.Count(d => d.Editions > 0);
@@ -359,6 +361,9 @@ public sealed partial class Game
             case "strength": return S.Doors.TryGetValue(tail, out var sg) ? sg.Opiate : 0;
             case "lost": return S.Doors.TryGetValue(tail, out var ls) ? ls.Dead : 0;
             case "seen": return S.Doors.TryGetValue(tail, out var sn) ? sn.Looks : 0;
+            // whether the last bottle that went to a door is one that anybody would feel
+            case "felt": return B(S.Doors.TryGetValue(tail, out var fe) && fe.Felt);
+            case "left": return B(S.Doors.TryGetValue(tail, out var le) && le.Left);
             case "bought": return B(S.Bought.Contains(tail));
             case "printed": return S.Ads.Count(a => a.Headline == tail || a.Claim == tail || a.Quote == tail);
             case "last": return B(lastAd != null && (lastAd.Headline == tail || lastAd.Claim == tail || lastAd.Quote == tail || lastAd.Audience == tail));
@@ -418,10 +423,12 @@ public sealed partial class Game
             case "slot": Slot(w[1]); break;
             case "death": S.Deaths.Add(new Death(S.Month, null, effect[6..], "bottle", "mothers")); break;
             case "door": D(w[1]).Open = true; break;
-            case "stop": if (D(w[1]).Remedy != null) D(w[1]).Changed = S.Month; D(w[1]).Remedy = null; break;
+            // every one of these is said to somebody
+            case "stop": if (D(w[1]).Remedy != null) D(w[1]).Changed = S.Month; D(w[1]).Remedy = null; S.Flags.Add("word_" + w[1]); break;
             case "more": D(w[1]).Dozens += (int)N(2); break;
             case "capacity": S.Capacity += (int)N(1); break;
             case "reach": S.Reach += (int)N(1); break;
+            case "bought": S.Bought.Add(w[1]); break;
             default: throw new InvalidOperationException($"unknown effect \"{effect}\"");
         }
     }

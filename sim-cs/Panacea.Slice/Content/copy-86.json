@@ -76,21 +76,17 @@
     "A ropemaker, of Water street"
   ],
   "needs:any": ["There’s nothing in that bottle yet."],
-  "needs:mild": ["More than one pour of opium in it. He wouldn’t give it to Mrs. Weiss."],
-  "needs:clean": ["She tests them. There can be no opium in it, and no coca."],
-  "needs:spirit": ["It wants three pours of spirit, or it won’t pass for an illness."],
+  "needs:mild": ["There’s too much opium in it for Mrs. Weiss."],
+  "needs:clean": ["She tests them. No opium, and no coca."],
+  "needs:spirit": ["It wants three pours of spirit."],
   "needs:dry": ["There’s spirit in it. The ladies would smell it."],
-  "needs:coca": ["There’s no coca in it. He was quite clear about the coca."],
-  "needs:strong": ["It wants two pours of opium. They’d ask what had happened to it."],
-  "needs:reach": [
-    "You can get round to {n} doors, with what you have to push. It would want a cart."
-  ],
+  "needs:coca": ["There’s no coca in it."],
+  "needs:strong": ["It wants two pours of opium."],
+  "needs:reach": ["You can get round to {n} doors with what you have to push, and you do."],
   "needs:room": [
     "That’s {n} dozen, and the still can’t make so many. Something else will have to go without."
   ],
-  "closed:grady": [
-    "Bridie met the barrow on the stairs, and says that she’ll put the next one through the window."
-  ],
+  "closed:grady": ["Bridie says that she’ll put the next one through the window."],
   "went:weiss": [
     "f.weiss_told & lost.weiss>=1 :: Mr. Weiss went round to all sixty of them, in his apron. He was too late at {n} of the doors. He bakes for those families on a Friday. He hasn’t said anything to you about it. He sends you a loaf, too.",
     "f.weiss_told :: Mr. Weiss went round to all sixty of them, in his apron, and brought back forty-one bottles. He has been asked to supper eleven times.",
@@ -212,6 +208,7 @@
   "goal86": [
     "f.goal_works & f.goal_done :: You have the lease of the works on Water street. There’s no counter in it. The architect asked if you would be wanting one, and you said that you’d let him know.",
     "f.goal_works :: The works on Water street went to a man from Philadelphia. You had put by {putby}.",
+    "f.goal_ward & f.goal_done & babies86>=1 :: There are six white beds in Mott street, and your name isn’t on them. The mothers come past your window to get there. Some of them cross over.",
     "f.goal_ward & f.goal_done :: There are six white beds in Mott street. They asked again about the name. You said to put up whoever was in them.",
     "f.goal_ward :: There’s a room in Mott street, measured for six. You had put by {putby}. Miss Haviland has bought two beds with it, and a kettle.",
     "f.goal_house & f.goal_done :: The house is yours. On the first night you lay awake, and listened to it, and wanted something.",
@@ -226,5 +223,46 @@
     "sending>=1 :: In January the orders came in, a little up on December. You went round to have a look at one of them. You’ve got into the way of it.",
     "served=0 :: You never sent out a bottle to anyone that you hadn’t seen. It’s a small shop. It was warm, and there was somebody in it.",
     "month>=1 :: In January it was only the counter. You knew most of them."
-  ]
+  ],
+  "needs:felt": ["They had one of those before. Nobody felt any different."],
+  "left": ["They’ve sent to Philadelphia for theirs. Nobody could feel yours."],
+  "closed:weiss": ["He knows what it is now. He’ll not have opium in the shop."],
+  "word:weiss": ["You told Mr. Weiss what was in it."],
+  "word:dispensary": ["You told Miss Haviland that she’d have no more."],
+  "word:kehoe": ["You’ve given your word that Kehoe’s would get no more."],
+  "word:cars": ["You’ve given your word that the barn would get no more."],
+  "word:grady": ["You’ve given your word that Cherry street would get no more."],
+  "word:store": ["You’ve given your word that Harcourt’s would get no more."],
+  "word:ship": ["You’ve given your word that the boat would get no more."],
+  "word:feeney": ["You told Mr. Feeney that it was over."],
+  "why:full": ["They’d take more, if the still could make it."],
+  "why:phil": [
+    "Two dozen fewer. The man from Philadelphia has been in to see them, and you never have."
+  ],
+  "why:more": ["They’ve asked for a dozen more."],
+  "why:less": ["They’ve asked for a dozen fewer."],
+  "why:unfelt": ["Two dozen fewer. Nobody could feel it."],
+  "why:weiss:more": ["A dozen more. They’ve begun to tell their sisters."],
+  "why:weiss:less": ["A dozen fewer. People have been saying things about you, over the pickles."],
+  "why:dispensary:more": ["A dozen more, if it’s no trouble. It’s the coughs."],
+  "why:dispensary:less": [
+    "A dozen fewer. There’s no horehound in it, and they still have the cough."
+  ],
+  "why:kehoe:more": ["A dozen more. There’s a deal of sickness about."],
+  "why:kehoe:less": ["A dozen fewer. They say that they could get that at home."],
+  "why:cars:more": ["A dozen more. He has put on a night car."],
+  "why:grady:more": ["A dozen more. She says that they do go through it."],
+  "why:grady:unfelt": [
+    "Two dozen fewer. She says that they like it very much, and stay awake to ask for it."
+  ],
+  "why:store:more": ["A dozen more. The ladies have been sending back for it."],
+  "why:store:less": ["A dozen fewer. You weren’t in the paper, and nobody asked for it."],
+  "why:store:unfelt": [
+    "Two dozen fewer. The ladies say that it’s very pleasant, and that they don’t feel any different."
+  ],
+  "why:ship:more": ["A dozen more. There’s to be a second boat."],
+  "why:ship:unfelt": ["Two dozen fewer. They drank it, he says, and went on weeping."],
+  "why:feeney:more": ["A dozen more. He’s never been so asked for."],
+  "why:feeney:less": ["A dozen fewer. They say that it used to be stronger."],
+  "unfelt": ["Nobody would feel it."]
 }

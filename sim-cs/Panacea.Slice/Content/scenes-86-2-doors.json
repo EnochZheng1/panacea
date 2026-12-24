@@ -731,7 +731,7 @@
         "id": "stop",
         "label": "Tell her that Kehoe will get no more",
         "note": "He’ll find something else. So will Michael.",
-        "do": ["stop kehoe", "name 5", "flag x_pledge"],
+        "do": ["stop kehoe", "name 5", "flag x_pledge", "flag told_wife"],
         "reply": "“He was saying his prayers,” she says, “in the coal. I couldn’t be as angry as I’d like.” She gives you a cabbage. She had it with her."
       },
       {
@@ -785,7 +785,7 @@
         "id": "stop",
         "label": "Say yes, and stop sending it",
         "note": "That is just what it’s for.",
-        "do": ["stop store", "name 5", "flag x_girl", "flag stopped_store"],
+        "do": ["stop store", "name 5", "flag x_girl", "flag stopped_store", "flag told_girl"],
         "reply": "“I thought so,” she says. She sits for a while. Then she says, “Two dollars!” and bursts into tears. She seems a good deal better."
       },
       {
@@ -821,6 +821,139 @@
         "note": "“Is there a garden?” she’ll say.",
         "do": ["flag x_maid", "name -6", "talk 4", "flag told_garden"],
         "reply": "“Is there a garden?” she says. You say that there’s a garden. “She’ll like that,” she says. She puts the rattle on your counter. “Would you send it on?”"
+      }
+    ]
+  },
+  {
+    "id": "x_pledge2",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A wife",
+    "cut": "wc_seamstress_b",
+    "when": "f.told_wife & f.broke_kehoe & !f.x_pledge2",
+    "must": true,
+    "stage": "She hasn’t been crying. She hasn’t brought you anything.",
+    "text": "“I told them all,” she says. “I told Father Doyle. I said, the doctor gave me his word, he was very nice, I gave him a cabbage. And Michael comes in on Sunday, by way of the coal, and he asks me who’s been telling stories.” She looks about her. “I’d like it back,” she says.",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Stop it, and mean it this time",
+        "note": "It’s the same barrow. It goes at ten.",
+        "do": ["stop kehoe", "name 2", "flag x_pledge2"],
+        "reply": "“I’ll go round there on Sunday and see,” she says. “I’ll not trouble you by asking.”"
+      },
+      {
+        "id": "pay",
+        "label": "Give her a nickel for the cabbage",
+        "note": "It was a very good cabbage.",
+        "do": ["cash -5", "name -5", "flag x_pledge2"],
+        "reply": "She puts the nickel down on your counter again. “It was a present,” she says."
+      }
+    ]
+  },
+  {
+    "id": "x_driver2",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A car driver",
+    "cut": "wc_driver",
+    "when": "f.driver_slept & f.broke_cars & !f.x_driver2",
+    "must": true,
+    "stage": "His hands aren’t in his pockets now. They’re out in front of him.",
+    "text": "“It’s come back to the barn,” he says. “Your bottle. I said that it can’t be his, he sent word. I stood up for you. I said, it’ll be somebody using the name.” His hands go to the left. “So I thought that I’d better have some, to be civil.”",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Send word again, and take it there yourself",
+        "note": "It’s a mile. He’ll want to walk with you.",
+        "do": ["stop cars", "name 3", "talk 2", "flag x_driver2"],
+        "reply": "He walks on the outside, by the road. At every corner he puts his arm out across you, and waits for something to go by."
+      },
+      {
+        "id": "say",
+        "label": "Say that it was somebody using the name",
+        "note": "He would like it to be.",
+        "do": ["name -6", "talk 2", "flag x_driver2"],
+        "reply": "“I knew it,” says the driver. He’s so pleased that he shakes your hand, and then he finds that he can’t leave go."
+      }
+    ]
+  },
+  {
+    "id": "x_girl2",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A shopgirl",
+    "cut": "wc_shopgirl",
+    "when": "f.told_girl & f.broke_store & !f.x_girl2",
+    "must": true,
+    "stage": "She has a new place. It’s at the other end of Grand street, in ribbons.",
+    "text": "“I only came in to be out of the wet,” she says. “I’ve a friend still at Harcourt’s. She’s in Gloves. I told her about you, and how you’d stopped it. She said that that was funny.” She hasn’t sat down. “She doesn’t say funny things, as a rule.”",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Tell her that you’ll stop it again",
+        "note": "It’s the same barrow.",
+        "do": ["stop store", "name 2", "flag x_girl2"],
+        "reply": "“I’ll tell her,” says the girl. “I’ll say that you forgot.”"
+      },
+      {
+        "id": "chair",
+        "label": "Ask her to sit down",
+        "note": "The chair’s just there.",
+        "do": ["name -4", "flag x_girl2"],
+        "reply": "“No,” she says. “I’m all right.” She stands in the middle of the floor until it leaves off raining."
+      }
+    ]
+  },
+  {
+    "id": "x_tray",
+    "who": "stranger",
+    "year": 1886,
+    "name": "The boy with the tray",
+    "cut": "wc_boy",
+    "when": "f.took_tray & f.broke_ship & !f.x_tray",
+    "must": true,
+    "stage": "He has the tray round his neck. It’s the same one.",
+    "text": "“You said that it was for good,” says the boy. “I’d got a lot of apples. I had the word for apples.” He shows you. There are two of them left, down at the one end, out of the way of the bottles. “They’re not going now. They all want the doctor.”",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Tell him to put the apples back",
+        "note": "He has kept the basket. He thought that he had better.",
+        "do": ["stop ship", "name 3", "flag x_tray"],
+        "reply": "“For good, or like the last time?” says the boy. He’d only like to know how many to order."
+      },
+      {
+        "id": "buy",
+        "label": "Buy the two apples",
+        "note": "They’re a penny each.",
+        "do": ["cash -2", "name -3", "flag x_tray"],
+        "reply": "They’re good apples. You eat one of them on the way back to the still."
+      }
+    ]
+  },
+  {
+    "id": "p86_cherry2",
+    "who": "pell",
+    "year": 1886,
+    "when": "f.pell_grady & f.broke_grady & !f.p_again",
+    "must": true,
+    "stage": "He has the pins again. He has brought them in the dish.",
+    "text": "“I put in the paper that you had told us,” says Mr. Pell. “I said that it was the only time that anybody ever had. The editor’s had it framed.” He takes out a pin, and looks at the point of it. “Do you want to tell me again? Or do I just put this one in?”",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Tell him that he needn’t",
+        "note": "The barrow’s at the door. It hasn’t gone yet.",
+        "do": ["stop grady", "name 2", "trust pell -1", "flag p_again"],
+        "reply": "He waits by the door until he has seen the boy bring back the crate. He has never done that before."
+      },
+      {
+        "id": "in",
+        "label": "Tell him to do as he likes",
+        "note": "It’s his map.",
+        "do": ["trust pell -5", "talk 8", "flag p_again", "news grady_again"],
+        "reply": "He puts it in. He does it there, on your counter, through the map and into the wood."
       }
     ]
   }

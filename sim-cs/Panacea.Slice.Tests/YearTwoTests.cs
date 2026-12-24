@@ -14,6 +14,7 @@ public class YearTwoTests
         var g = Players.Play("kind", "names", on: true);
         var flags = C.Scenes.SelectMany(s => s.Do.Concat(s.SellDo).Concat(s.Choices.SelectMany(c => c.Do))).Concat(C.Buys.SelectMany(b => b.Do)).Where(e => e.StartsWith("flag ")).Select(e => e[5..]).ToHashSet();
         flags.UnionWith(["goal_done", "lost", "owns"]);
+        flags.UnionWith(C.Doors.SelectMany(d => new[] { "word_" + d.Id, "broke_" + d.Id }));
         void Check(string? when)
         {
             foreach (var n in Conditions.Names(when))
@@ -21,7 +22,7 @@ public class YearTwoTests
                 g.Value(n);
                 var tail = n[(n.IndexOf('.') + 1)..];
                 if (n.StartsWith("f.")) Assert.True(flags.Contains(tail) || tail is "canpay" || tail.StartsWith("art_") || tail is "inquest" or "named" or "cleared" or "paid_coroner", n);
-                if (n.StartsWith("at.") || n.StartsWith("sent.") || n.StartsWith("lost.") || n.StartsWith("strength.") || n.StartsWith("open.") || n.StartsWith("seen.")) Assert.True(C.DoorBy.ContainsKey(tail), n);
+                if (n.StartsWith("at.") || n.StartsWith("sent.") || n.StartsWith("lost.") || n.StartsWith("strength.") || n.StartsWith("open.") || n.StartsWith("seen.") || n.StartsWith("felt.") || n.StartsWith("left.")) Assert.True(C.DoorBy.ContainsKey(tail), n);
                 if (n.StartsWith("bought.")) Assert.Contains(C.Buys, b => b.Id == tail);
             }
         }

@@ -200,7 +200,7 @@ public partial class BookCard : Control
 		var people = Kit.Column(5);
 		people.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		people.AddChild(Kit.Wood("Who has had what", 20));
-		foreach (var c in g.C.Cast.Where(c => g.P(c.Id).Bottles > 0))
+		foreach (var c in g.C.Cast.Where(c => c.Year <= g.Year && g.P(c.Id).Bottles > 0))
 		{
 			var p = g.P(c.Id);
 			people.AddChild(Kit.Roman($"{c.Name}: {Game.Count(p.Bottles)} bottle{(p.Bottles == 1 ? "" : "s")}{(p.Strong > 0 ? $", {(p.Strong == p.Bottles ? "with" : Game.Count(p.Strong) + " with")} opium" : "")}.{(p.Alive ? "" : " Dead.")}", 18));

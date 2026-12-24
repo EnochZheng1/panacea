@@ -60,3 +60,34 @@ end of it. **Nobody has played the game since those last fixes** except by scrip
 The players were simulated, there were four of them, and the second verdict came from one who knew the game had been
 revised. They are good at finding contradictions and poor at saying whether a thing is fun. Use
 [the playtest kit](PLAYTEST-KIT.md) with three to five real people before building the other twenty-one years.
+
+# 1886
+
+The same four kinds of simulated player tested the second year. Two played 1885 and went straight on. Two began at 1886
+with somebody else's 1885. All four reached the end, and none would have stopped early.
+
+| Out of 10, for 1886        | Tycoon player | Story player | Casual player | Critic |
+| -------------------------- | ------------- | ------------ | ------------- | ------ |
+| Understood what to do      | 8             | 8            | 7             | 8      |
+| How it looks               | 8             | 9            | 9             | 8      |
+| Cared about anybody        | 7             | 9            | 8             | 9      |
+| Decisions felt real        | 7             | 7            | 8             | 8      |
+| Enough to work out and buy | 7             | 5            | 6             | 7      |
+| Wanted the next year       | 7             | 8            | 7             | 8      |
+
+The two who played both years wanted the next one less after 1886 than after 1885 (9 to 7, and 9 to 8).
+
+**What works:** the December map, which all four read to the end, the visits, and never being lectured.
+
+**What doesn't, most serious first:**
+
+1. Some scenes don't read the recipe. All four sent Harcourt's a harmless bottle and were told that it had drugged the
+   girls.
+2. Decency is cheap. Sugar syrup is harmless and is also the best earner at most doors, and the goal is met early or
+   missed on a technicality: December's takings come in after the last chance to put money by.
+3. Promises made at the counter can be broken the same day, and nobody mentions it.
+4. After the third or fourth edition there is little left to work out or buy.
+5. Kraus, whom everybody remembers from 1885, has almost nothing to do unless he is hired.
+6. Contradictions left over from 1885, borrowed portraits, and small faults of layout.
+
+THE BOOK didn't open in 1885 while they were testing. The 1886 work had broken it, and it has since been mended.

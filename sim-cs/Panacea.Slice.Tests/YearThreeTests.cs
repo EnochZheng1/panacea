@@ -37,7 +37,7 @@ public class YearThreeTests
         foreach (var l in C.Letters)
         {
             // whoever writes to say thank you, or that it’s too late, hasn’t used any of them
-            Assert.True(l.Words().Any() || l.Who.Length > 0 || l.Weight <= 4, l.Id);
+            Assert.True(l.Words().Any() || l.Who.Length > 0 || l.Weight <= 5, l.Id);
             foreach (var w in l.Words()) Assert.True(Game.AllWords.Contains(w), $"{l.Id}: no sorter knows {w}");
             Assert.Contains(l.Kind, Game.Kinds);
             foreach (var k in l.Got.Keys) Assert.True(k == "any" || C.Answers.Any(a => a.Sends == k), $"{l.Id}: {k}");

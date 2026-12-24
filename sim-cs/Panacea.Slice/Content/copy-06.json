@@ -145,6 +145,7 @@
   ],
   "last": [
     "f.r_ask & served>=0 :: {Names} people wrote to you, that first year. You opened {opened}. This one came in.",
+    "opened=0 :: {Names} people wrote to you, that first year. You didn’t open one.",
     "month>=1 :: {Names} people wrote to you, that first year. You opened {opened}."
   ],
   "book06:sell": ["SOLD, one."],

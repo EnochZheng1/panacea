@@ -22,7 +22,7 @@ public sealed class Expose
 }
 
 /// <summary>The last label: how large the law's line is set, and what is said under it.</summary>
-public sealed record Label(string Size, string Line);
+public sealed record LastLabel(string Size, string Line);
 
 public sealed partial class Game
 {
@@ -31,7 +31,7 @@ public sealed partial class Game
 
     public List<YearLine> Ledger { get; } = new();
     public Expose? Exposed { get; private set; }
-    public Label? Labelled { get; private set; }
+    public LastLabel? Labelled { get; private set; }
     /// <summary>How it ended: "label", "sell" or "shut".</summary>
     public string? Last { get; private set; }
 
@@ -165,7 +165,7 @@ public sealed partial class Game
         S.Flags.Add("end_" + how);
         if (how == "label")
         {
-            Labelled = new Label(size, line);
+            Labelled = new LastLabel(size, line);
             S.Flags.Add("size_" + size);
             S.Flags.Add(line);
             if (Law().Count == 0) S.Flags.Add("nothing_to_say");

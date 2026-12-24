@@ -151,6 +151,8 @@ public sealed partial class Game
         if (Year == 1885) Strangers(ad, book);
         else if (Year == 1886) { Deliver(book); Strangers(ad, book); Strangers(null, book); }
         else { Deliver(book); for (var i = 0; i < 3; i++) Strangers(null, book); ByPost(ad, book); }
+        // the barrow was stopped in the morning, and sent again by the afternoon
+        if (Year > 1885 && D("grady").Remedy != null) S.News.Remove("grady_stopped");
         Bodies(book);
         if (S.Flags.Contains("milk")) S.GoodName = Math.Min(BestName, S.GoodName + 3);
         if (ad != null) S.Ads.Add(ad);

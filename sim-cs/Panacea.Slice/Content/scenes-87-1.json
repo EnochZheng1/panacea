@@ -356,7 +356,7 @@
     "id": "k87_ice",
     "who": "kraus",
     "year": 1887,
-    "when": "month=30 & kraus.alive & kraus.habit<4 & f.kraus_hand | month=30 & kraus.alive & kraus.habit<4 & bought.kraus",
+    "when": "month>=30 & kraus.alive & kraus.habit<4 & f.kraus_hand",
     "stage": "He has a sack of post on each shoulder, and one of them has come open. It has come a bit open.",
     "text": "“There’s one from a man in ice,” says Mr. Kraus. “In Toledo. I thought that I might know him.” He has it in his apron. “He says that he had yours for a cough, and he can’t leave off. He puts it very funny. And you’ve put, ‘Take one at night, and write to me.’” He reads it again, to be fair to it. “He will,” says Mr. Kraus.",
     "choices": [

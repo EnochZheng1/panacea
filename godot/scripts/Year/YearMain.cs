@@ -166,9 +166,10 @@ public partial class YearMain : Control
 		var seed = _seed.Length > 0 ? _seed : Guid.NewGuid().ToString("N")[..10];
 		Desk = null;
 		Door = null;
-		// 1886 needs an 1885 behind it: somebody kinder than most has had the shop
-		_g = late ? Players.Play("kind", seed, doctor: name) : new Game(seed, name);
-		if (late) _g.NextYear();
+		// 1886 needs an 1885 behind it: somebody kinder than most has had the shop, and here is what was written about him
+		string? held = null;
+		if (late) Players.Play("kind", seed, g => { if (g.S.Phase == Phase.Reckoning) held ??= g.Save(); }, doctor: name);
+		_g = held != null ? Game.Load(held)! : new Game(seed, name);
 		_saved = -1;
 		Show();
 	}, Leave));

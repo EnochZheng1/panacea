@@ -11,9 +11,13 @@
     "f.y_both :: It’s all in the one bottle now.",
     "f.y_drop :: Left off the powder. The best customers have gone to Buffalo.",
     "f.y_barns :: Nineteen hundred barns.",
+    "firm<14000 :: The roof has been seen to.",
     "month>=1 :: A second building."
   ],
-  "year:1891": ["month>=1 :: They’ve a machine that opens them."],
+  "year:1891": [
+    "firm<14000 :: A boy with a paper knife. He’s been told not to read them.",
+    "month>=1 :: They’ve a machine that opens them."
+  ],
   "year:1892": [
     "month>=1 :: The rack has been built into the wall. Nobody knows who chose the words."
   ],
@@ -28,24 +32,34 @@
   ],
   "year:1896": [
     "f.counter :: Four bottles over the counter, in all of May.",
+    "firm<14000 :: A calendar, with a kitten. Six hundred.",
     "month>=1 :: A calendar, with a kitten. Eleven million."
   ],
-  "year:1897": ["month>=1 :: A machine that folds. It says ‘My dear friend’ forty times a minute."],
+  "year:1897": [
+    "firm<14000 :: The Doctor folds them himself, after tea.",
+    "month>=1 :: A machine that folds. It says ‘My dear friend’ forty times a minute."
+  ],
   "year:1898": [
     "f.y_struck :: Three thousand papers haven’t the room.",
+    "firm<14000 :: Two hundred papers. A line in red.",
     "month>=1 :: Nine thousand papers. A line in red."
   ],
   "year:1899": [
     "f.y_paper | f.y_both :: Returned: there’s a shed for them.",
+    "firm<14000 :: The boy with the sack is married.",
     "month>=1 :: The horse died. He was called Admiral, or it was the one after."
   ],
   "year:1900": ["month>=1 :: A new century. It was thought that there’d be more in it."],
   "year:1901": [
     "f.y_half :: Half of it’s in Philadelphia.",
     "f.y_made :: The Doctor made some. It has been put in a case, in the hall.",
+    "firm<14000 :: A photograph was taken, on the step. He isn’t in it much.",
     "month>=1 :: A portrait, in oils. He isn’t in it much."
   ],
-  "year:1902": ["month>=1 :: A girl was taken on who could read. She was moved."],
+  "year:1902": [
+    "firm<14000 & far<5 :: A girl was taken on who can read. She does.",
+    "month>=1 :: A girl was taken on who could read. She was moved."
+  ],
   "year:1903": [
     "month>=1 :: Somebody has asked what the figure is, in the last column. It’s been put in smaller type."
   ],

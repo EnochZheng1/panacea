@@ -31,18 +31,18 @@
     "when": "month=16 & f.haviland_friend & clean & !f.h_door",
     "must": true,
     "stage": "There is snow on her bonnet, and she hasn’t noticed.",
-    "text": "“I’ve nine dollars a month for medicine,” says Miss Haviland, “and the druggist on Grand street wants forty. Yours is the only bottle in this ward that I’ve had the cork out of and then put back.” She has gone pink. “Could you do me four dozen? At twenty cents? I know what it costs you. I tested it.”",
+    "text": "“I’ve ten dollars a month for medicine,” says Miss Haviland, “and the druggist on Grand street wants forty. You’ve one bottle here that I’ve had the cork out of and then put back. It’s the only one in the ward.” She has gone pink. “Could you do me four dozen of it? At twenty cents? I know what it costs you. I tested it.”",
     "choices": [
       {
         "id": "send",
         "label": "Say that she can have them",
-        "note": "Nothing in them but what’s good. She will test them.",
+        "note": "No opium, and no coca. She will test them.",
         "do": ["door dispensary", "flag h_door", "name 3", "trust haviland 2"],
         "reply": "“On Tuesdays,” she says. “If it could be Tuesdays. That’s the coughs.”"
       },
       {
         "id": "no",
-        "label": "Say that she must pay what the grocers pay",
+        "label": "Say that she must pay what a grocer would pay",
         "note": "She will thank you for your trouble.",
         "do": ["flag h_door", "name -4", "trust haviland -1"],
         "reply": "“Of course,” says Miss Haviland. She thanks you for your trouble. It’s a good deal the worst part of it."
@@ -106,7 +106,7 @@
     "when": "month=18",
     "must": true,
     "stage": "She has brought one of them with her. It couldn’t be left.",
-    "text": "“I mind infants,” says Mrs. Grady. “It’s for girls that live in. They can’t have them where they work, so they have them with me, and it’s two dollars a week, and there’s eleven. I’ve one pair of hands. I’ll tell you no stories, Doctor. When the one starts they all start, and then it’s the landlord. I want a thing that will let them sleep.”",
+    "text": "“I mind infants,” says Mrs. Grady. “It’s for girls that live in. They can’t have them where they work, so they have them with me, and it’s two dollars a week, and there’s eleven. I haven’t the hands. I’ll tell you no stories, Doctor. When the one starts they all start, and then it’s the landlord. I want a thing that will let them sleep.”",
     "choices": [
       {
         "id": "send",
@@ -124,8 +124,8 @@
       },
       {
         "id": "hands",
-        "label": "Ask what a second pair of hands would cost",
-        "note": "It’s $6 a month. It’s more than you’d make on the bottles.",
+        "label": "Ask what another pair of hands would cost",
+        "note": "It’s $6 a month. It’s about what you’d make on the bottles.",
         "do": ["rent 600", "flag grady_hands", "name 9", "door grady"],
         "reply": "She looks at you for the catch. She has you turn round, nearly. “And what do you get?” says Mrs. Grady. You say that you’d get to stop thinking about it."
       }
@@ -193,7 +193,7 @@
     "when": "month=20",
     "must": true,
     "stage": "He walks as though the floor might do something.",
-    "text": "“Brandt. I’m purser on the Thursday boat,” he says. “Nine hundred in the steerage. They’ve been sick for eleven days. Then they come up on the deck, and there’s half a woman standing in the harbor, with no head yet, and they’d buy anything.” He looks at your bottle. “There’s no need for you to change the label. They can’t read it.”",
+    "text": "“Brandt. I’m purser on the Thursday boat,” he says. “Nine hundred in the steerage. They’ve been sick for eleven days. Then they come up on the deck, and there’s half a woman standing in the harbor, with no head yet, and they’d buy anything.” He looks at your bottle. “There’s no need for you to change the label. They’ll not read it.”",
     "choices": [
       {
         "id": "send",
@@ -216,7 +216,7 @@
     "who": "weiss",
     "year": 1886,
     "door": "weiss",
-    "when": "strength.weiss<1 & sent.weiss>=1",
+    "when": "at.weiss & sent.weiss>=1 & strength.weiss<1",
     "stage": "Hester street. The green bottles are between the pickles and the soap.",
     "text": "A very old woman has one in each hand. She’s telling another what it’s good for, and it takes some time, and it seems to be mostly about her daughter-in-law. Mr. Weiss is adding up on a paper bag. “You see her?” he says. “Every week. She doesn’t open them. She likes to have it in the house.”",
     "choices": [
@@ -234,9 +234,9 @@
     "who": "weiss",
     "year": 1886,
     "door": "weiss",
-    "when": "strength.weiss>=1",
+    "when": "at.weiss & strength.weiss>=1",
     "stage": "Hester street. The green bottles are between the pickles and the soap.",
-    "text": "He is quiet. He serves three people while you stand there. “Mrs. Weiss had a tooth,” he says. “So I gave her. I said, it’s all right, I asked him. It’s a good tooth now. It’s eleven o’clock in the morning, and she’s still in the bed.” He folds a bag. “I sold sixty of them. I’ve been going over who.”",
+    "text": "He is quiet. He serves three people while you stand there. “Mrs. Weiss had a tooth,” he says. “So I gave her. I said, it’s all right, I asked him. It’s a good tooth now. It’s eleven o’clock in the morning, and she’s still in the bed.” He folds a bag. “I’ve sold every one of them. I’ve been going over who.”",
     "choices": [
       {
         "id": "tell",
@@ -249,8 +249,8 @@
         "id": "tooth",
         "label": "Say that it’s good for a tooth",
         "note": "It is. That’s the trouble with it.",
-        "do": ["trust weiss -2", "talk 2"],
-        "reply": "“So,” says Mr. Weiss. He gives you your pickle in paper. He has never done that before; you’ve always eaten it there."
+        "do": ["trust weiss -2", "talk 2", "flag weiss_tooth"],
+        "reply": "“So,” says Mr. Weiss. He gives you a pickle, in paper. Everybody else is eating theirs there."
       }
     ]
   },
@@ -259,7 +259,7 @@
     "who": "weiss",
     "year": 1886,
     "door": "weiss",
-    "when": "sent.weiss>=3",
+    "when": "at.weiss & sent.weiss>=3 & strength.weiss<1 & lost.weiss=0 & !f.weiss_told & !f.weiss_tooth",
     "stage": "Hester street, a good deal later in the year.",
     "text": "There’s a chair by the pickle barrel that wasn’t there. “It was yours that gave me the idea,” says Mr. Weiss. “They come for the bottle, and they stay an hour. I’ve sold no more bread. I’ve never had such a good time.”",
     "choices": [
@@ -277,14 +277,14 @@
     "who": "haviland",
     "year": 1886,
     "door": "dispensary",
-    "when": "sent.dispensary>=1",
-    "stage": "Mott street. It’s a long room with a stove at one end, and forty people waiting to be near it.",
+    "when": "at.dispensary & sent.dispensary>=1",
+    "stage": "Mott street. It’s a long room with a window at one end, and forty people waiting to be near it.",
     "text": "They have your bottles on the table, and a tin spoon on a chain. Miss Haviland gives each of them the one spoonful, and looks down each of the throats, and writes it in a book. She hasn’t seen you. A man says that it doesn’t do anything. “No,” she says. “But now I’ve seen your throat.”",
     "choices": [
       {
         "id": "help",
         "label": "Hold the lamp for her",
-        "note": "It gets dark at four.",
+        "note": "There’s the one window, and they’re all standing in it.",
         "do": ["name 5", "trust haviland 2", "flag held_lamp"],
         "reply": "You hold it until seven. You’ve seen sixty-one throats. She says good night to you, by mistake, as if you came every day."
       },
@@ -302,8 +302,8 @@
     "who": "haviland",
     "year": 1886,
     "door": "dispensary",
-    "when": "sent.dispensary>=2 & month>=20",
-    "stage": "Mott street, in the heat. They have the windows out.",
+    "when": "at.dispensary & sent.dispensary>=2 & month>=20",
+    "stage": "Mott street, after the last of them has gone.",
     "text": "She’s asleep, sitting up, with the pen in her hand. The book is open. It has a column for what they were given, and a column for what they had really wanted, and she’s been filling in the second one. It says: a rest. It says: a rest. It says: her mother. It says: to be told that it’s nothing.",
     "choices": [
       {
@@ -320,7 +320,7 @@
     "who": "kehoe",
     "year": 1886,
     "door": "kehoe",
-    "when": "sent.kehoe>=1 & month<=20",
+    "when": "stock.kehoe & sent.kehoe>=1 & month<=20 | stock.kehoe & sent.kehoe>=1 & strength.kehoe<1",
     "stage": "The Bowery, on a Sunday. The blinds are down, and there’s a card: CLOSED. PLEASE KNOCK.",
     "text": "There are thirty men inside, sitting very straight. Each has a green bottle in front of him, and a spoon. Nobody is using the spoon. The policeman has a cough. “It came on this morning,” says Mr. Kehoe, “just after Mass. It’s been going right through the parish.”",
     "choices": [
@@ -345,7 +345,7 @@
     "who": "kehoe",
     "year": 1886,
     "door": "kehoe",
-    "when": "sent.kehoe>=2 & strength.kehoe>=1",
+    "when": "at.kehoe & sent.kehoe>=2 & strength.kehoe>=1",
     "stage": "The Bowery, on a Sunday. There’s no need to knock now. It’s very quiet.",
     "text": "They used to sing. They’re sitting in rows, with their hands on their knees, as if they were on the cars. One of them has his eyes open. “I’d never have thought it,” says Mr. Kehoe, very low. “I’ve kept a house for twenty years. I’ve had fights, I’ve had weddings. I’ve never had it so that you could hear the clock.”",
     "choices": [
@@ -359,7 +359,7 @@
       {
         "id": "leave",
         "label": "Count them, and go",
-        "note": "Thirty-four. He is taking six dozen.",
+        "note": "Thirty-four. There are more bottles than that.",
         "do": ["talk 1"],
         "reply": "There’s one by the door that you know. He used to handle ice, or his brother did. He nods to you, a good while after you have gone by."
       }
@@ -370,7 +370,7 @@
     "who": "strang",
     "year": 1886,
     "door": "cars",
-    "when": "sent.cars>=1",
+    "when": "at.cars & sent.cars>=1",
     "stage": "The car barn, by the river. It’s a quarter past four in the morning.",
     "text": "There’s a tin bath of coffee, and your bottles stood in it, to warm. The men drink it with their gloves on. They’re all talking. You have never heard so many men talk at four in the morning, and none of them seems to be saying it to anybody. A horse is lying down in the straw. “We’ve tried it on the horses,” says the foreman. “They won’t touch it.”",
     "choices": [
@@ -401,7 +401,7 @@
     "who": "strang",
     "year": 1886,
     "door": "cars",
-    "when": "sent.cars>=2 & lost.cars>=1",
+    "when": "at.cars & sent.cars>=2 & lost.cars>=1",
     "stage": "The car barn, by the river. There’s a car in the yard with a tarpaulin on it.",
     "text": "“It’ll have to be repainted,” says the foreman. “It’s only the one side.” The driver’s sitting on the shaft. He is still talking. “I saw him,” he says. “I saw him the whole way. I’d seen so many, that’s all it was. I thought that he was another of them.”",
     "choices": [
@@ -410,7 +410,7 @@
         "label": "Say that there will be no more bottles",
         "note": "Mr. Strang will write to you about it.",
         "do": ["stop cars", "name 5", "talk 3"],
-        "reply": "Mr. Strang writes. He says that he’s surprised, as there has been only the one, and the boy was playing in the road."
+        "reply": "Mr. Strang writes. He says that he’s surprised, as there have been so few, and the boy was playing in the road."
       },
       {
         "id": "sit",
@@ -422,13 +422,31 @@
     ]
   },
   {
+    "id": "v_cars3",
+    "who": "strang",
+    "year": 1886,
+    "door": "cars",
+    "when": "!at.cars & sent.cars>=1",
+    "stage": "The car barn, by the river. It’s a quarter past four in the morning.",
+    "text": "There’s a tin bath of coffee, and nothing stood in it. “It’s Philadelphia now,” says the foreman. “It’s late. It isn’t as good, either.” Two of them have dropped off already. They’re on the straw, beside a horse, with their hands still out in front of them.",
+    "choices": [
+      {
+        "id": "blanket",
+        "label": "Put a blanket over them",
+        "note": "It’s the horse’s.",
+        "do": ["name 2"],
+        "reply": "The horse looks at you. It doesn’t seem to mind."
+      }
+    ]
+  },
+  {
     "id": "v_grady1",
     "who": "grady",
     "year": 1886,
     "door": "grady",
-    "when": "sent.grady>=1 & strength.grady>=1",
+    "when": "sent.grady>=1 & strength.grady>=1 & !f.grady_hands",
     "stage": "Cherry street, up three pair of stairs. The door isn’t locked. You had thought that you would hear it from the street.",
-    "text": "It’s a clean room. There are eleven of them, laid across two beds, like loaves. The window’s open. A cart goes by, and a dog, and a man selling fish, and not one of them turns its head. Your bottle is on the shelf. Mrs. Grady’s darning. “There,” she says. “You see how they are now. It’s like church.”",
+    "text": "It’s a clean room. There are eleven of them, laid across two beds, like loaves. The window’s open. A cart goes by, and a dog, and a man selling fish, and not one of them turns its head. There’s a green bottle on the shelf. Mrs. Grady’s darning. “There,” she says. “You see how they are now. It’s like church.”",
     "choices": [
       {
         "id": "stop",
@@ -459,9 +477,9 @@
     "who": "grady",
     "year": 1886,
     "door": "grady",
-    "when": "sent.grady>=2 & strength.grady>=1 & f.counted_eleven",
+    "when": "sent.grady>=2 & strength.grady>=1 & f.counted_eleven & lost.grady>=1 & !f.grady_hands",
     "stage": "Cherry street, up three pair of stairs.",
-    "text": "There are eleven. You know two of them. “They come and they go,” says Mrs. Grady. She doesn’t look up from her darning. “They send me another by the Friday. There’s never any want of them, Doctor. That’s what people don’t know.” The card has been written on so often that she’s turned it over.",
+    "text": "There are eleven. You don’t know all of them. “They come and they go,” says Mrs. Grady. She doesn’t look up from her darning. “They send me another by the Friday. There’s never any want of them, Doctor. That’s what people don’t know.” The card has been written on so often that she’s turned it over.",
     "choices": [
       {
         "id": "stop",
@@ -492,7 +510,7 @@
     "who": "grady",
     "year": 1886,
     "door": "grady",
-    "when": "sent.grady>=1 & strength.grady<1",
+    "when": "at.grady & sent.grady>=1 & strength.grady<1 & !coca.grady & !spirit.grady & !f.grady_hands",
     "stage": "Cherry street. You could have found it with your eyes shut.",
     "text": "“There’s nothing in it!” shouts Mrs. Grady. She has one under each arm. There are eleven, and they’re all of them scarlet, and one has got hold of the cat. “I’ve given it them and given it them! They like it! They want more!”",
     "choices": [
@@ -509,6 +527,56 @@
         "note": "You say it twice. She can’t hear.",
         "do": ["name 2"],
         "reply": "On the stairs you find that you’re smiling, and that a man on the second landing would like a word with somebody about it."
+      }
+    ]
+  },
+  {
+    "id": "v_grady3s",
+    "who": "grady",
+    "year": 1886,
+    "door": "grady",
+    "when": "at.grady & sent.grady>=1 & strength.grady<1 & spirit.grady & !coca.grady & !f.grady_hands",
+    "stage": "Cherry street. You could have found it with your eyes shut.",
+    "text": "“They were lovely for ten minutes!” shouts Mrs. Grady. She has one under each arm. “They laughed! They all of them laughed, and then they were all of them sick!” There are eleven, and one has got hold of the cat.",
+    "choices": [
+      {
+        "id": "hands",
+        "label": "Pay for a girl to help her",
+        "note": "$6 a month. You can’t hear yourself think.",
+        "do": ["stop grady", "flag grady_hands", "rent 600", "name 9", "news grady_loud"],
+        "reply": "“What?” shouts Mrs. Grady. You tell her again. She sits down on the bed, among them, and puts her apron over her face, and the cat gets away."
+      },
+      {
+        "id": "go",
+        "label": "Go down the stairs",
+        "note": "There are three pair. They’re steep.",
+        "do": ["talk 2", "name -3"],
+        "reply": "You hold on to the rail. There’s a girl coming up, in a housemaid’s collar, with a parcel, and she’s singing to it. She flattens herself to the wall to let you by."
+      }
+    ]
+  },
+  {
+    "id": "v_grady3c",
+    "who": "grady",
+    "year": 1886,
+    "door": "grady",
+    "when": "at.grady & sent.grady>=1 & strength.grady<1 & coca.grady & !f.grady_hands",
+    "stage": "Cherry street, up three pair of stairs.",
+    "text": "“They won’t shut their eyes,” says Mrs. Grady. There are eleven of them, laid across two beds, and they’re all looking at the ceiling. “I put my hand on the one, to settle him, and it was like having hold of a bird.”",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Take the bottle down from the shelf",
+        "note": "$6 a month, for a girl to help her instead.",
+        "do": ["stop grady", "flag grady_hands", "rent 600", "name 9"],
+        "reply": "It’s two days before they sleep, and then it’s the middle of the morning. Mrs. Grady sleeps as well."
+      },
+      {
+        "id": "go",
+        "label": "Go down the stairs",
+        "note": "There are three pair. They’re steep.",
+        "do": ["talk 2", "name -3"],
+        "reply": "You hold on to the rail. There’s a girl coming up, in a housemaid’s collar, with a parcel, and she’s singing to it. She flattens herself to the wall to let you by."
       }
     ]
   },
@@ -536,7 +604,7 @@
     "year": 1886,
     "door": "store",
     "when": "sent.store>=1 & f.lucia_store",
-    "stage": "Harcourt’s, in Grand street, at twenty to ten at night. Your bottle’s by the gloves, with a card: FOR THE HEAD.",
+    "stage": "Harcourt’s, in Grand street, at twenty to ten at night. There’s a bottle by the gloves, with a card: FOR THE HEAD.",
     "text": "Lucia Marino is at the ribbons. She’s in a black frock that belongs to somebody of sixteen. She sees you, and doesn’t wave, as Mr. Vance is by the lamps. She has slipped off one shoe, under the counter, and is standing on the other foot. Then she changes over.",
     "choices": [
       {
@@ -562,7 +630,7 @@
     "year": 1886,
     "door": "store",
     "when": "sent.store>=1 & !f.lucia_store",
-    "stage": "Harcourt’s, in Grand street, at twenty to ten at night. Your bottle’s by the gloves, with a card: FOR THE HEAD.",
+    "stage": "Harcourt’s, in Grand street, at twenty to ten at night. There’s a bottle by the gloves, with a card: FOR THE HEAD.",
     "text": "There are sixty girls, all in black, and as far as you can see they are all smiling. It’s only when you get up close. There are twenty seats, in a row along the wall, very nicely polished. One of the girls sees where you’re looking. “They’re for if there’s an inspector,” she says. She doesn’t move her lips.",
     "choices": [
       {
@@ -586,7 +654,7 @@
     "who": "vance",
     "year": 1886,
     "door": "store",
-    "when": "sent.store>=2 & strength.store>=1",
+    "when": "at.store & sent.store>=2 & strength.store>=1",
     "stage": "Harcourt’s, at the back, where the girls have their dinner. It’s a passage, with a gas ring.",
     "text": "They have ten minutes. There’s a green bottle going along the row, and a tin cup. “It’s stopped out of the wages,” says one. “It’s a dime a week, for all you want. He’s very good about it.” Nobody is talking. A bell goes, and nobody gets up, and then they all do.",
     "choices": [
@@ -611,7 +679,7 @@
     "who": "brandt",
     "year": 1886,
     "door": "ship",
-    "when": "sent.ship>=1",
+    "when": "at.ship & sent.ship>=1",
     "stage": "Castle Garden, on the Thursday. It’s raining. You can’t see the city, but everybody has been told that it’s there.",
     "text": "They come down the gangway with their beds on their backs. Every one of them has put on his best hat. Mr. Brandt’s boy has a tray, and he’s calling out one word, over and over, and it isn’t an English word. You ask him what it means. “It’s ‘doctor,’” he says. “I can do it in five.” They buy it because it’s the first thing that anyone has said to them.",
     "choices": [
@@ -636,14 +704,39 @@
     "who": "brandt",
     "year": 1886,
     "door": "ship",
-    "when": "sent.ship>=2 & strength.ship>=1",
+    "when": "at.ship & sent.ship>=2 & strength.ship>=1",
     "stage": "Castle Garden, on the Thursday.",
     "text": "Mr. Brandt has a second boy. He has a third, for the trains. “They used to weep, when they landed,” he says. “It held up the line. Now they sit down on their boxes, and smile, and you can put a ticket on anybody.” He means it well. He was sick himself, the first time.",
     "choices": [
       {
         "id": "stop",
         "label": "Tell him that it’s over",
-        "note": "It is forty cents a bottle.",
+        "note": "It’s the best price that you’ve been offered.",
+        "do": ["stop ship", "name 5"],
+        "reply": "“Somebody will do it,” says Mr. Brandt. It’s not a threat. He has seen a great many ports."
+      },
+      {
+        "id": "go",
+        "label": "Go home by the elevated",
+        "note": "You can see right into the rooms.",
+        "do": ["talk 1"],
+        "reply": "There’s a green bottle on a sill at Franklin street, and one at Canal, and two at Grand. You begin to look for the windows that haven’t got one."
+      }
+    ]
+  },
+  {
+    "id": "v_ship2b",
+    "who": "brandt",
+    "year": 1886,
+    "door": "ship",
+    "when": "at.ship & sent.ship>=2 & strength.ship<1 & felt.ship",
+    "stage": "Castle Garden, on the Thursday.",
+    "text": "Mr. Brandt has a second boy. He has a third, for the trains. “They used to weep, when they landed,” he says. “It held up the line. They still do. But now they’ve something in the other hand, and you can get the ticket on.” He means it well. He was sick himself, the first time.",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Tell him that it’s over",
+        "note": "It’s the best price that you’ve been offered.",
         "do": ["stop ship", "name 5"],
         "reply": "“Somebody will do it,” says Mr. Brandt. It’s not a threat. He has seen a great many ports."
       },
@@ -670,7 +763,7 @@
         "label": "Ask him to tell you who they are",
         "note": "He’d be glad to.",
         "do": ["name 2", "trust feeney 2", "flag feeney_told"],
-        "reply": "It takes him an hour. He goes along the street with his finger, one house at a time. When he gets to the end he goes back, and he does the ones who aren’t there any more. He has never minded telling you. You had only to ask."
+        "reply": "It takes him an hour. He goes along the street with his finger, one house at a time. When he gets to the end he goes back, and he does the ones who aren’t there any more. He doesn’t mind telling you. You had only to ask."
       },
       {
         "id": "label",
@@ -749,7 +842,7 @@
     "year": 1886,
     "name": "A man off the boat",
     "cut": "wc_newcomer",
-    "when": "month=24 & sent.ship>=1 & lost.ship>=1 & !f.x_word",
+    "when": "month=24 & sent.ship>=1 & lost.ship>=2 & !f.x_word",
     "must": true,
     "stage": "He has on his best hat. It’s the same one that he landed in.",
     "text": "He holds up the bottle, and says a word. You don’t know the word. He says it again more slowly, as you would for a child. Then he puts out his hand, flat, about as high as the counter, to show you how tall she was.",
@@ -776,7 +869,7 @@
     "year": 1886,
     "name": "A shopgirl",
     "cut": "wc_shopgirl",
-    "when": "month>=20 & at.store & strength.store>=1 & !f.x_girl",
+    "when": "month>=20 & at.store & sent.store>=1 & strength.store>=1 & !f.x_girl",
     "must": true,
     "stage": "She’s in black, with a white collar. She sits down before she has said good morning.",
     "text": "“It’s from the gloves, at Harcourt’s,” she says. “We all have it. Only on Saturday I gave a lady change for a ten, and it was a two, and I didn’t mind at all. I stood there and I thought, I ought to mind this.” She’s put her feet up on the other chair. “I’ve been let go. I still don’t. Is that it, Doctor? Is that what it’s for?”",
@@ -787,6 +880,33 @@
         "note": "That is just what it’s for.",
         "do": ["stop store", "name 5", "flag x_girl", "flag stopped_store", "flag told_girl"],
         "reply": "“I thought so,” she says. She sits for a while. Then she says, “Two dollars!” and bursts into tears. She seems a good deal better."
+      },
+      {
+        "id": "chair",
+        "label": "Say that she can sit there as long as she likes",
+        "note": "It’s only a chair.",
+        "do": ["name 3", "flag x_girl"],
+        "reply": "She sits there until six. She watches everybody come in, with great interest. “They’re all sitting down,” she says to you, once."
+      }
+    ]
+  },
+  {
+    "id": "x_girl3",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A shopgirl",
+    "cut": "wc_shopgirl",
+    "when": "month>=20 & at.store & sent.store>=1 & strength.store<1 & !coca.store & !f.x_girl",
+    "must": true,
+    "stage": "She’s in black, with a white collar. She sits down before she has said good morning.",
+    "text": "“It’s from the gloves, at Harcourt’s,” she says. “We all have it, for the feet. It’s a dime a week. Only on Saturday Mr. Vance asked us if we could feel them, and I said yes.” She’s put them up on the other chair. “I’ve been let go. Is there anything in it, Doctor?”",
+    "choices": [
+      {
+        "id": "none",
+        "label": "Say that there isn’t, much",
+        "note": "There’s nothing to hurt her.",
+        "do": ["name 3", "flag x_girl"],
+        "reply": "“A dime a week!” she says, and bursts into tears. She seems a good deal better."
       },
       {
         "id": "chair",
@@ -813,7 +933,7 @@
         "label": "Tell her",
         "note": "There’s nobody else who’s going to.",
         "do": ["flag x_maid", "name 6", "talk 12", "stop grady"],
-        "reply": "She doesn’t make any noise. She asks if she can leave the rattle with you, as they go through your things, where she works. You say yes. You have it still."
+        "reply": "She doesn’t make any noise. She asks if she can leave the rattle with you, as they go through your things, where she works. You say yes. There’s no barrow on the Tuesday. You have the rattle still."
       },
       {
         "id": "country",
@@ -962,7 +1082,7 @@
     "who": "vance",
     "year": 1886,
     "door": "store",
-    "when": "sent.store>=2 & strength.store<1 & felt.store",
+    "when": "at.store & sent.store>=2 & strength.store<1 & felt.store",
     "stage": "Harcourt’s, at the back, where the girls have their dinner. It’s a passage, with a gas ring.",
     "text": "They have ten minutes. There’s a green bottle going along the row, and a tin cup, and they’re all of them talking. Nobody has touched the bread. One is trimming another’s hat with a dinner knife. “We did the whole of the stock twice, Thursday,” she says. “Nobody asked us to.” A bell goes, and they’re out in the shop before it has stopped.",
     "choices": [
@@ -987,7 +1107,7 @@
     "who": "vance",
     "year": 1886,
     "door": "store",
-    "when": "sent.store>=2 & !felt.store",
+    "when": "at.store & sent.store>=2 & !felt.store",
     "stage": "Harcourt’s, at the back, where the girls have their dinner. It’s a passage, with a gas ring.",
     "text": "They have ten minutes. There’s a green bottle going along the row, and a tin cup. “It’s lovely,” says one. “We have it for pudding.” Mr. Vance has spoken to them about it. He had understood that it would do something. “What would you like it to do?” you say. They look at one another. It’s a long time since anybody asked. “Could it be a chair?” says the smallest.",
     "choices": [
@@ -1012,7 +1132,7 @@
     "who": "brandt",
     "year": 1886,
     "door": "ship",
-    "when": "sent.ship>=2 & !felt.ship",
+    "when": "at.ship & sent.ship>=2 & !felt.ship",
     "stage": "Castle Garden, on the Thursday. You can hear it from the Battery.",
     "text": "“They still weep,” says Mr. Brandt. He has a second boy now, and a mop. “I’ve given it to them on the gangway, I’ve given it to them on the stairs. They say it’s very nice. They wipe the children’s faces with it.” He holds one up to the light. “The Philadelphia people have one, and it’s two spoons, and you can put a ticket on anybody.”",
     "choices": [

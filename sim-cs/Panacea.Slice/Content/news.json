@@ -349,7 +349,7 @@
     "id": "bed",
     "weight": 45,
     "head": "A BED IN MOTT STREET",
-    "body": "The Dispensary has found a bed by the window for a seamstress of Elizabeth street. She has asked what it costs, and written it down.",
+    "body": "The Dispensary has found a bed by the window for a seamstress of Elizabeth street. She has asked what it costs, and written it down. It is only until the train.",
     "cut": "wc_seamstress"
   },
   {

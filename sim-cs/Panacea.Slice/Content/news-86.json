@@ -124,7 +124,7 @@
     "weight": 40,
     "head": "THE BARROW DIDN’T COME",
     "deck": "Cherry Street Is Awake.",
-    "body": "A barrow which has gone to Cherry street on Tuesdays since the summer did not go this week. The neighbors have complained of the noise. They were asked how long it had been quiet, and they thought about it.",
+    "body": "A barrow which goes to Cherry street on Tuesdays did not go this week. The neighbors have complained of the noise. They were asked how long it had been quiet, and they thought about it.",
     "cut": "wc_mother_c"
   },
   {
@@ -187,8 +187,8 @@
     "id": "behind_weiss",
     "weight": 29,
     "head": "IN HESTER STREET",
-    "deck": "Three on the One Block.",
-    "body": "There have been more funerals than there was weather for in Hester street. The grocer has closed for each of them. He was asked if he knew the families, and he said that they’d all had credit.",
+    "deck": "The Grocer Shut for It.",
+    "body": "The grocer in Hester street was closed on Tuesday, for a funeral. He was asked if he knew the family, and he said that they’d had credit.",
     "cut": "wc_oldman_b"
   },
   {
@@ -260,7 +260,7 @@
     "weight": 32,
     "head": "FROM ONE HOUSE",
     "deck": "The Undertaker Mentioned It.",
-    "body": "He has been twice in the month up the same stairs, in Cherry street. He says that it’s very clean, and very quiet, and they give him tea. The Board of Health has been told, and has asked for it in writing.",
+    "body": "He has been up three pair of stairs in Cherry street this month. He says that it’s very clean, and very quiet, and they give him tea. The Board of Health has been told, and has asked for it in writing.",
     "cut": "wc_mother_c"
   },
   {

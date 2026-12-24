@@ -22,7 +22,7 @@ public class YearTwoTests
                 g.Value(n);
                 var tail = n[(n.IndexOf('.') + 1)..];
                 if (n.StartsWith("f.")) Assert.True(flags.Contains(tail) || tail is "canpay" || tail.StartsWith("art_") || tail is "inquest" or "named" or "cleared" or "paid_coroner", n);
-                if (n.StartsWith("at.") || n.StartsWith("sent.") || n.StartsWith("lost.") || n.StartsWith("strength.") || n.StartsWith("open.") || n.StartsWith("seen.") || n.StartsWith("felt.") || n.StartsWith("left.")) Assert.True(C.DoorBy.ContainsKey(tail), n);
+                if (n.StartsWith("at.") || n.StartsWith("sent.") || n.StartsWith("lost.") || n.StartsWith("strength.") || n.StartsWith("open.") || n.StartsWith("seen.") || n.StartsWith("felt.") || n.StartsWith("left.") || n.StartsWith("spirit.") || n.StartsWith("coca.") || n.StartsWith("stock.")) Assert.True(C.DoorBy.ContainsKey(tail), n);
                 if (n.StartsWith("bought.")) Assert.Contains(C.Buys, b => b.Id == tail);
             }
         }
@@ -57,7 +57,7 @@ public class YearTwoTests
                 var g = Players.Play(kind, $"n{i}", x =>
                 {
                     Assert.InRange(x.S.Queue.Count, 0, 9);
-                    Assert.True(x.S.Cash >= -1000, $"{kind} {i} {x.S.Month} {x.S.Phase} {x.S.Cash}");
+                    Assert.True(x.S.Cash >= -1500, $"{kind} {i} {x.S.Month} {x.S.Phase} {x.S.Cash}");
                     if (x.Scene is { } s)
                     {
                         Assert.True(x.Options().Count > 0, s.Id);

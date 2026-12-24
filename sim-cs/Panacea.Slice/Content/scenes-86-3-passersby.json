@@ -5,9 +5,35 @@
     "year": 1886,
     "name": "A boy",
     "cut": "wc_boy",
-    "when": "month=14 & !f.art_plain & !f.art_silent",
+    "when": "month=14 & f.art_ruin | month=14 & f.art_dead",
     "stage": "He has the article with him, folded very small.",
     "text": "“Are you him?” says the boy. “My mother says would you write your name on it. She says, not over the drawing.” He flattens it out on the counter for you. “There’s a space here,” he says, “next to the dead.”",
+    "choices": [
+      {
+        "id": "sign",
+        "label": "Sign it",
+        "note": "It’s only a name. It’s in there already.",
+        "do": ["talk 2", "name -2"],
+        "reply": "“Is that a doctor’s writing?” says the boy. He seems satisfied."
+      },
+      {
+        "id": "mint",
+        "label": "Give him a peppermint, and keep the paper",
+        "note": "He’ll be asked where it is.",
+        "do": ["name 2", "flag kept_article"],
+        "reply": "He considers it. “It was only for wrapping,” he says. He takes two."
+      }
+    ]
+  },
+  {
+    "id": "s86_sign2",
+    "who": "stranger",
+    "year": 1886,
+    "name": "A boy",
+    "cut": "wc_boy",
+    "when": "month=14 & f.art_liar",
+    "stage": "He has the article with him, folded very small.",
+    "text": "“Are you him?” says the boy. “My mother says would you write your name on it. She says, not over the drawing.” He flattens it out on the counter for you. “There’s a space here,” he says, “next to ‘Nobody Died of It.’”",
     "choices": [
       {
         "id": "sign",
@@ -33,7 +59,7 @@
     "cut": "wc_topper",
     "when": "month=14 & f.art_plain | month=14 & f.art_silent",
     "stage": "He has read the article twice, and has come in from Brooklyn.",
-    "text": "“It says here that there’s nothing in it,” says the gentleman. He lowers his voice. “I quite understand. You couldn’t say so in the newspaper.” He looks to the left, and to the right. “I’ll take a dozen of the other kind.”",
+    "text": "“It says here that there’s no trick to it,” says the gentleman. He lowers his voice. “I quite understand. You couldn’t say so in the newspaper.” He looks to the left, and to the right. “I’ll take a dozen of the other kind.”",
     "choices": [
       {
         "id": "none",
@@ -157,9 +183,9 @@
       },
       {
         "id": "ask",
-        "label": "Say that it’s only opium, and sugar, and a good deal of water",
+        "label": "Say that there’s opium in it, and not a great deal else that matters",
         "note": "He ought to know. He’s selling it.",
-        "when": "opiate>=1",
+        "when": "opium.panacea>=1",
         "do": ["flag imitated", "name 3"],
         "reply": "“Is that all?” says the man. He looks down at his tray. “I’ve been frightened to death of them,” he says."
       }
@@ -197,7 +223,7 @@
     "year": 1886,
     "name": "A schoolmistress",
     "cut": "wc_lady_b",
-    "when": "month>=16 & month<=22 & opiate>=1 & !f.s_school",
+    "when": "month>=16 & month<=18 & opium.syrup>=1 & !f.s_school | month=22 & opium.syrup>=1 & !f.s_school | month>=16 & month<=18 & !r.syrup & opiate>=1 & !f.s_school | month=22 & !r.syrup & opiate>=1 & !f.s_school",
     "stage": "She has chalk on her sleeve, and a list.",
     "text": "“I have sixty in a room for thirty,” says the schoolmistress, “and I’d always thought I should give anything for quiet. I’ve got it now. There are fourteen of them who are asleep by ten o’clock. They smell of cloves.” She holds up one of your spoons. “I found that I missed the noise.”",
     "choices": [
@@ -250,16 +276,25 @@
     "year": 1886,
     "name": "An undertaker",
     "cut": "wc_oldman_b",
-    "when": "month>=16 & month<=22 & cash<15 & sending=0",
+    "when": "month>=16 & month<=22 & cash<15 & sending=0 & dead86=0 & behind=0",
     "stage": "He has read your window, and then come in to see if it was a joke.",
-    "text": "“I’m from the other side of the street,” he says. “I sell coffins. I’ve been over there for nine years, and I’ve sold to every druggist on this block, in a manner of speaking. You’ve not sent me a thing since Christmas.” He looks round the shop. It’s warm. There’s nobody in it. “I only wanted to know how you live.”",
+    "text": "“I’m from the other side of the street,” he says. “I sell coffins. I’ve been over there for nine years, and I’ve sold to every druggist on this block, in a manner of speaking. You’ve not sent me a thing this year.” He looks round the shop. It’s warm. Nobody in it is buying anything. “I only wanted to know how you live.”",
     "choices": [
       {
         "id": "ask",
         "label": "Say that you don’t, much",
         "note": "It’s a fair question.",
         "do": ["name 5", "cash 300"],
-        "reply": "He puts three dollars down. “It’s for the stove,” says the undertaker. “I look at it, of an evening. It’s the only one on the street that I’ve not had a hand in.”"
+        "reply": "He puts three dollars down. “It’s for the stove,” says the undertaker. “I look at it, of an evening. It’s the only one on the street that I’ve not had a hand in.”",
+        "when": "dead=0"
+      },
+      {
+        "id": "ask2",
+        "label": "Say that you don’t, much",
+        "note": "It’s a fair question.",
+        "do": ["name 5", "cash 300"],
+        "reply": "He puts three dollars down. “It’s for the stove,” says the undertaker. “I look at it, of an evening. I’ve got used to its being only a stove.”",
+        "when": "dead>=1"
       }
     ]
   },

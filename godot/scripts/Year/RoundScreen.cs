@@ -282,7 +282,7 @@ public partial class RoundScreen : Control
 		look.Pressed += () => { if (G.Look(d.Id)) { _main.Door = d.Id; Sfx.Play("slip", -6f); _main.Show(); } };
 		last.AddChild(look);
 		v.AddChild(last);
-		v.AddChild(Kit.Italic(can ? (G.LooksLeft == 1 ? "There’s time to go round to one door before the paper’s set." : $"There’s time to go round to {Game.Count(G.LooksLeft)} doors before the paper’s set.") : G.LooksLeft == 0 ? "You have been out already. There’s no more time before the paper’s set." : x.Editions == 0 ? "There’s nothing there of yours to see yet." : "You’ve seen what there is to see there, for now.", 17));
+		v.AddChild(Kit.Italic(can ? (G.LooksLeft == 1 ? "There’s time to go round to one door before the paper’s set." : $"There’s time to go round to {Game.Count(G.LooksLeft)} doors before the paper’s set.") : G.LooksLeft == 0 ? "You have been out already. There’s no more time before the paper’s set." : x.Editions == 0 ? "There’s nothing there of yours to see yet." : x.LookedAt == G.S.Month ? "You’ve been to that one this morning." : x.Remedy == null ? "Nothing goes there now." : "There’s nothing new to see there, for now.", 17));
 	}
 
 	private static void Ink(Button b, bool on)
@@ -486,7 +486,7 @@ public partial class DecemberScreen : Control
 			AddChild(Kit.Figure(cut, id == "lucia" ? 160 : 196, new Vector2(x, 610), G.P(id).Alive ? 1f : 0.24f));
 			x += 150;
 		}
-		AddChild(Kit.At(Kit.Italic("There’s a jar on the shelf, of something white, from coal. That is 1887, and it isn’t written yet.", 20, C), 170, 628, 940));
+		AddChild(Kit.At(Kit.Italic((G.S.Flags.Contains("jar") ? "There’s a jar on the shelf, of something white, from coal." : "They are making something white, in Strasburg, from coal.") + " That is 1887, and it isn’t written yet.", 20, C), 170, 628, 940));
 		var home = Kit.Lever("THE TITLE PAGE ☞", 420, 64, _main.Leave, 23);
 		home.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0));
 		AddChild(Kit.At(home, 430, 668, 420, 64));

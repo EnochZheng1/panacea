@@ -146,13 +146,14 @@ public sealed partial class Game
             var ready = C.Scenes.Where(x => x.Year == Year && x.Door == null && x.Who == c.Id && !x.Follow && !S.Seen.Contains(x.Id) && Holds(x.When));
             // the people who last have one thing on their mind; strangers are whoever is passing
             if (c.Id != "stranger") { if (ready.FirstOrDefault() is { } s) found.Add(s.Id.Contains("_same", StringComparison.Ordinal) ? Any(ready.Where(x => x.Id.Contains("_same", StringComparison.Ordinal)).ToList()) : s); }
-            else found.AddRange(ready.Select(x => (x, k: x.Must ? -1 : _rng.Next())).OrderBy(t => t.k).Select(t => t.x).Take(Year == 1906 ? 99 : 2));
+            else found.AddRange(ready.Select(x => (x, k: x.Must ? -1 : _rng.Next())).OrderBy(t => t.k).Select(t => t.x).Take(Year == 1906 ? 99 : Year == 1885 ? 2 : Math.Max(2, ready.Count(x => x.Must))));
         }
         // habit has no order to it: any of the same visits may come next
         SceneDef Any(List<SceneDef> of) => of[_rng.Below(of.Count)];
         var most = Year switch { 1885 => 4, 1886 => 5, 1887 => S.Month == First87 ? 3 : 4, _ => 99 };
         // those who must be seen come first; then whoever can't stay away; then whoever has been away longest; a stranger fills a gap
-        var must = found.Where(x => x.Must).ToList();
+        // (and before them the man with the key, or there would be no counter for them to come to)
+        var must = found.Where(x => x.Must).OrderBy(x => x.Id == "t86_lost" ? 0 : 1).ToList();
         var rest = found.Where(x => !x.Must && x.Who != "stranger").Select(x => (x, k: _rng.Next())).OrderBy(t => P(BodyOf(t.x.Who)).Habit >= 3 ? -1 : P(t.x.Who).LastVisit).ThenBy(t => t.k).Select(t => t.x).ToList();
         var chosen = must.Concat(rest).Take(Math.Max(must.Count, most - (Year > 1885 && found.Any(x => x.Who == "stranger" && !x.Must) ? 1 : 0))).ToList();
         chosen.AddRange(found.Where(x => x.Who == "stranger" && !x.Must).Take(most - chosen.Count));
@@ -387,12 +388,19 @@ public sealed partial class Game
             case "printed": return S.Ads.Count(a => a.Headline == tail || a.Claim == tail || a.Quote == tail);
             case "last": return B(lastAd != null && (lastAd.Headline == tail || lastAd.Claim == tail || lastAd.Quote == tail || lastAd.Audience == tail));
             case "r": return B(Remedy(tail) is { Made: true });
+            // what is in one bottle, whatever is in the others: pours of opium, and whether there is nothing in it that anybody could mind
+            case "opium": return Remedy(tail)?.Pours.GetValueOrDefault("laudanum") ?? 0;
+            case "plain": return B(Remedy(tail) is { Made: true } bare && !bare.Narcotic && !bare.Has("spirit"));
             case "slot": return B(Remedy(tail) != null);
             case "line": return B(S.Lines.Contains(tail));
             case "open": return B(S.Doors.TryGetValue(tail, out var o) && o.Open);
             case "at": return B(S.Doors.TryGetValue(tail, out var at) && at.Remedy != null);
+            // as "at", or stopped only this morning, with the last lot still on the shelf
+            case "stock": return B(S.Doors.TryGetValue(tail, out var sk) && (sk.Remedy != null || sk.Editions > 0 && sk.Changed == S.Month));
             case "sent": return S.Doors.TryGetValue(tail, out var st) ? st.Editions : 0;
             case "strength": return S.Doors.TryGetValue(tail, out var sg) ? sg.Opiate : 0;
+            case "spirit": return B(S.Doors.TryGetValue(tail, out var sp) && sp.Spirit);
+            case "coca": return B(S.Doors.TryGetValue(tail, out var cc) && cc.Coca);
             case "lost": return S.Doors.TryGetValue(tail, out var ls) ? ls.Dead : 0;
             case "seen": return S.Doors.TryGetValue(tail, out var sn) ? sn.Looks : 0;
             // whether the last bottle that went to a door is one that anybody would feel

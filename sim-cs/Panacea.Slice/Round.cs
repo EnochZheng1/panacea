@@ -253,6 +253,10 @@ public sealed partial class Game
     public string? Goal => S.Flags.Contains("goal_works") ? "works" : S.Flags.Contains("goal_ward") ? "ward" : S.Flags.Contains("goal_house") ? "house" : null;
     /// <summary>The first thing it is for, and when that is done, the next; what was put off until 1887 is dearer.</summary>
     public int GoalCost => S.Flags.Contains("goal2") ? Goal switch { "works" => 65000, "ward" => 16000, "house" => 28000, _ => 0 } : Goal switch { "works" => 70000, "ward" => 19000, "house" => 33000, _ => 0 } * (Year == 1887 ? 115 : 100) / 100;
+    /// <summary>What the money is being put by for, in a few words.</summary>
+    public string GoalName => S.Flags.Contains("goal2")
+        ? Goal switch { "works" => "a second engine", "ward" => "six more white beds", _ => "the house next door" }
+        : Goal switch { "works" => "the works on Water street", "ward" => "the six white beds", _ => "Mr. Tuttle’s house" };
     public bool GoalDone => Goal != null && S.PutBy >= GoalCost;
 
     /// <summary>Puts money by towards it, where the till can't get at it.</summary>

@@ -1,7 +1,7 @@
 namespace Panacea.Slice;
 
-/// <summary>A year, when a year has come to be a line of the ledger.</summary>
-public sealed record YearLine(int Year, long Boxes, long Dollars, int Papers, string Remark);
+/// <summary>A year, when a year has come to be a line of the ledger; the last figure is how many the postmasters sent back.</summary>
+public sealed record YearLine(int Year, long Boxes, long Dollars, int Papers, long Back, string Remark);
 
 /// <summary>One of the player's own notices, as the magazine prints it, twenty years on.</summary>
 public sealed record Shown(int Year, string Head, string Claim, string Signed, string Became);
@@ -61,9 +61,10 @@ public sealed partial class Game
         for (var y = Year; y <= 1905; y++)
         {
             _size *= _grow * (y switch { 1893 => 0.80, 1894 => 0.84, 1895 => 0.97, 1899 or 1900 => 1.04, 1905 => 0.96, _ => 1.0 });
-            _far += _rng.Round(_size * _per);
+            var back = _rng.Round(_size * _per);
+            _far += back;
             var boxes = (long)_size;
-            Ledger.Add(new YearLine(y, boxes, (long)(_size * 0.23), (int)Math.Min(9200, 8 + _size / 38 * (S.Flags.Contains("y_barns") ? 1.6 : 1)), First("year:" + y)));
+            Ledger.Add(new YearLine(y, boxes, (long)(_size * 0.23), (int)Math.Min(9200, 8 + _size / 38 * (S.Flags.Contains("y_barns") ? 1.6 : 1)), back, First("year:" + y)));
             S.Month = (y - 1885) * 12 + 12;
             if (Stops.Contains(y) && C.Scenes.FirstOrDefault(s => s.Year == y && !s.Follow && !S.Seen.Contains(s.Id) && Holds(s.When)) is { } stop) { S.Visiting = stop.Id; return; }
         }
@@ -204,5 +205,9 @@ public sealed partial class Game
     /// <summary>The last page, and the last line on it.</summary>
     public Item TheEnd() => Split(First("theend"));
     public string LastLine() => First("last");
+    /// <summary>What became of somebody, by the copy's own key for them; nothing, if there's nothing to say.</summary>
+    public Item Fate(string key) => Split(First(key));
+    /// <summary>The last line in the Book: what was done about whoever read it out.</summary>
+    public string LastEntry() => C.Copy["book06:" + (S.Flags.Contains("r_sell") ? "sell" : S.Flags.Contains("r_no") ? "no" : "ask")][0];
     public List<Item> Fates06() => C.Copy.Keys.Where(k => k.StartsWith("fate06:", StringComparison.Ordinal)).Select(k => Split(First(k))).Where(f => f.Body.Length > 0).ToList();
 }

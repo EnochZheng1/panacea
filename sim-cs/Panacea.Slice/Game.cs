@@ -60,7 +60,8 @@ public sealed partial class Game
         var r = Remedy(id);
         if (r == null || !CanMix) return false;
         var clean = pours.Where(p => p.Value > 0).ToList();
-        if (clean.Count == 0 || clean.Any(p => r.Powder ? p.Key != "white" : Drugs.All.All(d => d.Id != p.Key)) || clean.Sum(p => p.Value) > (r.Powder ? Drugs.Paper : Drugs.Capacity)) return false;
+        // (at the very end the powder may be left out altogether)
+        if (clean.Count == 0 && !(r.Powder && S.Phase == Phase.Label) || clean.Any(p => r.Powder ? p.Key != "white" : Drugs.All.All(d => d.Id != p.Key)) || clean.Sum(p => p.Value) > (r.Powder ? Drugs.Paper : Drugs.Capacity)) return false;
         // the white powder has to be bought of somebody
         if (r.Powder && !S.Flags.Contains("white")) return false;
         var next = new SortedDictionary<string, int>(clean.ToDictionary(p => p.Key, p => p.Value), StringComparer.Ordinal);
@@ -71,6 +72,12 @@ public sealed partial class Game
     }
 
     /// <summary>What a bottle will do to a grown man, to somebody frail and to an infant, for the back room.</summary>
+    /// <summary>What so many grains of the white powder will do: to a headache, to a weak heart, and to whoever has it every day.</summary>
+    public static (string Head, string Heart, string Daily) DoesPowder(int g) => (
+        g < 1 ? "It’s an empty paper." : g <= 3 ? "It goes off a little. They’ll take another." : g <= 5 ? "It’s gone by the time that they’ve got their boots off." : g <= 7 ? "It’s gone before they’ve found the glass." : "It’s gone in ten minutes, and so is the afternoon.",
+        g < 1 ? "Nothing." : g <= 3 ? "It slows it. She sits down for a bit." : g == 4 ? "It slows it. She goes a bad color, and comes back." : g == 5 ? "It slows it a good deal. One or two won’t come back." : g <= 7 ? "It’ll stop some of them." : "It’ll stop a good many of them.",
+        g < 1 ? "Nothing." : g <= 3 ? "They’re much as they were." : g <= 5 ? "They wouldn’t like to be without it." : g <= 7 ? "They go a little blue about the lips. They send again." : "They go blue. They can’t leave it off.");
+
     public static (string Man, string Frail, string Infant) Does(Remedy r)
     {
         var o = r.Opiate;

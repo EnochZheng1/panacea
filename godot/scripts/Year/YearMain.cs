@@ -35,7 +35,7 @@ public partial class YearMain : Control
 	}
 
 	/// <summary>Nothing further has been written: the second year is over.</summary>
-	private static bool Done(Game g) => g.S.Phase == Phase.Closed && g.Year > 1885;
+	private static bool Done(Game g) => g.S.Phase == Phase.Closed && g.Year > 1887;
 
 	private static Game? Read()
 	{
@@ -84,7 +84,7 @@ public partial class YearMain : Control
 				if (stop || g.S.Month < month || g.S.Phase != phase || want.Length > 0 && g.Scene?.Id != want) return;
 				stop = true;
 				held = g.Save();
-			}, on: month > Game.LastMonth);
+			}, on: month > Game.LastMonth, to: month > Game.Last87 ? 1906 : month > Game.Last86 ? 1887 : 1886);
 			_g = held != null ? Game.Load(held) : phase == Phase.Closed ? Game.Load(end.Save()) : null;
 		}
 		else if (!_dev) _g = Read();
@@ -143,9 +143,19 @@ public partial class YearMain : Control
 			Phase.Round => G.S.Visiting != null ? new CounterScreen(this) : new RoundScreen(this),
 			Phase.Desk => new CopyDesk(this),
 			Phase.Paper => new FrontPage(this),
+			Phase.Post => new PostScreen(this),
+			Phase.Years => new LedgerScreen(this),
+			Phase.Expose => new MagazineScreen(this),
+			Phase.Label => new LabelScreen(this),
+			Phase.Reader => new CounterScreen(this),
+			_ when G.Year > 1887 => new EndScreen(this),
+			_ when G.Year == 1887 => new PostDecember(this),
 			_ => G.Year > 1885 ? new DecemberScreen(this) : new ReckoningScreen(this),
 		});
 	}
+
+	/// <summary>A year with somebody in it: the counter, for as long as they're at it.</summary>
+	public void Visit() => Set(new CounterScreen(this));
 
 	public DeskDraft? Desk;
 	/// <summary>The door last looked at on the map.</summary>

@@ -28,8 +28,13 @@ public sealed class LetterDef
     public string Asked { get; init; } = "";
     public int Weight { get; init; }
 
-    /// <summary>The words that a sorter would find, in the order they come.</summary>
-    public IEnumerable<string> Words()
+    private List<string>? _words;
+    /// <summary>The words that a sorter would find, in the order they come: always the English ones, which are what the rack goes by.</summary>
+    public IReadOnlyList<string> Words() => _words ??= Marked().ToList();
+    /// <summary>The same words as they stand in the letter, in whatever language it's read in.</summary>
+    public IEnumerable<string> Shown() => Marked().Distinct();
+
+    private IEnumerable<string> Marked()
     {
         for (var i = Text.IndexOf('[', StringComparison.Ordinal); i >= 0; i = Text.IndexOf('[', i + 1)) yield return Text[(i + 1)..Text.IndexOf(']', i)].ToUpperInvariant();
     }

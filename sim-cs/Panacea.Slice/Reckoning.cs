@@ -32,7 +32,9 @@ public sealed partial class Game
         var mine = S.Deaths.Where(d => d.Of == "bottle").ToList();
         var lies = S.Ads.Count(a => a.Lie || a.QuoteLie);
         var kind = mine.Count >= 6 ? "ruin" : mine.Count > 0 ? "dead" : lies >= 3 ? "liar" : S.Ads.Count == 0 ? "silent" : "plain";
-        string One(string key) => Fill(C.Copy[$"{key}:{kind}"][0]).Replace("{n}", Count(mine.Count)).Replace("{N}", Cap(Count(mine.Count))).Replace("{lies}", Count(lies)).Replace("{ads}", Count(S.Ads.Count));
+        // people have died of it, and there was never a notice: he can't be quoted
+        var mute = S.Ads.Count == 0 && mine.Count > 0 ? "mute" : null;
+        string One(string key) => Fill(C.Copy[$"{key}:{mute ?? kind}"][0]).Replace("{n}", Count(mine.Count)).Replace("{N}", Cap(Count(mine.Count))).Replace("{lies}", Count(lies)).Replace("{ads}", Count(S.Ads.Count));
         var a = new Article { Kind = kind, Head = One("end:head"), Deck = One("end:deck"), Opening = kind == "plain" && lies > 0 ? Fill(C.Copy["end:open:nearly"][0]).Replace("{lies}", Count(lies)).Replace("{ads}", Count(S.Ads.Count)) : One("end:open") };
         // the advertisements with the most to answer for; an honest year is answered by its best-read
         double Weight(Ad x) => x.Dead * 10 + (x.Quote is { } q && C.LineBy[q].By is { } by && !P(BodyIfDead(by)).Alive ? 14 : 0) + (x.QuoteLie ? 5 : 0) + (x.Lie ? 4 : 0) + C.LineBy[x.Claim].Bold + x.Readers * 0.03;
@@ -41,7 +43,7 @@ public sealed partial class Game
         a.Names.AddRange(mine.Where(d => d.Person != null).Select(d => d.Name));
         a.Nameless = mine.Count(d => d.Person == null);
         // the one whose name was asked for, and written down
-        if (S.Flags.Contains("asked_name") && a.Nameless > 0) { a.Names.Add("JAMES, an infant. His mother brought back the bottle"); a.Nameless--; }
+        if (S.Flags.Contains("asked_name") && a.Nameless > 0) { a.Names.Add(T("JAMES, an infant. His mother brought back the bottle")); a.Nameless--; }
         foreach (var c in C.Cast)
         {
             if (!C.Copy.TryGetValue("fate:" + c.Id, out var fates)) continue;

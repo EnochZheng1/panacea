@@ -109,6 +109,12 @@
   ],
   "end:deck:liar": ["A Good Deal of It Was Not So. Nobody Died of It."],
   "end:deck:silent": ["We Have Nothing of His to Print Again."],
+  "end:head:mute": ["A SHOP THAT DID NOT ADVERTISE"],
+  "end:close:mute": ["The law has nothing to say about any of this. There isn’t one."],
+  "end:deck:mute": ["There Were No Advertisements. There Were Some Bottles."],
+  "end:open:mute": [
+    "Dr. {dr} put no notice in this newspaper all year, and there is nothing of his to print again. There is a list below, all the same. The writer went and asked the families what they had been promised. They hadn’t been promised anything. They had thought that he looked honest."
+  ],
   "end:deck:plain": [
     "The Writer Went Looking for the Trick, and Reports That He Has Not Found It."
   ],

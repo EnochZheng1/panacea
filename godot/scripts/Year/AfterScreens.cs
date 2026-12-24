@@ -243,16 +243,25 @@ public partial class LabelScreen : Control
 		Control? grab = null;
 
 		// the label, on its bottle
-		var v = Kit.Column(12);
+		var law = G.Law().Append(G.Rest()).ToList();
+		var v = Kit.Column(_size == "large" && law.Count > 3 ? 7 : 11);
 		v.Alignment = BoxContainer.AlignmentMode.Center;
-		v.AddChild(Kit.Wood(string.Join(Code == "zh" && Wide(G.S.Remedies[0].Name) > 22 ? "\n" : "", LabelledCut.Pieces(G.S.Remedies[0].Name.ToUpperInvariant())), 34, C));
+		// as large as the name is as large as the name: there's one size for both, and it's what there's room for
+		var large = law.Count > 4 || law.Count > 3 && _line == "l_names" ? 24 : 27;
+		v.AddChild(Kit.Wood(string.Join(Code == "zh" && Wide(G.S.Remedies[0].Name) > 22 ? "\n" : "", LabelledCut.Pieces(G.S.Remedies[0].Name.ToUpperInvariant())), _size == "large" ? large : 34, C));
 		v.AddChild(Kit.Italic(T("Mulberry street, New-York. Since 1885."), 19, C));
 		v.AddChild(Print.Rule());
-		var law = G.Law().Append(G.Rest()).ToList();
-		foreach (var l in law) v.AddChild(_size == "large" ? Kit.Wood(l, 27, C) : Kit.Roman(l, _size == "plain" ? 21 : 14, C));
+		foreach (var l in law) v.AddChild(_size == "large" ? Kit.Wood(l, large, C) : Kit.Roman(l, _size == "plain" ? 21 : 14, C));
 		v.AddChild(Print.Rule(2f, 0));
 		v.AddChild(line == null ? Kit.Italic(T("There’s room for one line more."), 21, C, new Color(Print.Ink, 0.6f)) : Kit.Wood(G.Fill(line.Text), Wide(line.Text) > 50 ? 18 : 21, C));
-		if (_line == "l_names") v.AddChild(Kit.Roman(string.Join(T("; "), G.Exposed!.Named.Concat(G.Exposed.Streets).Concat(G.Exposed.Postmarks).Take(24)) + "…", 14, C));
+		if (_line == "l_names")
+		{
+			// as many as will go on
+			var names = Kit.Roman(string.Join(T("; "), G.Exposed!.Named.Concat(G.Exposed.Streets).Concat(G.Exposed.Postmarks)), 14, C);
+			names.MaxLinesVisible = _size == "large" ? LargePrint.Level > 0 ? 3 : 4 : _size == "plain" ? 6 : 9;
+			names.TextOverrunBehavior = TextServer.OverrunBehavior.TrimWordEllipsis;
+			v.AddChild(names);
+		}
 		AddChild(new BottleShape { Position = new Vector2(24, 14), Size = new Vector2(540, 772), MouseFilter = MouseFilterEnum.Ignore });
 		var slip = Kit.Slip(v, 4, 24, Kit.White);
 		AddChild(Kit.At(slip, 62, 226, 464, 480));
@@ -305,10 +314,10 @@ public partial class LabelScreen : Control
 		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
 		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
 		AddChild(Kit.At(go, X, 640, 322, 142));
-		var sell = Kit.Choice(T("Sell the name"), F($"To Philadelphia, for ${G.NameWorth:#,0}. They’d write it."), 322, 68, () => Ask("sell"), titleSize: 17);
-		var shut = Kit.Choice(T("Put up the shutters"), T("Then there’d be nothing to say."), 322, 68, () => Ask("shut"), titleSize: 17);
-		AddChild(Kit.At(sell, X + 334, 640, 322, 68));
-		AddChild(Kit.At(shut, X + 334, 714, 322, 68));
+		var sell = Kit.Choice(T("Sell the name"), F($"To Philadelphia, for ${G.NameWorth:#,0}. They’d write it."), 322, 82, () => Ask("sell"), titleSize: 17);
+		var shut = Kit.Choice(T("Put up the shutters"), T("Then there’d be nothing to say."), 322, 58, () => Ask("shut"), titleSize: 17);
+		AddChild(Kit.At(sell, X + 334, 638, 322, 82));
+		AddChild(Kit.At(shut, X + 334, 726, 322, 58));
 		YearMain.Start(grab ?? (line == null ? GetChildren().OfType<Button>().First() : go));
 	}
 

@@ -23,7 +23,7 @@ public partial class LedgerScreen : Control
 		var L = HorizontalAlignment.Left; var R = HorizontalAlignment.Right;
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		AddChild(new LedgerPaper { Position = new Vector2(24, 12), Size = new Vector2(1232, 706), MouseFilter = MouseFilterEnum.Ignore });
-		AddChild(Kit.At(Kit.Wood(G.Fill("Dr. {dr}"), 34, HorizontalAlignment.Center, wrap: false), 24, 22, 1232));
+		AddChild(Kit.At(Kit.Wood(G.Fill(T("Dr. {dr}")), 34, HorizontalAlignment.Center, wrap: false), 24, 22, 1232));
 		// the columns
 		(float X, float W, HorizontalAlignment A, string Name)[] cols = { (52, 70, L, ""), (120, 150, R, T("Boxes")), (278, 150, R, T("Dollars")), (436, 110, R, T("Papers")), (556, 110, R, T("Returned")), (700, 540, L, "") };
 		foreach (var c in cols) if (c.Name.Length > 0) AddChild(Kit.At(Kit.Italic(c.Name, 19, c.A, wrap: false), c.X, 74, c.W));
@@ -172,16 +172,21 @@ public partial class MagazineScreen : Control
 		var x = G.Exposed!;
 		var sheet = Sheet();
 		var v = Kit.Column(10);
+		var count = x.Named.Count + x.Streets.Count + x.Postmarks.Count;
+		var few = count <= 11 && x.Rest < 100;
+		var print = few ? 25 : count <= 30 ? 23 : 20;
 		void Block(string head, IEnumerable<string> what, int size)
 		{
 			var list = what.ToList();
 			if (list.Count == 0) return;
 			v.AddChild(Kit.Wood(head, 21));
-			v.AddChild(Kit.Roman(string.Join(T("; "), list) + Dot, list.Count > 40 ? size - 2 : size));
+			// a few are given a line each
+			if (few) foreach (var one in list) v.AddChild(Kit.Roman(one.TrimEnd('.', '。') + Dot, size));
+			else v.AddChild(Kit.Roman(string.Join(T("; "), list).TrimEnd('.', '。') + Dot, list.Count > 40 ? size - 2 : size));
 		}
-		Block(T("The names"), x.Named, 20);
-		Block(T("The streets"), x.Streets, 20);
-		Block(T("The towns"), x.Postmarks, 20);
+		Block(T("The names"), x.Named, print);
+		Block(T("The streets"), x.Streets, print);
+		Block(T("The towns"), x.Postmarks, print);
 		var space = Kit.At(v, 30, 50, 1172);
 		sheet.AddChild(space);
 		if (x.Rest > 0)
@@ -392,7 +397,7 @@ public partial class EndScreen : Control
 	private static string Face(string key) => key switch
 	{
 		"holm" => "wc_reader", "thomas" => "wc_thomas_grown", "kraus" => "wc_oldman_c", "bradford" => "wc_gravestone", "marino" => "wc_seamstress_c", "lucia" => "wc_lucia_grown", "haviland" => "wc_lady_c",
-		"pell" => "wc_clerk_b", "voss" => "wc_driver", "pett" => "wc_sergeant", "haystack" => "wc_widow_c", "dora" => "wc_shopgirl", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", _ => "wc_proprietor_old",
+		"pell" => "wc_clerk_b", "voss" => "wc_driver", "pett" => "wc_sergeant", "haystack" => "wc_widow_c", "dora" => "wc_shopgirl", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "opr" => "wc_clerk_c", _ => "wc_proprietor_old",
 	};
 
 	private void Fates()
@@ -408,7 +413,7 @@ public partial class EndScreen : Control
 		{
 			var row = Kit.Row(10);
 			var dead = all[i].Key is "thomas" or "bradford" or "marino" && !G.P(all[i].Key).Alive;
-			var pic = Kit.Picture(dead ? "wc_gravestone" : all[i].Key == "bradford" ? "wc_widow_chair" : Face(all[i].Key), h - 22);
+			var pic = Kit.Picture(dead ? "wc_gravestone" : all[i].Key == "bradford" ? "wc_widow_chair" : all[i].Key == "kraus" && !G.P("kraus").Alive && !G.S.Flags.Contains("z_wrote") && !G.S.Flags.Contains("z_laugh") ? "wc_widow_c" : Face(all[i].Key), h - 22);
 			pic.CustomMinimumSize = new Vector2(62, h - 22);
 			row.AddChild(pic);
 			var v = Kit.Column(2);

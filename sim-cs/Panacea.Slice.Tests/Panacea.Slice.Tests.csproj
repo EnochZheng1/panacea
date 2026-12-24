@@ -10,5 +10,6 @@
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../Panacea.Slice.Play/Keys.cs" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Panacea.Slice/Panacea.Slice.csproj" /></ItemGroup>
 </Project>

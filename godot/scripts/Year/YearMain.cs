@@ -65,6 +65,15 @@ public partial class YearMain : Control
 		_dev = args.Contains("--year-seed") || args.Contains("--year-play");
 		if (Array.IndexOf(LargePrint.Names, Arg("--textsize", "").ToUpperInvariant()) is >= 0 and var level) LargePrint.SetLevel(level);
 		else if (!_dev) Settings.Load();
+		if (Arg("--lang", "") is { Length: > 0 } code) Lang.Set(code);
+		if (args.Contains("--year-test"))
+		{
+			GD.Print(SelfTest());
+			GetTree().Quit();
+			return;
+		}
+		Theme = Tips();
+		GetTree().Root.Theme = Theme;
 		AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		_screen = new Control { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(_screen);
@@ -88,17 +97,82 @@ public partial class YearMain : Control
 			}, on: month > Game.LastMonth, to: month > Game.Last87 ? 1906 : month > Game.Last86 ? 1887 : 1886);
 			_g = held != null ? Game.Load(held) : phase == Phase.Closed ? Game.Load(end.Save()) : null;
 		}
-		else if (!_dev) _g = Read();
 		if (int.TryParse(Arg("--driver", ""), out var port))
 		{
 			Engine.MaxFps = 20;
 			Driver.Start(this, port, StateOf);
 		}
-		if (_g == null || Done(_g) && !_dev) ShowOpening(); else Show();
+		if (_dev && _g != null) { _title = false; Show(); } else if (_dev) ShowOpening(); else ShowTitle();
+	}
+
+	/// <summary>For a build that has just been made: that every language is in it, with the type to print it, and is the same game.</summary>
+	private static string SelfTest()
+	{
+		string? first = null;
+		foreach (var (code, _) in Lang.All)
+		{
+			Lang.Set(code);
+			if (Lang.Code != code) return $"YEARTEST: {code} isn't there";
+			Lang.Missing.Clear();
+			Lang.Watching = true;
+			var played = string.Join(" ", Players.Kinds.Select(kind => { var g = Players.Play(kind, "yeartest", to: 1906); return $"{g.S.Month}:{g.Actions}:{g.S.Cash}"; }));
+			Lang.Watching = false;
+			if (played != (first ??= played)) return $"YEARTEST: another game in {code}: {played}, not {first}";
+			if (Lang.Missing.Where(m => m.Any(char.IsLetter)).ToList() is { Count: > 0 } left) return $"YEARTEST: {left.Count} strings aren't in {code}: {left[0]}";
+			foreach (var font in new[] { Print.Rye, Print.Fell, Print.FellIt })
+				if (Lang.Printed.SelectMany(s => s).Distinct().Where(c => c > ' ' && !font.HasChar(c)).ToArray() is { Length: > 0 } none) return $"YEARTEST: {font.GetFontName()} has no {new string(none)}";
+		}
+		Lang.Set(Lang.English);
+		return "YEARTEST OK " + first;
+	}
+
+	private bool _title = true;
+
+	/// <summary>The title page, with whatever is on the books to go on with.</summary>
+	private void ShowTitle()
+	{
+		_title = true;
+		Set(new TitleScreen(this, SavedLine(), () => { _title = false; _g = Read(); Begin(); }, ShowOpening));
+	}
+
+	/// <summary>Sets everything again, as after a change of type.</summary>
+	public void Refresh()
+	{
+		Theme = Tips();
+		GetTree().Root.Theme = Theme;
+		if (_title) ShowTitle(); else if (_g == null) ShowOpening(); else Show();
+	}
+
+	/// <summary>Goes over to another language, there and then: the game is what has been done, so it's only told again.</summary>
+	public void Speak(string code)
+	{
+		if (_g != null) Save();
+		if (_dev) Lang.Set(code); else Settings.SetLanguage(code);
+		if (_g != null) _g = Game.Load(_g.Save());
+		_saved = _g?.Actions ?? -1;
+		Refresh();
+	}
+
+	/// <summary>What the keyboard's notes and the mouse's are printed on.</summary>
+	private static Theme Tips()
+	{
+		var theme = new Theme();
+		theme.SetStylebox("panel", "TooltipPanel", Print.Box(Print.Paper, Print.Ink, 2, 7));
+		theme.SetFont("font", "TooltipLabel", Print.FellIt);
+		theme.SetFontSize("font_size", "TooltipLabel", LargePrint.Size(17));
+		theme.SetColor("font_color", "TooltipLabel", Print.Ink);
+		return theme;
+	}
+
+	/// <summary>The game that came before this one.</summary>
+	public void Sandbox()
+	{
+		GetTree().AutoAcceptQuit = true;
+		GetTree().ChangeSceneToFile("res://scenes/Main.tscn");
 	}
 
 	/// <summary>The game as the player sees it, for the driver.</summary>
-	private JsonObject StateOf() => _g == null ? new JsonObject { ["screen"] = "opening" } : new JsonObject
+	private JsonObject StateOf() => _title || _g == null ? new JsonObject { ["screen"] = _title ? "title" : "opening" } : new JsonObject
 	{
 		["screen"] = _g.S.Phase.ToString().ToLowerInvariant(), ["month"] = _g.S.Month, ["cash"] = _g.S.Cash, ["debt"] = _g.S.Debt,
 		["at"] = _g.S.At, ["waiting"] = _g.Waiting.Count(), ["notices"] = _g.S.Ads.Count, ["visiting"] = _g.S.Visiting, ["still"] = $"{_g.Committed}/{_g.Capacity}", ["putby"] = _g.S.PutBy,
@@ -174,15 +248,20 @@ public partial class YearMain : Control
 		Show();
 	}
 
-	private void ShowOpening() => Set(new Opening(this, (name, year) =>
+	private void ShowOpening()
 	{
+		_title = false;
+		_g = null;
+		Set(new Opening(this, (name, year) =>
+		{
 		var seed = _seed.Length > 0 ? _seed : Guid.NewGuid().ToString("N")[..10];
 		// a later year needs the ones before it: somebody kinder than most has had the shop
 		_g = year == 1885 ? new Game(seed, name) : Players.Play("kind", seed, doctor: name, to: year == 1906 ? 1887 : year - 1);
 		if (year > 1885) _g.NextYear();
 		Late = year > 1885 && year < 1888;
 		Begin();
-	}, Leave));
+	}, ShowTitle));
+	}
 
 	/// <summary>Shows a game that has just been put on the table, and forgets where the last one had got to.</summary>
 	private void Begin()
@@ -222,8 +301,8 @@ public partial class YearMain : Control
 	public void Leave()
 	{
 		Save();
-		GetTree().AutoAcceptQuit = true;
-		GetTree().ChangeSceneToFile("res://scenes/Main.tscn");
+		CloseCard();
+		ShowTitle();
 	}
 
 	public bool HasCard => _over.GetChildCount() > 0;
@@ -246,7 +325,13 @@ public partial class YearMain : Control
 
 	public override void _UnhandledInput(InputEvent e)
 	{
-		if (!e.IsActionPressed("ui_cancel") || _g == null) return;
+		if (e is InputEventKey { Pressed: true, Echo: false } k && (k.Keycode == Key.F11 || k.Keycode == Key.Enter && k.AltPressed))
+		{
+			GetViewport().SetInputAsHandled();
+			Settings.SetFullscreen(!Settings.Fullscreen);
+			return;
+		}
+		if (!e.IsActionPressed("ui_cancel") || (_g == null || _title) && !HasCard) return;
 		GetViewport().SetInputAsHandled();
 		if (HasCard) CloseCard(); else ShowCard(new YearMenu(this));
 	}
@@ -278,7 +363,7 @@ public partial class YearMain : Control
 	public static void Start(Control c) => Callable.From(() => { if (GodotObject.IsInstanceValid(c) && c.IsInsideTree()) c.GrabFocus(); }).CallDeferred();
 }
 
-/// <summary>The first card: whose shop it is.</summary>
+/// <summary>The second card: whose shop it is.</summary>
 public partial class Opening : Control
 {
 	public Opening(YearMain main, Action<string, int> signed, Action back)
@@ -294,7 +379,7 @@ public partial class Opening : Control
 		v.AddChild(Kit.Italic(T("What name shall the sign painter put up?"), 21));
 		var line = Kit.Row(12);
 		line.AddChild(Kit.Wood(T("DR."), 34, wrap: false));
-		var name = new LineEdit { Text = "Merriweather", MaxLength = 16, CustomMinimumSize = new Vector2(330, 54), SelectAllOnFocus = true };
+		var name = new LineEdit { Text = T("Merriweather"), MaxLength = 16, CustomMinimumSize = new Vector2(330, 54), SelectAllOnFocus = true };
 		name.AddThemeFontOverride("font", Print.Rye);
 		name.AddThemeFontSizeOverride("font_size", 30);
 		name.AddThemeColorOverride("font_color", Print.Ink);
@@ -367,9 +452,7 @@ public partial class YearMenu : Control
 			v.AddChild(b);
 		}
 		Add(T("☞ BACK TO THE SHOP"), main.CloseCard, true);
-		Add(F($"TYPE: {LargePrint.Names[LargePrint.Level]}"), () => { Settings.SetTextSize((LargePrint.Level + 1) % 3); main.Show(); main.ShowCard(new YearMenu(main)); });
-		Add(F($"FIGURES: {(YearMain.Figures ? T("PRINTED ON EVERYTHING") : T("KEPT IN THE BOOK"))}"), () => { YearMain.Figures = !YearMain.Figures; main.Show(); main.ShowCard(new YearMenu(main)); });
-		Add(Sfx.Enabled ? "SOUND: THE SHOP HEARD" : "SOUND: HUSHED", () => { Settings.SetSound(!Sfx.Enabled); main.ShowCard(new YearMenu(main)); });
+		Add(T("SETTINGS"), () => main.ShowCard(new SettingsCard(main, () => main.ShowCard(new YearMenu(main)))));
 		var year = main.G.Year > 1887 ? 1888 : main.G.Year;
 		Add(F($"BEGIN {year} AGAIN"), () => main.ShowCard(new Sure(main, F($"Begin {year} again?"), T("Everything since its first morning will be as if you hadn’t done it. The years before it stay as they were."), T("BEGIN IT AGAIN ☞"), main.YearAgain)));
 		Add(T("SAVE, AND THE TITLE PAGE"), main.Leave);

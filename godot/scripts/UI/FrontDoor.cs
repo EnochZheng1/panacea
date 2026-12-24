@@ -59,6 +59,8 @@ public static class Settings
 	public static bool Sound { get; private set; } = true;
 	/// <summary>0 regular, 1 large, 2 larger (see <see cref="LargePrint"/>).</summary>
 	public static int TextSize { get; private set; }
+	/// <summary>The language, by its code; until one is chosen, the computer's own, if the game has it.</summary>
+	public static string Language { get; private set; } = "";
 
 	public static void Load()
 	{
@@ -68,7 +70,9 @@ public static class Settings
 			Fullscreen = (bool)cfg.GetValue("window", "fullscreen", false);
 			Sound = (bool)cfg.GetValue("sound", "on", true);
 			TextSize = Math.Clamp((int)cfg.GetValue("print", "size", 0), 0, LargePrint.Names.Length - 1);
+			Language = (string)cfg.GetValue("print", "language", "");
 		}
+		Panacea.Slice.Lang.Set(Language.Length > 0 ? Language : OS.GetLocaleLanguage());
 		Apply();
 	}
 
@@ -76,13 +80,35 @@ public static class Settings
 	public static void SetSound(bool on) { Sound = on; Apply(); Save(); }
 	public static void SetTextSize(int level) { TextSize = Math.Clamp(level, 0, LargePrint.Names.Length - 1); Apply(); Save(); }
 
+	public static void SetLanguage(string code) { Language = code; Panacea.Slice.Lang.Set(code); Save(); }
+
 	private static void Apply()
 	{
-		// headless runs (screenshots, the driver) have no window to change
-		if (DisplayServer.GetName() != "headless")
-			DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+		// headless runs have no window to change, and a window that somebody has stretched is left as it is
+		if (DisplayServer.GetName() != "headless" && _window != Fullscreen)
+		{
+			if (Fullscreen) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+			else { DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed); FitWindow(); }
+			_window = Fullscreen;
+		}
 		Sfx.SetEnabled(Sound);
 		LargePrint.SetLevel(TextSize);
+	}
+
+	private static bool? _window;
+
+	/// <summary>Opens the window as large as the screen will comfortably take: the page is drawn at whatever size that is.</summary>
+	private static void FitWindow()
+	{
+		// (the tools ask for the size that they want)
+		if (OS.GetCmdlineUserArgs().Length > 0) return;
+		var room = DisplayServer.ScreenGetUsableRect(DisplayServer.WindowGetCurrentScreen());
+		if (room.Size.X < 320 || room.Size.Y < 200) return;
+		var by = Math.Clamp(Math.Min(room.Size.X * 0.94f / 1280, room.Size.Y * 0.88f / 800), 0.5f, 3f);
+		var size = new Vector2I((int)(1280 * by), (int)(800 * by));
+		DisplayServer.WindowSetMinSize(new Vector2I(640, 400));
+		DisplayServer.WindowSetSize(size);
+		DisplayServer.WindowSetPosition(room.Position + (room.Size - size) / 2);
 	}
 
 	private static void Save()
@@ -91,6 +117,7 @@ public static class Settings
 		cfg.SetValue("window", "fullscreen", Fullscreen);
 		cfg.SetValue("sound", "on", Sound);
 		cfg.SetValue("print", "size", TextSize);
+		if (Language.Length > 0) cfg.SetValue("print", "language", Language);
 		cfg.Save(PathName);
 	}
 }

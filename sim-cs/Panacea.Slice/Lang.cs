@@ -42,6 +42,9 @@ public static class Lang
         return all;
     }
 
+    /// <summary>Everything that's printed in this language, for a check that there's type for it.</summary>
+    public static IEnumerable<string> Printed => _table?.Values ?? Enumerable.Empty<string>();
+
     /// <summary>Marks a string that will be put through T later, where it's shown.</summary>
     public static string N(string english) => english;
 

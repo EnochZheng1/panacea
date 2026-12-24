@@ -134,7 +134,15 @@ public partial class ReckoningScreen : Control
 		v.AddChild(Print.Rule(2f, 0));
 		var dead = G.S.Deaths.Count(d => d.Of == "bottle");
 		var lies = G.S.Ads.Count(a => a.Lie || a.QuoteLie);
-		v.AddChild(Kit.Roman(F($"{Game.Cap(Game.Count(G.S.Books.Sum(b => b.Bottles)))} bottles. {(G.S.Ads.Count == 0 ? T("No notices") : G.S.Ads.Count == 1 ? T("One notice, and it ") + (lies == 0 ? T("was so") : T("wasn’t so")) : Game.Cap(Game.Count(G.S.Ads.Count)) + T(" notices, ") + (lies == 0 ? T("all of them so") : lies == G.S.Ads.Count ? T("none of them so") : Game.Count(lies) + T(" of them not so")))}. {(dead == 0 ? T("Nobody died of it.") : dead == 1 ? T("One person died of it.") : Game.Cap(Game.Count(dead)) + T(" people died of it."))}"), 24, C));
+		var n = G.S.Ads.Count;
+		var sum = new[]
+		{
+			F($"{Game.Cap(Game.Count(G.S.Books.Sum(b => b.Bottles)))} bottles."),
+			n == 0 ? T("No notices.") : n == 1 ? lies == 0 ? T("One notice, and it was so.") : T("One notice, and it wasn’t so.")
+				: lies == 0 ? F($"{Game.Cap(Game.Count(n))} notices, all of them so.") : lies == n ? F($"{Game.Cap(Game.Count(n))} notices, none of them so.") : F($"{Game.Cap(Game.Count(n))} notices, {Game.Count(lies)} of them not so."),
+			dead == 0 ? T("Nobody died of it.") : dead == 1 ? T("One person died of it.") : F($"{Game.Cap(Game.Count(dead))} people died of it."),
+		};
+		v.AddChild(Kit.Roman(string.Join(Space, sum), 24, C));
 		v.AddChild(Kit.Roman(G.S.Flags.Contains("lost") ? F($"Mr. Tuttle has the key. There was {Game.Money(G.S.Cash)} in the till.") : (G.S.Flags.Contains("owns") ? T("The house is yours, and everybody in it. ") : T("The shop is nobody’s but yours. ")) + F($"There is {Game.Money(G.S.Cash)} in the till."), 24, C));
 		sheet.AddChild(Kit.At(v, 190, 40, 900));
 		// the people who came in, those who are gone in gray

@@ -18,12 +18,26 @@ public static class Print
 	public static readonly Color Faint = new("141212", 0.78f);
 	public static readonly Color Green = new("23a862");
 
-	private static FontFile? _rye, _fell, _fellIt;
-	public static FontFile Rye => _rye ??= GD.Load<FontFile>("res://assets/fonts/Rye-Regular.ttf");
+	private static FontFile? _rye, _fell, _fellIt, _black, _song, _kai;
+	private static bool Chinese => Panacea.Slice.Lang.Code == "zh";
+	/// <summary>A Chinese face, with the English one that stands beside it for letters and figures.</summary>
+	private static FontFile Beside(string file, FontFile latin)
+	{
+		var f = GD.Load<FontFile>($"res://assets/fonts/{file}.ttf");
+		f.Fallbacks = new Godot.Collections.Array<Font> { latin };
+		return f;
+	}
+	private static FontFile Woodtype => _rye ??= GD.Load<FontFile>("res://assets/fonts/Rye-Regular.ttf");
+	public static FontFile Rye => Chinese ? Any : Woodtype;
+	/// <summary>Display type that has every language in it.</summary>
+	public static FontFile Any => _black ??= Beside("PanaceaSong-Black", Woodtype);
 	// IM Fell with lining figures in place of its old-style ones, whose 1 and 0 read as I and o
 	// ("$I9.8o"); see tools/make_lining_figures.py
-	public static FontFile Fell => _fell ??= GD.Load<FontFile>("res://assets/fonts/IMFeENrm28P-Lining.ttf");
-	public static FontFile FellIt => _fellIt ??= GD.Load<FontFile>("res://assets/fonts/IMFeENit28P-Lining.ttf");
+	private static FontFile Roman => _fell ??= GD.Load<FontFile>("res://assets/fonts/IMFeENrm28P-Lining.ttf");
+	private static FontFile Slanted => _fellIt ??= GD.Load<FontFile>("res://assets/fonts/IMFeENit28P-Lining.ttf");
+	public static FontFile Fell => Chinese ? _song ??= Beside("PanaceaSong-Regular", Roman) : Roman;
+	/// <summary>Italic; in Chinese, which has none, the brush hand that does the same work.</summary>
+	public static FontFile FellIt => Chinese ? _kai ??= Beside("PanaceaKai-Regular", Slanted) : Slanted;
 
 	public static Label Label(string text, Font font, int size, HorizontalAlignment align = HorizontalAlignment.Left, Color? color = null, bool wrap = true)
 	{

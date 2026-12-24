@@ -149,7 +149,7 @@ public partial class PostDecember : Control
 	private string? Face(string key) => key switch
 	{
 		"holm" => "wc_reader", "pett" => "wc_sergeant", "voss" => "wc_boy", "opr" => "wc_clerk_c", "pruitt" => "wc_topper", "corry" or "came" => "wc_longshoreman_b",
-		"kraus" => "wc_longshoreman", "bradford" => "wc_widow", "ellsworth" => "wc_mother_walk", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "lucia" => "wc_girl", "pell" => "wc_clerk", "marino" => "wc_seamstress", "haviland" => "wc_lady_b",
+		"kraus" => "wc_longshoreman", "bradford" => "wc_widow", "ellsworth" => "wc_mother_walk", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "lucia" => "wc_girl", "pell" => "wc_clerk", "marino" => "wc_seamstress", "haviland" => "wc_lady_b", "basin" => "wc_boy", "utica" => "wc_lady_c", "dunphy" => "wc_postman", "round" => "wc_shopgirl", "pillow" => "wc_lady", "pike" => "wc_widow_c", "dora" => "wc_seamstress_c",
 		_ => null,
 	};
 
@@ -159,6 +159,8 @@ public partial class PostDecember : Control
 		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
 		AddChild(Kit.At(Kit.Wood(T("The people who wrote"), 32), 48, 12, 900));
 		var all = G.C.Copy.Keys.Where(k => k.StartsWith("fate87:", StringComparison.Ordinal)).Select(k => (Key: k[7..], Item: G.Fate(k))).Where(f => f.Item.Body.Length > 0).ToList();
+		// as many as there's room for, with those who only called at the counter the first to go
+		foreach (var least in new[] { "round", "utica", "basin", "dunphy", "pike", "dora", "pillow" }) if (all.Count > 15) all.RemoveAll(f => f.Key == least);
 		var rows = (int)Math.Ceiling(all.Count / 3.0);
 		var h = Math.Min(170f, 640f / rows);
 		for (var i = 0; i < all.Count; i++)

@@ -54,7 +54,7 @@
     "audience": "workers",
     "lie": "nowhite",
     "month": 30,
-    "aside": "There isn’t enough in it to stop anything."
+    "aside": "There’s nothing in it that is as quick as that."
   },
   {
     "id": "hm_nobody",
@@ -101,7 +101,7 @@
     "mail": true,
     "lie": "always",
     "month": 27,
-    "aside": "You read eight."
+    "aside": "Eight of them get turned face up."
   },
   {
     "id": "cm_plain",
@@ -187,7 +187,7 @@
   {
     "id": "q_senator",
     "kind": "quote",
-    "text": "I had been given up by two physicians, and by the other party.",
+    "text": "I am cured. I had been given up by the other party.",
     "bold": 1,
     "mail": true,
     "audience": "workers",

@@ -84,10 +84,25 @@ public partial class LabelledCut : Texture2D
 		}
 	}
 
+	private static bool Han(char c) => c >= '\u2E80';
+
+	/// <summary>The pieces that a name can be broken between: its words, or, in Chinese, the owner and the remedy (the last three characters), so that neither is split.</summary>
+	private static List<string> Words(string text)
+	{
+		var all = new List<string>();
+		foreach (var w in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+		{
+			var end = w.EndsWith("万灵药", StringComparison.Ordinal) || w.EndsWith("苦味酒", StringComparison.Ordinal) ? 3 : 2;
+			if (w.Length > end && Han(w[^1]) && Han(w[^end])) { all.Add(w[..^end]); all.Add(w[^end..]); }
+			else all.Add(w);
+		}
+		return all;
+	}
+
 	/// <summary>The name broken into lines at the largest woodtype size that fits the label (up to four lines).</summary>
 	private static List<string> Fit(string text, Font font, Vector2 room, out int px)
 	{
-		var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+		var words = Words(text);
 		var best = new List<string>();
 		px = 0;
 		for (var s = Math.Min(40, (int)(room.Y * 0.3f)); s >= 7; s--)
@@ -97,7 +112,7 @@ public partial class LabelledCut : Texture2D
 			var fits = true;
 			foreach (var w in words)
 			{
-				var next = cur.Length == 0 ? w : cur + " " + w;
+				var next = cur.Length == 0 ? w : cur + (Han(cur[^1]) || Han(w[0]) ? "" : " ") + w;
 				if (font.GetStringSize(next, HorizontalAlignment.Left, -1, s).X <= room.X) { cur = next; continue; }
 				if (cur.Length == 0) { fits = false; break; }
 				lines.Add(cur);

@@ -9,7 +9,7 @@
     "id": "l_infants",
     "slot": "label",
     "text": "Not to Be Given to Infants.",
-    "aside": "It’s five words. You’ve had room for it since 1885."
+    "aside": "It’s six words. You’ve had room for it since 1885."
   },
   {
     "id": "l_stairs",
@@ -28,8 +28,8 @@
     "id": "l_names",
     "slot": "label",
     "text": "The Names, as Many as Will Go On.",
-    "aside": "It would have to be a longer label. You’d have to fold it.",
-    "when": "all>=1"
+    "aside": "The printer has asked how many that is.",
+    "when": "dead>=1 | far>=1 & !f.all_burn"
   },
   {
     "id": "l_same",

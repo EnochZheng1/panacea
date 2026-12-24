@@ -31,13 +31,16 @@ public partial class Main : Control
 	public override void _Ready()
 	{
 		SetAnchorsPreset(LayoutPreset.FullRect);
-		// 1885, the first chapter of the redesigned game, has a scene of its own
-		if (OS.GetCmdlineUserArgs() is var given && !_yearOpened && given.Any(a => a == "--year" || a.StartsWith("--year-")))
+		// the game has a scene of its own; this one is the sandbox that came before it, which is still opened from
+		// the small print, and by the tools that test it (which all give arguments of their own)
+		if (OS.GetCmdlineUserArgs() is var given && !_yearOpened && (given.Length == 0 || given.Any(a => a is "--year" or "--game" || a.StartsWith("--year-"))))
 		{
 			_yearOpened = true;
 			Callable.From(() => GetTree().ChangeSceneToFile("res://scenes/Year.tscn")).CallDeferred();
 			return;
 		}
+		// (it was only ever written in English)
+		Panacea.Slice.Lang.Set(Panacea.Slice.Lang.English);
 		// the text-size setting reaches every control as it is built, on every screen and drawer
 		LargePrint.Attach(GetTree());
 		// tooltips are printed slips too
@@ -311,7 +314,7 @@ public partial class Main : Control
 			NewShop(null);
 			CloseCard();
 		}, resumable ? (_confirmNew ? "The shop on the books will be lost." : null) : "Twenty years of the trade, from January 1885.", solid: !resumable);
-		if (!OS.GetCmdlineUserArgs().Contains("--no-trial")) c.Choice("1885 AND 1886: THE NEW GAME, A TRIAL", () => GetTree().ChangeSceneToFile("res://scenes/Year.tscn"), Year1885.YearMain.SavedLine() ?? "Two years, eighteen editions, about two hours.");
+		if (!OS.GetCmdlineUserArgs().Contains("--no-trial")) c.Choice("☜  BACK TO THE GAME", () => GetTree().ChangeSceneToFile("res://scenes/Year.tscn"), "This is the sandbox that came before it.");
 		c.Choice("SETTINGS", () => ShowSettings(ShowTitle));
 		c.Choice("QUIT", () => GetTree().Quit());
 		ShowCard(c);

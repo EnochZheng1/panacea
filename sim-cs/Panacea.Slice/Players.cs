@@ -120,7 +120,7 @@ public static class Players
     }
 
     /// <summary>What each kind of proprietor says in 1886, in order of liking.</summary>
-    private static readonly string[] Good86 = { "names", "chair", "keep", "leave", "sorry", "sit", "strike", "none", "look", "pour", "mott", "sure", "ferry", "hang", "mind", "nice", "six", "school", "home", "pay", "march", "word", "go", "help", "fill", "nod", "hands", "hold", "tell", "truth", "label", "put", "place", "stop", "find", "more", "ward", "yes", "buy", "take", "ask" };
+    private static readonly string[] Good86 = { "names", "chair", "keep", "leave", "sorry", "sit", "strike", "none", "look", "pour", "mott", "sure", "ferry", "hang", "mind", "nice", "six", "school", "home", "pay", "watch", "march", "word", "go", "help", "fill", "nod", "hands", "hold", "tell", "truth", "label", "put", "place", "stop", "find", "more", "ward", "yes", "buy", "take", "ask" };
     private static readonly string[] Bad86 = { "works", "use", "yes", "send", "syrup", "some", "weak", "bench", "wake", "week", "fee", "sell", "dear", "take", "buy", "print", "wait", "country", "shake", "growing", "tooth", "count", "watch", "med", "stamp" };
 
     private static Option Serve86(Game g, string kind, Rng r, List<Option> o)

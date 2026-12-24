@@ -1,6 +1,8 @@
 using Panacea.Slice;
 
 var runs = args.Length > 0 && int.TryParse(args[0], out var n) ? n : 60;
+if (args.Contains("--length")) { Panacea.Slice.Play.Length.Report(runs); return; }
+if (args.Contains("--strings")) { Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(Panacea.Slice.Play.Keys.All().Select(k => new[] { k.File, k.Where, k.Text }), new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); return; }
 if (args.Contains("--1886")) { YearTwo.Report(runs); return; }
 if (args.Contains("--tell86")) { Teller.Year(args[^2], args[^1]); return; }
 if (args.Contains("--1887")) { YearThree.Report(runs); return; }

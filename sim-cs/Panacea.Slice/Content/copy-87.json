@@ -9,7 +9,8 @@
   ],
   "feeney87:33": [
     "f.feeney_supper :: TO MRS. MICHAEL, a Widow. Please to Come Again on the Thursday. Bring Mr. Feeney.",
-    "f.f_no :: MR. FEENEY Wishes to Thank Whoever It Was, for the Potato.",
+    "f.f87_potato :: MR. FEENEY Wishes to Thank Whoever It Was, for the Potato.",
+    "f.f_no :: MR. FEENEY Has Taken Up Walking. He Has Been as Far as the River, and Did Not Care for It.",
     "month>=1 :: FEENEY’S CORDIAL. We Have Had a Second Letter. It Was from the First Lady’s Brother."
   ],
   "feeney87:36": [
@@ -65,7 +66,7 @@
     "“I took one because you said to, and I thought that you’d ask.”"
   ],
   "back:blue": [
-    "“My lips are BLUE, and I feel quite all right! Send the same again.” It said HEAD further down. It had been put under HEAD.",
+    "“My lips are BLUE, and I feel quite all right! Send the same again.” It said HEAD further down, and it was HEAD that she’d underlined.",
     "“They stopped it beautifully. My nails have gone BLUE. My niece says that it’s very becoming.”",
     "“I’m a funny color, but I never felt so well. I have to laugh. Another two boxes.”"
   ],
@@ -74,6 +75,9 @@
     "f.goal2 & f.goal_works :: The works has the one engine. You’d put by {putby} toward the second. It’s going day and night.",
     "f.goal2_done & f.goal_ward :: There are twelve white beds in Mott street now. They’d thought that it’d be too many. There’s one in a drawer.",
     "f.goal2 & f.goal_ward :: There are six white beds in Mott street. You’d put by {putby} for the others. Miss Haviland has bought the coal with it. It’s the coal that they forget.",
+    "f.goal2_done & f.goal_house & f.owns :: You’ve this house, and the next one, and the one after. They’re all very civil on the stairs. You lie awake, and you can hear them being quiet.",
+    "f.goal2 & f.goal_house & f.owns :: You’ve this house, and the one next door. You’d put by {putby} toward the one after. You’ve seen the drains there.",
+    "f.goal_done & f.goal_house & f.owns :: You bought the house next door, a year late, from Mr. Tuttle, who wept. He’d put it up fifteen per cent.",
     "f.goal2_done & f.goal_house :: You’ve the house next door as well. They’re all very civil on the stairs. You lie awake, and you can hear them being quiet.",
     "f.goal2 & f.goal_house :: You’ve the one house. You’d put by {putby} toward the next. You’ve seen the drains there.",
     "f.goal_done & f.goal_works :: You took the lease of the works on Water street, a year late. The engine’s in. You can feel it through your boots.",
@@ -81,10 +85,12 @@
     "f.goal_done & f.goal_ward :: There are six white beds in Mott street. It took you the two years. There’s somebody in all of them.",
     "f.goal_ward :: There are two beds in Mott street, and a kettle. You’ve put by {putby}. Miss Haviland says that she’ll have the third one in March.",
     "f.goal_done & f.goal_house :: You bought the house, a year late, from Mr. Tuttle, who wept. He’d put it up fifteen per cent.",
+    "f.goal_house & putby>0 :: You’ve put by {putby} for Mr. Tuttle’s house. It’s his still. He says that it’ll keep.",
+    "f.goal_house :: It’s Mr. Tuttle’s house still. He’s put it up fifteen per cent. He says that it’ll keep.",
     "month>=1 :: You’d put by {putby}. You still aren’t sure what it was for."
   ],
   "end87": [
-    "far>=12 :: You go up to bed at two. {Far} of them have been sent back this year, by the postmasters. You’d thought that you would be able to say which hole it was. It was mostly the first one.",
+    "far>=12 :: You go up to bed at two. {Far} of them have been sent back this year, by the postmasters. You’d thought that you would be able to say which hole it was. It was never the one that you’d been looking at.",
     "far>=1 :: You go up to bed at two. {Far} of them {havefar} been sent back this year. It’s fewer than anybody would have thought. You know what was in {theirfar}. You’ve been down twice, to look.",
     "month>=1 :: You go up to bed at two. There wasn’t one sent back. There’s nobody that you could tell it to, who wouldn’t want to know what you meant."
   ],
@@ -93,27 +99,29 @@
   "list:keep": ["It’s in the cellar."],
   "list:write": ["It’s all been written to."],
   "fate87:holm": [
+    "f.holm_boy & f.holm_hat :: Mrs. Berta Holm|There’s a boy in Nebraska called Doctor. He has a tooth, and a hat. He can sit down in it.",
     "f.holm_boy :: Mrs. Berta Holm|There’s a boy in Nebraska called Doctor. He has a tooth.",
     "f.holm_wrote :: Mrs. Berta Holm|She has written that she got yours. She has read it to the cow. She says that it’s the only one she had where all of the words were easy.",
     "f.holm_lost :: Mrs. Berta Holm|She has taken your labels down from the wall. She’s put up something of her husband’s. It’s got no words in it.",
     "got.holm1 :: Mrs. Berta Holm|She has the whole of your printed letter by heart, and says it to people."
   ],
   "fate87:pett": [
+    "f.pett_asked & f.pett_thrice :: Sergeant Pettibone|He’s up to number 9. He got as far as the depot, to come and see your pigeons. He says that he found he’d sooner go on writing.",
     "f.pett_thrice :: Sergeant Pettibone|He’s up to number 9. The larger one has built on the sill.",
     "f.pett_hand :: Sergeant Pettibone|He goes down for the post, eleven steps, whether there’s any or not.",
-    "got.pett1 :: Sergeant Pettibone|He hasn’t written since the summer. He knows what you’d say."
+    "got.pett1 :: Sergeant Pettibone|He hasn’t written again. He knows what you’d say."
   ],
   "fate87:voss": [
     "f.voss_ten :: William Voss|He was twelve in November. He’s in the yards. He’s asked to be put on where the mail comes in.",
     "f.voss_dead :: William Voss|He was twelve in November. He’s in the yards. He’s said to be very careful.",
-    "f.voss_post | f.voss_mangle :: William Voss|He sorts, on Saturdays. He has a box to stand on. She does the collars sitting down.",
+    "f.voss_post | f.voss_mangle | got.voss3a :: William Voss|He sorts, on Saturdays. He has a box to stand on. She does the collars sitting down.",
     "f.voss_doctor | f.voss_told :: William Voss|He does the sheets. She’s never to do sheets.",
     "f.voss_same :: William Voss|He has kept the cushion."
   ],
   "fate87:opr": [
     "f.opr_night :: The operator at Grand Island|He’s to go to Kearney, at Easter. They’re both of them very nervous about it.",
     "f.opr_told :: The operator at Grand Island|He’s been let go. He’s on a farm. He says that it’s the quiet that he can’t get used to.",
-    "f.opr_nine :: The operator at Grand Island|Somebody else has the key there now. Kearney still says good night. They’ve not told him.",
+    "f.opr_nine :: The operator at Grand Island|Somebody else has the key there now. The man at Kearney, up the line, has gone on saying good night. They’ve not told him.",
     "f.opr_leave :: The operator at Grand Island|He’s on a quarter, on Sundays."
   ],
   "fate87:pruitt": [
@@ -122,49 +130,88 @@
     "f.pruitt_journal :: Dr. Hosea Pruitt|The Journal will have him in the spring, if there’s room.",
     "f.pruitt_no :: Dr. Hosea Pruitt|He’s boiled another one."
   ],
+  "fate87:pillow": [
+    "f.pillow_told :: Miss L. M., of Bangor|She’s gone where it’s dry. He went too. They were married on the platform.",
+    "f.pillow_lied :: Miss L. M., of Bangor|It’s been put off till the spring. They’ve told everybody that it’s the dress."
+  ],
+  "fate87:pike": [
+    "f.pike_read :: Mrs. Almira Pike|She has sent you a jar of honey. Somebody has had to see to the bees.",
+    "f.pike_drawer :: Mrs. Almira Pike|She has written to ask if you could make out her pencil."
+  ],
+  "fate87:dora": [
+    "f.dora_ribbon :: Miss Dora Finney|There’s a length of ribbon in your drawer. You’ve had nothing from her since."
+  ],
   "fate87:kraus": [
     "kraus.dead :: Mrs. Kraus|She takes in washing. She walks past, on the other side.",
+    "f.k87_went :: Mr. Kraus|He tells everybody about his friend. The friend’s doing very well. He owes you for some soup.",
     "f.k87_river :: Mr. Kraus|He’s on the river. It’s eleven inches. He put a leaf in one.",
-    "f.kraus_clean :: Mr. Kraus|He writes to a man in Ohio, on Sundays, about boots.",
-    "kraus.habit>=4 :: Mr. Kraus|He’s done eighty thousand stamps. They’re not so straight.",
-    "f.kraus_hand | bought.kraus :: Mr. Kraus|He has read the whole of the hole marked STOP. He did it nights. He’s written in some of the margins.",
+    "f.kraus_clean & f.k87_wrote :: Mr. Kraus|He writes to a man in Ohio, on Sundays, about boots.",
+    "kraus.habit>=4 :: Mr. Kraus|He’s done all of the stamps. They’re not so straight.",
+    "f.kraus_hand & hole.STOP | bought.kraus & hole.STOP :: Mr. Kraus|He has read the whole of the hole marked STOP. He did it nights. He’s written in some of the margins.",
+    "f.kraus_hand | bought.kraus :: Mr. Kraus|He carries the sacks up, two at a time. He says good morning to them.",
     "kraus.alive & !kraus.gone :: Mr. Kraus|He’s on the ice. He’s heard of a machine."
   ],
   "fate87:bradford": [
-    "f.mother_dead :: Mrs. Bradford|She has had four thousand letters. She’s been asked in marriage eleven times. They all say how well she’s looking.",
-    "bradford.dead :: Mrs. Bradford|There’s a photograph in your drawer. It was windy.",
+    "f.mother_dead :: Mrs. Bradford|She has had the whole of the post since April. She’s been asked in marriage seven times. They all say how well she’s looking.",
+    "bradford.dead | f.b87_kept :: Mrs. Bradford|There’s a photograph in your drawer. It was windy.",
     "f.stitt :: Mrs. Bradford|She writes to a man in Iowa. It’s about chairs.",
-    "f.mother & !f.mother_aunt :: Mrs. Bradford|She has had four thousand letters. She’s answered nineteen of them herself, that you know of.",
+    "f.mother & !f.mother_aunt :: Mrs. Bradford|She has had the whole of the post since April. She’s answered nineteen letters herself, that you know of.",
     "f.b_lodger :: Mrs. Bradford|She’s Mrs. Tully. The clock was at the wedding, and struck eleven, at two.",
+    "f.minds & bradford.alive & !bradford.gone :: Mrs. Bradford|She minds the door. She says good morning to the postman, and to the sack.",
     "bradford.alive & !bradford.gone :: Mrs. Bradford|She was going by."
   ],
   "fate87:ellsworth": [
-    "thomas.dead :: Mrs. Ellsworth|She sent back the letter that you had printed, with one word changed. She was quite right.",
-    "f.e87_wrote :: Thomas Ellsworth|He has written to you eleven times. It’s mostly circles. The legs are coming on.",
+    "thomas.dead & answer.a_tonight :: Mrs. Ellsworth|She sent back the letter that you had printed, with one word changed. She was quite right.",
+    "thomas.dead :: Mrs. Ellsworth|She’s on the step when the post comes. She looks to see how full the sack is, and goes home.",
+    "f.e87_wrote :: Thomas Ellsworth|He has written to you six times. It’s mostly circles. The legs are coming on.",
+    "f.e87_mott :: Thomas Ellsworth|She has him at Mott street, mornings. He said ‘cork,’ on the Thursday. She came the whole way to tell you, and then remembered that she wasn’t speaking to you.",
     "f.thomas_wait :: Thomas Ellsworth|He gives things to people. He’s very good about it.",
+    "f.second_quiet :: Mrs. Ellsworth|She hasn’t been in. She goes by with him, on the other side. He waves at the window, and she puts his hand down.",
     "thomas.alive :: Thomas Ellsworth|He’s three. He has asked where all the letters go. Nobody could tell him."
   ],
   "fate87:feeney": [
     "f.feeney_supper :: Mr. Feeney|He comes to supper, on Thursdays. Mrs. Michael couldn’t get away.",
-    "f.f_no :: Mr. Feeney|He can do it with four at once, now. He’s wrong about one in ten.",
+    "f.f87_open | f.f87_potato :: Mr. Feeney|He can do it with four at once, now. He’s wrong about one in ten.",
+    "f.f_no :: Mr. Feeney|He comes in, mornings, to be out of the rain. He looks along the shelf, and doesn’t say anything.",
     "f.f87_dozen :: Mr. Feeney|He has eleven friends in Indiana. They’ve all asked after the knee.",
     "month>=1 :: Mr. Feeney|He’s had nineteen letters. He’s kept them."
   ],
   "fate87:tuttle": [
     "f.t87_yes :: Mr. Tuttle|He has it in his inside pocket. It’s worn through at the folds.",
     "f.t87_no :: Mr. Tuttle|He wrote again, as the dog.",
-    "month>=1 :: Mr. Tuttle|He’s asked if there’s an answer."
+    "month>=1 :: Mr. Tuttle|He has written in, as a Mrs. Tuttle, of Ithaca. He’s asked if there’s an answer."
   ],
   "fate87:lucia": [
     "f.lucia_learns :: Lucia Marino|She’s fifteen. She’s on to compound interest. She says that it’s the only thing they’ve taught her that frightens her.",
-    "f.lucia_school | f.country :: Lucia Marino|She’s fifteen, and first. The hens have been told.",
     "f.lucia_store :: Lucia Marino|She’s in Hosiery. She does your sums in her dinner hour. It’s ten minutes.",
+    "f.lucia_bench :: Lucia Marino|She’s fifteen. She does your sums, at nights, when the corks are done.",
+    "f.m_stays :: Lucia Marino|She’s fifteen, and first. Her sister can hear her from the street, if the window’s open.",
+    "f.lucia_school | f.country :: Lucia Marino|She’s fifteen, and first. The hens have been told.",
     "month>=1 :: Lucia Marino|She’s fifteen. She does your sums, at nights, when the corks are done."
   ],
   "fate87:pell": [
     "pell.dead :: The new Mr. Pell|He’s asked if he might have the rack, when you’ve finished with it.",
     "f.p87_me :: Mr. Pell|He’s written the two words at the top of a clean page. He’s left it like that.",
+    "f.p87_alphabet :: Mr. Pell|He went home and wrote out the alphabet, to be sure. He has put your rack down next to it. He hasn’t written anything under it.",
     "month>=1 :: Mr. Pell|He’s bought a third book. It’s the biggest that they had."
+  ],
+  "fate87:haviland": [
+    "f.h87_paper :: Miss Haviland|She has kept the glove. She has been round to four yards with it. It’s a left.",
+    "f.h87_ask :: Miss Haviland|She asks everybody about the stairs now. She asked the Bishop. He’d thought that it was the incense."
+  ],
+  "fate87:basin": [
+    "f.stamps & returned>=1 :: A boy with a basin|He has them on the wall, by towns. He’s turned some of them round. He says that those ones have left off.",
+    "f.stamps :: A boy with a basin|He has them on the wall, by towns. He’s still waiting for Delaware."
+  ],
+  "fate87:utica": [
+    "f.n87_told :: A lady from Utica|She has told the whole of Utica that you don’t read them. You’ve had nine from there since. They want it in writing."
+  ],
+  "fate87:dunphy": [
+    "f.postman :: Mr. Dunphy|He has it in the lining of his cap. He takes it out on Mondays, and delivers it."
+  ],
+  "fate87:round": [
+    "f.v87_went :: The shops|They’ve put you down for the first Sunday of every month. You’d only said the one.",
+    "f.v87_busy :: The shops|They’ve got a card up, with your name on it. It says that he’s very well, and very busy."
   ],
   "fate87:came": [
     "f.n87_found :: A man from Corry|He’s sent you a ham. There isn’t any letter with it.",

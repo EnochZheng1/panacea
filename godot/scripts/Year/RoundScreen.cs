@@ -265,9 +265,9 @@ public partial class RoundScreen : Control
 			var worth = G.Worth(d.Id, rid);
 			// what was said to somebody, and what they'll make of a bottle with nothing in it
 			var word = no == null && !on ? G.Word(d.Id, rid) : null;
-			var note = no ?? (on && spoiled ? T("It goes there, and it comes back. It clears nothing.") : (on ? T("Goes there now. ") : "") + (worth >= 0 ? F($"Clears {Game.Money(worth)} a month.") : F($"Loses {Game.Money(-worth)} a month.")) + (word != null ? " " + word : d.Felt && !Game.IsFelt(r) ? " " + G.C.Copy["unfelt"][0] : ""));
+			var note = no ?? (on && spoiled ? T("It goes there, and it comes back. It clears nothing.") : (on ? T("Goes there now. ") : "") + (worth >= 0 ? F($"Clears {Game.Money(worth)} a month.") : F($"Loses {Game.Money(-worth)} a month.")) + (word != null ? Space + word : d.Felt && !Game.IsFelt(r) ? Space + G.C.Copy["unfelt"][0] : ""));
 			var tall2 = note.Length > 44 ? 84 : note.Length > 0 ? 60 : 42;
-			var b = Kit.Choice((on ? "☞ " : "") + T("The ") + G.Short(r), note, W, LargePrint.Level > 0 && !spoiled ? tall2 + 22 : tall2, () => { if (!on && G.Send(d.Id, rid)) { Sfx.Play("slam", -12f); _main.Save(); Draw("send:" + rid); } }, no != null ? null : WardMap.Cut(rid), titleSize: 18);
+			var b = Kit.Choice((on ? "☞ " : "") + F($"The {G.Short(r)}"), note, W, LargePrint.Level > 0 && !spoiled ? tall2 + 22 : tall2, () => { if (!on && G.Send(d.Id, rid)) { Sfx.Play("slam", -12f); _main.Save(); Draw("send:" + rid); } }, no != null ? null : WardMap.Cut(rid), titleSize: 18);
 			Ink(b, on);
 			b.Disabled = no != null;
 			v.AddChild(b);
@@ -489,10 +489,12 @@ public partial class DecemberScreen : Control
 		var books = G.S.Books.Where(b => b.Month > Game.LastMonth).ToList();
 		var dead = G.S.Deaths.Count(d => d.Of == "bottle" && d.Month > Game.LastMonth);
 		var behind = G.S.Doors.Values.Sum(d => d.Dead);
-		string People(int n) => n == 0 ? "nobody" : n == 1 ? T("one person") : Game.Count(n) + T(" people");
+		string People(int n) => n == 0 ? T("nobody") : n == 1 ? T("one person") : F($"{Game.Count(n)} people");
 		var doors = G.S.Doors.Values.Count(d => d.Editions > 0);
-		var over = books.Sum(b => b.Bottles);
-		v.AddChild(Kit.Roman(F($"{Game.Cap(Game.Count(over))} bottle{(over == 1 ? "" : "s")} over the counter, and {(doors == 0 ? T("not one through anybody else’s door") : Game.Count(books.Sum(b => b.Round)) + (doors == 1 ? T(" through somebody else’s door") : T(" through other people’s doors")))}. ") + (dead + behind == 0 ? T("Nobody died of it.") : F($"{Game.Cap(People(dead))} died of it that you had seen, and {People(behind)} that you hadn’t.")), 23, C));
+		var over = Game.Cap(Game.Count(books.Sum(b => b.Bottles)));
+		var sent = Game.Count(books.Sum(b => b.Round));
+		v.AddChild(Kit.Roman((doors == 0 ? F($"{over} bottles over the counter, and not one through anybody else’s door.") : doors == 1 ? F($"{over} bottles over the counter, and {sent} through somebody else’s door.") : F($"{over} bottles over the counter, and {sent} through other people’s doors."))
+			+ Space + (dead + behind == 0 ? T("Nobody died of it.") : F($"{Game.Cap(People(dead))} died of it that you had seen, and {People(behind)} that you hadn’t.")), 23, C));
 		v.AddChild(Kit.Roman(F($"{G.GoalText} There is {Game.Money(G.S.Cash)} in the till.") + (G.S.Due > 0 ? F($" Harcourt’s owes you {Game.Money(G.S.Due)}. They’ll pay in February, like gentlemen.") : "") + (G.S.Debt > 0 ? F($" You owe Mr. Tuttle {Game.Money(G.S.Debt)}.") : ""), 23, C));
 		AddChild(Kit.At(v, 170, 34, 940));
 		// the people of the two years, those who are gone in gray

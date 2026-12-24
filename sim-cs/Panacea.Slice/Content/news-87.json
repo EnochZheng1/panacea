@@ -35,7 +35,7 @@
     "id": "horse",
     "weight": 44,
     "head": "A HORSE HAS BEEN TREATED BY POST",
-    "deck": "Four Powders, for Eleven Hundred Pounds.",
+    "deck": "Eleven Hundred Pounds, for a Quarter.",
     "body": "Dolly, a car horse, of Canal street, wrote to Dr. {dr}, and had an answer. She was told how many to take. She hasn’t taken them. She has shown the letter to the other horses.",
     "cut": "wc_horsecar"
   },
@@ -43,8 +43,8 @@
     "id": "horse_kind",
     "weight": 44,
     "head": "A HORSE HAS HAD A LETTER",
-    "deck": "“My Dear Friend.”",
-    "body": "Dolly, a car horse, of Canal street, wrote to Dr. {dr} about her feet. He replies that he has read every word, and had to put it down for a moment. She’s said to have been a good deal moved.",
+    "deck": "It Was a Printed One.",
+    "body": "Dolly, a car horse, of Canal street, wrote to Dr. {dr} about her feet. She has had the letter that they all have, with the gap filled in. It doesn’t say anything about feet. She’s said to have been a good deal moved.",
     "cut": "wc_horsecar"
   },
   {
@@ -108,7 +108,7 @@
     "weight": 46,
     "head": "SOLD, WITH THE DRAINS",
     "deck": "A Landlord Weeps.",
-    "body": "Mr. A. Tuttle has parted with the house in Mulberry street, to the tenant. He’d put it up fifteen per cent, and was found on the stairs afterward, patting them.",
+    "body": "Mr. A. Tuttle has parted with a house in Mulberry street, and Dr. {dr} has it. Mr. Tuttle had put it up fifteen per cent, and was found on the stairs afterward, patting them.",
     "cut": "wc_oldman"
   },
   {
@@ -116,7 +116,7 @@
     "weight": 46,
     "head": "A SECOND ENGINE",
     "deck": "It Folds.",
-    "body": "The works on Water street can now put a powder in a paper, the paper in a box, the box in a wrapper, and a wrapper round the lot. It was asked if it could do a letter. It’s doing those already.",
+    "body": "The works on Water street can now put anything that it’s given in a paper, the paper in a box, the box in a wrapper, and a wrapper round the lot. It was asked if it could do a letter. It’s doing those already.",
     "cut": "wc_scales"
   },
   {
@@ -131,7 +131,7 @@
     "id": "goal2_house",
     "weight": 46,
     "head": "AND THE ONE NEXT DOOR",
-    "deck": "Dr. {dr} Has the Pair.",
+    "deck": "Dr. {dr} Is Working Along the Row.",
     "body": "The tenants have sent him a clock. It’s said that he goes up and down the stairs at night, in his stockings, to hear if anybody’s complaining.",
     "cut": "wc_oldman"
   }

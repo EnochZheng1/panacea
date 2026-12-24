@@ -19,39 +19,42 @@
     "month>=1 :: They’ve a machine that opens them."
   ],
   "year:1892": [
+    "firm<14000 :: The rack has been built into the wall. The words are the same.",
     "month>=1 :: The rack has been built into the wall. Nobody knows who chose the words."
   ],
   "year:1893": [
+    "f.y_cheap & firm<14000 :: Ten cents. The lamp’s lit until two.",
     "f.y_cheap :: Ten cents. A night table.",
+    "f.y_buttons & firm<11480 :: Owing: one cigar box, of buttons.",
     "f.y_buttons :: Four hundred dollars owing, in buttons.",
     "month>=1 :: The banks."
   ],
   "year:1894": ["month>=1 :: A bad year for everyone. They write more."],
   "year:1895": [
+    "firm<14000 :: Somebody asked for the Doctor, at the door. He had the tongs in his hand.",
     "month>=1 :: Somebody asked for the Doctor, at the door. There was a meeting about it."
   ],
   "year:1896": [
     "f.counter :: Four bottles over the counter, in all of May.",
-    "firm<14000 :: A calendar, with a kitten. Six hundred.",
-    "month>=1 :: A calendar, with a kitten. Eleven million."
+    "month>=1 :: A calendar, with a kitten. One in every box."
   ],
   "year:1897": [
     "firm<14000 :: The Doctor folds them himself, after tea.",
     "month>=1 :: A machine that folds. It says ‘My dear friend’ forty times a minute."
   ],
   "year:1898": [
-    "f.y_struck :: Three thousand papers haven’t the room.",
-    "firm<14000 :: Two hundred papers. A line in red.",
-    "month>=1 :: Nine thousand papers. A line in red."
+    "f.y_struck :: A third of the papers haven’t the room.",
+    "month>=1 :: All of the papers. A line in red."
   ],
   "year:1899": [
-    "f.y_paper | f.y_both :: Returned: there’s a shed for them.",
+    "far>=200 & !f.y_drop :: Returned: there’s a shed for them.",
     "firm<14000 :: The boy with the sack is married.",
     "month>=1 :: The horse died. He was called Admiral, or it was the one after."
   ],
   "year:1900": ["month>=1 :: A new century. It was thought that there’d be more in it."],
   "year:1901": [
     "f.y_half :: Half of it’s in Philadelphia.",
+    "f.y_made & firm<14000 :: A gentleman from Philadelphia was given one, hot.",
     "f.y_made :: The Doctor made some. It has been put in a case, in the hall.",
     "firm<14000 :: A photograph was taken, on the step. He isn’t in it much.",
     "month>=1 :: A portrait, in oils. He isn’t in it much."
@@ -61,41 +64,45 @@
     "month>=1 :: A girl was taken on who could read. She was moved."
   ],
   "year:1903": [
-    "month>=1 :: Somebody has asked what the figure is, in the last column. It’s been put in smaller type."
+    "month>=1 :: Somebody asked what the last column is. It’s been put in smaller type."
   ],
   "year:1904": [
-    "f.y_gave :: A man was in the cellar, for three days.",
+    "f.y_gave & f.list_sell | f.y_gave & f.list_keep :: A man was in the cellar, for three days.",
+    "f.y_gave :: A man came, with very bad boots. He was shown the last column.",
     "month>=1 :: A man came, with very bad boots."
   ],
   "year:1905": ["month>=1 :: They’ve begun to write in to ask if it’s true."],
   "x:head": [
     "f.x_dead :: MY DEAR FRIEND",
     "f.x_liar :: HE HAD READ EVERY WORD",
+    "f.x_plain & opiate>=1 | f.x_plain & coca | f.x_plain & white>=1 & !f.y_drop :: NOBODY HAS DIED OF IT",
     "month>=1 :: NOTHING THE MATTER WITH IT"
   ],
   "x:deck": [
     "f.x_dead :: {Sold} Boxes and Bottles, and Who Had Them.",
     "f.x_liar :: Twenty Years of a Gentleman Who Was So Sorry to Hear It.",
+    "f.x_plain & opiate>=1 | f.x_plain & coca | f.x_plain & white>=1 & !f.y_drop :: We Boiled It. Then We Went Round and Counted.",
     "month>=1 :: We Boiled It. We Boiled It Again. It Was What He Said."
   ],
   "x:open": [
     "f.x_dead & f.y_gave & f.list_keep :: Dr. {dr} let us see the letters. He gave us the key. We had thought that we were going to have to break in, and we went down there quite cross about it.",
     "f.x_dead & f.y_gave :: Dr. {dr} gave us the ledgers himself. He told us what the last column was. It’s the only time, in two years, that a gentleman in this trade has told us anything.",
+    "f.x_dead & f.y_one :: Dr. {dr} let us have one of the letters. It’s printed opposite. He’d chosen it himself, and it had taken him until dark. We’ve put beside it what he was saying at the time.",
     "f.x_dead & f.list_sell :: These letters were bought in Newark, at half a cent each. They were written to Dr. {dr}. He’d sold them on, that Christmas, by the pound.",
     "f.x_dead :: Dr. {dr} would sooner not say anything. We’ve therefore printed what he said at the time.",
     "f.x_liar :: Nobody has died of Dr. {dr}’s, that we could find, and we did look. We’d like it to be clear how unusual that is. We’ve only printed what he said about it.",
     "month>=1 :: This magazine has boiled two hundred and six of them, and has printed two hundred and five articles. The last one was held over, as we didn’t know what to call it."
   ],
   "x:1885:dead": [
-    "From a counter, eight feet by three. {N} {have} died of it that month. The printer’s boy took it round."
+    "From a counter, nine feet by three. {N} died of it that month. The printer’s boy took it round."
   ],
   "x:1885:lie": ["It wasn’t so. {Readers} people came in to see."],
   "x:1885:true": ["It was so. {Readers} people came in, and it was a small shop."],
-  "x:1886:dead": [
-    "{N} died of it that season, in streets that he’d been to see, or that he hadn’t."
-  ],
+  "x:1886:dead": ["{N} of the people who answered it {are} dead. It had been put very kindly."],
   "x:1886:lie": ["It wasn’t so. By that time it didn’t need to be."],
-  "x:1886:true": ["It was so. It was the smallest notice on the page."],
+  "x:1886:true": [
+    "It was so. We read the rest of the page, to be sure that we’d got the right one."
+  ],
   "x:1887:dead": [
     "{Readers} people wrote in to say what was wrong with them. {N} of them {are} dead. They’d each put in a quarter."
   ],
@@ -106,14 +113,26 @@
     "{Readers} people wrote in, to a stranger, to say what was wrong with them. He seems to have answered some."
   ],
   "x:close": [
-    "f.x_dead & dead=0 & behind=0 :: We have put the towns. There weren’t any names. He’d written down how many, in a column at the end, and hadn’t rounded it.",
-    "f.x_dead & far>=1 :: We have put the names of those who had a name; and then the streets; and then the towns. After that he’d only got the number, and so have we.",
-    "f.x_dead :: We have put the names of those who had a name; and then the streets.",
+    "f.x_dead & dead=0 & behind=0 & returned>=1 & f.y_gave & f.list_keep :: We have put the towns. We’ve some of the names, too. They’d signed their letters. We’ve written to the houses, to ask if we may.",
+    "f.x_dead & dead=0 & behind=0 & returned>=1 & f.y_gave :: We have put the towns. There weren’t any names. He’d written down how many, in a column at the end, and hadn’t rounded it.",
+    "f.x_dead & dead=0 & behind=0 & returned>=1 :: We have put the towns. There weren’t any names. We wrote to the postmasters. They’d kept count.",
+    "f.x_dead & dead>=1 & behind>=1 & returned>=1 & far>=60 & f.y_gave :: We have put the names of those who had a name; and then the streets; and then the towns. After that he’d only got the number, and so have we.",
+    "f.x_dead & dead>=1 & behind>=1 & returned>=1 & far>=60 :: We have put the names of those who had a name; and then the streets; and then the towns. After that there’s only a stroke for each. He hasn’t said that it’s wrong.",
+    "f.x_dead & dead>=1 & returned>=1 & far>=60 :: We have put the names of those who had a name; and then the towns. After that there’s only a stroke for each.",
+    "f.x_dead & dead>=1 & behind>=1 & returned>=1 :: We have put the names of those who had a name; and then the streets; and then the towns. If we’ve left anybody out, we’d be glad to be told.",
+    "f.x_dead & dead>=1 & returned>=1 :: We have put the names of those who had a name; and then the towns. If we’ve left anybody out, we’d be glad to be told.",
+    "f.x_dead & behind>=1 & returned>=1 :: We have put the streets; and then the towns. There weren’t any names.",
+    "f.x_dead & dead>=1 & behind>=1 :: We have put the names of those who had a name; and then the streets.",
+    "f.x_dead & dead>=1 :: We have put the names of those who had a name.",
+    "f.x_dead & behind>=1 :: We have put the streets. There weren’t any names.",
+    "f.x_dead :: There weren’t any names. We’ve put a stroke for each.",
+    "f.x_liar & !plain.panacea :: He’ll have to say what’s in it, from the first of January. We know what it is. We look forward to seeing how he spells it.",
     "f.x_liar :: He’ll have to say what’s in it, from the first of January. We look forward to it. We think that it’s sugar.",
     "month>=1 :: From the first of January they’ll all have to say what’s in it. He’s said that he doesn’t mind. We’ve sent him our compliments, and a photograph of his stool."
   ],
   "reads06": [
     "f.nothing_to_say :: She looks on the back, in case there’s more. “Is that all it was?” she says.",
+    "f.bad_label & f.size_small & opium.panacea=0 :: She has to do it twice. It’s very small. “Cocaine,” she says again. “They’ve put it as if they hoped that I’d not have my glasses.”",
     "f.bad_label & f.size_small :: She has to do it twice. It’s very small. “Opium,” she says again. “They’ve put it as if they hoped that I’d not have my glasses.”",
     "f.bad_label :: She stops at the second word. She goes back, and does it over again. “I know that one,” she says. “It was in here all the time?”",
     "f.tar_label & f.size_small :: “A-cet,” she reads. She holds it nearer. “A-cet-an.” She tries it with the light behind her. “I can’t make it out,” she says. “Is it good?”",
@@ -127,11 +146,20 @@
     "f.end_sell :: THE FACE ON THE BOTTLE|They still have you on it. You’ve been made a little younger every ten years. They’ve put something in it. You’d have to turn it round to see.",
     "f.end_shut & f.goal_ward & f.goal_done :: TWO SHOPS TO LET|You’ve a chair, at the Dispensary, by the door. They wanted somebody to say where to go. You ask people what’s the matter with them, and then you wait. It turns out that it’s most of it.",
     "f.end_shut & all>=1 :: THE HAT SHOP|You printed nothing. You sold what there was in the window, and gave back the key. It has been said that you ought to have been made to say something. You’ve thought of it a good deal, by the stove. It’s hard to know who’d want to hear it that’s left.",
+    "f.end_shut & f.thomas_wait | f.end_shut & f.lucia_hurt | f.end_shut & f.b_bottles | f.end_shut & f.b_island | f.end_shut & f.opr_nine :: THE HAT SHOP|Nobody died of it. You’ve looked into it. It’s a thing that you can say, and you’ve said it once or twice. They’ve waited, with the hat half on, for you to go on.",
     "f.end_shut :: THE HAT SHOP|You never hurt anybody. You’ve looked into it. It’s a thing that you can say, and you’ve said it once or twice, and they’ve gone on trying on the hats.",
+    "f.l_names & all<12 :: THE NAMES|They all went on. There was some room left over, at the bottom. The newspapers canceled by noon. Nobody bought one. But they came in, and they turned it round, and they read it. Somebody asked you what the room was for.",
     "f.l_names :: THE NAMES|It wouldn’t all go on. You’d to have a longer label made, and it had to be folded, and in the end it went twice round. The newspapers canceled by noon. Nobody bought one. But they came in, and they turned it round, and they read it until it got dark, and some of them were looking for somebody.",
+    "f.l_infants & all>=1 :: NOT TO BE GIVEN TO INFANTS|It’s six words. The printer had it set by dinner time. You asked him how long it would have taken him in 1885. He thought about it, to be fair to you. He said, about the same.",
+    "f.l_nothing & f.bad_label | f.l_nothing & f.tar_label :: IT DOESN’T CURE ANYTHING|They laughed, and they bought it, and they asked for it by that. They’d got past what was in it by then. You could have told it to them at any time.",
+    "f.l_same & f.bad_label | f.l_same & f.tar_label :: THE SAME AS EVER|It’s what they’d wanted to hear. They turned it round, and read down as far as that, and turned it back. It’s directly under what’s in it. Nobody has put the two together.",
+    "f.bad_label & f.l_guaranteed & !f.size_large :: GUARANTEED|They read as far as GUARANTEED, and they bought two. It only meant that you had promised it was all there. It’s your best year.",
+    "f.bad_label & f.size_large & opium.panacea=0 :: IT SAID SO|You’d put it as large as it would go. COCAINE. It sold better than it ever had. You had thought that they didn’t know.",
     "f.bad_label & f.size_large :: IT SAID SO|You’d put it as large as it would go. OPIUM. It sold better than it ever had. You had thought that they didn’t know.",
-    "f.bad_label & all>=20 :: IN SMALL TYPE|It was all there, for whoever had good eyes. You were within the law. You’d never been so near to it.",
+    "f.bad_label & f.size_small & all>=20 :: IN SMALL TYPE|It was all there, for whoever had good eyes. You were within the law. You’d never been so near to it.",
     "f.bad_label :: WHAT IT SAYS|Some of them put it back. Some of them had it anyway, and said that at least they knew. You’d found that you could look at them while they read it. You hadn’t expected that.",
+    "f.tar_label & f.l_stairs & f.n87_rack :: NOT FOR ANYONE WHO STOPS ON THE STAIRS|It’s the longest line that was ever put on a label. The printer asked if you were sure. It costs you one in nine of them, every year. You’ve had a card from somebody else in Corry, Pennsylvania. It only says, “I saw it.”",
+    "f.tar_label & f.l_stairs & !f.n87_came :: NOT FOR ANYONE WHO STOPS ON THE STAIRS|It’s the longest line that was ever put on a label. The printer asked if you were sure. It costs you one in nine of them, every year. You’ve had the one card. It isn’t signed. It only says, “I saw it.”",
     "f.tar_label & f.l_stairs :: NOT FOR ANYONE WHO STOPS ON THE STAIRS|It’s the longest line that was ever put on a label. The printer asked if you were sure. It costs you one in nine of them, every year. You’ve had a card from a man in Corry, Pennsylvania. It only says, “I saw it.”",
     "f.tar_label & f.l_guaranteed :: GUARANTEED|They read as far as GUARANTEED, and they bought two. It only meant that you had promised it was all there. It’s your best year.",
     "f.tar_label & far>=1 :: THE LONG WORD|Hardly anybody can say it. They ask you if it’s good. You find that you have to tell them, one at a time, with them standing there; and that it takes the whole of the day; and that it’s how you used to spend it.",
@@ -140,11 +168,13 @@
     "f.nothing_to_say & all=0 :: NOTHING TO DECLARE|You’d taken eleven words of the law, and you hadn’t needed one. Sales went down by half. They thought that you’d left something out.",
     "f.nothing_to_say & f.l_nothing :: IT DOESN’T CURE ANYTHING|It’s all you put. They laughed, and they bought it, and they asked for it by that. You’d wanted to tell them something. It’s in quite large type. You could have told it to them at any time.",
     "f.nothing_to_say :: NOTHING IN IT|It’s clean. There’s nothing in it at all, now. It’s a very good label. You’ve looked at it a good deal. It says what’s in the bottle. It doesn’t say since when.",
-    "month>=1 & all=0 :: WHAT IT SAYS|Spirit, and sugar, and so on. It was never any more than that. They’d been coming in for twenty years to be told so.",
-    "month>=1 :: WHAT IT SAYS|It’s only spirit, and it says so. It’s quite true. It has been true since the summer."
+    "month>=1 & all=0 & !f.sold_opium & !f.y_drop :: WHAT IT SAYS|Spirit, and water, and so on. It isn’t any more than that. They’d been coming in for twenty years to be told so.",
+    "f.y_drop :: WHAT IT SAYS|It’s only spirit, and it says so. It’s quite true. It doesn’t say anything about the powder. You left that off in 1890, and nobody has asked.",
+    "month>=1 :: WHAT IT SAYS|It’s only spirit, and it says so. It’s quite true. Nobody has asked how long it has been."
   ],
   "last": [
-    "f.r_ask & served>=0 :: {Names} people wrote to you, that first year. You opened {opened}. This one came in.",
+    "opened=0 & f.r_ask & !f.end_sell :: {Names} people wrote to you, that first year. You didn’t open one. This one came in.",
+    "f.r_ask & !f.end_sell :: {Names} people wrote to you, that first year. You opened {opened}. This one came in.",
     "opened=0 :: {Names} people wrote to you, that first year. You didn’t open one.",
     "month>=1 :: {Names} people wrote to you, that first year. You opened {opened}."
   ],
@@ -158,27 +188,33 @@
   "fate06:thomas": [
     "thomas.dead :: Thomas Ellsworth|He’d have gone into an office.",
     "f.z_hand :: Thomas Ellsworth|He comes in on Tuesdays. He goes round the shop, with you, and looks at things.",
-    "f.thomas_wait | f.second_quiet | f.rose_told | f.rose_lied :: Thomas Ellsworth|He does the coal. He’s very good.",
+    "f.thomas_wait :: Thomas Ellsworth|He does the coal. He’s very good.",
+    "f.second_quiet :: Thomas Ellsworth|He went into an office. He’d a sister, he says, if he’s asked.",
     "month>=1 :: Thomas Ellsworth|He has done four hundred and eleven of them. He turns them all round. His mother waits outside."
   ],
   "fate06:kraus": [
     "kraus.dead & f.z_wrote :: Mr. Karl Kraus|Ice-handler. He was funny.",
-    "kraus.dead :: Mrs. Anna Kraus|She walks on your side of the street now.",
-    "f.z_laugh :: Mr. Karl Kraus|He died in the February, of nothing much. It was fourteen inches, that week. Sixty men came, and one of them told the one about the hands.",
+    "kraus.ofbottle :: Mrs. Anna Kraus|She walks on your side of the street now.",
+    "f.z_laugh :: Mr. Karl Kraus|He died in the February, of nothing much. It was fourteen inches, that week. Sixty men came, and one of them told the one about the ice.",
     "kraus.alive & !kraus.gone :: Mr. Karl Kraus|He goes to look at the river. He says that it’ll be a hard winter. He’ll be right, one of these years."
   ],
   "fate06:bradford": [
     "f.mother_dead :: Mrs. Eliza Bradford|She still gets about forty a week. The magazine printed her stone. People have been leaving letters on it. The caretaker brings them to you, as they’re addressed.",
     "f.z_clock :: Mrs. Eliza Bradford|Her clock’s on the wall. It’s flat. Everybody says how charming it is.",
-    "bradford.dead :: Mrs. Eliza Bradford|There’s a man in Harlem who winds her clock.",
+    "f.z_clockgone & f.clock :: Mrs. Eliza Bradford|There’s a couple in Harlem who say good night to her clock.",
+    "f.z_clockgone :: Mrs. Eliza Bradford|There’s a man in Harlem who winds her clock.",
+    "bradford.dead & f.clock_shop :: Mrs. Eliza Bradford|Her clock’s where you hung it. It says ten past two. You’ve never had it seen to.",
+    "bradford.dead :: Mrs. Eliza Bradford|She was always going by.",
     "f.z_good | f.z_pie :: Mrs. Eliza Bradford|She was going by."
   ],
   "fate06:marino": [
+    "marino.alive & f.m_stays :: Miss Filomena Marino|She stayed. She’d only wanted to see how it sounded.",
     "marino.alive & f.z_lift :: Miss Filomena Marino|She has told everyone in Vineland what you weigh.",
-    "marino.alive :: Miss Filomena Marino|She has four hundred hens, and a doctor who comes out to look at them. There’s never been anything the matter with her.",
+    "marino.alive & !f.m_stays :: Miss Filomena Marino|She has four hundred hens, and a doctor who comes out to look at them. There’s never been anything the matter with her.",
     "month>=1 :: Miss Filomena Marino|She’d be thirty-nine."
   ],
   "fate06:lucia": [
+    "f.end_shut & f.lucia_learns :: Miss Lucia Marino|She audited the shutters. There were two, and she got a receipt for them.",
     "f.z_column & f.lucia_learns :: Miss Lucia Marino|She’s had the last column put in the same size of type as the others. It took a vote. She’d brought the figures.",
     "f.z_looked :: Miss Lucia Marino|She has the sum in a drawer, at the hat firm. She does it again, every New Year, in case.",
     "month>=1 :: Miss Lucia Marino|She does the books. They always come out."
@@ -189,7 +225,8 @@
   ],
   "fate06:pell": [
     "pell.dead :: Mr. Nathan Pell|It’s in the Library, in a glass case. It’s open at the last page. It’s got very good paste.",
-    "f.z_read :: Mr. Nathan Pell|He printed it with the one l. He’s got to the end of the sentence. It was ‘then it would stop.’",
+    "f.z_read & dead>=1 :: Mr. Nathan Pell|He put in the other l. He’s got to the end of the sentence. It was ‘then it would stop.’",
+    "f.z_read & all>=1 :: Mr. Nathan Pell|He’s got to the end of the sentence. It was ‘then it would stop.’",
     "month>=1 :: Mr. Nathan Pell|He’s started on the railroads."
   ],
   "fate06:voss": [
@@ -197,11 +234,16 @@
     "f.z_voss :: Mr. William Voss|He still walks them down the car."
   ],
   "fate06:pett": [
+    "f.z_pett & f.pett_asked :: Sergeant C. Pettibone|You’ve all 212 of yours back. There was a ticket in with them, Chillicothe to New York. It’s for the May of 1888. It hasn’t been clipped.",
     "f.z_pett :: Sergeant C. Pettibone|You’ve all 212 of yours back. You’d said a good deal more to him than you had thought."
   ],
   "fate06:haystack": [
-    "got.hay & !hand.hay & f.x_dead :: Mrs. Nils Aune|There wasn’t any hay that year.",
+    "powder.hay | f.hay_sold :: Mrs. Nils Aune|There wasn’t any hay that year.",
     "f.hay_saved :: Mrs. Nils Aune|She’s seventy-one. She has never been up it since. The hay comes down to her."
+  ],
+  "fate06:opr": [
+    "f.opr_nine :: The operator at Kearney|Somebody new told him, in 1888. He still sends it. It’s only two letters.",
+    "f.opr_night :: The operator at Grand Island|He has had the house next to Kearney’s since that Easter. They do it on the wall."
   ],
   "fate06:dora": [
     "f.dora_saved :: Miss Dora Finney|She’s the principal contralto at Elmira. She’s pink."
@@ -214,6 +256,9 @@
     "month>=1 :: Mr. Amos Tuttle|He was asleep by six."
   ],
   "fate06:men": [
+    "f.end_sell :: Dr. {dr}|He’s on the bottle. They say that he’s looking very well.",
+    "f.end_shut & f.goal_ward & f.goal_done :: Dr. {dr}|He has the chair by the door, at the Dispensary. If you’re on your own he’ll ask you what’s the matter, and then he’ll wait.",
+    "f.end_shut :: Dr. {dr}|He’s by the stove. If you’re on your own he’ll ask you what’s the matter, and then he’ll show you the hats.",
     "month>=1 :: Dr. {dr}|He comes in, still. He’s on the stool, mostly. If you’re on your own he’ll ask you what’s the matter."
   ]
 }

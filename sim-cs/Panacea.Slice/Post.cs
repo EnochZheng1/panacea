@@ -197,7 +197,8 @@ public sealed partial class Game
         S.Phase = Phase.Post;
         S.Reading = null;
         S.Sack.Clear();
-        S.Lamp = 6 + (S.Bought.Contains("lamp") ? 2 : 0);
+        // (and an evening more or less, for whatever was done with one at the counter)
+        S.Lamp += 6 + (S.Bought.Contains("lamp") ? 2 : 0);
         var ready = C.Letters.Where(l => !S.Mail.ContainsKey(l.Id) && Holds(l.When)).ToList();
         // one letter from a hand at a time
         var known = ready.Where(l => l.Who.Length > 0).GroupBy(l => l.Who).Select(g => g.First());
@@ -443,6 +444,7 @@ public sealed partial class Game
         S.Names += Math.Max(0, letters - S.Known);
         // whoever died of it wrote because of the notice before
         if (S.Ads.LastOrDefault(a => a.Month == S.Month - Step) is { } was) was.Dead += book.Silent;
+        S.Lamp = 0;
         S.Heap.Clear();
         foreach (var (k, n) in next) S.Heap[k] = _rng.Round(n);
         S.Known = Letters;

@@ -58,7 +58,7 @@ public sealed partial class Game
         "never" => false,
         "always" => true,
         "laudanum" => r.Has("laudanum"),
-        "white" => r.Has("white"),
+        "white" => r.Has("white") || r.Narcotic,
         "nowhite" => r.White < 3,
         "narcotic" => r.Narcotic,
         "spirit" => r.Has("spirit") || r.Narcotic,

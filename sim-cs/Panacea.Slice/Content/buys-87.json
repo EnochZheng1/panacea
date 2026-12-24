@@ -5,24 +5,25 @@
     "note": "It’s another crate. You can put a word over it.",
     "cost": 1500,
     "year": 1887,
+    "when": "holes=3",
     "do": ["hole"]
   },
   {
     "id": "hole5",
-    "label": "A fifth",
-    "note": "The boy says that he’ll have to stand further back.",
+    "label": "A fifth pigeonhole",
+    "note": "It’ll have to be read from further back.",
     "cost": 3500,
     "year": 1887,
-    "when": "bought.hole4",
+    "when": "holes=4",
     "do": ["hole"]
   },
   {
     "id": "hole6",
-    "label": "A sixth",
+    "label": "A sixth pigeonhole",
     "note": "It’s as many as anybody can hold in his head.",
     "cost": 8000,
     "year": 1887,
-    "when": "bought.hole5",
+    "when": "holes=5",
     "do": ["hole"]
   },
   {

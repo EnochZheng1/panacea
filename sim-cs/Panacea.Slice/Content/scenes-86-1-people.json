@@ -1079,16 +1079,34 @@
         "id": "home",
         "label": "Take her home, and take her to school on Monday",
         "note": "You lose seven dozen a month, and $10.",
+        "when": "cash>=10",
         "do": [
           "capacity -7",
           "rent -300",
           "cash -1000",
+          "flag lucia_ten",
           "name 7",
           "unflag lucia_bench",
           "flag lucia_learns",
           "news lucia"
         ],
         "reply": "“I’m the fastest you’ve got,” says Lucia. She is furious. She’s asleep again before you get to Hester street, and weighs about as much as a crate."
+      },
+      {
+        "id": "watch",
+        "label": "Take her home, and leave your watch with the school",
+        "note": "There isn’t $10 in the till. It’s a good watch. You lose the seven dozen a month as well.",
+        "when": "cash<10",
+        "do": [
+          "capacity -7",
+          "rent -300",
+          "name 7",
+          "unflag lucia_bench",
+          "flag lucia_learns",
+          "flag lucia_ten",
+          "news lucia"
+        ],
+        "reply": "“What time is it?” says Lucia, on Monday, at the gate. You look for it. “It’s ten to nine,” she says. She’s had a look at theirs."
       },
       {
         "id": "wake",
@@ -1112,14 +1130,32 @@
         "id": "pay",
         "label": "Pay for the doctor, and the school, and stop",
         "note": "$10, and the seven dozen.",
+        "when": "cash>=10",
         "do": [
           "capacity -7",
           "rent -300",
           "cash -1000",
+          "flag lucia_ten",
           "name 3",
           "unflag lucia_bench",
           "flag lucia_learns",
           "flag lucia_hurt"
+        ],
+        "reply": "“I’m behind, in the decimals,” says Lucia. It’s the only time that you see her cry."
+      },
+      {
+        "id": "watch",
+        "label": "Leave your watch with the doctor, and stop",
+        "note": "There isn’t $10 in the till. It’s a good watch. It’ll do for the school as well.",
+        "when": "cash<10",
+        "do": [
+          "capacity -7",
+          "rent -300",
+          "name 3",
+          "unflag lucia_bench",
+          "flag lucia_learns",
+          "flag lucia_hurt",
+          "flag lucia_ten"
         ],
         "reply": "“I’m behind, in the decimals,” says Lucia. It’s the only time that you see her cry."
       },

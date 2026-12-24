@@ -59,8 +59,8 @@ public partial class CounterScreen : Control
 			_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 456, 80, 360, 58));
 			_stage.AddChild(Kit.At(Kit.Wood(board, Math.Min(34, 34 * 13 / board.Length), HorizontalAlignment.Center, color: Print.Paper, wrap: false), 456, 84, 360));
 		}
-		// what has been left with the shop
-		if (G.S.Flags.Contains("clock") || G.S.Flags.Contains("clock_shop")) _stage.AddChild(new Clock { Position = new Vector2(388, 112) });
+		// what has been left with the shop (the one that was taken against four bottles went out of the window, some time after 1887)
+		if (G.S.Flags.Contains("clock_shop") || G.S.Flags.Contains(G.Year < 1888 ? "clock" : "z_clock")) _stage.AddChild(new Clock { Position = new Vector2(388, 112) });
 	}
 
 	/// <summary>The door the proprietor has gone round to; null in his own shop.</summary>
@@ -130,7 +130,7 @@ public partial class CounterScreen : Control
 			news.Add(r.Id == "syrup" ? T("The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle. Some of them have been buying the tall one.") : T("There is a crate of square bottles in the back. They would do for bitters."));
 		if (G.S.Month == 1) news.Add(T("None of them has been in before. None of them knows what is in the bottle."));
 		if (!late && G.Trade() is { Length: > 0 } trade) news.Add(trade);
-		if (!late) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? F($"Owed {(G.Year == 1885 ? T("on Christmas Eve") : T("to Mr. Tuttle"))}, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
+		if (!late) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
 		var v = Kit.Column(10);
 		v.AddChild(Kit.Wood(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("Before you open"), 26));
 		foreach (var n in news) v.AddChild(Kit.Roman(n, 21));
@@ -144,7 +144,7 @@ public partial class CounterScreen : Control
 		foreach (var r in G.S.Remedies.Where(r => !r.Powder && !late))
 		{
 			var id = r.Id;
-			_bench.AddChild(Kit.At(Kit.Choice(r.Made ? F($"Change the {G.Short(r)}") : F($"Mix {(r.Id == "syrup" ? T("a syrup") : T("a bitters"))}"), r.Made ? F($"Costs {G.CostOf(r)}c. Sells for {r.Price}c.") : T("There is nothing in it yet."), 248, 124, () => _main.ShowBackRoom(id), r.Id switch { "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" }), x, 606, 248, 124));
+			_bench.AddChild(Kit.At(Kit.Choice(r.Made ? F($"Change the {G.Short(r)}") : (r.Id == "syrup" ? T("Mix a syrup") : T("Mix a bitters")), r.Made ? F($"Costs {G.CostOf(r)}c. Sells for {r.Price}c.") : T("There is nothing in it yet."), 248, 124, () => _main.ShowBackRoom(id), r.Id switch { "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" }), x, 606, 248, 124));
 			x += 260;
 		}
 		YearMain.Start(open);
@@ -187,10 +187,10 @@ public partial class CounterScreen : Control
 	/// <summary>A board over somebody else's shop.</summary>
 	private void Sign(string text)
 	{
-		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 424, 60, 500, 96));
-		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 430, 66, 488, 84));
-		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 434, 70, 480, 76));
-		_stage.AddChild(Kit.At(Kit.Wood(text, 42, HorizontalAlignment.Center, Print.Paper, wrap: false), 434, 78, 480));
+		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 806, 96, 420, 96));
+		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 812, 102, 408, 84));
+		_stage.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 816, 106, 400, 76));
+		_stage.AddChild(Kit.At(Kit.Wood(text, 42, HorizontalAlignment.Center, Print.Paper, wrap: false), 816, 114, 400));
 	}
 
 	private void Stand(string cut, string name, bool whole)

@@ -38,6 +38,9 @@ public partial class CopyDesk : Control
 		{
 			(_remedy, _head, _claim, _quote, _tab) = (d.Remedy, d.Head, d.Claim, d.Quote, d.Tab);
 			if (G.CanAfford(d.Size)) _size = d.Size;
+			// unless what it speaks of has stopped since
+			string? Still(string? id, string kind) => G.Lines(kind).Any(l => l.Id == id) ? id : null;
+			(_head, _claim, _quote) = (Still(_head, "headline"), Still(_claim, "claim"), Still(_quote, "quote"));
 		}
 		Page();
 		Case(null);
@@ -175,6 +178,7 @@ public partial class CopyDesk : Control
 		box.AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		_case.AddChild(box);
 		var says = Kit.Column(6);
+		var poor = G.S.Cash < Game.Sizes[0].Cents;
 		if (draft != null)
 		{
 			var read = G.Read(draft);
@@ -189,11 +193,12 @@ public partial class CopyDesk : Control
 			};
 			var n = Math.Clamp((int)Math.Round(readers / 5), 1, 12);
 			for (var i = 0; i < n; i++) box.AddChild(Kit.Figure(crowd[i % crowd.Length], 86 - i % 3 * 5, new Vector2(W * (i + 0.5f) / Math.Max(n, 5), 97)));
-			says.AddChild(Kit.Italic(read.Says + (YearMain.Figures ? $" (About {readers:0}, at {read.Belief * 100:0} in the hundred.)" : ""), 18, color: Print.Paper));
-			if (G.S.Cash < Game.Sizes[0].Cents) says.AddChild(Kit.Italic("The till is empty. Mr. Pell will wait for his two dollars until the month is out.", 18, color: Print.Paper));
+			// (there is room for two of the three; the crowd in the box says who it is for)
+			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says + (YearMain.Figures && !poor ? $" (About {readers:0}, at {read.Belief * 100:0} in the hundred.)" : ""), 18, color: Print.Paper));
 			if (read.Truth.Length > 0) says.AddChild(Kit.Wood(read.Truth, 18, color: Print.Paper));
 		}
-		else says.AddChild(Kit.Italic(_head == null ? "Lift a headline into the frame. It says whom the notice is for." : "Now a promise. It is the part they believe.", 19, color: Print.Paper));
+		else if (!poor) says.AddChild(Kit.Italic(_head == null ? "Lift a headline into the frame. It says whom the notice is for." : "Now a promise. It is the part they believe.", 19, color: Print.Paper));
+		if (poor) says.AddChild(Kit.Italic("There isn’t two dollars in the till. The Gazette will wait for it.", 18, color: Print.Paper));
 		_case.AddChild(Kit.At(says, X, 596, W));
 
 		var go = Kit.Lever("SEND TO PRESS ☞", W, 58, () => _main.Press(Draft), 25);

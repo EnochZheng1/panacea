@@ -281,6 +281,9 @@ public partial class KeyboardAid : CanvasLayer
 	/// that of the nearest thing it is printed on, as far as the first that stops the mouse.</summary>
 	private static (Control? Owner, string Text) NoteUnder(Control? c)
 	{
+		// (what is set again under a still pointer stands in one place for a frame, and the engine goes on
+		// calling the last of it hovered until the pointer moves: a note is only for what the pointer is on)
+		if (c != null && IsInstanceValid(c) && !new Rect2(Vector2.Zero, c.Size).HasPoint(c.GetLocalMousePosition())) return (null, "");
 		while (c != null && IsInstanceValid(c))
 		{
 			var t = c.GetTooltip(c.GetLocalMousePosition());

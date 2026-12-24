@@ -97,23 +97,23 @@ public sealed partial class Game
         if (b.CameBack > 0) parts.Add($"{Count(b.CameBack)} had been before");
         if (b.FromNotice > 0) parts.Add($"{Count(b.FromNotice)} had read the notice");
         if (b.Passing > 0) parts.Add($"{Count(b.Passing)} {(b.Passing == 1 ? "was" : "were")} passing");
-        if (parts.Count == 0) return "Nobody bought anything last month.";
-        var was = S.Books.Count > 1 ? b.Bottles - S.Books[^2].Bottles : 0;
         if (b.Month > LastMonth)
         {
-            var sold = $"Over the counter, these two months, {Count(b.Bottles)} bottles.";
-            if (b.Round > 0) sold += $" By the barrow, {Count(b.Round / 12)} dozen more.";
+            var sold = $"Over the counter, these two months, {(b.Bottles == 0 ? "nothing at all" : b.Bottles == 1 ? "one bottle" : Count(b.Bottles) + " bottles")}.";
+            if (b.Round > 0) sold += $" By the barrow, {Count(b.Round / 12)} dozen{(b.Bottles == 0 ? "" : " more")}.";
             if (b.Turned > 0) sold += $" {Cap(Count(b.Turned))} {(b.Turned == 1 ? "person was" : "people were")} sent away, because there was none left.";
             return sold;
         }
-        return "Last month " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + ", and " + parts[^1]) + $". That made {Count(b.Bottles)} bottles" + (was > 2 ? $", {Count(was)} more than the month before." : was < -2 ? $", {Count(-was)} fewer than the month before." : ".");
+        if (parts.Count == 0) return "Nobody bought anything last month.";
+        var was = S.Books.Count > 1 ? b.Bottles - S.Books[^2].Bottles : 0;
+        return "Last month " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + ", and " + parts[^1]) + $". That made {Count(b.Bottles)} bottle{(b.Bottles == 1 ? "" : "s")}" + (was > 2 ? $", {Count(was)} more than the month before." : was < -2 ? $", {Count(-was)} fewer than the month before." : ".");
     }
 
     /// <summary>Whether somebody in the shop this month is being killed by what they buy there.</summary>
     public bool Stalked => S.Phase == Phase.Counter && S.Queue.Skip(S.At).Select(q => C.SceneBy[q].Who).Where(w => w != "stranger")
         .SelectMany(w => new[] { w, C.CastBy[w].For ?? w }).Any(w => P(w).Alive && P(w).Harm >= 2);
 
-    private bool Infant(Death d) => d.Person == "thomas" || (C.Copy["dead:infant"].Contains(d.Name) || C.Copy["dead86:infant"].Contains(d.Name));
+    private bool Infant(Death d) => d.Person == "thomas" || (C.Copy["dead:infant"].Contains(d.Name) || C.Copy["dead86:infant"].Contains(d.Name)) || d.Name.StartsWith("ELLSWORTH, Rose", StringComparison.Ordinal);
 
     /// <summary>How good a name can be: kindness adds to it, but not past what the dead allow.</summary>
     public double BestName => Math.Max(0, 100 - 14 * S.Deaths.Count(d => d.Of == "bottle"));
@@ -222,6 +222,8 @@ public sealed partial class Game
         var frame = c.Frame;
         if (p.LastRemedy != null && p.Harm >= 2 && o > 0) return $"{he} was hard to wake after the last.";
         if (p.Weaker && o > 0 && o < 2) return "It is not what it was, and it will be noticed.";
+        // coca is not opium, and doesn't do what opium does
+        if (r.Has("coca") && !r.Has("laudanum")) return frame == "infant" ? "There is coca in it. His heart will go like a bird’s." : $"There is coca in it. {he} won’t feel tired until Thursday.";
         if (frame == "infant")
             return o == 0 ? r.Has("spirit") ? $"There is spirit in it. {he} will be quiet a little while." : "There is nothing in it to hurt him, and little to help."
                 : o < 2 ? "There is opium in it. He will sleep." : o < 4 ? "He will sleep a long time. It was not made for infants." : "It would put a grown man on the floor.";
@@ -229,7 +231,6 @@ public sealed partial class Game
         if (o >= 6) return frame == "frail" ? $"It is very strong, and {he.ToLowerInvariant()} is not." : "It is very strong.";
         if (o >= 2) return frame == "frail" ? "It will stop the pain, and a good deal else." : "It will do what it says. They come back for it.";
         if (o > 0) return "A little opium. Enough to be glad of.";
-        if (r.Has("coca") && c.Complaint is "tired" or "pain") return $"{he} will not feel it until Thursday.";
         if (c.Complaint is "cough" or "consumption") return r.Has("horehound") ? "It eases a cough. That is all it does." : "It will warm the throat, no more.";
         if (c.Complaint == "stomach" && r.Has("bitter")) return "It will settle the stomach. Honestly.";
         if (r.Has("spirit")) return "It is mostly spirit. It will be felt, and forgotten.";
@@ -405,6 +406,8 @@ public sealed partial class Game
             // as "at", or stopped only this morning, with the last lot still on the shelf
             case "stock": return B(S.Doors.TryGetValue(tail, out var sk) && (sk.Remedy != null || sk.Editions > 0 && sk.Changed == S.Month));
             case "sent": return S.Doors.TryGetValue(tail, out var st) ? st.Editions : 0;
+            // how many of the lots that went to a door had opium in them
+            case "strong": return S.Doors.TryGetValue(tail, out var sr) ? sr.Strong : 0;
             case "strength": return S.Doors.TryGetValue(tail, out var sg) ? sg.Opiate : 0;
             case "spirit": return B(S.Doors.TryGetValue(tail, out var sp) && sp.Spirit);
             case "coca": return B(S.Doors.TryGetValue(tail, out var cc) && cc.Coca);

@@ -34,7 +34,7 @@ public class SliceTests
         // a word given at a door, and gone back on
         set.UnionWith(C.Doors.SelectMany(d => new[] { "word_" + d.Id, "broke_" + d.Id }));
         var g = Begin();
-        foreach (var when in C.Scenes.Select(s => s.When).Concat(C.Scenes.SelectMany(s => s.Choices).Select(c => c.When)).Concat(C.Lines.Select(l => l.When)))
+        foreach (var when in C.Scenes.Select(s => s.When).Concat(C.Scenes.SelectMany(s => s.Choices).Select(c => c.When)).Concat(C.Lines.Select(l => l.When)).Concat(C.Lines.Select(l => l.While)))
             foreach (var n in Conditions.Names(when))
             {
                 g.Value(n);

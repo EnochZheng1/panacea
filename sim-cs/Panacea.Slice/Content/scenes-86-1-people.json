@@ -721,7 +721,7 @@
     "year": 1886,
     "name": "A boy",
     "cut": "wc_boy",
-    "when": "month>=14 & month<=16 & bradford.dead & !f.clock & !f.clock_shop & !f.b_lives",
+    "when": "month=16 & bradford.dead & !f.clock & !f.clock_shop & !f.b_lives",
     "must": true,
     "stage": "He is about nine, and has it in his arms like a dog.",
     "text": "“It’s from the lady over the stables,” he says. “The landlord’s cleared it. It’s got a paper on it, with your name, so it’s yours. It’s still going. Nobody’s been winding it.”",

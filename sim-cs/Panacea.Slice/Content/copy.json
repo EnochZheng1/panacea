@@ -6,7 +6,12 @@
   "reads:everyone": ["Everyone, a little. Nobody in particular."],
   "reads:worn": ["They have read this one. They have it round the fish."],
   "reads:talk": ["They will read it aloud to each other, and not in a nice voice."],
-  "truth:quote": ["Whoever said that is past saying it now."],
+  "reads:known": ["They know the promise by heart."],
+  "truth:quote": [
+    "Whoever said that is past saying it now.",
+    "She said it when she had him.",
+    "It isn’t true of this bottle."
+  ],
   "dead:infant": [
     "An infant, of Cherry street, seven months",
     "An infant, of Baxter street, five weeks",
@@ -58,7 +63,7 @@
   "dead:by": [
     ". A green bottle.",
     ". There was a bottle.",
-    ". In the night, very quietly.",
+    ". Very quietly.",
     ". The bottle was yours."
   ],
   "dead:feeney": [". One of Feeney’s."],

@@ -114,6 +114,8 @@ public partial class CounterScreen : Control
 		Date(all.Count == 1 ? "One on the step." : $"{Game.Cap(Game.Count(all.Count))} on the step.");
 		Queue(all, 780);
 		var news = new List<string>();
+		// begun at 1886: the year before was somebody else's
+		if (_main.Late && G.S.Month == Game.First86) news.Add("Somebody else had the shop in 1885. He was kinder than most. It’s all in the Book: who came in, and what they had, and what it did.");
 		foreach (var r in G.S.Remedies.Where(r => !r.Made))
 			news.Add(r.Id == "syrup" ? "The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle. Some of them have been buying the tall one." : "There is a crate of square bottles in the back. They would do for bitters.");
 		if (G.S.Month == 1) news.Add("None of them has been in before. None of them knows what is in the bottle.");
@@ -122,7 +124,10 @@ public partial class CounterScreen : Control
 		var v = Kit.Column(10);
 		v.AddChild(Kit.Wood(G.S.Month == 1 ? "The first morning" : G.S.Month == Game.First86 ? "Another year" : "Before you open", 26));
 		foreach (var n in news) v.AddChild(Kit.Roman(n, 21));
-		_stage.AddChild(Kit.At(Kit.Slip(v, 3, 20, Kit.White), 60, 232, 520));
+		var slip = Kit.At(Kit.Slip(v, 3, 20, Kit.White), 60, 232, 520);
+		// two new crates and a long account are kept clear of the bench, like a long speech
+		slip.Ready += () => Kit.Settle(slip, 520, Band - 12);
+		_stage.AddChild(slip);
 		var open = Kit.Lever("UNBOLT THE DOOR ☞", 420, 96, () => { Sfx.Play("coin", -10f); Serve(); }, 28);
 		_bench.AddChild(Kit.At(open, 828, 620, 420, 96));
 		var x = 32f;
@@ -179,11 +184,13 @@ public partial class CounterScreen : Control
 			var r = o.Remedy == null ? null : G.Remedy(o.Remedy);
 			var cut = o.Remedy switch { null => null, "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" };
 			var note = o.Note;
-			if (YearMain.Figures && r != null) note += $" ({r.Price}c.; clears {r.Price - G.CostOf(r)}c.; opium {r.Opiate:0} pours)";
+			if (YearMain.Figures && r != null) note += $" ({r.Price}c.; clears {r.Price - G.CostOf(r)}c.; {r.Pours.GetValueOrDefault("laudanum") switch { 0 => "no opium", 1 => "opium 1 pour", var n => $"opium {n} pours" }})";
 			var b = Kit.Choice(o.Label, note, w, h, () => Pick(o.Id), cut, o.Warning, w < 260 ? 19 : 20);
 			_bench.AddChild(Kit.At(b, x, y, w, h));
 			first ??= b;
 		}
+		// one thing to be done takes the middle of the bench, under what was said
+		if (options.Count == 1) { Put(options[0], 424, 582, 500, 176); YearMain.Start(first!); return; }
 		// the shelf to the left, upright cards; what else could be done to the right, in rows
 		var sw = sells.Count == 0 ? 0 : sells.Count == 1 ? 300f : sells.Count == 2 ? 252f : 226f;
 		var x = left;

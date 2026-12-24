@@ -130,7 +130,7 @@
   {
     "id": "death_kraus_bottle",
     "weight": 98,
-    "head": "AN ICE-HANDLER, ON A WARM NIGHT",
+    "head": "AN ICE-HANDLER, ON A STEP",
     "deck": "He Said He Didn’t Feel It.",
     "body": "Karl Kraus, late of the Fulton street dock, lay down on Tuesday on a step in Water street, and was taken by several persons for a man asleep. He had no coat. He had half a bottle of Dr. {dr}’s, and the cork in his other hand.",
     "cut": "wc_longshoreman"
@@ -138,9 +138,9 @@
   {
     "id": "death_kraus_feeney",
     "weight": 88,
-    "head": "AN ICE-HANDLER, ON A WARM NIGHT",
-    "deck": "He Had Been Refused Elsewhere.",
-    "body": "Karl Kraus, late of the Fulton street dock, was found on a step in Water street with one of Feeney’s bottles. It is said that he had gone first to a shop where he was known, and was told no.",
+    "head": "AN ICE-HANDLER, ON A STEP",
+    "deck": "He Had Tried Elsewhere.",
+    "body": "Karl Kraus, late of the Fulton street dock, was found on a step in Water street with one of Feeney’s bottles. It is said that he had gone first to a shop where he was known, and had come out without one.",
     "cut": "wc_longshoreman"
   },
   {
@@ -232,6 +232,30 @@
     "cut": "wc_death"
   },
   {
+    "id": "dead_infant",
+    "head": "IT HAD SLEPT THROUGH",
+    "deck": "The Neighbors Had Remarked on It.",
+    "weight": 48,
+    "cut": "wc_death",
+    "body": "An infant of the ward could not be got up on Wednesday. The bottle was one of Dr. {dr}’s, with the spoon still standing in it. It’s in the next column."
+  },
+  {
+    "id": "dead_infant_2",
+    "head": "THEY ALL SLEPT UNTIL EIGHT",
+    "deck": "It Was the First Time.",
+    "weight": 48,
+    "cut": "wc_death",
+    "body": "A family in the ward had its first whole night on Thursday. The infant didn’t wake them. There was a bottle of Dr. {dr}’s by the cradle. It’s in the next column."
+  },
+  {
+    "id": "dead_infant_3",
+    "head": "THE SPOON HAD BEEN WASHED",
+    "deck": "She Is a Careful Mother.",
+    "weight": 48,
+    "cut": "wc_death",
+    "body": "An infant of the ward was found on Friday not to have woken. The mother showed the officer how much she had given it. It was what the label said to give. It’s Dr. {dr}’s label."
+  },
+  {
     "id": "verdict_truth",
     "weight": 82,
     "head": "HE TOLD THEM",
@@ -244,7 +268,7 @@
     "weight": 84,
     "head": "THE JURY NAMES THE BOTTLE",
     "deck": "The Proprietor Had Nothing to Say.",
-    "body": "The bottle was opened in front of the jury, and passed along, and was found to be mostly opium. Dr. {dr} was present, and was asked whether he had anything to add. The verdict is Death by a Proprietary Medicine. They had lunch.",
+    "body": "The bottle was opened in front of the jury, and passed along, and was found to have opium in it. Dr. {dr} was present, and was asked whether he had anything to add. The verdict is Death by a Proprietary Medicine. They had lunch.",
     "cut": "wc_death"
   },
   {
@@ -471,33 +495,33 @@
   {
     "id": "dead_one_2",
     "weight": 48,
-    "head": "A STILL WEEK UPSTAIRS",
-    "deck": "The Milk Was Not Taken In.",
-    "body": "The neighbors in a house off Bayard street remarked how considerate the fourth floor had become. On Friday they knocked. There was a bottle of Dr. {dr}’s by the bed, with the spoon still in it.",
-    "cut": "wc_widow_b"
+    "head": "NOT TO BE WOKEN",
+    "deck": "It Was Tried.",
+    "body": "Another person of the ward has been found with a bottle of Dr. {dr}’s, corked again, very neatly. The name is in the next column.",
+    "cut": "wc_bottle_panacea"
   },
   {
     "id": "dead_one_3",
     "weight": 48,
-    "head": "DID NOT COME DOWN",
-    "deck": "He Had Asked to Be Called at Six.",
-    "body": "He was called at six, and at half past, and at seven. The boarding-house keeper says that he was the only one who ever paid on a Monday. The bottle was one of Dr. {dr}’s. She has let the room.",
-    "cut": "wc_longshoreman_b"
+    "head": "THE OFFICER KNEW THE SMELL",
+    "deck": "It Is Cloves.",
+    "body": "He was called to a death in the ward, and looked for the bottle first. It was one of Dr. {dr}’s. He says that it saves time.",
+    "cut": "wc_policeman"
   },
   {
     "id": "dead_one_4",
     "weight": 48,
-    "head": "THE CONDUCTOR THOUGHT HIM ASLEEP",
-    "deck": "Four Times to the Battery and Back.",
-    "body": "A passenger on the Third avenue line was let ride the length of the island four times on one fare, out of kindness. He had a green bottle in his coat. The company would like the nickel.",
-    "cut": "wc_clerk_b"
+    "head": "THE SAME AGAIN",
+    "deck": "We Have Kept the Type Standing.",
+    "body": "A person of the ward, and a bottle of Dr. {dr}’s, two-thirds gone. We have only had to change the name. It’s in the next column.",
+    "cut": "wc_bottle_panacea"
   },
   {
     "id": "dead_one_5",
     "weight": 48,
     "head": "A VERDICT OF BEING TIRED",
     "deck": "The Doctor Was Shown the Bottle, and Nodded.",
-    "body": "The physician who was called to Hester street on Tuesday wrote down that the deceased had been tired. There was a bottle of Dr. {dr}’s on the sill. He has one himself, he said, for his back.",
+    "body": "The physician who was called wrote down that the deceased had been tired. There was a bottle of Dr. {dr}’s. He has one himself, he said, for his back.",
     "cut": "wc_oldman_c"
   },
   {
@@ -585,7 +609,7 @@
     "weight": 30,
     "head": "HEARD IN CHURCH",
     "deck": "And Then Not Heard.",
-    "body": "The rector of St. Barnabas was able to finish a sentence on Sunday for the first time since the clocks were wound for winter. He puts it down to prayer. The front six pews put it down to Dr. {dr}’s.",
+    "body": "The rector of St. Barnabas was able to finish a sentence on Sunday for the first time in a year. He puts it down to prayer. The front six pews put it down to Dr. {dr}’s.",
     "cut": "wc_oldman_b"
   },
   {
@@ -681,7 +705,7 @@
     "weight": 58,
     "head": "THE HEART AGAIN",
     "deck": "There Is a Good Deal of It About.",
-    "body": "For the second time this year the Coroner has been able to spare the ward an inquest. It was a heart. He says that they come in twos. He was good enough to show our reporter a watch, which plays a tune.",
+    "body": "For the second time the Coroner has been able to spare the ward an inquest. It was a heart. He says that they come in twos. He was good enough to show our reporter a watch, which plays a tune.",
     "cut": "wc_oldman_c"
   },
   {

@@ -22,7 +22,7 @@ public class YearTwoTests
                 g.Value(n);
                 var tail = n[(n.IndexOf('.') + 1)..];
                 if (n.StartsWith("f.")) Assert.True(flags.Contains(tail) || tail is "canpay" || tail.StartsWith("art_") || tail is "inquest" or "named" or "cleared" or "paid_coroner", n);
-                if (n.StartsWith("at.") || n.StartsWith("sent.") || n.StartsWith("lost.") || n.StartsWith("strength.") || n.StartsWith("open.") || n.StartsWith("seen.") || n.StartsWith("felt.") || n.StartsWith("left.") || n.StartsWith("spirit.") || n.StartsWith("coca.") || n.StartsWith("stock.")) Assert.True(C.DoorBy.ContainsKey(tail), n);
+                if (n.StartsWith("at.") || n.StartsWith("sent.") || n.StartsWith("lost.") || n.StartsWith("strength.") || n.StartsWith("open.") || n.StartsWith("seen.") || n.StartsWith("felt.") || n.StartsWith("left.") || n.StartsWith("spirit.") || n.StartsWith("coca.") || n.StartsWith("stock.") || n.StartsWith("strong.")) Assert.True(C.DoorBy.ContainsKey(tail), n);
                 if (n.StartsWith("bought.")) Assert.Contains(C.Buys, b => b.Id == tail);
             }
         }

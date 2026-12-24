@@ -170,7 +170,7 @@ public partial class Notice : PanelContainer
 	/// <summary>Its picture, which is the first thing to give way when the page is full.</summary>
 	public readonly TextureRect Cut;
 
-	public Notice(Game g, string? remedy, string? headline, string? claim, string? quote, float width, float picture, float scale = 1f)
+	public Notice(Game g, string? remedy, string? headline, string? claim, string? quote, float width, float picture, float scale = 1f, string? bottle = null)
 	{
 		AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, scale > 0.7f ? 4 : 3, (int)(14 * scale)));
 		CustomMinimumSize = new Vector2(width, 0);
@@ -185,7 +185,7 @@ public partial class Notice : PanelContainer
 		else v.AddChild(Kit.Italic("Your headline", S(24), C, new Color(Print.Ink, 0.5f)));
 		v.AddChild(Print.Rule(2f, 0));
 		var audience = h == null || h.Audience == "" ? "everyone" : h.Audience;
-		v.AddChild(Cut = Kit.Picture(CutOf(audience, headline), picture));
+		v.AddChild(Cut = Kit.Picture(CutOf(audience, headline, bottle ?? remedy), picture));
 		if (claim != null) v.AddChild(Kit.Wood(g.LineText(g.C.LineBy[claim]).ToUpperInvariant(), S(21), C));
 		else v.AddChild(Kit.Italic("What you promise", S(20), C, new Color(Print.Ink, 0.5f)));
 		if (quote != null)
@@ -203,7 +203,7 @@ public partial class Notice : PanelContainer
 		AddChild(v);
 	}
 
-	public static string CutOf(string audience, string? headline) => headline switch
+	public static string CutOf(string audience, string? headline, string? remedy) => headline switch
 	{
 		"h_hair" => "wc_oldman_b",
 		"h_funerals" => "wc_death",
@@ -218,7 +218,7 @@ public partial class Notice : PanelContainer
 		"h_aunt" => "wc_lady_c",
 		"h_two" => "wc_mother_walk",
 		"h_exposed" or "h_plate" or "h_year" => "wc_proprietor",
-		_ => audience switch { "mothers" => "wc_mother", "workers" => "wc_longshoreman", "nerves" => "wc_clerk", "cough" => "wc_oldman", _ => "wc_bottle_panacea" },
+		_ => audience switch { "mothers" => "wc_mother", "workers" => "wc_longshoreman", "nerves" => "wc_clerk", "cough" => "wc_oldman", _ => WardMap.Cut(remedy ?? "panacea") },
 	};
 }
 

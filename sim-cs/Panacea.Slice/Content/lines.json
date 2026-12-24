@@ -139,7 +139,8 @@
     "text": "HE GOES TO THE GREEN",
     "audience": "mothers",
     "bold": 0,
-    "by": "ellsworth"
+    "by": "ellsworth",
+    "while": "thomas.alive"
   },
   {
     "id": "h_funerals",
@@ -407,7 +408,8 @@
     "audience": "mothers",
     "by": "haviland",
     "lie": "narcotic",
-    "signed": "Miss C. Haviland, the Mott Street Dispensary"
+    "signed": "Miss C. Haviland, the Mott Street Dispensary",
+    "aside": "She said it of another bottle."
   },
   {
     "id": "q_number",
@@ -415,7 +417,8 @@
     "text": "None of them was on your side of the street.",
     "audience": "mothers",
     "by": "haviland",
-    "signed": "Miss C. Haviland, the Mott Street Dispensary"
+    "signed": "Miss C. Haviland, the Mott Street Dispensary",
+    "aside": "There have been some since."
   },
   {
     "id": "q_reverend",
@@ -423,7 +426,8 @@
     "text": "I was given up by six physicians, and rose.",
     "audience": "everyone",
     "lie": "always",
-    "signed": "The Rev. L. O——"
+    "signed": "The Rev. L. O——",
+    "aside": "He has never had a drop of it. He had the four dollars."
   },
   {
     "id": "q_devine",
@@ -431,7 +435,8 @@
     "text": "I never go on without it, darling.",
     "audience": "workers",
     "lie": "always",
-    "signed": "Miss Lily Devine, of the Variety"
+    "signed": "Miss Lily Devine, of the Variety",
+    "aside": "She has never had a drop of it."
   },
   {
     "id": "q_peck",
@@ -495,7 +500,8 @@
     "audience": "nerves",
     "bold": 2,
     "lie": "always",
-    "until": 22
+    "until": 22,
+    "aside": "She doesn’t. It was a fan."
   },
   {
     "id": "h_plate",
@@ -545,7 +551,8 @@
     "text": "Of All Good Grocers",
     "bold": 1,
     "month": 16,
-    "when": "at.weiss"
+    "when": "at.weiss",
+    "while": "at.weiss"
   },
   {
     "id": "c_cars",
@@ -553,7 +560,8 @@
     "text": "As Used on the Crosstown Cars",
     "bold": 2,
     "month": 18,
-    "when": "sent.cars>=1"
+    "when": "sent.cars>=1",
+    "while": "at.cars"
   },
   {
     "id": "c_butter",
@@ -573,7 +581,8 @@
     "kind": "claim",
     "text": "The Discovery of Two Germans",
     "bold": 2,
-    "lie": "always"
+    "lie": "always",
+    "aside": "There were two Germans. It was something else that they discovered."
   },
   {
     "id": "q_weiss",
@@ -581,7 +590,8 @@
     "text": "Nothing in it that I couldn’t give to Mrs. Weiss.",
     "audience": "mothers",
     "lie": "narcotic",
-    "signed": "Mr. J. W——, grocer"
+    "signed": "Mr. J. W——, grocer",
+    "aside": "He wouldn’t say it of this one."
   },
   {
     "id": "q_driver",

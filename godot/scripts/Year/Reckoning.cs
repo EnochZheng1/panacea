@@ -61,7 +61,7 @@ public partial class ReckoningScreen : Control
 		foreach (var e in a.Exhibits)
 		{
 			var col = Kit.Column(10);
-			col.AddChild(new Notice(G, null, e.Ad.Headline, e.Ad.Claim, e.Ad.Quote, w, LargePrint.Level > 0 ? 84 : n == 3 ? 104 : 124, 0.72f));
+			col.AddChild(new Notice(G, null, e.Ad.Headline, e.Ad.Claim, e.Ad.Quote, w, LargePrint.Level > 0 ? 84 : n == 3 ? 104 : 124, 0.72f, e.Ad.Remedy));
 			var month = new[] { "", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" }[e.Ad.Month];
 			col.AddChild(Kit.Wood(month + ".", 18));
 			col.AddChild(Kit.Roman(e.Became, e.Became.Length > 300 ? 16 : e.Became.Length > 210 ? 17 : 19));
@@ -133,7 +133,7 @@ public partial class ReckoningScreen : Control
 		v.AddChild(Print.Rule(2f, 0));
 		var dead = G.S.Deaths.Count(d => d.Of == "bottle");
 		var lies = G.S.Ads.Count(a => a.Lie || a.QuoteLie);
-		v.AddChild(Kit.Roman($"{Game.Cap(Game.Count(G.S.Books.Sum(b => b.Bottles)))} bottles. {Game.Cap(Game.Count(G.S.Ads.Count))} notices, {(lies == 0 ? "all of them so" : lies == G.S.Ads.Count ? "none of them so" : Game.Count(lies) + " of them not so")}. {(dead == 0 ? "Nobody died of it." : dead == 1 ? "One person died of it." : Game.Cap(Game.Count(dead)) + " people died of it.")}", 24, C));
+		v.AddChild(Kit.Roman($"{Game.Cap(Game.Count(G.S.Books.Sum(b => b.Bottles)))} bottles. {(G.S.Ads.Count == 0 ? "No notices" : G.S.Ads.Count == 1 ? "One notice, and it " + (lies == 0 ? "was so" : "wasn’t so") : Game.Cap(Game.Count(G.S.Ads.Count)) + " notices, " + (lies == 0 ? "all of them so" : lies == G.S.Ads.Count ? "none of them so" : Game.Count(lies) + " of them not so"))}. {(dead == 0 ? "Nobody died of it." : dead == 1 ? "One person died of it." : Game.Cap(Game.Count(dead)) + " people died of it.")}", 24, C));
 		v.AddChild(Kit.Roman(G.S.Flags.Contains("lost") ? $"Mr. Tuttle has the key. There was {Game.Money(G.S.Cash)} in the till." : (G.S.Flags.Contains("owns") ? "The house is yours, and everybody in it. " : "The shop is nobody’s but yours. ") + $"There is {Game.Money(G.S.Cash)} in the till.", 24, C));
 		sheet.AddChild(Kit.At(v, 190, 40, 900));
 		// the people who came in, those who are gone in gray
@@ -177,20 +177,26 @@ public partial class BookCard : Control
 		var money = Kit.Column(5);
 		money.CustomMinimumSize = new Vector2(500, 0);
 		money.AddChild(Kit.Wood("The money", 20));
-		var grid = new GridContainer { Columns = 6 };
-		grid.AddThemeConstantOverride("h_separation", 20);
+		var grid = new GridContainer { Columns = 7 };
+		grid.AddThemeConstantOverride("h_separation", 14);
 		grid.AddThemeConstantOverride("v_separation", 1);
-		foreach (var h in new[] { "", "Sold", "Took", "Drugs, rent", "Page", "Till" }) grid.AddChild(Kit.Italic(h, 17, HorizontalAlignment.Right, wrap: false));
+		foreach (var h in new[] { "", "Sold", "Took", "Drugs, rent", "Page", "Else", "Till" }) grid.AddChild(Kit.Italic(h, 17, HorizontalAlignment.Right, wrap: false));
 		var months = new[] { "", "Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec." };
 		var names = Enumerable.Range(0, 25).Select(m => m <= 12 ? months[m] : $"{months[m - 12]} ’86").ToArray();
+		// whatever else went out of the till or came into it: what was bought, given, put by, paid off or borrowed
+		var was = Game.StartCash;
 		foreach (var b in g.S.Books)
-			foreach (var s in new[] { names[b.Month], (b.Bottles + b.Round).ToString(), Game.Money(b.Taken + b.Doors), Game.Money(b.Drugs + b.Rent), Game.Money(b.Space), Game.Money(b.CashEnd) })
+		{
+			var other = b.CashEnd - was - (b.Taken + b.Doors - b.Drugs - b.Rent - b.Space);
+			was = b.CashEnd;
+			foreach (var s in new[] { b.Month > Game.LastMonth ? $"{months[b.Month - 13]} & {names[b.Month]}" : names[b.Month], (b.Bottles + b.Round).ToString(), Game.Money(b.Taken + b.Doors), Game.Money(b.Drugs + b.Rent), Game.Money(b.Space), other == 0 ? "" : Game.Money(other), Game.Money(b.CashEnd) })
 				grid.AddChild(Kit.Roman(s, 18, HorizontalAlignment.Right, wrap: false));
+		}
 		if (g.S.Books.Count == 0) money.AddChild(Kit.Italic("Nothing has been entered yet.", 19)); else money.AddChild(grid);
-		money.AddChild(Kit.Roman($"In the till, {Game.Money(g.S.Cash)}. Owed to Mr. Tuttle, {Game.Money(g.S.Debt)}. Rent and the boy, {Game.Money(g.S.Rent)} a month.", 19));
-		money.AddChild(Kit.Italic($"The talk against you is {Level(g.S.Talk)}. Your name in the ward is {Name(g.S.GoodName, g.S.Deaths.Count(d => d.Of == "bottle"))}." + (YearMain.Figures ? $" ({g.S.Talk:0} and {g.S.GoodName:0}, of a hundred.)" : ""), 19));
+		money.AddChild(Kit.Roman($"In the till, {Game.Money(g.S.Cash)}. Owed to Mr. Tuttle, {Game.Money(g.S.Debt)}. " + (g.S.PutBy > 0 && !g.GoalDone ? $"Put by, {Game.Money(g.S.PutBy)}. " : "") + (g.S.Due > 0 ? $"Harcourt’s owes you {Game.Money(g.S.Due)}. " : "") + (g.Year == 1885 ? $"Rent and the boy, {Game.Money(g.S.Rent)} a month." : g.S.Rent < 0 ? $"Mr. Tuttle’s room pays {Game.Money(-g.S.Rent)} a month more than the wages come to." : $"{(RoundScreen.Owns(g) ? "Wages" : "Rent and wages")}, {Game.Money(g.S.Rent)} a month."), 19));
+		money.AddChild(Kit.Italic($"The talk against you is {Level(g.S.Talk)}. Your name in the ward is {Name(g.S.GoodName, g.S.Deaths.Count(d => d.Of == "bottle"))}." + (YearMain.Figures ? $" ({g.S.Talk:0} and {g.S.GoodName:0}, of a hundred.)" : "") + (g.Year > 1885 ? " What you do for nothing puts it up. The dead put it down, and so does a word you’ve gone back on." : ""), 19));
 		if (g.S.Books.Count > 0 && g.S.Books[^1].By.Count > 1)
-			money.AddChild(Kit.Italic("Last month, over the counter: " + string.Join(", ", g.S.Books[^1].By.Select(b => $"{b.Value} of the {g.Short(g.Remedy(b.Key)!)}")) + ".", 18));
+			money.AddChild(Kit.Italic((g.S.Books[^1].Month > Game.LastMonth ? "The last two months" : "Last month") + ", over the counter: " + string.Join(", ", g.S.Books[^1].By.Select(b => $"{b.Value} of the {g.Short(g.Remedy(b.Key)!)}")) + ".", 18));
 		foreach (var r in g.S.Remedies.Where(r => r.Made))
 			money.AddChild(Kit.Roman($"The {g.Short(r)}: {string.Join(", ", r.Pours.Select(p => $"{Drugs.Get(p.Key).Name.ToLowerInvariant()} {Half(p.Value)}"))}, and water. Costs {g.CostOf(r)}c.", 18));
 		if (g.Year > 1885)
@@ -216,7 +222,7 @@ public partial class BookCard : Control
 		}
 		people.AddChild(Kit.Wood("What you have printed", 20));
 		foreach (var a in g.S.Ads)
-			people.AddChild(Kit.Roman($"{names[a.Month]} {g.LineText(g.C.LineBy[a.Headline])} {g.LineText(g.C.LineBy[a.Claim])}. Brought {Game.Count(a.Readers)}.", 17));
+			people.AddChild(Kit.Roman($"{names[a.Month]} {g.LineText(g.C.LineBy[a.Headline])} {g.LineText(g.C.LineBy[a.Claim])}. Brought {(a.Readers == 0 ? "nobody" : Game.Count(a.Readers))}.", 17));
 		if (g.S.Ads.Count == 0) people.AddChild(Kit.Italic("Nothing yet.", 19));
 		cols.AddChild(people);
 		var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(1120, 580) };

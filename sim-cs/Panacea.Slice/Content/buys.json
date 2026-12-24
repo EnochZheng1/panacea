@@ -48,7 +48,7 @@
   {
     "id": "cart",
     "label": "A handcart, and a boy to swear at it",
-    "note": "Three more doors than the barrow can get round to.",
+    "note": "Three more doors than the barrow can get round to. The boy is $2 a month.",
     "cost": 3500,
     "when": "!f.wagon",
     "do": ["reach 3", "rent 200"]
@@ -56,7 +56,7 @@
   {
     "id": "horse",
     "label": "A horse, for the wagon",
-    "note": "Three more doors than you can push it to. He is called Admiral.",
+    "note": "Three more doors than you can push it to. He is called Admiral, and he’s $2 a month.",
     "cost": 3000,
     "when": "f.wagon",
     "do": ["reach 3", "rent 200", "flag admiral"]
@@ -80,7 +80,7 @@
   {
     "id": "steam",
     "label": "Steam, from the pipe in the street",
-    "note": "It does the work of a man at each copper, and never wants its dinner. Twenty dozen more a month.",
+    "note": "It does the work of a man at each copper, for $3 a month. Twenty dozen more.",
     "cost": 16000,
     "when": "bought.copper & month>=20",
     "do": ["capacity 20", "rent 300", "flag steam"]

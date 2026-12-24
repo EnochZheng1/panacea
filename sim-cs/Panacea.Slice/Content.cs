@@ -83,6 +83,8 @@ public sealed class LineDef
     public int Until { get; init; }
     /// <summary>To be printed where nobody has seen the shop: the only lines there are for 1887, and only then.</summary>
     public bool Mail { get; init; }
+    /// <summary>After 1885, a condition on the shop: when it stops holding, the line goes out of the case.</summary>
+    public string While { get; init; } = "";
     /// <summary>What the copy desk says of it.</summary>
     public string Aside { get; init; } = "";
 }

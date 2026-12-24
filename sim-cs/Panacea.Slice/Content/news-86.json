@@ -5,7 +5,7 @@
     "head": "IT WAS READ BY EVERYBODY",
     "deck": "We Have Never Sold So Many.",
     "body": "Our article upon Dr. {dr}’s has been cut out, pinned up, and read aloud in saloons. The shop reports a line on the step. The writer has asked to be given the baseball.",
-    "cut": "wc_clerk"
+    "cut": "wc_proprietor"
   },
   {
     "id": "month_16",
@@ -44,7 +44,7 @@
     "weight": 26,
     "head": "CHRISTMAS DAY",
     "deck": "This Newspaper Comes Out Regardless.",
-    "body": "It’s Saturday, and so there is a Gazette. There is nothing in it. The printers were asked if they’d sooner be at home, and some of them had to be told where it was.",
+    "body": "It’s Saturday, and so there is a Gazette. There wasn’t to have been anything in it. The printers were asked if they’d sooner be at home, and some of them had to be told where it was.",
     "cut": "wc_oldman"
   },
   {
@@ -84,7 +84,7 @@
     "weight": 34,
     "head": "BACK TO THE STRAWBERRIES",
     "deck": "It Was the One Winter.",
-    "body": "Miss Marino left by the Vineland train on Tuesday, with a basket. The guard asked her what was in it. She told him that it was empty now, but that he should see it coming back.",
+    "body": "Miss Marino has taken a ticket by the Vineland train, for the first warm day. The clerk asked if there was any baggage. She showed him a basket. She told him that it was empty now, but that he should see it coming back.",
     "cut": "wc_seamstress"
   },
   {
@@ -92,7 +92,7 @@
     "weight": 38,
     "head": "FIRST IN DECIMALS",
     "deck": "She Has Caught Up.",
-    "body": "The Elizabeth street school reports that a pupil who had left it for business has come back. She told the principal that business was mostly standing. She has asked what comes after decimals.",
+    "body": "The Elizabeth street school reports that a pupil who had left it for business has come back. She told the principal that she had looked into business, and that it was mostly standing. She has asked what comes after decimals.",
     "cut": "wc_girl"
   },
   {
@@ -144,6 +144,14 @@
     "cut": "wc_bottle_panacea"
   },
   {
+    "id": "sent_back_2",
+    "head": "THE BARROW AGAIN",
+    "deck": "It Is Getting to Know the Way.",
+    "weight": 32,
+    "cut": "wc_bottle_panacea",
+    "body": "More green bottles have been returned to Dr. {dr}’s, not being what was ordered. The boy who pushes them says that they’re heavier coming back."
+  },
+  {
     "id": "goal_works",
     "weight": 66,
     "head": "AN ENGINE FOR WATER STREET",
@@ -172,7 +180,7 @@
     "weight": 30,
     "head": "A SHOPKEEPER BORROWS",
     "deck": "Mr. Tuttle Is Always In.",
-    "body": "The bill for corks came to Mulberry street on Thursday, and was met by Mr. Amos Tuttle. He has written it down. He says that he does it for company.",
+    "body": "The bill for corks came to Mulberry street on Thursday, and was met by Mr. Amos Tuttle. He has written it down, with fifteen cents on the dollar under it. He says that he does it for company.",
     "cut": "wc_oldman"
   },
   {
@@ -220,7 +228,7 @@
     "weight": 29,
     "head": "ANOTHER SUNDAY",
     "deck": "The Same House.",
-    "body": "A second patron of a certain house on the Bowery has not been well enough to come out of it. The officer on the door reports that he saw nothing, and that it’s a good chair.",
+    "body": "Another patron of a certain house on the Bowery has not been well enough to come out of it. The officer on the door reports that he saw nothing, and that it’s a good chair.",
     "cut": "wc_longshoreman_c"
   },
   {
@@ -252,7 +260,7 @@
     "weight": 32,
     "head": "THE CROSSTOWN CARS",
     "deck": "They Are Very Punctual.",
-    "body": "The Crosstown Company reports that it has not had a man late this quarter. It has had four killed in the road, and has asked that people take more care.",
+    "body": "The Crosstown Company reports that it has not had a man late this quarter. It has had several killed in the road, and has asked that people take more care.",
     "cut": "wc_horsecar"
   },
   {
@@ -282,7 +290,7 @@
   {
     "id": "behind_store",
     "weight": 29,
-    "head": "FAINTED AT THE RIBBONS",
+    "head": "FAINTED AT THE LACES",
     "deck": "She Had Been Smiling.",
     "body": "One of the young ladies at Harcourt’s was taken ill on Saturday, at a quarter to ten. The customer she was serving did not notice for some time. The house has sent a wreath, less ten per cent.",
     "cut": "wc_shopgirl"
@@ -309,7 +317,7 @@
     "head": "WHO WAS SHE?",
     "deck": "She Had a Green Bottle.",
     "body": "A young woman was found in a seat on the Ninth avenue elevated, going up and down the line. She had landed on the Thursday. There was an address pinned to her coat, and nobody at it had been told. Nobody can say who sold it to her.",
-    "cut": "wc_newcomer"
+    "cut": "wc_bottle_panacea"
   },
   {
     "id": "behind_ship_2",
@@ -317,7 +325,7 @@
     "head": "AT CASTLE GARDEN",
     "deck": "There Is Some Baggage Over.",
     "body": "A trunk, a feather bed and a cradle have been standing by the pump since the last boat. The people were seen to sit down there for a rest.",
-    "cut": "wc_newcomer"
+    "cut": "wc_purser"
   },
   {
     "id": "behind_ship_3",
@@ -325,14 +333,14 @@
     "head": "IT COMES FROM ALL OVER",
     "deck": "Omaha Has Written to Us.",
     "body": "A doctor in Omaha would like to know what New-York is giving people. They come to him from the train with a bottle, he says, and they can’t tell him what for, and then they can’t tell him anything.",
-    "cut": "wc_newcomer"
+    "cut": "wc_purser"
   },
   {
     "id": "behind_feeney",
     "weight": 29,
     "head": "MR. FEENEY’S IMPROVEMENT",
     "deck": "It Works Quicker.",
-    "body": "His cordial is stronger than it was, and has been well spoken of. There were several in the ward this month who can’t speak of it. Mr. Feeney sent flowers to them all. He always has.",
+    "body": "His cordial is stronger than it was, and has been well spoken of. There was somebody in the ward this month who can’t speak of it. Mr. Feeney sent flowers. He always has.",
     "cut": "wc_feeney"
   },
   {

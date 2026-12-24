@@ -1,3 +1,5 @@
+using static Panacea.Slice.Lang;
+
 namespace Panacea.Slice;
 
 /// <summary>Where the player is in the month.</summary>
@@ -35,16 +37,16 @@ public static class Drugs
     public const int Capacity = 16;
     public static readonly IReadOnlyList<Drug> All = new List<Drug>
     {
-        new("spirit", "Grain Spirit", "Warms them. They feel it, so they believe it.", 9, 0.35, 0.8, 0, 0, -0.1, 0.25, 0),
-        new("syrup", "Sugar Syrup", "Covers whatever else is in the bottle.", 6, 0, 0, 0.1, 0, 1.0, 0, 0),
-        new("horehound", "Horehound", "A garden herb. It does ease a cough, a little.", 12, 0.1, 0, 1.6, 0.2, 0.1, 0, 0),
-        new("bitter", "Bitter Root", "Settles a stomach, and tastes as if it must.", 8, 0, 0.2, 0, 1.6, -0.8, 0, 0),
-        new("laudanum", "Laudanum", "Opium in spirit. It stops nearly everything.", 22, 3.0, 0, 1.2, 0.6, -0.3, 2.0, 1.0),
-        new("coca", "Coca Extract", "They will not feel tired. They will not feel much.", 48, 0, 3.2, 0, 0, -0.2, 1.4, 0.2),
+        new("spirit", N("Grain Spirit"), N("Warms them. They feel it, so they believe it."), 9, 0.35, 0.8, 0, 0, -0.1, 0.25, 0),
+        new("syrup", N("Sugar Syrup"), N("Covers whatever else is in the bottle."), 6, 0, 0, 0.1, 0, 1.0, 0, 0),
+        new("horehound", N("Horehound"), N("A garden herb. It does ease a cough, a little."), 12, 0.1, 0, 1.6, 0.2, 0.1, 0, 0),
+        new("bitter", N("Bitter Root"), N("Settles a stomach, and tastes as if it must."), 8, 0, 0.2, 0, 1.6, -0.8, 0, 0),
+        new("laudanum", N("Laudanum"), N("Opium in spirit. It stops nearly everything."), 22, 3.0, 0, 1.2, 0.6, -0.3, 2.0, 1.0),
+        new("coca", N("Coca Extract"), N("They will not feel tired. They will not feel much."), 48, 0, 3.2, 0, 0, -0.2, 1.4, 0.2),
     };
     /// <summary>What goes in a folded paper, by the grain. The scale goes up to ten.</summary>
     public const int Paper = 10;
-    public static readonly Drug White = new("white", "The White Powder", "Out of coal tar. It stops a headache in ten minutes. They haven’t looked at what else it stops.", 3, 0.9, 0, 0, 0, 0, 0.3, 0);
+    public static readonly Drug White = new("white", N("The White Powder"), N("Out of coal tar. It stops a headache in ten minutes. They haven’t looked at what else it stops."), 3, 0.9, 0, 0, 0, 0, 0.3, 0);
     private static readonly Dictionary<string, Drug> ById = All.Append(White).ToDictionary(d => d.Id);
     public static Drug Get(string id) => ById[id];
     public static bool Exists(string id) => ById.ContainsKey(id);

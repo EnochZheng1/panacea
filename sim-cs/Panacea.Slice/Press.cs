@@ -1,3 +1,5 @@
+using static Panacea.Slice.Lang;
+
 namespace Panacea.Slice;
 
 /// <summary>An advertisement on the copy desk.</summary>
@@ -27,14 +29,14 @@ public sealed class Edition
 
 public sealed partial class Game
 {
-    private static readonly string[] MonthNames = { "", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+    public static readonly string[] MonthNames = { "", N("January"), N("February"), N("March"), N("April"), N("May"), N("June"), N("July"), N("August"), N("September"), N("October"), N("November"), N("December") };
     /// <summary>The last Saturday of each month of 1885: the day the Gazette comes out.</summary>
     private static readonly int[] PressDay = { 0, 31, 28, 28, 25, 30, 27, 25, 29, 26, 31, 28, 26 };
     /// <summary>And of the months of 1886 that have a paper in them.</summary>
     private static readonly int[] PressDay86 = { 27, 24, 26, 28, 30, 25 };
     private static readonly int[] PressDay87 = { 26, 25, 24, 31 };
-    public string MonthName => MonthNames[Of(S.Month)];
-    public string PaperDate => Year == 1885 ? $"{MonthNames[S.Month]} {PressDay[S.Month]}, 1885" : $"{MonthName} {(Year == 1886 ? PressDay86[(S.Month - First86) / 2] : PressDay87[(S.Month - First87) / 3])}, {Year}";
+    public string MonthName => T(MonthNames[Of(S.Month)]);
+    public string PaperDate => Year == 1885 ? F($"{MonthName} {PressDay[S.Month]}, 1885") : F($"{MonthName} {(Year == 1886 ? PressDay86[(S.Month - First86) / 2] : PressDay87[(S.Month - First87) / 3])}, {Year}");
 
     // ---------- the copy desk ----------
 
@@ -107,7 +109,7 @@ public sealed partial class Game
         var says = C.Copy["reads:" + audience][0];
         if (worn >= 4 && Uses(h.Id) > 0) says = C.Copy["reads:worn"][0];
         else if (S.Talk >= 45) says = C.Copy["reads:talk"][0];
-        else if (Uses(k.Id) >= 4) says += " " + C.Copy["reads:known"][0];
+        else if (Uses(k.Id) >= 4) says += Space + C.Copy["reads:known"][0];
         var r = Remedy(c.Remedy)!;
         var truth = lie ? Untrue(k, r) && (k.Aside.Length > 0 || !Untrue(h, r)) ? k.Aside : h.Aside : quoteLie ? Amiss(C.LineBy[c.Quote!]) : "";
         return new Reading(audience, lie, quoteLie, belief, worn, Fill(says), Fill(truth));
@@ -162,7 +164,7 @@ public sealed partial class Game
             S.Talk += C.LineBy[c.Claim].Bold * 0.8;
         }
         var deadBefore = S.Deaths.Count;
-        if (S.Flags.Remove("lodger_dead")) S.Deaths.Add(new Death(S.Month, null, "A lodger, second floor back, of Bayard street", "bottle", "everyone"));
+        if (S.Flags.Remove("lodger_dead")) S.Deaths.Add(new Death(S.Month, null, T("A lodger, second floor back, of Bayard street"), "bottle", "everyone"));
         if (Year == 1885) Strangers(ad, book);
         else if (Year == 1886) { Deliver(book); Strangers(ad, book); Strangers(null, book); }
         else { Deliver(book); for (var i = 0; i < 3; i++) Strangers(null, book); ByPost(ad, book); }
@@ -387,7 +389,7 @@ public sealed partial class Game
         if (Year < 1887 && ad != null && ad.Readers >= 24 && !(S.Told.TryGetValue($"crowd_{ad.Audience}", out var lately) && S.Month - lately.Month < 3)) Add($"crowd_{ad.Audience}");
         if (Year > 1885 || stories.Count == 0 || stories.Max(s => s.Weight) < 20) stories.Add(C.NewsBy[$"month_{S.Month}"]);
         // from 1886 an edition's dead, and its crowds, are those of two months
-        string Span(NewsDef s, string t) => Step == 2 && (s.Id.StartsWith("dead_", StringComparison.Ordinal) || s.Id.StartsWith("crowd_", StringComparison.Ordinal)) ? t.Replace("IN ONE MONTH", "IN TWO MONTHS").Replace("this month", "these two months") : t;
+        string Span(NewsDef s, string t) => Step == 2 && (s.Id.StartsWith("dead_", StringComparison.Ordinal) || s.Id.StartsWith("crowd_", StringComparison.Ordinal)) ? t.Replace(T("IN ONE MONTH"), T("IN TWO MONTHS")).Replace(T("this month"), T("these two months")) : t;
         string Tell(NewsDef s, string t) => Fill(Span(s, t), Remedy(ad?.Remedy ?? "panacea")).Replace("{n}", Count(strangers.Count)).Replace("{N}", Cap(Count(strangers.Count))).Replace("{readers}", Count(ad?.Readers ?? 0)).Replace("{headline}", ad == null ? "" : LineText(C.LineBy[ad.Headline]));
         var order = stories.OrderByDescending(s => s.Weight).ToList();
         e.Head = Tell(order[0], order[0].Head);
@@ -397,23 +399,23 @@ public sealed partial class Game
         foreach (var s in order.Skip(1).Take(3)) e.Items.Add(new Item(Tell(s, s.Head), Tell(s, s.Body)));
         // everybody of this edition, and whoever was entered while the counter was open
         e.Dead.AddRange(S.Deaths.Where(d => d.Month == S.Month).Select(d => d.Name + (d.Of == "bottle" ? C.Copy["dead:by"][_rng.Below(C.Copy["dead:by"].Count)] : d.Of == "feeney" ? C.Copy["dead:feeney"][0] : C.Copy["dead:ill"][0])));
-        e.Feeney = Year == 1887 ? First("feeney87:" + S.Month) : Monthly("feeney");
+        e.Feeney = Monthly("feeney");
         e.City = Monthly("city");
         // (never more than three lines: there is no room for a fourth under the sheet)
-        var paid = _paid > 0 ? $"Paid Mr. Tuttle {Money(_paid)}. " : "";
+        var paid = _paid > 0 ? F($"Paid Mr. Tuttle {Money(_paid)}. ") : "";
         if (Year == 1887)
         {
-            e.Till.Add($"{Cap(Count(book.Bottles))} bottle{(book.Bottles == 1 ? "" : "s")} over the counter" + (book.Round > 0 ? $", and {Count(book.Round / 12)} dozen by the barrow" : "") + $". Took {Money(book.Taken + book.Post + book.Doors)}; paid out {Money(book.Drugs + book.Rent + book.Space + book.Stamps)}.");
-            e.Till.Add($"By post, {Count(book.Letters)} letters, and {Count(book.Boxes)} boxes out, at a quarter." + (book.Silent > 0 ? $" {Cap(Count(book.Silent))} {(book.Silent == 1 ? "envelope has" : "envelopes have")} been sent back." : ""));
+            e.Till.Add(F($"Over the counter, {book.Bottles:#,0}. ") + (book.Round > 0 ? F($"By the barrow, {book.Round / 12:#,0} dozen. ") : "") + F($"By post, {book.Letters:#,0} letters, and {book.Boxes:#,0} boxes out."));
+            e.Till.Add(F($"Took {Money(book.Taken + book.Post + book.Doors)}; paid out {Money(book.Drugs + book.Rent + book.Space + book.Stamps)}.") + (book.Silent > 0 ? F($" {Cap(Count(book.Silent))} {(book.Silent == 1 ? "envelope has" : "envelopes have")} been sent back.") : ""));
         }
         else
         {
-            e.Till.Add($"{Cap(Count(book.Bottles))} bottle{(book.Bottles == 1 ? "" : "s")} sold. Took {Money(book.Taken)}; paid out {Money(book.Drugs + book.Rent + book.Space)}.");
-            if (book.Round > 0) e.Till.Add($"{Cap(Count(book.Round / 12))} dozen went out to {Count(_went)} door{(_went == 1 ? "" : "s")}, and {Money(book.Doors)} came back." + (S.Due > 0 ? $" {Money(S.Due)} is promised." : ""));
-            else if (book.Doors > 0) e.Till.Add($"Harcourt’s paid what was owing, {Money(book.Doors)}.");
+            e.Till.Add(F($"{Cap(Count(book.Bottles))} bottle{(book.Bottles == 1 ? "" : "s")} sold. Took {Money(book.Taken)}; paid out {Money(book.Drugs + book.Rent + book.Space)}."));
+            if (book.Round > 0) e.Till.Add(F($"{Cap(Count(book.Round / 12))} dozen went out to {Count(_went)} door{(_went == 1 ? "" : "s")}, and {Money(book.Doors)} came back.") + (S.Due > 0 ? F($" {Money(S.Due)} is promised.") : ""));
+            else if (book.Doors > 0) e.Till.Add(F($"Harcourt’s paid what was owing, {Money(book.Doors)}."));
         }
         if (Year == 1885 && _paid > 0) e.Till.Add(paid.Trim());
-        e.Till.Add((Year == 1885 ? "" : paid) + $"In the till, {Money(S.Cash)}. " + (S.PutBy > 0 && !GoalDone ? $"Put by, {Money(S.PutBy)}. " : "") + (S.Debt > 0 ? Year == 1885 ? $"Owed to Mr. Tuttle by Christmas Eve, {Money(S.Debt)}." : $"Owed to Mr. Tuttle, {Money(S.Debt)}." : "Nothing owed to anyone."));
+        e.Till.Add((Year == 1885 ? "" : paid) + F($"In the till, {Money(S.Cash)}. ") + (S.PutBy > 0 && !GoalDone ? F($"Put by, {Money(S.PutBy)}. ") : "") + (S.Debt > 0 ? Year == 1885 ? F($"Owed to Mr. Tuttle by Christmas Eve, {Money(S.Debt)}.") : F($"Owed to Mr. Tuttle, {Money(S.Debt)}.") : T("Nothing owed to anyone.")));
         return e;
     }
 
@@ -421,7 +423,7 @@ public sealed partial class Game
     public string Monthly(string kind)
     {
         if (Year == 1885) return C.Copy[kind][S.Month - 1];
-        if (Year == 1887) return C.Copy[kind + "87"][(S.Month - First87) / 3];
+        if (Year == 1887) return kind == "feeney" ? First("feeney87:" + S.Month) : C.Copy[kind + "87"][(S.Month - First87) / 3];
         // what Mr. Feeney has to say depends on whether he is open, and on whose bottle it is
         if (kind == "feeney" && S.Flags.Contains("f_no")) return C.Copy["feeney86:shut"][S.Month == Last86 ? 1 : 0];
         if (kind == "feeney" && D("feeney").Editions > 0) return C.Copy["feeney86:yours"][S.Month == Last86 ? 1 : 0];
@@ -430,6 +432,6 @@ public sealed partial class Game
 
     private static readonly string[] Words = { "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen" };
     private static readonly string[] Tens = { "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety" };
-    public static string Count(int n) => n < 0 ? n.ToString(Inv) : n < 20 ? Words[n] : n < 100 ? Tens[n / 10] + (n % 10 > 0 ? "-" + Words[n % 10] : "") : n < 1000 ? Words[n / 100] + " hundred" + (n % 100 > 0 ? " and " + Count(n % 100) : "") : n.ToString("#,0", Inv);
+    public static string Count(int n) => !IsEnglish ? Lang.Count(n) : n < 0 ? n.ToString(Inv) : n < 20 ? Words[n] : n < 100 ? Tens[n / 10] + (n % 10 > 0 ? "-" + Words[n % 10] : "") : n < 1000 ? Words[n / 100] + " hundred" + (n % 100 > 0 ? " and " + Count(n % 100) : "") : n.ToString("#,0", Inv);
     public static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

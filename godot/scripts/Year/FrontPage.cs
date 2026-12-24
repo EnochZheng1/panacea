@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Panacea.Slice;
 using Panacea.UI;
+using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
@@ -19,30 +20,30 @@ public partial class FrontPage : Control
 		sheet.AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		AddChild(sheet);
 		var C = HorizontalAlignment.Center;
-		sheet.AddChild(Kit.At(Kit.Wood("THE BOWERY GAZETTE", 40, C), 0, 2, 1232));
-		sheet.AddChild(Kit.At(Kit.Roman($"NEW-YORK, {p.Date.ToUpperInvariant()}.", 17), 24, 18, 330));
-		sheet.AddChild(Kit.At(Kit.Roman("FIVE CENTS.", 17, HorizontalAlignment.Right), 1008, 18, 200));
+		sheet.AddChild(Kit.At(Kit.Wood(T("THE BOWERY GAZETTE"), 40, C), 0, 2, 1232));
+		sheet.AddChild(Kit.At(Kit.Roman(F($"NEW-YORK, {p.Date.ToUpperInvariant()}."), 17), 24, 18, 330));
+		sheet.AddChild(Kit.At(Kit.Roman(T("FIVE CENTS."), 17, HorizontalAlignment.Right), 1008, 18, 200));
 		sheet.AddChild(Kit.At(Print.Rule(), 24, 56, 1184));
 
 		// the left column: the dead, and the small news
 		var left = Kit.Column(8);
-		left.AddChild(Kit.Wood("DEATHS.", 21, C));
-		if (p.Dead.Count == 0) left.AddChild(Kit.Italic("None at this shop.", 18, C));
+		left.AddChild(Kit.Wood(T("DEATHS."), 21, C));
+		if (p.Dead.Count == 0) left.AddChild(Kit.Italic(T("None at this shop."), 18, C));
 		foreach (var d in p.Dead.Take(7)) left.AddChild(Kit.Roman(d, p.Dead.Count > 4 ? 17 : 20));
-		if (p.Dead.Count > 7) left.AddChild(Kit.Roman($"And {Game.Count(p.Dead.Count - 7)} more.", 17));
+		if (p.Dead.Count > 7) left.AddChild(Kit.Roman(F($"And {Game.Count(p.Dead.Count - 7)} more."), 17));
 		left.AddChild(Print.Rule(1.4f, 0));
 		foreach (var item in p.Items.Take(p.Dead.Count > 4 ? 1 : 2))
 		{
 			left.AddChild(Kit.Wood(item.Head.ToUpperInvariant(), 19, C));
 			left.AddChild(Kit.Roman(item.Body, 19));
 		}
-		var i = p.City.IndexOf(".—", StringComparison.Ordinal);
-		left.AddChild(Kit.Wood(p.City[..i] + ".", 16, C));
-		left.AddChild(Kit.Roman(p.City[(i + 2)..], 19));
+		var i = p.City.IndexOf(T(".—"), StringComparison.Ordinal);
+		left.AddChild(Kit.Wood(p.City[..i] + Dot, 16, C));
+		left.AddChild(Kit.Roman(p.City[(i + T(".—").Length)..], 19));
 		if (p.Items.Count < 2 && p.Dead.Count < 3)
 		{
 			left.AddChild(Print.Rule(1.4f, 0));
-			left.AddChild(Kit.Wood("PERSONAL.", 19, C));
+			left.AddChild(Kit.Wood(T("PERSONAL."), 19, C));
 			left.AddChild(Kit.Italic(g.Monthly("personal"), 20));
 		}
 		sheet.AddChild(Kit.At(left, 24, 72, 300));
@@ -71,7 +72,7 @@ public partial class FrontPage : Control
 		// the notices
 		var right = Kit.Column(10);
 		if (p.Yours is { } ad) right.AddChild(new Notice(g, ad.Remedy, ad.Headline, ad.Claim, ad.Quote, 316, ad.Size == 0 ? 110 : (ad.Quote != null ? 190 : 230) - (ad.Size == 1 ? 40 : 0), ad.Size == 0 ? 0.74f : ad.Size == 1 ? 0.84f : 0.96f));
-		else right.AddChild(Kit.Slip(Kit.Italic("This space was not taken.", 20, C), 2, 30));
+		else right.AddChild(Kit.Slip(Kit.Italic(T("This space was not taken."), 20, C), 2, 30));
 		var rival = Kit.Roman(p.Feeney, 18, C);
 		right.AddChild(Kit.Slip(rival, 3, 10));
 		sheet.AddChild(Kit.At(right, 892, 72, 316));
@@ -84,7 +85,7 @@ public partial class FrontPage : Control
 		tl.OffsetTop = 738; tl.OffsetLeft = 24; tl.OffsetRight = -1080;
 		AddChild(tl);
 		AddChild(Kit.At(till, 206, p.Till.Count > 2 ? 722 : 732, 620));
-		var on = Kit.Lever(g.S.Month is Game.LastMonth or Game.Last86 ? "THE LAST DAY OF THE YEAR ☞" : $"{Next(g)} ☞", 400, 58, () => { Sfx.Play("page"); main.Door = null; g.Turn(); main.Show(); }, g.Step == 2 ? 18 : 21);
+		var on = Kit.Lever(g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞", 400, 58, () => { Sfx.Play("page"); main.Door = null; g.Turn(); main.Show(); }, g.Step > 1 ? 18 : 21);
 		AddChild(Kit.At(on, 856, 730, 400, 58));
 		YearMain.Start(on);
 		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.5f, "knell", -8f);
@@ -117,7 +118,7 @@ public partial class FrontPage : Control
 
 	private static string Next(Game g)
 	{
-		var names = new[] { "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER" };
-		return "ON TO " + names[Game.Of(g.S.Month + 1) - 1] + (g.Step == 2 ? " AND " + names[Game.Of(g.S.Month + 2) - 1] : "");
+		string Name(int on) => T(Game.MonthNames[Game.Of(g.S.Month + on)]).ToUpperInvariant();
+		return g.Step switch { 3 => T("THE NEXT QUARTER"), 2 => F($"ON TO {Name(1)} AND {Name(2)}"), _ => F($"ON TO {Name(1)}") };
 	}
 }

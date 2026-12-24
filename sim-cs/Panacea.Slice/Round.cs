@@ -1,3 +1,5 @@
+using static Panacea.Slice.Lang;
+
 namespace Panacea.Slice;
 
 /// <summary>A door in the ward that will take bottles by the dozen, and sell them on to people the shop never sees.</summary>
@@ -97,7 +99,7 @@ public sealed partial class Game
     /// <summary>How many months an edition covers.</summary>
     public int Step => Year == 1885 ? 1 : Year == 1886 ? 2 : 3;
     /// <summary>"March, 1885", or "March and April, 1886".</summary>
-    public string When => Year > 1887 ? $"{Year}" : Step == 1 ? $"{MonthName}, 1885" : Step == 2 ? $"{MonthNames[Of(S.Month) - 1]} and {MonthName}, {Year}" : $"{MonthNames[Of(S.Month) - 2]} to {MonthName}, {Year}";
+    public string When => S.Phase == Phase.Reader ? "1907" : Year == 1906 ? T("June, 1906") : Year > 1887 ? $"{Year}" : Step == 1 ? F($"{MonthName}, 1885") : Step == 2 ? F($"{T(MonthNames[Of(S.Month) - 1])} and {MonthName}, {Year}") : F($"{T(MonthNames[Of(S.Month) - 2])} to {MonthName}, {Year}");
 
     /// <summary>What a bottle costs to fill, now that the glass is bought by the gross or isn't.</summary>
     public int CostOf(Remedy r) => r.Cost - (S.Flags.Contains("glass") ? 2 : 0);
@@ -260,8 +262,8 @@ public sealed partial class Game
     public int GoalCost => S.Flags.Contains("goal2") ? Goal switch { "works" => 65000, "ward" => 16000, "house" => 28000, _ => 0 } : Goal switch { "works" => 70000, "ward" => 19000, "house" => 33000, _ => 0 } * (Year == 1887 ? 115 : 100) / 100;
     /// <summary>What the money is being put by for, in a few words.</summary>
     public string GoalName => S.Flags.Contains("goal2")
-        ? Goal switch { "works" => "a second engine", "ward" => "six more white beds", _ => "the house next door" }
-        : Goal switch { "works" => "the works on Water street", "ward" => "the six white beds", _ => "Mr. Tuttle’s house" };
+        ? Goal switch { "works" => T("a second engine"), "ward" => T("six more white beds"), _ => T("the house next door") }
+        : Goal switch { "works" => T("the works on Water street"), "ward" => T("the six white beds"), _ => T("Mr. Tuttle’s house") };
     public bool GoalDone => Goal != null && S.PutBy >= GoalCost;
 
     /// <summary>Puts money by towards it, where the till can't get at it.</summary>

@@ -177,7 +177,7 @@ public partial class MagazineScreen : Control
 			var list = what.ToList();
 			if (list.Count == 0) return;
 			v.AddChild(Kit.Wood(head, 21));
-			v.AddChild(Kit.Roman(string.Join("; ", list) + ".", list.Count > 40 ? size - 2 : size));
+			v.AddChild(Kit.Roman(string.Join(T("; "), list) + Dot, list.Count > 40 ? size - 2 : size));
 		}
 		Block(T("The names"), x.Named, 20);
 		Block(T("The streets"), x.Streets, 20);
@@ -247,7 +247,7 @@ public partial class LabelScreen : Control
 		foreach (var l in law) v.AddChild(_size == "large" ? Kit.Wood(l, 27, C) : Kit.Roman(l, _size == "plain" ? 21 : 14, C));
 		v.AddChild(Print.Rule(2f, 0));
 		v.AddChild(line == null ? Kit.Italic(T("There’s room for one line more."), 21, C, new Color(Print.Ink, 0.6f)) : Kit.Wood(G.Fill(line.Text), line.Text.Length > 50 ? 18 : 21, C));
-		if (_line == "l_names") v.AddChild(Kit.Roman(string.Join("; ", G.Exposed!.Named.Concat(G.Exposed.Streets).Concat(G.Exposed.Postmarks).Take(24)) + "…", 14, C));
+		if (_line == "l_names") v.AddChild(Kit.Roman(string.Join(T("; "), G.Exposed!.Named.Concat(G.Exposed.Streets).Concat(G.Exposed.Postmarks).Take(24)) + "…", 14, C));
 		AddChild(new BottleShape { Position = new Vector2(24, 14), Size = new Vector2(540, 772), MouseFilter = MouseFilterEnum.Ignore });
 		var slip = Kit.Slip(v, 4, 24, Kit.White);
 		AddChild(Kit.At(slip, 62, 226, 464, 480));
@@ -285,7 +285,7 @@ public partial class LabelScreen : Control
 		var room = Print.Button(T("CHANGE WHAT’S IN IT"), 15);
 		Dark(room);
 		room.Pressed += () => _main.ShowBackRoom("panacea");
-		AddChild(Kit.At(room, X, 602, 322, 40));
+		AddChild(Kit.At(room, X, 588, 322, 40));
 		if (!G.S.Flags.Contains("y_drop") && G.Powder is { } box)
 		{
 			var has = box.Has("white");
@@ -293,17 +293,17 @@ public partial class LabelScreen : Control
 			Dark(b);
 			b.Disabled = !has;
 			b.Pressed += () => { if (G.Mix("powder", new Dictionary<string, int>())) { Sfx.Play("pour", -6f); _main.Save(); Draw("powder"); } };
-			AddChild(Kit.At(b, X + 334, 602, 322, 40));
+			AddChild(Kit.At(b, X + 334, 588, 322, 40));
 		}
 		var go = Kit.Lever(T("PRINT IT ☞"), 322, 70, () => End("label"), 27);
 		go.Disabled = line == null;
 		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
 		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
-		AddChild(Kit.At(go, X, 656, 322, 120));
-		var sell = Kit.Choice(T("Sell the name"), F($"To Philadelphia, for ${G.NameWorth:#,0}. They’d write it."), 322, 57, () => Sure("sell"), titleSize: 17);
-		var shut = Kit.Choice(T("Put up the shutters"), T("Then there’d be nothing to say."), 322, 57, () => Sure("shut"), titleSize: 17);
-		AddChild(Kit.At(sell, X + 334, 656, 322, 57));
-		AddChild(Kit.At(shut, X + 334, 719, 322, 57));
+		AddChild(Kit.At(go, X, 640, 322, 142));
+		var sell = Kit.Choice(T("Sell the name"), F($"To Philadelphia, for ${G.NameWorth:#,0}. They’d write it."), 322, 68, () => Ask("sell"), titleSize: 17);
+		var shut = Kit.Choice(T("Put up the shutters"), T("Then there’d be nothing to say."), 322, 68, () => Ask("shut"), titleSize: 17);
+		AddChild(Kit.At(sell, X + 334, 640, 322, 68));
+		AddChild(Kit.At(shut, X + 334, 714, 322, 68));
 		YearMain.Start(grab ?? (line == null ? GetChildren().OfType<Button>().First() : go));
 	}
 
@@ -328,25 +328,10 @@ public partial class LabelScreen : Control
 	}
 
 	/// <summary>Neither of these can be taken back, so it's asked.</summary>
-	private void Sure(string how)
-	{
-		var v = Kit.Column(18);
-		v.CustomMinimumSize = new Vector2(620, 0);
-		v.AddChild(Kit.Wood(how == "sell" ? F($"${G.NameWorth:#,0}, for the name") : T("Shut the shop"), 30, HorizontalAlignment.Center));
-		v.AddChild(Kit.Roman(how == "sell" ? T("They’ll have the bottle, and the face on it, and the letters. They’ll put what they like in it. You’d have to find something to do in the mornings.") : T("You wouldn’t have to print anything. Nobody’d have to be told. There’s a man after the lease, for hats."), 23, HorizontalAlignment.Center));
-		var row = Kit.Row(16);
-		row.Alignment = BoxContainer.AlignmentMode.Center;
-		var yes = Kit.Lever(how == "sell" ? T("SIGN IT ☞") : T("PUT THEM UP ☞"), 290, 62, () => { _main.CloseCard(); End(how); }, 22);
-		var no = Kit.Lever(T("NOT YET"), 290, 62, _main.CloseCard, 22);
-		foreach (var b in new[] { yes, no }) { b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0)); row.AddChild(b); }
-		v.AddChild(row);
-		var c = new CenterContainer { AnchorRight = 1, AnchorBottom = 1 };
-		c.AddChild(Kit.Slip(v, 5, 30));
-		var card = new Control { MouseFilter = MouseFilterEnum.Ignore };
-		card.AddChild(c);
-		_main.ShowCard(card);
-		YearMain.Start(no);
-	}
+	private void Ask(string how) => _main.ShowCard(new Sure(_main,
+		how == "sell" ? F($"${G.NameWorth:#,0}, for the name") : T("Shut the shop"),
+		how == "sell" ? T("They’ll have the bottle, and the face on it, and the letters. They’ll put what they like in it. You’d have to find something to do in the mornings.") : T("You wouldn’t have to print anything. Nobody’d have to be told. There’s a man after the lease, for hats."),
+		how == "sell" ? T("SIGN IT ☞") : T("PUT THEM UP ☞"), () => End(how)));
 
 	private void End(string how)
 	{

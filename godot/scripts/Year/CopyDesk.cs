@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Panacea.Slice;
 using Panacea.UI;
+using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
@@ -24,6 +25,9 @@ public partial class CopyDesk : Control
 	private int _size, _tab, _scroll;
 	private static readonly string[] Kinds = { "headline", "claim", "quote" };
 	private Game G => _main.G;
+	private bool Post => G.Year == 1887;
+	/// <summary>The papers that the notice goes to when it is for people who will never see the shop: the top one of the pile.</summary>
+	private static readonly string[] Country = { N("THE LOUP CITY LANTERN"), N("THE ALTOONA PLAIN TALKER"), N("THE CHILLICOTHE WEEKLY EAGLE"), N("THE PAINTED POST TIMES") };
 
 	public CopyDesk(YearMain main)
 	{
@@ -32,11 +36,12 @@ public partial class CopyDesk : Control
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		AddChild(_page);
 		AddChild(_case);
-		_size = Enumerable.Range(0, Game.Sizes.Length).LastOrDefault(i => i < 2 && G.CanAfford(i));
+		if (Post) _remedy = G.Mailed.Id;
+		_size = Enumerable.Range(0, G.SizesNow.Length).LastOrDefault(i => i < 2 && G.CanAfford(i));
 		// what was in the frame is still there after a visit to the back room
 		if (main.Desk is { } d && d.Month == G.S.Month)
 		{
-			(_remedy, _head, _claim, _quote, _tab) = (d.Remedy, d.Head, d.Claim, d.Quote, d.Tab);
+			(_remedy, _head, _claim, _quote, _tab) = (Post ? _remedy : d.Remedy, d.Head, d.Claim, d.Quote, d.Tab);
 			if (G.CanAfford(d.Size)) _size = d.Size;
 			// unless what it speaks of has stopped since
 			string? Still(string? id, string kind) => G.Lines(kind).Any(l => l.Id == id) ? id : null;
@@ -60,21 +65,21 @@ public partial class CopyDesk : Control
 	{
 		Kit.Clear(_page);
 		_page.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 22, 16, 800, 790));
-		_page.AddChild(Kit.At(Kit.Wood("THE BOWERY GAZETTE", 44, HorizontalAlignment.Center), 40, 22, 764));
+		_page.AddChild(Kit.At(Kit.Wood(Post ? T(Country[(G.S.Month - Game.First87) / 3]) : T("THE BOWERY GAZETTE"), Post ? 34 : 44, HorizontalAlignment.Center), 40, 22, 764));
 		_page.AddChild(Kit.At(Print.Rule(), 48, 82, 748));
 		var left = Kit.Column(9);
-		left.AddChild(Kit.Wood("DEATHS.", 19, HorizontalAlignment.Center));
+		left.AddChild(Kit.Wood(T("DEATHS."), 19, HorizontalAlignment.Center));
 		// the dead of the last edition, in the column beside the notice
 		var dead = G.S.Deaths.Where(d => d.Month == G.S.Month - G.Step).Take(5).ToList();
-		foreach (var d in dead) left.AddChild(Kit.Roman(d.Name + ".", 17));
+		foreach (var d in dead) left.AddChild(Kit.Roman(d.Name + Dot, 17));
 		left.AddChild(Grey(dead.Count == 0 ? 10 : Math.Max(3, 9 - dead.Count * 2)));
-		left.AddChild(Kit.Wood("PERSONAL.", 19, HorizontalAlignment.Center));
+		left.AddChild(Kit.Wood(T("PERSONAL."), 19, HorizontalAlignment.Center));
 		left.AddChild(Grey(30));
 		var clip = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 48, 98, 186, 694);
 		clip.AddChild(Kit.At(left, 0, 0, 186));
 		_page.AddChild(clip);
 		var right = Kit.Column(9);
-		right.AddChild(Kit.Wood("CORONER’S COURT.", 17, HorizontalAlignment.Center));
+		right.AddChild(Kit.Wood(T("CORONER’S COURT."), 17, HorizontalAlignment.Center));
 		right.AddChild(Grey(9));
 		var fe = G.Monthly("feeney");
 		right.AddChild(Kit.Slip(Kit.Roman(fe, 17, HorizontalAlignment.Center), 3, 9));
@@ -91,7 +96,7 @@ public partial class CopyDesk : Control
 		Kit.Clear(_case);
 		const float X = 848, W = 410;
 		var top = _main.TopLine("", dark: true);
-		_case.AddChild(Kit.At(Kit.Wood(G.Year == 1885 ? $"{G.MonthName.ToUpperInvariant()}’S NOTICE" : "THIS EDITION’S NOTICE", 23, color: Print.Paper, wrap: false), X, 12, W));
+		_case.AddChild(Kit.At(Kit.Wood(G.Year == 1885 ? F($"{G.MonthName.ToUpperInvariant()}’S NOTICE") : T("THIS EDITION’S NOTICE"), 23, color: Print.Paper, wrap: false), X, 12, W));
 		Control? grab = null;
 		Button Tab(string text, bool on, float x, float y, float w, Action pressed, string key, int size = 15)
 		{
@@ -111,14 +116,14 @@ public partial class CopyDesk : Control
 			if (focus == key) grab = b;
 			return b;
 		}
-		var made = G.S.Remedies.Where(r => r.Made).ToList();
+		var made = Post ? new List<Remedy> { G.Mailed } : G.S.Remedies.Where(r => r.Made && !r.Powder).ToList();
 		var rw = (W - 8 * (made.Count - 1)) / made.Count;
 		for (var i = 0; i < made.Count; i++)
 		{
 			var id = made[i].Id;
-			Tab("THE " + G.Short(made[i]).ToUpperInvariant(), id == _remedy, X + i * (rw + 8), 50, rw, () => { _remedy = id; Refresh("remedy" + id); }, "remedy" + id);
+			Tab(Post ? F($"THE {G.Short(made[i]).ToUpperInvariant()}, BY POST") : F($"THE {G.Short(made[i]).ToUpperInvariant()}"), id == _remedy, X + i * (rw + 8), 50, rw, () => { _remedy = id; Refresh("remedy" + id); }, "remedy" + id);
 		}
-		string[] names = { "A HEADLINE", "A PROMISE", "THEIR WORDS" };
+		string[] names = { T("A HEADLINE"), T("A PROMISE"), T("THEIR WORDS") };
 		for (var i = 0; i < 3; i++)
 		{
 			var t = i;
@@ -131,7 +136,7 @@ public partial class CopyDesk : Control
 		var lines = G.Lines(Kinds[_tab]).Reverse().OrderBy(Used).ToList();
 		var list = Kit.Column(7);
 		list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		if (lines.Count == 0) list.AddChild(Kit.Italic("Nobody has said anything yet that you could print. They will.", 19, color: Print.Paper));
+		if (lines.Count == 0) list.AddChild(Kit.Italic(T("Nobody has said anything yet that you could print. They will."), 19, color: Print.Paper));
 		foreach (var l in lines)
 		{
 			var id = l.Id;
@@ -142,7 +147,7 @@ public partial class CopyDesk : Control
 			b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 			b.Alignment = HorizontalAlignment.Left;
 			b.CustomMinimumSize = new Vector2(W - 26, 0);
-			b.TooltipText = (_tab == 2 ? l.Signed + ". " : "") + (used == 0 ? "Not printed yet." : used == 1 ? "Printed once already." : $"Printed {Game.Count(used)} times already.") + (on && l.Kind == "quote" ? " Press to lift it out." : "");
+			b.TooltipText = (_tab == 2 ? l.Signed + Dot + Space : "") + (used == 0 ? T("Not printed yet.") : used == 1 ? T("Printed once already.") : F($"Printed {Game.Count(used)} times already.")) + (on && l.Kind == "quote" ? T(" Press to lift it out.") : "");
 			if (used > 0) b.Text += $"  ({used})";
 			if (on) { b.AddThemeStyleboxOverride("normal", Print.Box(Print.Ink, Print.Paper, 2, 7)); }
 			b.Pressed += () =>
@@ -159,16 +164,17 @@ public partial class CopyDesk : Control
 		sc.AddChild(list);
 		Print.InkScrollbar(sc, Print.Paper);
 		sc.GetVScrollBar().CustomMinimumSize = new Vector2(12, 0);
-		_case.AddChild(Kit.At(sc, X, 146, W, 290));
-		sc.Size = new Vector2(W, 290);
+		_case.AddChild(Kit.At(sc, X, 146, W, Post ? 248 : 290));
+		sc.Size = new Vector2(W, Post ? 248 : 290);
 		Callable.From(() => { if (IsInstanceValid(sc)) sc.ScrollVertical = keep; }).CallDeferred();
 		sc.GetVScrollBar().ValueChanged += x => _scroll = (int)x;
 
-		for (var i = 0; i < Game.Sizes.Length; i++)
+		for (var i = 0; i < G.SizesNow.Length; i++)
 		{
 			var n = i;
-			var (name, cents, _) = Game.Sizes[i];
-			var b = Tab($"{name.ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + (i == 0 ? 0 : i == 1 ? 124 : 252), 446, i == 0 ? 118 : i == 1 ? 122 : 158, () => { _size = n; Refresh("size" + n); }, "size" + n, 13);
+			var (name, cents, _) = G.SizesNow[i];
+			var b = Post ? Tab($"{T(name).ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + i % 2 * 208, 402 + i / 2 * 42, 202, () => { _size = n; Refresh("size" + n); }, "size" + n, 11)
+				: Tab($"{T(name).ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + (i == 0 ? 0 : i == 1 ? 124 : 252), 446, i == 0 ? 118 : i == 1 ? 122 : 158, () => { _size = n; Refresh("size" + n); }, "size" + n, 13);
 			b.Disabled = !G.CanAfford(n);
 		}
 
@@ -178,11 +184,11 @@ public partial class CopyDesk : Control
 		box.AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		_case.AddChild(box);
 		var says = Kit.Column(6);
-		var poor = G.S.Cash < Game.Sizes[0].Cents;
+		var poor = G.S.Cash < G.SizesNow[0].Cents;
 		if (draft != null)
 		{
 			var read = G.Read(draft);
-			var readers = Game.Sizes[_size].Reach * read.Belief * G.Season(read.Audience);
+			var readers = G.SizesNow[_size].Reach * read.Belief * G.Season(read.Audience);
 			string[] crowd = read.Audience switch
 			{
 				"mothers" => new[] { "wc_mother", "wc_mother_b", "wc_mother_c" },
@@ -191,26 +197,27 @@ public partial class CopyDesk : Control
 				"cough" => new[] { "wc_oldman", "wc_seamstress", "wc_oldman_c" },
 				_ => new[] { "wc_lady", "wc_clerk_b", "wc_widow_c", "wc_longshoreman_b" },
 			};
-			var n = Math.Clamp((int)Math.Round(readers / 5), 1, 12);
+			var n = Math.Clamp((int)Math.Round(readers / (Post ? 250 : 5)), 1, 12);
 			for (var i = 0; i < n; i++) box.AddChild(Kit.Figure(crowd[i % crowd.Length], 86 - i % 3 * 5, new Vector2(W * (i + 0.5f) / Math.Max(n, 5), 97)));
 			// (there is room for two of the three; the crowd in the box says who it is for)
-			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says + (YearMain.Figures && !poor ? $" (About {readers:0}, at {read.Belief * 100:0} in the hundred.)" : ""), 18, color: Print.Paper));
+			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says + (YearMain.Figures && !poor ? F($" (About {readers:0}, at {read.Belief * 100:0} in the hundred.)") : ""), 18, color: Print.Paper));
 			if (read.Truth.Length > 0) says.AddChild(Kit.Wood(read.Truth, 18, color: Print.Paper));
 		}
-		else if (!poor) says.AddChild(Kit.Italic(_head == null ? "Lift a headline into the frame. It says whom the notice is for." : "Now a promise. It is the part they believe.", 19, color: Print.Paper));
-		if (poor) says.AddChild(Kit.Italic("There isn’t two dollars in the till. The Gazette will wait for it.", 18, color: Print.Paper));
+		else if (!poor) says.AddChild(Kit.Italic(_head == null ? T("Lift a headline into the frame. It says whom the notice is for.") : T("Now a promise. It is the part they believe."), 19, color: Print.Paper));
+		if (poor) says.AddChild(Kit.Italic(Post ? T("There isn’t twenty dollars in the till. They’ll wait for it.") : T("There isn’t two dollars in the till. The Gazette will wait for it."), 18, color: Print.Paper));
 		_case.AddChild(Kit.At(says, X, 596, W));
 
-		var go = Kit.Lever("SEND TO PRESS ☞", W, 58, () => _main.Press(Draft), 25);
+		var go = Kit.Lever(T("SEND TO PRESS ☞"), W, 58, () => _main.Press(Draft), 25);
 		go.Disabled = draft == null || !G.CanPrint(draft);
 		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
 		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
 		_case.AddChild(Kit.At(go, X, 684, W, 58));
-		var none = Tab(G.Year == 1885 ? "PRINT NOTHING THIS MONTH" : "PRINT NOTHING", false, X, 750, G.Year == 1885 ? 262 : 160, () => _main.Press(null), "none", 13);
+		var none = Tab(G.Year == 1885 ? T("PRINT NOTHING THIS MONTH") : T("PRINT NOTHING"), false, X, 750, G.Year == 1885 ? 262 : 160, () => _main.Press(null), "none", 13);
 		_ = none;
-		var small = Tab("BACK ROOM", false, G.Year == 1885 ? X + 270 : X + 168, 750, G.Year == 1885 ? 140 : 122, () => { _main.Desk = new(G.S.Month, _remedy, _head, _claim, _quote, _size, _tab); _main.ShowBackRoom(_remedy); }, "back", 13);
-		_ = small;
-		if (G.Year > 1885) Tab("THE MAP", false, X + 298, 750, 112, () => { _main.Desk = new(G.S.Month, _remedy, _head, _claim, _quote, _size, _tab); if (G.ToRound()) _main.Show(); }, "map", 13);
+		void Off() => _main.Desk = new(G.S.Month, _remedy, _head, _claim, _quote, _size, _tab);
+		if (Post) Tab(T("BACK TO THE TABLE"), false, X + 168, 750, 242, () => { Off(); if (G.ToRound()) _main.Show(); }, "map", 13);
+		else Tab(T("BACK ROOM"), false, G.Year == 1885 ? X + 270 : X + 168, 750, G.Year == 1885 ? 140 : 122, () => { Off(); _main.ShowBackRoom(_remedy); }, "back", 13);
+		if (G.Year == 1886) Tab(T("THE MAP"), false, X + 298, 750, 112, () => { Off(); if (G.ToRound()) _main.Show(); }, "map", 13);
 		// the menu and the book, on the page's own corner
 		top.OffsetLeft = 30;
 		top.OffsetTop = 760;

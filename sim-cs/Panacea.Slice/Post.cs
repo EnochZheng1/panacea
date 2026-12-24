@@ -1,3 +1,5 @@
+using static Panacea.Slice.Lang;
+
 namespace Panacea.Slice;
 
 /// <summary>A letter out of the sack. The words in it that a sorter would stop at are in square brackets.</summary>
@@ -30,13 +32,15 @@ public sealed class LetterDef
 
     private List<string>? _words;
     /// <summary>The words that a sorter would find, in the order they come: always the English ones, which are what the rack goes by.</summary>
-    public IReadOnlyList<string> Words() => _words ??= Marked().ToList();
+    public IReadOnlyList<string> Words() => _words ??= Marks ?? Marked(Text).ToList();
+    /// <summary>Those words, where the letter has been translated.</summary>
+    public List<string>? Marks { get; init; }
     /// <summary>The same words as they stand in the letter, in whatever language it's read in.</summary>
-    public IEnumerable<string> Shown() => Marked().Distinct();
+    public IEnumerable<string> Shown() => Marked(Text).Distinct();
 
-    private IEnumerable<string> Marked()
+    public static IEnumerable<string> Marked(string text)
     {
-        for (var i = Text.IndexOf('[', StringComparison.Ordinal); i >= 0; i = Text.IndexOf('[', i + 1)) yield return Text[(i + 1)..Text.IndexOf(']', i)].ToUpperInvariant();
+        for (var i = text.IndexOf('[', StringComparison.Ordinal); i >= 0; i = text.IndexOf('[', i + 1)) yield return text[(i + 1)..text.IndexOf(']', i)].ToUpperInvariant();
     }
 }
 
@@ -106,7 +110,7 @@ public sealed partial class Game
     public const string TheRest = "";
     public static readonly (string Name, int Cents, double Reach)[] Papers =
     {
-        ("Forty country papers", 2000, 260), ("Two hundred", 6500, 700), ("Six hundred", 17000, 1650), ("Every paper with a back page", 40000, 3400),
+        (N("Forty papers"), 2000, 260), (N("Two hundred"), 6500, 700), (N("Six hundred"), 17000, 1650), (N("Every paper"), 40000, 3400),
     };
     /// <summary>What a notice may cost this year.</summary>
     public (string Name, int Cents, double Reach)[] SizesNow => Year == 1887 ? Papers : Sizes;
@@ -120,20 +124,20 @@ public sealed partial class Game
     /// <summary>How often each kind of trouble uses each word.</summary>
     private static readonly Dictionary<string, Dictionary<string, double>> Says = new()
     {
-        ["HEAD"] = new() { ["head"] = 0.90, ["heart"] = 0.50, ["cough"] = 0.10, ["lungs"] = 0.08, ["baby"] = 0.04, ["fever"] = 0.05, ["habit"] = 0.45, ["lonely"] = 0.20, ["blue"] = 0.82 },
-        ["STAIRS"] = new() { ["head"] = 0.04, ["heart"] = 0.64, ["cough"] = 0.05, ["lungs"] = 0.34, ["baby"] = 0.02, ["fever"] = 0.01, ["habit"] = 0.04, ["lonely"] = 0.08, ["blue"] = 0.12 },
-        ["BREATH"] = new() { ["head"] = 0.03, ["heart"] = 0.52, ["cough"] = 0.16, ["lungs"] = 0.58, ["baby"] = 0.02, ["fever"] = 0.12, ["habit"] = 0.04, ["lonely"] = 0.03, ["blue"] = 0.14 },
-        ["HEART"] = new() { ["head"] = 0.04, ["heart"] = 0.24, ["cough"] = 0.02, ["lungs"] = 0.03, ["baby"] = 0.03, ["fever"] = 0.03, ["habit"] = 0.05, ["lonely"] = 0.48, ["blue"] = 0.06 },
-        ["COUGH"] = new() { ["head"] = 0.03, ["heart"] = 0.08, ["cough"] = 0.93, ["lungs"] = 0.86, ["baby"] = 0.08, ["fever"] = 0.10, ["habit"] = 0.06, ["lonely"] = 0.03, ["blue"] = 0.02 },
-        ["BLOOD"] = new() { ["head"] = 0.01, ["heart"] = 0.03, ["cough"] = 0.02, ["lungs"] = 0.52, ["baby"] = 0.01, ["fever"] = 0.01, ["habit"] = 0.01, ["lonely"] = 0.01, ["blue"] = 0.02 },
-        ["BABY"] = new() { ["head"] = 0.03, ["heart"] = 0.03, ["cough"] = 0.04, ["lungs"] = 0.03, ["baby"] = 0.95, ["fever"] = 0.94, ["habit"] = 0.03, ["lonely"] = 0.05, ["blue"] = 0.03 },
-        ["HOT"] = new() { ["head"] = 0.03, ["heart"] = 0.03, ["cough"] = 0.05, ["lungs"] = 0.16, ["baby"] = 0.07, ["fever"] = 0.76, ["habit"] = 0.02, ["lonely"] = 0.02, ["blue"] = 0.03 },
-        ["SLEEP"] = new() { ["head"] = 0.30, ["heart"] = 0.28, ["cough"] = 0.35, ["lungs"] = 0.30, ["baby"] = 0.70, ["fever"] = 0.16, ["habit"] = 0.42, ["lonely"] = 0.36, ["blue"] = 0.10 },
-        ["STOP"] = new() { ["head"] = 0.24, ["heart"] = 0.07, ["cough"] = 0.12, ["lungs"] = 0.04, ["baby"] = 0.12, ["fever"] = 0.04, ["habit"] = 0.86, ["lonely"] = 0.06, ["blue"] = 0.14 },
-        ["ALONE"] = new() { ["head"] = 0.04, ["heart"] = 0.08, ["cough"] = 0.04, ["lungs"] = 0.06, ["baby"] = 0.06, ["fever"] = 0.05, ["habit"] = 0.12, ["lonely"] = 0.74, ["blue"] = 0.03 },
-        ["HUSBAND"] = new() { ["head"] = 0.22, ["heart"] = 0.18, ["cough"] = 0.15, ["lungs"] = 0.12, ["baby"] = 0.24, ["fever"] = 0.18, ["habit"] = 0.24, ["lonely"] = 0.40, ["blue"] = 0.20 },
-        ["BLUE"] = new() { ["head"] = 0.01, ["heart"] = 0.05, ["cough"] = 0.01, ["lungs"] = 0.05, ["baby"] = 0.02, ["fever"] = 0.05, ["habit"] = 0.02, ["lonely"] = 0.03, ["blue"] = 0.92 },
-        ["TIRED"] = new() { ["head"] = 0.25, ["heart"] = 0.42, ["cough"] = 0.12, ["lungs"] = 0.48, ["baby"] = 0.36, ["fever"] = 0.06, ["habit"] = 0.30, ["lonely"] = 0.28, ["blue"] = 0.16 },
+        [N("HEAD")] = new() { ["head"] = 0.90, ["heart"] = 0.50, ["cough"] = 0.10, ["lungs"] = 0.08, ["baby"] = 0.04, ["fever"] = 0.05, ["habit"] = 0.45, ["lonely"] = 0.20, ["blue"] = 0.82 },
+        [N("STAIRS")] = new() { ["head"] = 0.04, ["heart"] = 0.64, ["cough"] = 0.05, ["lungs"] = 0.34, ["baby"] = 0.02, ["fever"] = 0.01, ["habit"] = 0.04, ["lonely"] = 0.08, ["blue"] = 0.12 },
+        [N("BREATH")] = new() { ["head"] = 0.03, ["heart"] = 0.52, ["cough"] = 0.16, ["lungs"] = 0.58, ["baby"] = 0.02, ["fever"] = 0.12, ["habit"] = 0.04, ["lonely"] = 0.03, ["blue"] = 0.14 },
+        [N("HEART")] = new() { ["head"] = 0.04, ["heart"] = 0.24, ["cough"] = 0.02, ["lungs"] = 0.03, ["baby"] = 0.03, ["fever"] = 0.03, ["habit"] = 0.05, ["lonely"] = 0.48, ["blue"] = 0.06 },
+        [N("COUGH")] = new() { ["head"] = 0.03, ["heart"] = 0.08, ["cough"] = 0.93, ["lungs"] = 0.86, ["baby"] = 0.08, ["fever"] = 0.10, ["habit"] = 0.06, ["lonely"] = 0.03, ["blue"] = 0.02 },
+        [N("BLOOD")] = new() { ["head"] = 0.01, ["heart"] = 0.03, ["cough"] = 0.02, ["lungs"] = 0.52, ["baby"] = 0.01, ["fever"] = 0.01, ["habit"] = 0.01, ["lonely"] = 0.01, ["blue"] = 0.02 },
+        [N("BABY")] = new() { ["head"] = 0.03, ["heart"] = 0.03, ["cough"] = 0.04, ["lungs"] = 0.03, ["baby"] = 0.95, ["fever"] = 0.94, ["habit"] = 0.03, ["lonely"] = 0.05, ["blue"] = 0.03 },
+        [N("HOT")] = new() { ["head"] = 0.03, ["heart"] = 0.03, ["cough"] = 0.05, ["lungs"] = 0.16, ["baby"] = 0.07, ["fever"] = 0.76, ["habit"] = 0.02, ["lonely"] = 0.02, ["blue"] = 0.03 },
+        [N("SLEEP")] = new() { ["head"] = 0.30, ["heart"] = 0.28, ["cough"] = 0.35, ["lungs"] = 0.30, ["baby"] = 0.70, ["fever"] = 0.16, ["habit"] = 0.42, ["lonely"] = 0.36, ["blue"] = 0.10 },
+        [N("STOP")] = new() { ["head"] = 0.24, ["heart"] = 0.07, ["cough"] = 0.12, ["lungs"] = 0.04, ["baby"] = 0.12, ["fever"] = 0.04, ["habit"] = 0.86, ["lonely"] = 0.06, ["blue"] = 0.14 },
+        [N("ALONE")] = new() { ["head"] = 0.04, ["heart"] = 0.08, ["cough"] = 0.04, ["lungs"] = 0.06, ["baby"] = 0.06, ["fever"] = 0.05, ["habit"] = 0.12, ["lonely"] = 0.74, ["blue"] = 0.03 },
+        [N("HUSBAND")] = new() { ["head"] = 0.22, ["heart"] = 0.18, ["cough"] = 0.15, ["lungs"] = 0.12, ["baby"] = 0.24, ["fever"] = 0.18, ["habit"] = 0.24, ["lonely"] = 0.40, ["blue"] = 0.20 },
+        [N("BLUE")] = new() { ["head"] = 0.01, ["heart"] = 0.05, ["cough"] = 0.01, ["lungs"] = 0.05, ["baby"] = 0.02, ["fever"] = 0.05, ["habit"] = 0.02, ["lonely"] = 0.03, ["blue"] = 0.92 },
+        [N("TIRED")] = new() { ["head"] = 0.25, ["heart"] = 0.42, ["cough"] = 0.12, ["lungs"] = 0.48, ["baby"] = 0.36, ["fever"] = 0.06, ["habit"] = 0.30, ["lonely"] = 0.28, ["blue"] = 0.16 },
     };
     public static IEnumerable<string> AllWords => Says.Keys;
 
@@ -165,7 +169,7 @@ public sealed partial class Game
         foreach (var c in C.Cast.Where(c => c.Year == 1887)) S.People[c.Id] = new Person { Id = c.Id, Limit = 9 };
         // whatever was paid for has to be gone on with
         if (done) { S.Flags.Add("goal2"); S.PutBy = 0; }
-        S.Remedies.Add(new Remedy { Id = "powder", Name = $"Dr. {Doctor}’s Powders", Price = Quarter });
+        S.Remedies.Add(new Remedy { Id = "powder", Name = F($"Dr. {Doctor}’s Powders"), Price = Quarter });
         S.Words.AddRange(["HEAD", "COUGH", "BABY"]);
         S.Holes = 3 + (done && Goal == "house" ? 1 : 0);
         // the agent has put one plate out already, by way of a sample
@@ -267,7 +271,7 @@ public sealed partial class Game
     /// <summary>The holes that have a word over them, in the order that the sorter tries them, and then the last.</summary>
     public List<Hole> Order() => S.Rack.Take(S.Holes).Where(h => h.Word.Length > 0).Append(new Hole(TheRest, S.Rest)).ToList();
 
-    public string Printing(AnswerDef a, string word) => Fill(a.Text.Replace("{word}", word.Length > 0 ? word : "TROUBLE"));
+    public string Printing(AnswerDef a, string word) => Fill(a.Text.Replace("{word}", T(word.Length > 0 ? word : "TROUBLE")));
     public AnswerDef Printed1(string id) => C.AnswerBy[id];
 
     /// <summary>How many letters each hole would catch, going by the word and nothing else.</summary>
@@ -300,7 +304,7 @@ public sealed partial class Game
 
     // ---------- the quarter's post ----------
 
-    private static readonly string[] Towns = { "Fremont, Neb.", "Galena, Ill.", "Altoona, Penna.", "Elmira, N.Y.", "Terre Haute, Ind.", "Brattleboro, Vt.", "Sedalia, Mo.", "Eau Claire, Wis.", "Paducah, Ky.", "Ottumwa, Iowa", "Bangor, Me.", "Chillicothe, O.", "Winona, Minn.", "Salina, Kans.", "Corry, Penna.", "Utica, N.Y.", "Natchez, Miss.", "Laramie, Wyo.", "Yazoo City, Miss.", "Kalamazoo, Mich.", "Pawtucket, R.I.", "Staunton, Va.", "Tyrone, Penna.", "Keokuk, Iowa", "Oswego, N.Y.", "Sandusky, O.", "Rutland, Vt.", "Decatur, Ala.", "Bismarck, Dak.", "Nashua, N.H.", "Vandalia, Ill.", "Tiffin, O.", "Cairo, Ill.", "Pueblo, Colo.", "Xenia, O.", "Deadwood, Dak.", "Skowhegan, Me.", "Shamokin, Penna.", "Hastings, Neb.", "Red Wing, Minn." };
+    private static readonly string[] Towns = { N("Fremont, Neb."), N("Galena, Ill."), N("Altoona, Penna."), N("Elmira, N.Y."), N("Terre Haute, Ind."), N("Brattleboro, Vt."), N("Sedalia, Mo."), N("Eau Claire, Wis."), N("Paducah, Ky."), N("Ottumwa, Iowa"), N("Bangor, Me."), N("Chillicothe, O."), N("Winona, Minn."), N("Salina, Kans."), N("Corry, Penna."), N("Utica, N.Y."), N("Natchez, Miss."), N("Laramie, Wyo."), N("Yazoo City, Miss."), N("Kalamazoo, Mich."), N("Pawtucket, R.I."), N("Staunton, Va."), N("Tyrone, Penna."), N("Keokuk, Iowa"), N("Oswego, N.Y."), N("Sandusky, O."), N("Rutland, Vt."), N("Decatur, Ala."), N("Bismarck, Dak."), N("Nashua, N.H."), N("Vandalia, Ill."), N("Tiffin, O."), N("Cairo, Ill."), N("Pueblo, Colo."), N("Xenia, O."), N("Deadwood, Dak."), N("Skowhegan, Me."), N("Shamokin, Penna."), N("Hastings, Neb."), N("Red Wing, Minn.") };
 
     /// <summary>What becomes of one kind of trouble when it is sent one kind of answer: how many write again, and how many can't.</summary>
     private (double Again, double Dead, string Of) Fate(string kind, AnswerDef a)
@@ -408,7 +412,7 @@ public sealed partial class Game
                 var died = Math.Min(here, _rng.Round(here * dead));
                 run.Holes[i].Dead += died;
                 if (died > 0) run.Holes[i].Kind ??= kind;
-                for (var j = 0; j < died; j++) S.Far.Add(new Far(S.Month, Towns[_rng.Below(Towns.Length)], of, order[i].Word));
+                for (var j = 0; j < died; j++) S.Far.Add(new Far(S.Month, T(Towns[_rng.Below(Towns.Length)]), of, order[i].Word));
                 book.Post += (a.Back ? 0 : here * Quarter) + (a.More > 0 ? _rng.Round(here * (kind == "habit" ? 0.4 : 0.18)) * a.More : 0);
                 book.Stamps += here * Stamp;
                 book.Drugs += here * (Quarter - Stamp - Clears(a) + (a.More > 0 ? a.More / 5 : 0)) * (a.Back ? 0 : 1);

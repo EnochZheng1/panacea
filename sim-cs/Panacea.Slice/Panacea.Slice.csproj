@@ -8,5 +8,6 @@
   <ItemGroup>
     <!-- the year's people, lines and paper copy, embedded so the library is self-contained -->
     <EmbeddedResource Include="Content/*.json" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Languages/*.json" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

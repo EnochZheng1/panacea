@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Panacea.Slice;
 using Panacea.UI;
+using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
@@ -32,7 +33,7 @@ public partial class BackRoom : Control
 		AddChild(main.TopLine(""));
 		var head = Kit.Column(0);
 		head.AddChild(Kit.Wood(_r.Name, 34, HorizontalAlignment.Center));
-		head.AddChild(Kit.Italic(remedy switch { "syrup" => "In the small bottle. It will go to mothers, whatever you put on it.", "bitters" => "In the square bottle. For stomachs, and for people who don’t drink.", _ => "In the tall bottle. For anyone." }, 21, HorizontalAlignment.Center));
+		head.AddChild(Kit.Italic(remedy switch { "syrup" => T("In the small bottle. It will go to mothers, whatever you put on it."), "bitters" => T("In the square bottle. For stomachs, and for people who don’t drink."), _ => T("In the tall bottle. For anyone.") }, 21, HorizontalAlignment.Center));
 		AddChild(Kit.At(head, 260, 14, 760));
 
 		// the jars
@@ -43,15 +44,15 @@ public partial class BackRoom : Control
 			var row = Kit.Row(10);
 			var words = Kit.Column(1);
 			words.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-			words.AddChild(Kit.Wood(d.Name, 21));
-			words.AddChild(Kit.Italic(d.Note, 17));
+			words.AddChild(Kit.Wood(T(d.Name), 21));
+			words.AddChild(Kit.Italic(T(d.Note), 17));
 			row.AddChild(words);
 			Button Step(string text, int by)
 			{
 				var b = Print.Button(text, 24, sound: by > 0 ? "pour" : "tick");
 				b.CustomMinimumSize = new Vector2(46, 46);
 				b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-				b.TooltipText = by > 0 ? $"Pour half an ounce of {d.Name.ToLowerInvariant()}." : $"Take half an ounce of {d.Name.ToLowerInvariant()} back out.";
+				b.TooltipText = by > 0 ? F($"Pour half an ounce of {T(d.Name).ToLowerInvariant()}.") : F($"Take half an ounce of {T(d.Name).ToLowerInvariant()} back out.");
 				b.Pressed += () => Pour(id, by);
 				return b;
 			}
@@ -66,16 +67,16 @@ public partial class BackRoom : Control
 		}
 		AddChild(Kit.At(_glass, 512, 116, 270, 520));
 		var v = Kit.Column(12);
-		v.AddChild(Kit.Wood("What it will do", 26));
+		v.AddChild(Kit.Wood(T("What it will do"), 26));
 		v.AddChild(_does);
 		AddChild(Kit.At(Kit.Slip(v, 3, 20, Kit.White), 800, 116, 450, 456));
 		_cost.HorizontalAlignment = HorizontalAlignment.Center;
 		AddChild(Kit.At(_cost, 800, 590, 450));
-		_done = Kit.Lever(g.S.Phase == Phase.Mix ? "CORK IT, AND OPEN ☞" : "CORK IT ☞", 450, 84, () => { if (g.Mix(_r.Id, _pours)) { Sfx.Play("ticket", -4f); done(); } });
+		_done = Kit.Lever(g.S.Phase == Phase.Mix ? T("CORK IT, AND OPEN ☞") : T("CORK IT ☞"), 450, 84, () => { if (g.Mix(_r.Id, _pours)) { Sfx.Play("ticket", -4f); done(); } });
 		AddChild(Kit.At(_done, 800, 660, 450, 84));
 		if (g.S.Phase != Phase.Mix)
 		{
-			var back = Print.Button("LEAVE IT AS IT WAS", 15);
+			var back = Print.Button(T("LEAVE IT AS IT WAS"), 15);
 			back.Pressed += () => main.Show();
 			AddChild(Kit.At(back, 540, 700, 214, 40));
 		}
@@ -105,7 +106,7 @@ public partial class BackRoom : Control
 		_glass.Set(trial);
 		Kit.Clear(_does);
 		var (man, frail, infant) = Game.Does(trial);
-		foreach (var (cut, who, says) in new[] { ("wc_longshoreman", "A grown man", man), ("wc_widow", "Somebody frail", frail), ("wc_mother", "An infant", infant) })
+		foreach (var (cut, who, says) in new[] { ("wc_longshoreman", T("A grown man"), man), ("wc_widow", T("Somebody frail"), frail), ("wc_mother", T("An infant"), infant) })
 		{
 			var row = Kit.Row(16);
 			var pic = Kit.Picture(cut, 112);
@@ -119,7 +120,7 @@ public partial class BackRoom : Control
 			row.AddChild(w);
 			_does.AddChild(row);
 		}
-		_cost.Text = trial.Made ? $"It costs {_main.G.CostOf(trial)}c. to fill, and sells for {_r.Price}c." : "There is nothing in it.";
+		_cost.Text = trial.Made ? F($"It costs {_main.G.CostOf(trial)}c. to fill, and sells for {_r.Price}c.") : T("There is nothing in it.");
 		_done.Disabled = !trial.Made;
 	}
 }

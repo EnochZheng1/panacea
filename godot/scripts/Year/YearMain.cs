@@ -5,6 +5,7 @@ using Godot;
 using Panacea;
 using Panacea.Slice;
 using Panacea.UI;
+using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
@@ -31,7 +32,7 @@ public partial class YearMain : Control
 	public static string? SavedLine()
 	{
 		var g = Read();
-		return g == null || Done(g) ? null : g.S.Phase == Phase.Closed ? $"Dr. {g.Doctor} · 1886 is waiting · {Game.Money(g.S.Cash)}" : $"Dr. {g.Doctor} · {g.When} · {Game.Money(g.S.Cash)}";
+		return g == null || Done(g) ? null : g.S.Phase == Phase.Closed ? F($"Dr. {g.Doctor} · {g.Year + 1} is waiting · {Game.Money(g.S.Cash)}") : F($"Dr. {g.Doctor} · {g.When} · {Game.Money(g.S.Cash)}");
 	}
 
 	/// <summary>Nothing further has been written: the second year is over.</summary>
@@ -158,7 +159,7 @@ public partial class YearMain : Control
 	public void Visit() => Set(new CounterScreen(this));
 
 	public DeskDraft? Desk;
-	/// <summary>Begun at 1886, with somebody else's year behind it.</summary>
+	/// <summary>Begun in a later year, with somebody else's behind it.</summary>
 	public bool Late { get; private set; }
 	/// <summary>The door last looked at on the map.</summary>
 	public string? Door;
@@ -173,18 +174,34 @@ public partial class YearMain : Control
 		Show();
 	}
 
-	private void ShowOpening() => Set(new Opening((name, late) =>
+	private void ShowOpening() => Set(new Opening(this, (name, year) =>
 	{
 		var seed = _seed.Length > 0 ? _seed : Guid.NewGuid().ToString("N")[..10];
+		// a later year needs the ones before it: somebody kinder than most has had the shop
+		_g = year == 1885 ? new Game(seed, name) : Players.Play("kind", seed, doctor: name, to: year == 1906 ? 1887 : year - 1);
+		if (year > 1885) _g.NextYear();
+		Late = year > 1885 && year < 1888;
+		Begin();
+	}, Leave));
+
+	/// <summary>Shows a game that has just been put on the table, and forgets where the last one had got to.</summary>
+	private void Begin()
+	{
 		Desk = null;
 		Door = null;
-		// 1886 needs an 1885 behind it: somebody kinder than most has had the shop
-		_g = late ? Players.Play("kind", seed, doctor: name) : new Game(seed, name);
-		if (late) _g.NextYear();
-		Late = late;
+		PostScreen.Forget();
+		LedgerScreen.Forget();
 		_saved = -1;
 		Show();
-	}, Leave));
+	}
+
+	/// <summary>The year over again, from its first morning.</summary>
+	public void YearAgain()
+	{
+		_g = G.YearAgain();
+		Late = false;
+		Begin();
+	}
 
 	/// <summary>Prints the page: the presses run a moment, and then the paper is there.</summary>
 	public void Press(Copy? copy)
@@ -249,7 +266,7 @@ public partial class YearMain : Control
 			return b;
 		}
 		row.AddChild(Small("☰", () => ShowCard(new YearMenu(this))));
-		row.AddChild(Small("THE BOOK", () => ShowCard(new BookCard(this))));
+		row.AddChild(Small(T("THE BOOK"), () => ShowCard(new BookCard(this))));
 		var gap = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
 		row.AddChild(gap);
 		var day = Kit.Wood(right, 23, HorizontalAlignment.Right, ink, wrap: false);
@@ -264,19 +281,19 @@ public partial class YearMain : Control
 /// <summary>The first card: whose shop it is.</summary>
 public partial class Opening : Control
 {
-	public Opening(Action<string, bool> signed, Action back)
+	public Opening(YearMain main, Action<string, int> signed, Action back)
 	{
 		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
 		AddChild(Kit.Figure("wc_proprietor", 610, new Vector2(292, 770)));
 		AddChild(new ColorRect { Color = Print.Ink, AnchorTop = 1, AnchorBottom = 1, AnchorRight = 1, OffsetTop = -34 });
 		var v = Kit.Column(14);
 		v.AddChild(Kit.Wood("1885", 74));
-		v.AddChild(Kit.Italic("Mulberry street, New-York. The second of January, and snowing.", 23));
-		v.AddChild(Kit.Roman("The shop comes with a copper still, a stove, and a shelf of green bottles. You have $25. You owe $150, to a Mr. Amos Tuttle, who will come for it on Christmas Eve.", 23));
-		v.AddChild(Kit.Roman("There is no law about what goes in a bottle, or about what you may say of it. Whatever you print is kept.", 23));
-		v.AddChild(Kit.Italic("What name shall the sign painter put up?", 21));
+		v.AddChild(Kit.Italic(T("Mulberry street, New-York. The second of January, and snowing."), 23));
+		v.AddChild(Kit.Roman(T("The shop comes with a copper still, a stove, and a shelf of green bottles. You have $25. You owe $150, to a Mr. Amos Tuttle, who will come for it on Christmas Eve."), 23));
+		v.AddChild(Kit.Roman(T("There is no law about what goes in a bottle, or about what you may say of it. Whatever you print is kept."), 23));
+		v.AddChild(Kit.Italic(T("What name shall the sign painter put up?"), 21));
 		var line = Kit.Row(12);
-		line.AddChild(Kit.Wood("DR.", 34, wrap: false));
+		line.AddChild(Kit.Wood(T("DR."), 34, wrap: false));
 		var name = new LineEdit { Text = "Merriweather", MaxLength = 16, CustomMinimumSize = new Vector2(330, 54), SelectAllOnFocus = true };
 		name.AddThemeFontOverride("font", Print.Rye);
 		name.AddThemeFontSizeOverride("font_size", 30);
@@ -288,20 +305,48 @@ public partial class Opening : Control
 		name.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 10));
 		line.AddChild(name);
 		v.AddChild(line);
-		var go = Kit.Lever("HANG OUT THE SIGN ☞", 430, 62, () => signed(name.Text, false));
+		var go = Kit.Lever(T("HANG OUT THE SIGN ☞"), 430, 62, () => signed(name.Text, 1885));
 		go.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 		v.AddChild(go);
-		name.TextSubmitted += t => signed(t, false);
-		var late = Print.Button("BEGIN AT 1886, WITH SOMEBODY ELSE’S 1885", 14);
+		name.TextSubmitted += t => signed(t, 1885);
+		var late = Print.Button(T("BEGIN IN A LATER YEAR"), 14);
 		late.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-		late.Pressed += () => signed(name.Text, true);
+		late.Pressed += () => main.ShowCard(new LaterYear(main, year => signed(name.Text, year)));
 		v.AddChild(late);
-		var leave = Print.Button("BACK TO THE TITLE PAGE", 14);
+		var leave = Print.Button(T("BACK TO THE TITLE PAGE"), 14);
 		leave.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 		leave.Pressed += back;
 		v.AddChild(leave);
 		AddChild(Kit.At(v, 560, 74, 640));
 		YearMain.Start(name);
+	}
+}
+
+/// <summary>For whoever has been through the early years already, or wants to see a later one.</summary>
+public partial class LaterYear : Control
+{
+	public LaterYear(YearMain main, Action<int> begin)
+	{
+		var v = Kit.Column(12);
+		v.CustomMinimumSize = new Vector2(620, 0);
+		v.AddChild(Kit.Wood(T("A later year"), 30, HorizontalAlignment.Center));
+		v.AddChild(Kit.Roman(T("The game begins in 1885, and it’s best from there: the people remember. If you begin later, somebody else will have had the shop until then. He was kinder than most."), 21, HorizontalAlignment.Center));
+		Button? first = null;
+		foreach (var (year, title, note) in new[] { (1886, "1886", T("The round. What goes out through other people’s doors.")), (1887, "1887", T("The post. What people write, and what the rack sends them.")), (1906, T("1888, and on to the end"), T("The ledger, the magazine, and the label.")) })
+		{
+			var b = Kit.Choice(title, note, 620, 78, () => { main.CloseCard(); begin(year); }, titleSize: 22);
+			b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
+			v.AddChild(b);
+			first ??= b;
+		}
+		var no = Print.Button(T("BEGIN AT THE BEGINNING"), 16);
+		no.CustomMinimumSize = new Vector2(0, 44);
+		no.Pressed += main.CloseCard;
+		v.AddChild(no);
+		var c = new CenterContainer { AnchorRight = 1, AnchorBottom = 1 };
+		c.AddChild(Kit.Slip(v, 5, 28));
+		AddChild(c);
+		YearMain.Start(no);
 	}
 }
 
@@ -312,8 +357,8 @@ public partial class YearMenu : Control
 	{
 		var v = Kit.Column(12);
 		v.CustomMinimumSize = new Vector2(420, 0);
-		v.AddChild(Kit.Wood("THE MENU", 32, HorizontalAlignment.Center));
-		v.AddChild(Kit.Italic("The year is saved as you go.", 18, HorizontalAlignment.Center));
+		v.AddChild(Kit.Wood(T("THE MENU"), 32, HorizontalAlignment.Center));
+		v.AddChild(Kit.Italic(T("The year is saved as you go."), 18, HorizontalAlignment.Center));
 		void Add(string text, Action pressed, bool solid = false)
 		{
 			var b = Print.Button(text, 20, solid);
@@ -321,17 +366,41 @@ public partial class YearMenu : Control
 			b.Pressed += pressed;
 			v.AddChild(b);
 		}
-		Add("☞ BACK TO THE SHOP", main.CloseCard, true);
-		Add($"TYPE: {LargePrint.Names[LargePrint.Level]}", () => { Settings.SetTextSize((LargePrint.Level + 1) % 3); main.Show(); main.ShowCard(new YearMenu(main)); });
-		Add($"FIGURES: {(YearMain.Figures ? "PRINTED ON EVERYTHING" : "KEPT IN THE BOOK")}", () => { YearMain.Figures = !YearMain.Figures; main.Show(); main.ShowCard(new YearMenu(main)); });
+		Add(T("☞ BACK TO THE SHOP"), main.CloseCard, true);
+		Add(F($"TYPE: {LargePrint.Names[LargePrint.Level]}"), () => { Settings.SetTextSize((LargePrint.Level + 1) % 3); main.Show(); main.ShowCard(new YearMenu(main)); });
+		Add(F($"FIGURES: {(YearMain.Figures ? T("PRINTED ON EVERYTHING") : T("KEPT IN THE BOOK"))}"), () => { YearMain.Figures = !YearMain.Figures; main.Show(); main.ShowCard(new YearMenu(main)); });
 		Add(Sfx.Enabled ? "SOUND: THE SHOP HEARD" : "SOUND: HUSHED", () => { Settings.SetSound(!Sfx.Enabled); main.ShowCard(new YearMenu(main)); });
-		Add("SAVE, AND THE TITLE PAGE", main.Leave);
-		Add("SAVE, AND QUIT", () => { main.Save(); main.GetTree().Quit(); });
+		var year = main.G.Year > 1887 ? 1888 : main.G.Year;
+		Add(F($"BEGIN {year} AGAIN"), () => main.ShowCard(new Sure(main, F($"Begin {year} again?"), T("Everything since its first morning will be as if you hadn’t done it. The years before it stay as they were."), T("BEGIN IT AGAIN ☞"), main.YearAgain)));
+		Add(T("SAVE, AND THE TITLE PAGE"), main.Leave);
+		Add(T("SAVE, AND QUIT"), () => { main.Save(); main.GetTree().Quit(); });
 		var card = Kit.Slip(v, 5, 26);
 		var c = new CenterContainer { AnchorRight = 1, AnchorBottom = 1 };
 		c.AddChild(card);
 		AddChild(c);
 		YearMain.Start((Control)v.GetChild(2));
+	}
+}
+
+/// <summary>Asks before something that can't be taken back.</summary>
+public partial class Sure : Control
+{
+	public Sure(YearMain main, string head, string body, string yes, Action done)
+	{
+		var v = Kit.Column(18);
+		v.CustomMinimumSize = new Vector2(620, 0);
+		v.AddChild(Kit.Wood(head, 30, HorizontalAlignment.Center));
+		v.AddChild(Kit.Roman(body, 23, HorizontalAlignment.Center));
+		var row = Kit.Row(16);
+		row.Alignment = BoxContainer.AlignmentMode.Center;
+		var go = Kit.Lever(yes, 290, 62, () => { main.CloseCard(); done(); }, 22);
+		var no = Kit.Lever(T("NOT YET"), 290, 62, main.CloseCard, 22);
+		foreach (var b in new[] { go, no }) { b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0)); row.AddChild(b); }
+		v.AddChild(row);
+		var c = new CenterContainer { AnchorRight = 1, AnchorBottom = 1 };
+		c.AddChild(Kit.Slip(v, 5, 30));
+		AddChild(c);
+		YearMain.Start(no);
 	}
 }
 
@@ -350,7 +419,7 @@ public partial class PressRoom : Control
 		MouseFilter = MouseFilterEnum.Stop;
 		AddChild(new ColorRect { Color = Print.Table, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		var v = Kit.Column(12);
-		v.AddChild(Kit.Wood("THE PRESSES ARE RUNNING", 48, HorizontalAlignment.Center, Print.Paper));
+		v.AddChild(Kit.Wood(T("THE PRESSES ARE RUNNING"), 48, HorizontalAlignment.Center, Print.Paper));
 		v.AddChild(Kit.Italic(date, 24, HorizontalAlignment.Center, Print.Paper));
 		_count = Kit.Wood("", 30, HorizontalAlignment.Center, Print.Paper);
 		v.AddChild(_count);
@@ -363,7 +432,7 @@ public partial class PressRoom : Control
 	public override void _Process(double delta)
 	{
 		_t += delta;
-		_count.Text = $"{(int)Math.Min(4000, _t * _t * 700):#,0} COPIES";
+		_count.Text = F($"{(int)Math.Min(4000, _t * _t * 700):#,0} COPIES");
 		if (_t > 2.6) End();
 	}
 

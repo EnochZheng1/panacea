@@ -2,6 +2,7 @@ using System;
 using Godot;
 using Panacea.Slice;
 using Panacea.UI;
+using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
@@ -81,6 +82,7 @@ public static class Kit
 
 	public static PanelContainer Slip(Control body, int border = 2, int pad = 14, Color? fill = null)
 	{
+		if (body is Label { HorizontalAlignment: not HorizontalAlignment.Left }) body.SizeFlagsHorizontal = Control.SizeFlags.Fill;
 		var p = Print.Panel(body, Print.Box(fill ?? Print.Paper, Print.Ink, border, pad));
 		return p;
 	}
@@ -182,12 +184,12 @@ public partial class Notice : PanelContainer
 		var h = headline == null ? null : g.C.LineBy[headline];
 		var text = h == null ? "" : g.LineText(h);
 		if (h != null) v.AddChild(Kit.Wood(text, S(text.Length > 34 ? 25 : text.Length > 22 ? 30 : 38), C));
-		else v.AddChild(Kit.Italic("Your headline", S(24), C, new Color(Print.Ink, 0.5f)));
+		else v.AddChild(Kit.Italic(T("Your headline"), S(24), C, new Color(Print.Ink, 0.5f)));
 		v.AddChild(Print.Rule(2f, 0));
 		var audience = h == null || h.Audience == "" ? "everyone" : h.Audience;
 		v.AddChild(Cut = Kit.Picture(CutOf(audience, headline, bottle ?? remedy), picture));
 		if (claim != null) v.AddChild(Kit.Wood(g.LineText(g.C.LineBy[claim]).ToUpperInvariant(), S(21), C));
-		else v.AddChild(Kit.Italic("What you promise", S(20), C, new Color(Print.Ink, 0.5f)));
+		else v.AddChild(Kit.Italic(T("What you promise"), S(20), C, new Color(Print.Ink, 0.5f)));
 		if (quote != null)
 		{
 			var q = g.C.LineBy[quote];
@@ -198,7 +200,7 @@ public partial class Notice : PanelContainer
 		{
 			v.AddChild(Print.Rule(1.4f, 0));
 			v.AddChild(Kit.Wood(r.Name.ToUpperInvariant(), S(20), C));
-			v.AddChild(Kit.Roman($"{r.Price}c. At the sign of the green bottle.", S(17), C));
+			v.AddChild(Kit.Roman(g.Year == 1887 ? F($"{r.Price}c., by post. Tell the doctor everything.") : F($"{r.Price}c. At the sign of the green bottle."), S(17), C));
 		}
 		AddChild(v);
 	}

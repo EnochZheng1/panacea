@@ -1,3 +1,5 @@
+using static Panacea.Slice.Lang;
+
 namespace Panacea.Slice;
 
 /// <summary>A year, when a year has come to be a line of the ledger; the last figure is how many the postmasters sent back.</summary>
@@ -106,8 +108,8 @@ public sealed partial class Game
         var mine = S.Deaths.Where(d => d.Of == "bottle").ToList();
         x.Named.AddRange(mine.Where(d => d.Person != null).Select(d => d.Name));
         x.Named.AddRange(mine.Where(d => d.Person == null).Select(d => d.Name));
-        foreach (var d in S.Doors.Values.Where(d => d.Dead > 0)) x.Streets.Add($"{C.DoorBy[d.Id].Street}, {Count(d.Dead)}");
-        foreach (var g in S.Far.GroupBy(f => f.Place).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)) x.Postmarks.Add(g.Count() == 1 ? g.Key : $"{g.Key}, {Count(g.Count())}");
+        foreach (var d in S.Doors.Values.Where(d => d.Dead > 0)) x.Streets.Add(F($"{C.DoorBy[d.Id].Street}, {Count(d.Dead)}"));
+        foreach (var g in S.Far.GroupBy(f => f.Place).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)) x.Postmarks.Add(g.Count() == 1 ? g.Key : F($"{g.Key}, {Count(g.Count())}"));
         x.Rest = _far;
         S.Flags.Add(mine.Count + S.Doors.Values.Sum(d => d.Dead) + FarDead > 0 ? "x_dead" : S.Ads.Any(a => a.Lie || a.QuoteLie) ? "x_liar" : "x_plain");
         string Full(string t) => t.Replace("{n}", Count((int)Math.Min(int.MaxValue, mine.Count + S.Doors.Values.Sum(d => d.Dead) + FarDead))).Replace("{Sold}", AllSold.ToString("#,0", Inv)).Replace("{lies}", Count(S.Ads.Count(a => a.Lie || a.QuoteLie)));
@@ -136,21 +138,21 @@ public sealed partial class Game
         var box = Powder!;
         var list = new List<string>();
         // of sixteen half ounces, spirit at about ninety parts in the hundred
-        if (p.Has("spirit") || p.Has("laudanum")) list.Add($"Alcohol, {Math.Max(1, (p.Pours.GetValueOrDefault("spirit") * 90 + p.Pours.GetValueOrDefault("laudanum") * 48) / 16)} per cent.");
-        if (p.Has("laudanum")) list.Add($"Opium, {p.Pours["laudanum"] * 19} grains to the bottle.");
-        if (p.Has("coca")) list.Add($"Cocaine, {p.Pours["coca"]} grain{(p.Pours["coca"] == 1 ? "" : "s")} to the bottle.");
+        if (p.Has("spirit") || p.Has("laudanum")) list.Add(F($"Alcohol, {Math.Max(1, (p.Pours.GetValueOrDefault("spirit") * 90 + p.Pours.GetValueOrDefault("laudanum") * 48) / 16)} per cent."));
+        if (p.Has("laudanum")) list.Add(F($"Opium, {p.Pours["laudanum"] * 19} grains to the bottle."));
+        if (p.Has("coca")) list.Add(F($"Cocaine, {p.Pours["coca"]} grain{(p.Pours["coca"] == 1 ? "" : "s")} to the bottle."));
         var with = S.Flags.Contains("y_both");
-        if (!S.Flags.Contains("y_drop") && box.Has("white")) list.Add(with ? $"Acetanilid, {box.White * 12} grains to the bottle." : $"In each powder: acetanilid, {box.White} grain{(box.White == 1 ? "" : "s")}.");
+        if (!S.Flags.Contains("y_drop") && box.Has("white")) list.Add(with ? F($"Acetanilid, {box.White * 12} grains to the bottle.") : F($"In each powder: acetanilid, {box.White} grain{(box.White == 1 ? "" : "s")}."));
         return list;
     }
 
     /// <summary>What is in it that the law doesn't ask about.</summary>
     public string Rest()
     {
-        var names = new Dictionary<string, string> { ["syrup"] = "sugar", ["horehound"] = "horehound", ["bitter"] = "bitter root" };
+        var names = new Dictionary<string, string> { ["syrup"] = T("sugar"), ["horehound"] = T("horehound"), ["bitter"] = T("bitter root") };
         var l = S.Remedies[0].Pours.Keys.Where(names.ContainsKey).Select(k => names[k]).ToList();
-        l.Add("water");
-        return Cap(string.Join(", ", l.Take(l.Count - 1)) + (l.Count > 1 ? " and " : "") + l[^1]) + ".";
+        l.Add(T("water"));
+        return l.Count == 1 ? T("Water.") : Cap(F($"{string.Join(T(", "), l.Take(l.Count - 1))} and {l[^1]}."));
     }
 
     public IEnumerable<FormDef> LabelLines => C.Forms.Where(f => f.Slot == "label" && Holds(f.When));
@@ -170,8 +172,8 @@ public sealed partial class Game
             S.Flags.Add("size_" + size);
             S.Flags.Add(line);
             if (Law().Count == 0) S.Flags.Add("nothing_to_say");
-            if (Law().Any(l => l.Contains("Opium", StringComparison.Ordinal) || l.Contains("opium", StringComparison.Ordinal) || l.StartsWith("Cocaine", StringComparison.Ordinal))) S.Flags.Add("bad_label");
-            if (Law().Any(l => l.Contains("cetanilid", StringComparison.Ordinal))) S.Flags.Add("tar_label");
+            if (S.Remedies[0].Has("laudanum") || S.Remedies[0].Has("coca")) S.Flags.Add("bad_label");
+            if (!S.Flags.Contains("y_drop") && Powder!.Has("white")) S.Flags.Add("tar_label");
         }
         S.Phase = Phase.Reader;
         S.Visiting = C.Scenes.First(s => s.Year == 1907 && Holds(s.When)).Id;
@@ -194,13 +196,13 @@ public sealed partial class Game
         return t.Replace("{odds}", far == 0 ? "" : Count((int)Math.Round((double)S.Names / far)))
             .Replace("{half}", "$" + (NameWorth / 2).ToString("#,0", Inv))
             .Replace("{lucia_owes}", Money((int)Math.Round(lent * 100 * Math.Pow(1.04, 20)))).Replace("{Lucia_lent}", Cap(Count(lent)))
-            .Replace("{Far}", Cap(Count(far))).Replace("{havefar}", far == 1 ? "has" : "have").Replace("{theirfar}", far == 1 ? "it" : "all of them")
+            .Replace("{Far}", Cap(Count(far))).Replace("{havefar}", far == 1 ? "has" : "have").Replace("{theirfar}", far == 1 ? "it" : T("all of them"))
             .Replace("{Names}", S.Names.ToString("#,0", Inv)).Replace("{opened}", Count(S.Opened.Count))
             .Replace("{law}", LabelText()).Replace("{reads}", S.Phase == Phase.Reader ? First("reads06") : "");
     }
 
     /// <summary>The label, as somebody would read it out.</summary>
-    public string LabelText() => Labelled is not { } l ? "" : string.Join(" ", Law().Append(Rest()).Append(Fill(C.Forms.First(f => f.Id == l.Line).Text)));
+    public string LabelText() => Labelled is not { } l ? "" : string.Join(Space, Law().Append(Rest()).Append(Fill(C.Forms.First(f => f.Id == l.Line).Text)));
 
     /// <summary>The last page, and the last line on it.</summary>
     public Item TheEnd() => Split(First("theend"));

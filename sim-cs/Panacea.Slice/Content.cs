@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Panacea.Slice;
@@ -122,16 +123,67 @@ public sealed class Content
     [JsonIgnore] public Dictionary<string, LetterDef> LetterBy { get; private set; } = new();
     [JsonIgnore] public Dictionary<string, AnswerDef> AnswerBy { get; private set; } = new();
 
-    private static Content? _loaded;
+    private static readonly Dictionary<string, Content> Loaded = new();
 
+    /// <summary>The properties of the content that are read by the player, and so are translated. Everything else is for the rules.</summary>
+    private static readonly HashSet<string> ToBeRead = new() { "aside", "asked", "asks", "body", "deck", "head", "is", "label", "name", "note", "notice", "outside", "place", "reply", "sellReply", "signed", "stage", "street", "text" };
+
+    /// <summary>Goes over everything in a piece of the content that is there to be read, and puts what "put" gives back in its place.</summary>
+    private static void Each(JsonNode? node, bool copy, string where, Func<string, string, string> put)
+    {
+        void Go(JsonNode? n, string at, bool read, Action<JsonNode> set)
+        {
+            if (n is JsonObject o)
+            {
+                var id = o["id"]?.GetValue<string>() ?? at;
+                // a sorter goes by the English words, whatever language the letter is read in
+                if (o["outside"] != null && o["text"] is { } t) o["marks"] = new JsonArray(LetterDef.Marked(t.GetValue<string>()).Select(w => (JsonNode)w).ToArray());
+                foreach (var k in o.Select(x => x.Key).ToList()) Go(o[k], copy ? k : $"{id}.{k}", copy || ToBeRead.Contains(k), v => o[k] = v);
+            }
+            else if (n is JsonArray a) for (var i = 0; i < a.Count; i++) { var j = i; Go(a[i], at, read, v => a[j] = v); }
+            else if (read && n is JsonValue s && s.TryGetValue<string>(out var text) && text.Length > 0)
+            {
+                if (!copy) { set(put(at, text)!); return; }
+                // "condition :: Heading|What is said"
+                var i = text.IndexOf("::", StringComparison.Ordinal);
+                var (when, say) = i < 0 ? ("", text) : (text[..i] + ":: ", text[(i + 2)..].Trim());
+                set(when + string.Join('|', say.Split('|', 2).Select(p => p.Length == 0 ? p : put(at, p))));
+            }
+        }
+        Go(node, where, false, _ => { });
+    }
+
+    private static readonly JsonDocumentOptions Loose = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+    private static Stream Open(string name) => typeof(Content).Assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException($"missing {name}");
+
+    /// <summary>Every string in the content that is there to be read, with where it is, in the order it's written in.</summary>
+    public static IEnumerable<(string File, string Where, string Text)> Strings()
+    {
+        foreach (var name in typeof(Content).Assembly.GetManifestResourceNames().Where(n => n.EndsWith(".json", StringComparison.Ordinal) && !Lang.All.Any(l => n.StartsWith(l.Code + "-", StringComparison.Ordinal))).OrderBy(n => n, StringComparer.Ordinal))
+        {
+            var all = new List<(string, string, string)>();
+            using var s = Open(name);
+            Each(JsonNode.Parse(s, null, Loose), name.StartsWith("copy", StringComparison.Ordinal), "", (at, t) => { all.Add((name, at, t)); return t; });
+            foreach (var x in all) yield return x;
+        }
+    }
+
+    /// <summary>The content, in the language of the day.</summary>
     public static Content Load()
     {
-        if (_loaded != null) return _loaded;
+        lock (Loaded) return Loaded.TryGetValue(Lang.Code, out var was) ? was : Loaded[Lang.Code] = Build();
+    }
+
+    private static Content Build()
+    {
         var opt = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
         T Read<T>(string name)
         {
-            using var s = typeof(Content).Assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException($"missing {name}");
-            return JsonSerializer.Deserialize<T>(s, opt)!;
+            using var s = Open(name);
+            if (Lang.IsEnglish) return JsonSerializer.Deserialize<T>(s, opt)!;
+            var node = JsonNode.Parse(s, null, Loose);
+            Each(node, name.StartsWith("copy", StringComparison.Ordinal), "", (_, t) => Lang.T(t));
+            return node.Deserialize<T>(opt)!;
         }
         var scenes = typeof(Content).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("scenes-", StringComparison.Ordinal)).OrderBy(n => n, StringComparer.Ordinal).SelectMany(Read<List<SceneDef>>).ToList();
         var c = new Content { Cast = Read<List<CastDef>>("cast.json"), Scenes = scenes, Lines = Read<List<LineDef>>("lines.json").Concat(Read<List<LineDef>>("lines-87.json")).ToList(), News = Read<List<NewsDef>>("news.json").Concat(Read<List<NewsDef>>("news-86.json")).Concat(Read<List<NewsDef>>("news-87.json")).ToList(), Copy = Read<Dictionary<string, List<string>>>("copy.json"), Doors = Read<List<DoorDef>>("doors.json"), Buys = Read<List<BuyDef>>("buys.json").Concat(Read<List<BuyDef>>("buys-87.json")).ToList(), Letters = Read<List<LetterDef>>("letters.json"), Forms = Read<List<FormDef>>("label.json"), Answers = Read<List<AnswerDef>>("answers.json") };
@@ -144,6 +196,6 @@ public sealed class Content
         c.SceneBy = c.Scenes.ToDictionary(x => x.Id);
         c.LineBy = c.Lines.ToDictionary(x => x.Id);
         c.NewsBy = c.News.ToDictionary(x => x.Id);
-        return _loaded = c;
+        return c;
     }
 }

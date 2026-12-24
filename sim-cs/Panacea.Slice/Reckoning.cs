@@ -1,3 +1,5 @@
+using static Panacea.Slice.Lang;
+
 namespace Panacea.Slice;
 
 /// <summary>One of the player's own advertisements, printed again, with what became of whoever believed it.</summary>
@@ -74,7 +76,7 @@ public sealed partial class Game
             {
                 var i = f.IndexOf("::", StringComparison.Ordinal);
                 // whoever was quoted; and, if the notice has more than them to answer for, that as well
-                if (Holds(f[..i].Trim()) && _became.TryAdd(f, 1)) return Fill(f[(i + 2)..].Trim()) + (ad.Dead > 0 ? " " + came : "");
+                if (Holds(f[..i].Trim()) && _became.TryAdd(f, 1)) return Fill(f[(i + 2)..].Trim()) + (ad.Dead > 0 ? Space + came : "");
             }
         return came;
     }

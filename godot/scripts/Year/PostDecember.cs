@@ -192,8 +192,8 @@ public partial class PostDecember : Control
 		v.AddChild(Print.Rule(2f, 0));
 		v.AddChild(Kit.Italic(G.Ending87, 26, C));
 		v.AddChild(Print.Rule(2f, 0));
-		v.AddChild(Kit.Roman(F($"{G.S.Names:#,0} people wrote. You opened {Game.Count(G.S.Opened.Count)} of the letters, and the rack did the others.") + (G.S.Far.Count == 0 ? "" : " " + F($"{G.S.Far.Count:#,0} came back.")), 23, C));
-		if (G.GoalText87.Length > 0) v.AddChild(Kit.Roman(G.GoalText87 + " " + F($"There is {Game.Money(G.S.Cash)} in the till."), 23, C));
+		v.AddChild(Kit.Roman(F($"{G.S.Names:#,0} people wrote. You opened {Game.Count(G.S.Opened.Count)} of the letters, and the rack did the others.") + (G.S.Far.Count == 0 ? "" : Space + F($"{G.S.Far.Count:#,0} came back.")), 23, C));
+		if (G.GoalText87.Length > 0) v.AddChild(Kit.Roman(G.GoalText87 + Space + F($"There is {Game.Money(G.S.Cash)} in the till."), 23, C));
 		AddChild(Kit.At(v, 150, 28, 980));
 		AddChild(Kit.At(Kit.Picture("wc_blizzard", 210), 440, 440, 400, 210));
 		AddChild(Kit.At(Kit.Italic(T("It’s going to snow. After that the years go by a good deal faster."), 21, C), 170, 654, 940));

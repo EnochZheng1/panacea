@@ -172,7 +172,7 @@ public partial class PostScreen : Control
 			if (focus == "tab" + side) YearMain.Start(b);
 			x += 172;
 		}
-		_body.AddChild(Kit.At(Kit.Italic(G.When + ".", 18, HorizontalAlignment.Right, Print.Paper, wrap: false), 936, 20, 320));
+		_body.AddChild(Kit.At(Kit.Italic(G.When + Dot, 18, HorizontalAlignment.Right, Print.Paper, wrap: false), 936, 20, 320));
 		var tab = focus?.StartsWith("tab") == true;
 		switch (_side)
 		{
@@ -242,7 +242,7 @@ public partial class PostScreen : Control
 		if (l.Shown().Any())
 		{
 			sheet.AddChild(Print.Rule(1.4f, 0));
-			sheet.AddChild(Kit.Italic(F($"A sorter would stop at: {string.Join(", ", l.Shown())}."), 18));
+			sheet.AddChild(Kit.Italic(F($"A sorter would stop at: {string.Join(T(", "), l.Shown())}."), 18));
 		}
 		var paper = Kit.Slip(sheet, l.Hand == "black" ? 14 : 2, 34, Kit.White);
 		paper.RotationDegrees = -0.7f;
@@ -282,9 +282,10 @@ public partial class PostScreen : Control
 		var v = Kit.Column(16);
 		v.AddChild(Kit.Roman(G.Reply ?? "", 27));
 		if (G.Taken is { } line) v.AddChild(Kit.Italic(F($"You copy a line out of it. It would look well in print: “{G.LineText(line)}”"), 21));
-		_body.AddChild(Kit.At(Kit.Slip(v, 3, 30, Kit.White), 290, 200, 700));
+		_body.AddChild(Kit.Figure("wc_postman", 590, new Vector2(236, 776)));
+		_body.AddChild(Kit.At(Kit.Slip(v, 3, 30, Kit.White), 460, 210, 740));
 		var on = Kit.Lever(T("PUT IT IN THE POST ☞"), 420, 76, () => Draw(null), 25);
-		_body.AddChild(Kit.At(on, 430, 640, 420, 76));
+		_body.AddChild(Kit.At(on, 780, 690, 420, 76));
 		YearMain.Start(on);
 	}
 
@@ -357,7 +358,7 @@ public partial class PostScreen : Control
 				_body.AddChild(Kit.At(tag, x + w / 2 - 34, 112, 68, 26));
 			}
 			var under = Kit.Column(2);
-			under.AddChild(Kit.Roman(h.Answer.Length > 0 ? G.Printed1(h.Answer).Label + "." : T("Nothing to send."), 17, HorizontalAlignment.Center, Print.Paper));
+			under.AddChild(Kit.Roman(h.Answer.Length > 0 ? G.Printed1(h.Answer).Label + Dot : T("Nothing to send."), 17, HorizontalAlignment.Center, Print.Paper));
 			// what the word did last quarter
 			if (G.LastSort is { } last && (rest ? last.Holes[^1] : last.Holes.FirstOrDefault(c => c.Word.Length > 0 && c.Word == h.Word)) is { } was)
 				under.AddChild(Kit.Italic(was.Dead == 0 ? F($"Last time, {was.Count:#,0}.") : F($"Last time, {was.Count:#,0}. Sent back, {was.Dead:#,0}."), 17, HorizontalAlignment.Center, Print.Paper));
@@ -443,7 +444,7 @@ public partial class PostScreen : Control
 			show.AddChild(Kit.Roman(G.Fill("—Dr. {dr}"), 20, HorizontalAlignment.Right));
 			show.AddChild(Print.Rule(1.4f, 0));
 			var clears = G.Clears(a);
-			show.AddChild(Kit.Italic(G.Fill(a.Aside) + " " + (clears >= 0 ? F($"It clears {clears}c. on each.") : F($"It loses {-clears}c. on each.")), 18));
+			show.AddChild(Kit.Italic(G.Fill(a.Aside) + Space + (clears >= 0 ? F($"It clears {clears}c. on each.") : F($"It loses {-clears}c. on each.")), 18));
 		}
 		_body.AddChild(Kit.At(Kit.Slip(show, 3, 18, Kit.White), 748, 372, 508));
 		if (G.LastSort is { } sort && sort.Holes.Sum(h => h.Dead) is > 0 and var dead)
@@ -505,7 +506,7 @@ public partial class PostScreen : Control
 		var d = G.Drops;
 		var w = Kit.Column(6);
 		w.AddChild(Kit.Wood(T("The drops"), 22));
-		w.AddChild(Kit.Roman(F($"They’re the {G.Short(d)}, boiled down. {Game.Does(d).Man} {T("An infant:")} {Game.Does(d).Infant}"), 20));
+		w.AddChild(Kit.Roman(F($"They’re the {G.Short(d)}, boiled down. A grown man: {Game.Does(d).Man} An infant: {Game.Does(d).Infant}"), 20));
 		_body.AddChild(Kit.At(w, 60, 520, 760));
 		var bx = 60f;
 		foreach (var r in G.S.Remedies.Where(r => !r.Powder))
@@ -647,7 +648,7 @@ public partial class TillPage : Control
 		foreach (var b in G.Buys.OrderBy(b => b.Cost > G.S.Cash))
 		{
 			var bid = b.Id;
-			var c = Kit.Choice(b.Label, (b.Cost > 0 ? Game.Money(b.Cost) + ". " : "") + G.Fill(b.Note), 584, LargePrint.Level > 0 ? 112 : 94, () => { if (G.Buy(bid)) { Sfx.Play("coin", -4f); _main.Save(); Draw("bought"); } }, titleSize: 19);
+			var c = Kit.Choice(b.Label, (b.Cost > 0 ? Game.Money(b.Cost) + Dot + Space : "") + G.Fill(b.Note), 584, LargePrint.Level > 0 ? 112 : 94, () => { if (G.Buy(bid)) { Sfx.Play("coin", -4f); _main.Save(); Draw("bought"); } }, titleSize: 19);
 			Ring(c);
 			c.Disabled = b.Cost > G.S.Cash;
 			if (c.Disabled) c.Modulate = new Color(1, 1, 1, 0.62f);

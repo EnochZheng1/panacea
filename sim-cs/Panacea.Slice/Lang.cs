@@ -42,6 +42,9 @@ public static class Lang
         return all;
     }
 
+    /// <summary>Marks a string that will be put through T later, where it's shown.</summary>
+    public static string N(string english) => english;
+
     /// <summary>A string, in the language of the day.</summary>
     public static string T(string english)
     {
@@ -52,5 +55,24 @@ public static class Lang
     }
 
     /// <summary>A string with figures in it: the English, with its gaps numbered, is what is looked up.</summary>
-    public static string F(FormattableString english) => string.Format(CultureInfo.InvariantCulture, T(english.Format), english.GetArguments());
+    public static string F(FormattableString english) => Tidy(string.Format(CultureInfo.InvariantCulture, T(english.Format), english.GetArguments()));
+
+    /// <summary>What goes between two sentences, and after the last word of one.</summary>
+    public static string Space => Code == "zh" ? "" : " ";
+    public static string Dot => Code == "zh" ? "。" : ".";
+
+    /// <summary>A number in words, for a language that isn't English: in Chinese, as it's said before a measure word; in any other, in figures.</summary>
+    public static string Count(int n)
+    {
+        if (Code != "zh" || n is < 0 or >= 1000) return n.ToString("#,0", CultureInfo.InvariantCulture);
+        const string d = "零一二三四五六七八九";
+        if (n == 2) return "两";
+        if (n < 10) return d[n].ToString();
+        if (n < 100) return (n < 20 ? "" : d[n / 10].ToString()) + "十" + (n % 10 > 0 ? d[n % 10].ToString() : "");
+        var rest = n % 100;
+        return (n / 100 == 2 ? "两" : d[n / 100].ToString()) + "百" + (rest == 0 ? "" : rest < 10 ? "零" + d[rest] : d[rest / 10] + "十" + (rest % 10 > 0 ? d[rest % 10].ToString() : ""));
+    }
+
+    /// <summary>What a number does to the word before it.</summary>
+    public static string Tidy(string s) => Code == "zh" ? s.Replace("第两", "第二", StringComparison.Ordinal) : s;
 }

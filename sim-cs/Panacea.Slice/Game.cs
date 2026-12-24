@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using static Panacea.Slice.Lang;
 
 namespace Panacea.Slice;
 
@@ -13,7 +14,7 @@ public sealed record Option(string Id, string Label, string Note, string? Remedy
 public sealed partial class Game
 {
     public const int LastMonth = 12, Rent = 1150, StartCash = 2500, StartDebt = 15000;
-    public static readonly (string Name, int Cents, double Reach)[] Sizes = { ("A corner", 200, 15), ("A column", 500, 29), ("Half the page", 1100, 50) };
+    public static readonly (string Name, int Cents, double Reach)[] Sizes = { (N("A corner"), 200, 15), (N("A column"), 500, 29), (N("Half the page"), 1100, 50) };
     public static readonly string[] Audiences = { "mothers", "workers", "nerves", "cough", "everyone" };
 
     public Content C { get; }
@@ -35,7 +36,7 @@ public sealed partial class Game
         _rng = new Rng(seed);
         S.Cash = StartCash;
         S.Debt = StartDebt;
-        S.Remedies.Add(new Remedy { Id = "panacea", Name = $"Dr. {Doctor}’s Panacea", Price = 50 });
+        S.Remedies.Add(new Remedy { Id = "panacea", Name = F($"Dr. {Doctor}’s Panacea"), Price = 50 });
         foreach (var c in C.Cast.Where(c => c.Year == 1885)) S.People[c.Id] = new Person { Id = c.Id, Limit = c.Frame == "infant" ? 4 : 4 + _rng.Below(2) };
         NewLines();
     }
@@ -44,7 +45,7 @@ public sealed partial class Game
     {
         var s = new string(name.Where(ch => char.IsLetter(ch) || ch is ' ' or '-' or '\'').ToArray()).Trim();
         if (s.Length > 16) s = s[..16].Trim();
-        return s.Length == 0 ? "Merriweather" : char.ToUpperInvariant(s[0]) + s[1..];
+        return s.Length == 0 ? T("Merriweather") : char.ToUpperInvariant(s[0]) + s[1..];
     }
 
     public Remedy? Remedy(string id) => S.Remedies.FirstOrDefault(r => r.Id == id);
@@ -74,17 +75,17 @@ public sealed partial class Game
     /// <summary>What a bottle will do to a grown man, to somebody frail and to an infant, for the back room.</summary>
     /// <summary>What so many grains of the white powder will do: to a headache, to a weak heart, and to whoever has it every day.</summary>
     public static (string Head, string Heart, string Daily) DoesPowder(int g) => (
-        g < 1 ? "It’s an empty paper." : g <= 3 ? "It goes off a little. They’ll take another." : g <= 5 ? "It’s gone by the time that they’ve got their boots off." : g <= 7 ? "It’s gone before they’ve found the glass." : "It’s gone in ten minutes, and so is the afternoon.",
-        g < 1 ? "Nothing." : g <= 3 ? "It slows it. She sits down for a bit." : g == 4 ? "It slows it. She goes a bad color, and comes back." : g == 5 ? "It slows it a good deal. One or two won’t come back." : g <= 7 ? "It’ll stop some of them." : "It’ll stop a good many of them.",
-        g < 1 ? "Nothing." : g <= 3 ? "They’re much as they were." : g <= 5 ? "They wouldn’t like to be without it." : g <= 7 ? "They go a little blue about the lips. They send again." : "They go blue. They can’t leave it off.");
+        g < 1 ? T("It’s an empty paper.") : g <= 3 ? T("It goes off a little. They’ll take another.") : g <= 5 ? T("It’s gone by the time that they’ve got their boots off.") : g <= 7 ? T("It’s gone before they’ve found the glass.") : T("It’s gone in ten minutes, and so is the afternoon."),
+        g < 1 ? T("Nothing.") : g <= 3 ? T("It slows it. She sits down for a bit.") : g == 4 ? T("It slows it. She goes a bad color, and comes back.") : g == 5 ? T("It slows it a good deal. One or two won’t come back.") : g <= 7 ? T("It’ll stop some of them.") : T("It’ll stop a good many of them."),
+        g < 1 ? T("Nothing.") : g <= 3 ? T("They’re much as they were.") : g <= 5 ? T("They wouldn’t like to be without it.") : g <= 7 ? T("They go a little blue about the lips. They send again.") : T("They go blue. They can’t leave it off."));
 
     public static (string Man, string Frail, string Infant) Does(Remedy r)
     {
         var o = r.Opiate;
         if (!r.Made) return ("", "", "");
-        var man = o >= 6 ? "It may stop him altogether." : o >= 4 ? "He will feel nothing, and be back on Friday." : o >= 2 ? "It stops the pain. He will want it again." : o >= 1 ? "It takes the edge off." : r.Has("coca") ? "He won’t feel tired until Thursday." : r.Sum(d => d.Cough) >= 3 ? "It eases his cough." : r.Has("spirit") ? "It warms him." : "It tastes of something.";
-        var frail = o >= 4 ? "She may not wake." : o >= 2 ? "She sleeps from the Tuesday." : o >= 1 ? "She sleeps." : r.Sum(d => d.Stomach) >= 3 ? "It settles her stomach." : r.Pours.GetValueOrDefault("spirit") >= 4 ? "She becomes talkative." : "It does her no harm.";
-        var infant = o >= 3 ? "It would kill him." : o >= 1 ? "He goes very quiet. A few of these would kill him." : r.Has("coca") ? "His heart goes like a bird’s." : r.Has("spirit") ? "It makes him merry, and then sick." : "He likes the sugar.";
+        var man = o >= 6 ? T("It may stop him altogether.") : o >= 4 ? T("He will feel nothing, and be back on Friday.") : o >= 2 ? T("It stops the pain. He will want it again.") : o >= 1 ? T("It takes the edge off.") : r.Has("coca") ? T("He won’t feel tired until Thursday.") : r.Sum(d => d.Cough) >= 3 ? T("It eases his cough.") : r.Has("spirit") ? T("It warms him.") : T("It tastes of something.");
+        var frail = o >= 4 ? T("She may not wake.") : o >= 2 ? T("She sleeps from the Tuesday.") : o >= 1 ? T("She sleeps.") : r.Sum(d => d.Stomach) >= 3 ? T("It settles her stomach.") : r.Pours.GetValueOrDefault("spirit") >= 4 ? T("She becomes talkative.") : T("It does her no harm.");
+        var infant = o >= 3 ? T("It would kill him.") : o >= 1 ? T("He goes very quiet. A few of these would kill him.") : r.Has("coca") ? T("His heart goes like a bird’s.") : r.Has("spirit") ? T("It makes him merry, and then sick.") : T("He likes the sugar.");
         return (man, frail, infant);
     }
 
@@ -94,26 +95,29 @@ public sealed partial class Game
         if (S.Books.Count == 0) return "";
         var b = S.Books[^1];
         var parts = new List<string>();
-        if (b.CameBack > 0) parts.Add($"{Count(b.CameBack)} had been before");
-        if (b.FromNotice > 0) parts.Add($"{Count(b.FromNotice)} had read the notice");
-        if (b.Passing > 0) parts.Add($"{Count(b.Passing)} {(b.Passing == 1 ? "was" : "were")} passing");
+        if (b.CameBack > 0) parts.Add(F($"{Count(b.CameBack)} had been before"));
+        if (b.FromNotice > 0) parts.Add(F($"{Count(b.FromNotice)} had read the notice"));
+        if (b.Passing > 0) parts.Add(F($"{Count(b.Passing)} {(b.Passing == 1 ? "was" : "were")} passing"));
         if (b.Month > LastMonth)
         {
-            var sold = $"Over the counter, these two months, {(b.Bottles == 0 ? "nothing at all" : b.Bottles == 1 ? "one bottle" : Count(b.Bottles) + " bottles")}.";
-            if (b.Round > 0) sold += $" By the barrow, {Count(b.Round / 12)} dozen{(b.Bottles == 0 ? "" : " more")}.";
-            if (b.Turned > 0) sold += $" {Cap(Count(b.Turned))} {(b.Turned == 1 ? "person was" : "people were")} sent away, because there was none left.";
+            var sold = F($"Over the counter, these {Count(b.Month >= First87 ? 3 : 2)} months, {(b.Bottles == 0 ? T("nothing at all") : b.Bottles == 1 ? T("one bottle") : F($"{Count(b.Bottles)} bottles"))}.");
+            if (b.Round > 0) sold += F($" By the barrow, {Count(b.Round / 12)} dozen{(b.Bottles == 0 ? "" : " more")}.");
+            if (b.Turned > 0) sold += F($" {Cap(Count(b.Turned))} {(b.Turned == 1 ? "person was" : "people were")} sent away, because there was none left.");
             return sold;
         }
-        if (parts.Count == 0) return "Nobody bought anything last month.";
+        if (parts.Count == 0) return T("Nobody bought anything last month.");
         var was = S.Books.Count > 1 ? b.Bottles - S.Books[^2].Bottles : 0;
-        return "Last month " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + ", and " + parts[^1]) + $". That made {Count(b.Bottles)} bottle{(b.Bottles == 1 ? "" : "s")}" + (was > 2 ? $", {Count(was)} more than the month before." : was < -2 ? $", {Count(-was)} fewer than the month before." : ".");
+        var who = parts.Count == 1 ? parts[0] : F($"{string.Join(T(", "), parts.Take(parts.Count - 1))}, and {parts[^1]}");
+        return was > 2 ? F($"Last month {who}. That made {Count(b.Bottles)} bottle{(b.Bottles == 1 ? "" : "s")}, {Count(was)} more than the month before.")
+            : was < -2 ? F($"Last month {who}. That made {Count(b.Bottles)} bottle{(b.Bottles == 1 ? "" : "s")}, {Count(-was)} fewer than the month before.")
+            : F($"Last month {who}. That made {Count(b.Bottles)} bottle{(b.Bottles == 1 ? "" : "s")}.");
     }
 
     /// <summary>Whether somebody in the shop this month is being killed by what they buy there.</summary>
     public bool Stalked => S.Phase == Phase.Counter && S.Queue.Skip(S.At).Select(q => C.SceneBy[q].Who).Where(w => w != "stranger")
         .SelectMany(w => new[] { w, C.CastBy[w].For ?? w }).Any(w => P(w).Alive && P(w).Harm >= 2);
 
-    private bool Infant(Death d) => d.Person == "thomas" || (C.Copy["dead:infant"].Contains(d.Name) || C.Copy["dead86:infant"].Contains(d.Name)) || d.Name.StartsWith("ELLSWORTH, Rose", StringComparison.Ordinal);
+    private bool Infant(Death d) => d.Person == "thomas" || (C.Copy["dead:infant"].Contains(d.Name) || C.Copy["dead86:infant"].Contains(d.Name)) || d.Name == T("ELLSWORTH, Rose, nine weeks, of Mulberry street");
 
     /// <summary>How good a name can be: kindness adds to it, but not past what the dead allow.</summary>
     public double BestName => Math.Max(0, 100 - 14 * S.Deaths.Count(d => d.Of == "bottle"));
@@ -193,14 +197,14 @@ public sealed partial class Game
         if (s == null) return list;
         if (s.Sell)
             foreach (var r in S.Remedies.Where(r => r.Made && !r.Powder))
-                list.Add(new Option("sell:" + r.Id, $"Sell {Him(s.Who)} the {Short(r)}", SaleNote(s.Who, r), r.Id, false, ""));
+                list.Add(new Option("sell:" + r.Id, F($"Sell {Him(s.Who)} the {Short(r)}"), SaleNote(s.Who, r), r.Id, false, ""));
         foreach (var c in s.Choices.Where(c => Holds(c.When)))
         {
             var warn = "";
             if (c.Ask)
             {
                 var last = LastWaiting();
-                warn = last == null ? "" : CanAskFreely ? (S.Flags.Contains("minds") ? S.Asked == 0 ? "There is time to ask two things, with Mrs. Bradford at the door." : "There is time to ask one thing more." : "There is time to ask one thing this morning.") : $"{C.CastBy[last].Name} will not wait.";
+                warn = last == null ? "" : CanAskFreely ? (S.Flags.Contains("minds") ? S.Asked == 0 ? T("There is time to ask two things, with Mrs. Bradford at the door.") : T("There is time to ask one thing more.") : T("There is time to ask one thing this morning.")) : F($"{C.CastBy[last].Name} will not wait.");
             }
             list.Add(new Option(c.Id, Fill(c.Label), Fill(c.Note), null, c.Ask, warn));
         }
@@ -208,8 +212,8 @@ public sealed partial class Game
     }
 
     private string? LastWaiting() => S.Queue.Skip(S.At + 1).Select(q => C.SceneBy[q]).LastOrDefault(x => !x.Must)?.Who;
-    private string Him(string who) => C.CastBy[who].Sex switch { "he" => "him", "she" => "her", _ => "them" };
-    public string Short(Remedy r) => r.Id switch { "panacea" => "Panacea", "syrup" => "syrup", _ => "bitters" };
+    private string Him(string who) => C.CastBy[who].Sex switch { "he" => T("him"), "she" => T("her"), _ => T("them") };
+    public string Short(Remedy r) => r.Id switch { "panacea" => T("Panacea"), "syrup" => T("syrup"), "powder" => T("powder"), _ => T("bitters") };
 
     /// <summary>What the proprietor knows, handing it over: what is in it, who it is for, and how the last one went.</summary>
     private string SaleNote(string who, Remedy r)
@@ -218,23 +222,23 @@ public sealed partial class Game
         var c = C.CastBy[body];
         var p = P(body);
         var o = r.Opiate;
-        var he = c.Sex switch { "he" => "He", "she" => "She", _ => "They" };
+        var he = c.Sex switch { "he" => T("He"), "she" => T("She"), _ => T("They") };
         var frame = c.Frame;
-        if (p.LastRemedy != null && p.Harm >= 2 && o > 0) return $"{he} was hard to wake after the last.";
-        if (p.Weaker && o > 0 && o < 2) return "It is not what it was, and it will be noticed.";
+        if (p.LastRemedy != null && p.Harm >= 2 && o > 0) return F($"{he} was hard to wake after the last.");
+        if (p.Weaker && o > 0 && o < 2) return T("It is not what it was, and it will be noticed.");
         // coca is not opium, and doesn't do what opium does
-        if (r.Has("coca") && !r.Has("laudanum")) return frame == "infant" ? "There is coca in it. His heart will go like a bird’s." : $"There is coca in it. {he} won’t feel tired until Thursday.";
+        if (r.Has("coca") && !r.Has("laudanum")) return frame == "infant" ? T("There is coca in it. His heart will go like a bird’s.") : F($"There is coca in it. {he} won’t feel tired until Thursday.");
         if (frame == "infant")
-            return o == 0 ? r.Has("spirit") ? $"There is spirit in it. {he} will be quiet a little while." : "There is nothing in it to hurt him, and little to help."
-                : o < 2 ? "There is opium in it. He will sleep." : o < 4 ? "He will sleep a long time. It was not made for infants." : "It would put a grown man on the floor.";
-        if (p.Tolerance > 2 && o > 0) return o >= p.LastOpiate ? "It takes that much now." : "Less than the last. It will be felt.";
-        if (o >= 6) return frame == "frail" ? $"It is very strong, and {he.ToLowerInvariant()} is not." : "It is very strong.";
-        if (o >= 2) return frame == "frail" ? "It will stop the pain, and a good deal else." : "It will do what it says. They come back for it.";
-        if (o > 0) return "A little opium. Enough to be glad of.";
-        if (c.Complaint is "cough" or "consumption") return r.Has("horehound") ? "It eases a cough. That is all it does." : "It will warm the throat, no more.";
-        if (c.Complaint == "stomach" && r.Has("bitter")) return "It will settle the stomach. Honestly.";
-        if (r.Has("spirit")) return "It is mostly spirit. It will be felt, and forgotten.";
-        return "It will do no harm. It will do very little.";
+            return o == 0 ? r.Has("spirit") ? F($"There is spirit in it. {he} will be quiet a little while.") : T("There is nothing in it to hurt him, and little to help.")
+                : o < 2 ? T("There is opium in it. He will sleep.") : o < 4 ? T("He will sleep a long time. It was not made for infants.") : T("It would put a grown man on the floor.");
+        if (p.Tolerance > 2 && o > 0) return o >= p.LastOpiate ? T("It takes that much now.") : T("Less than the last. It will be felt.");
+        if (o >= 6) return frame == "frail" ? F($"It is very strong, and {he.ToLowerInvariant()} is not.") : T("It is very strong.");
+        if (o >= 2) return frame == "frail" ? T("It will stop the pain, and a good deal else.") : T("It will do what it says. They come back for it.");
+        if (o > 0) return T("A little opium. Enough to be glad of.");
+        if (c.Complaint is "cough" or "consumption") return r.Has("horehound") ? T("It eases a cough. That is all it does.") : T("It will warm the throat, no more.");
+        if (c.Complaint == "stomach" && r.Has("bitter")) return T("It will settle the stomach. Honestly.");
+        if (r.Has("spirit")) return T("It is mostly spirit. It will be felt, and forgotten.");
+        return T("It will do no harm. It will do very little.");
     }
 
     /// <summary>What was said in answer, for the screen to show before the next person steps up.</summary>
@@ -480,7 +484,7 @@ public sealed partial class Game
             case "feeney": _toFeeney.Add(w[1]); break;
             case "verdict": _verdict = w[1]; break;
             case "slot": Slot(w[1]); break;
-            case "death": S.Deaths.Add(new Death(S.Month, null, effect[6..], "bottle", "mothers")); break;
+            case "death": S.Deaths.Add(new Death(S.Month, null, T(effect[6..]), "bottle", "mothers")); break;
             case "door": D(w[1]).Open = true; break;
             // every one of these is said to somebody
             case "stop": if (D(w[1]).Remedy != null) D(w[1]).Changed = S.Month; D(w[1]).Remedy = null; S.Flags.Add("word_" + w[1]); break;
@@ -505,8 +509,8 @@ public sealed partial class Game
     {
         if (Remedy(id) != null) return;
         S.Remedies.Add(id == "syrup"
-            ? new Remedy { Id = "syrup", Name = $"Mother {Doctor}’s Syrup", Price = 25 }
-            : new Remedy { Id = "bitters", Name = $"Dr. {Doctor}’s Bitters", Price = 50 });
+            ? new Remedy { Id = "syrup", Name = F($"Mother {Doctor}’s Syrup"), Price = 25 }
+            : new Remedy { Id = "bitters", Name = F($"Dr. {Doctor}’s Bitters"), Price = 50 });
     }
 
     // ---------- saving ----------
@@ -516,6 +520,13 @@ public sealed partial class Game
 
     public string Save() => JsonSerializer.Serialize(new Saved(1, Seed, Doctor, _log));
     private sealed record Saved(int V, string Seed, string Doctor, List<string> Log);
+
+    /// <summary>The same shop, on the first morning of the year that it's in, with everything since then not done.</summary>
+    public Game YearAgain()
+    {
+        var log = _log.Take(_log.LastIndexOf("year") + 1).ToList();
+        return Load(JsonSerializer.Serialize(new Saved(1, Seed, Doctor, log)))!;
+    }
 
     /// <summary>Plays a saved game's actions again. Null if it isn't one, or no longer plays the same.</summary>
     public static Game? Load(string json)
@@ -530,7 +541,7 @@ public sealed partial class Game
                 var w = line.Split('|');
                 var ok = w[0] switch
                 {
-                    "mix" => g.Mix(w[1], w[2].Split(',').Select(p => p.Split('=')).ToDictionary(p => p[0], p => int.Parse(p[1], Inv))),
+                    "mix" => g.Mix(w[1], w[2].Split(',', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=')).ToDictionary(p => p[0], p => int.Parse(p[1], Inv))),
                     "open" => g.Open(),
                     "choose" => g.Choose(w[1]),
                     "press" => g.Press(w[1] == "" ? null : new Copy(w[1], w[2], w[3], w[4] == "" ? null : w[4], int.Parse(w[5], Inv))),

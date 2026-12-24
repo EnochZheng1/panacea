@@ -76,6 +76,9 @@ public static class Lang
         return (n / 100 == 2 ? "两" : d[n / 100].ToString()) + "百" + (rest == 0 ? "" : rest < 10 ? "零" + d[rest] : d[rest / 10] + "十" + (rest % 10 > 0 ? d[rest % 10].ToString() : ""));
     }
 
+    /// <summary>How wide a line sets, in letters: a Chinese character takes the room of two.</summary>
+    public static int Wide(string s) => s.Sum(c => c >= 0x2E80 ? 2 : 1);
+
     /// <summary>What a number does to the word before it.</summary>
     public static string Tidy(string s) => Code == "zh" ? s.Replace("第两", "第二", StringComparison.Ordinal) : s;
 }

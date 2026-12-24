@@ -272,7 +272,7 @@ public sealed partial class Game
     /// <summary>The holes that have a word over them, in the order that the sorter tries them, and then the last.</summary>
     public List<Hole> Order() => S.Rack.Take(S.Holes).Where(h => h.Word.Length > 0).Append(new Hole(TheRest, S.Rest)).ToList();
 
-    public string Printing(AnswerDef a, string word) => Fill(a.Text.Replace("{word}", T(word.Length > 0 ? word : "TROUBLE")));
+    public string Printing(AnswerDef a, string word) => Fill(a.Text.Replace("{word}", word.Length > 0 ? T(word) : T("TROUBLE")));
     public AnswerDef Printed1(string id) => C.AnswerBy[id];
 
     /// <summary>How many letters each hole would catch, going by the word and nothing else.</summary>

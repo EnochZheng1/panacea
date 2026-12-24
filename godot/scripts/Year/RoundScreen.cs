@@ -266,7 +266,7 @@ public partial class RoundScreen : Control
 			// what was said to somebody, and what they'll make of a bottle with nothing in it
 			var word = no == null && !on ? G.Word(d.Id, rid) : null;
 			var note = no ?? (on && spoiled ? T("It goes there, and it comes back. It clears nothing.") : (on ? T("Goes there now. ") : "") + (worth >= 0 ? F($"Clears {Game.Money(worth)} a month.") : F($"Loses {Game.Money(-worth)} a month.")) + (word != null ? Space + word : d.Felt && !Game.IsFelt(r) ? Space + G.C.Copy["unfelt"][0] : ""));
-			var tall2 = note.Length > 44 ? 84 : note.Length > 0 ? 60 : 42;
+			var tall2 = Wide(note) > 44 ? 84 : note.Length > 0 ? 60 : 42;
 			var b = Kit.Choice((on ? "☞ " : "") + F($"The {G.Short(r)}"), note, W, LargePrint.Level > 0 && !spoiled ? tall2 + 22 : tall2, () => { if (!on && G.Send(d.Id, rid)) { Sfx.Play("slam", -12f); _main.Save(); Draw("send:" + rid); } }, no != null ? null : WardMap.Cut(rid), titleSize: 18);
 			Ink(b, on);
 			b.Disabled = no != null;
@@ -420,7 +420,7 @@ public partial class DecemberScreen : Control
 		h.AddChild(Kit.Italic(d.Street + Dot, 21));
 		row.AddChild(h);
 		v.AddChild(row);
-		v.AddChild(Kit.Roman(here.Text, here.Text.Length > 300 ? 22 : 25));
+		v.AddChild(Kit.Roman(here.Text, Wide(here.Text) > 300 ? 22 : 25));
 		AddChild(Kit.At(v, 842, 30, 410));
 		void Next() { Sfx.Play("page", -6f); if (i + 1 < all.Count) { Door(i + 1); return; } if (G.ShutDoors(_shut.ToList())) { _main.Save(); Fates(); } }
 		Button first;

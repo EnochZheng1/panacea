@@ -42,7 +42,7 @@ public partial class ReckoningScreen : Control
 		sheet.AddChild(Kit.At(Kit.Italic(T("By Mr. Nathan Pell."), 19, HorizontalAlignment.Right), 900, 13, 340));
 		sheet.AddChild(Kit.At(Print.Rule(), 40, 42, 1200));
 		var v = Kit.Column(4);
-		v.AddChild(Kit.Wood(a.Head, a.Head.Length > 20 ? 44 : 56, C));
+		v.AddChild(Kit.Wood(a.Head, Wide(a.Head) > 20 ? 44 : 56, C));
 		v.AddChild(Kit.Italic(a.Deck, 23, C));
 		sheet.AddChild(Kit.At(v, 40, 50, 1200));
 		var n = a.Exhibits.Count;
@@ -56,7 +56,7 @@ public partial class ReckoningScreen : Control
 			if (a.Nameless > 0) side.AddChild(Kit.Italic(a.Names.Count > 0 ? F($"And {Game.Count(a.Nameless)} more, whom nobody at the shop knew.") : F($"{Game.Cap(Game.Count(a.Nameless))}, whom nobody at the shop knew."), 19));
 		}
 		// (his last line is set under the page, on the black, where nothing can crowd it)
-		AddChild(Kit.At(Kit.Italic(a.Closing, 21, color: Print.Paper), 40, a.Closing.Length > 150 ? 720 : 732, 690));
+		AddChild(Kit.At(Kit.Italic(a.Closing, 21, color: Print.Paper), 40, Wide(a.Closing) > 150 ? 720 : 732, 690));
 		var w = n == 0 ? 0 : n == 3 ? 276f : 300f;
 		var x = 40f;
 		foreach (var e in a.Exhibits)
@@ -65,7 +65,7 @@ public partial class ReckoningScreen : Control
 			col.AddChild(new Notice(G, null, e.Ad.Headline, e.Ad.Claim, e.Ad.Quote, w, LargePrint.Level > 0 ? 84 : n == 3 ? 104 : 124, 0.72f, e.Ad.Remedy));
 			var month = T(Game.MonthNames[e.Ad.Month]);
 			col.AddChild(Kit.Wood(month + Dot, 18));
-			col.AddChild(Kit.Roman(e.Became, e.Became.Length > 300 ? 16 : e.Became.Length > 210 ? 17 : 19));
+			col.AddChild(Kit.Roman(e.Became, Wide(e.Became) > 300 ? 16 : Wide(e.Became) > 210 ? 17 : 19));
 			sheet.AddChild(Kit.At(col, x, 168, w));
 			x += w + 24;
 		}
@@ -241,7 +241,7 @@ public partial class BookCard : Control
 		}
 		people.AddChild(Kit.Wood(T("What you have printed"), 20));
 		foreach (var a in g.S.Ads)
-			people.AddChild(Kit.Roman(F($"{Abbr(a.Month)} {g.LineText(g.C.LineBy[a.Headline])} {g.LineText(g.C.LineBy[a.Claim])}. Brought {(a.Readers == 0 ? T("nobody") : Game.Count(a.Readers))}."), 17));
+			people.AddChild(Kit.Roman(F($"{Abbr(a.Month)} {g.LineText(g.C.LineBy[a.Headline])} {g.LineText(g.C.LineBy[a.Claim])}. Brought {(a.Readers == 0 ? T("nobody") : a.Readers == 1 ? T("one person") : F($"{Game.Count(a.Readers)} people"))}."), 17));
 		if (g.S.Ads.Count == 0) people.AddChild(Kit.Italic(T("Nothing yet."), 19));
 		cols.AddChild(people);
 		var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(1120, 580) };

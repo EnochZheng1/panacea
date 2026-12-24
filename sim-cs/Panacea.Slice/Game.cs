@@ -495,7 +495,7 @@ public sealed partial class Game
             case "hole": S.Holes++; break;
             case "word": if (!S.Words.Contains(w[1])) S.Words.Add(w[1]); break;
             case "lamp": S.Lamp += (int)N(1); break;
-            case "far": S.Far.Add(new Far(S.Month, effect[4..], "powder", "")); break;
+            case "far": S.Far.Add(new Far(S.Month, T(effect[4..]), "powder", "")); break;
             case "grow": _grow += N(1); break;
             case "size": _size *= N(1); break;
             case "per": _per *= N(1); break;

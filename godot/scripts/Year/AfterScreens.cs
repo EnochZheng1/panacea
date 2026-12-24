@@ -138,7 +138,7 @@ public partial class MagazineScreen : Control
 		var sheet = Sheet();
 		var C = HorizontalAlignment.Center;
 		var v = Kit.Column(6);
-		v.AddChild(Kit.Wood(x.Head, x.Head.Length > 24 ? 40 : 52, C));
+		v.AddChild(Kit.Wood(x.Head, Wide(x.Head) > 24 ? 40 : 52, C));
 		v.AddChild(Kit.Italic(x.Deck, 24, C));
 		v.AddChild(Kit.Roman(x.Opening, 22, C));
 		sheet.AddChild(Kit.At(v, 90, 46, 1052));
@@ -148,7 +148,7 @@ public partial class MagazineScreen : Control
 		foreach (var s in x.Notices)
 		{
 			var ad = Kit.Column(8);
-			ad.AddChild(Kit.Wood(s.Head, s.Head.Length > 30 ? 21 : 25, C));
+			ad.AddChild(Kit.Wood(s.Head, Wide(s.Head) > 30 ? 21 : 25, C));
 			ad.AddChild(Print.Rule(1.4f, 0));
 			ad.AddChild(Kit.Wood(s.Claim, 18, C));
 			if (s.Signed.Length > 0) ad.AddChild(Kit.Italic(s.Signed, 18, C));
@@ -245,13 +245,13 @@ public partial class LabelScreen : Control
 		// the label, on its bottle
 		var v = Kit.Column(12);
 		v.Alignment = BoxContainer.AlignmentMode.Center;
-		v.AddChild(Kit.Wood(G.S.Remedies[0].Name.ToUpperInvariant(), 34, C));
+		v.AddChild(Kit.Wood(string.Join(Code == "zh" && Wide(G.S.Remedies[0].Name) > 22 ? "\n" : "", LabelledCut.Pieces(G.S.Remedies[0].Name.ToUpperInvariant())), 34, C));
 		v.AddChild(Kit.Italic(T("Mulberry street, New-York. Since 1885."), 19, C));
 		v.AddChild(Print.Rule());
 		var law = G.Law().Append(G.Rest()).ToList();
 		foreach (var l in law) v.AddChild(_size == "large" ? Kit.Wood(l, 27, C) : Kit.Roman(l, _size == "plain" ? 21 : 14, C));
 		v.AddChild(Print.Rule(2f, 0));
-		v.AddChild(line == null ? Kit.Italic(T("There’s room for one line more."), 21, C, new Color(Print.Ink, 0.6f)) : Kit.Wood(G.Fill(line.Text), line.Text.Length > 50 ? 18 : 21, C));
+		v.AddChild(line == null ? Kit.Italic(T("There’s room for one line more."), 21, C, new Color(Print.Ink, 0.6f)) : Kit.Wood(G.Fill(line.Text), Wide(line.Text) > 50 ? 18 : 21, C));
 		if (_line == "l_names") v.AddChild(Kit.Roman(string.Join(T("; "), G.Exposed!.Named.Concat(G.Exposed.Streets).Concat(G.Exposed.Postmarks).Take(24)) + "…", 14, C));
 		AddChild(new BottleShape { Position = new Vector2(24, 14), Size = new Vector2(540, 772), MouseFilter = MouseFilterEnum.Ignore });
 		var slip = Kit.Slip(v, 4, 24, Kit.White);
@@ -384,7 +384,7 @@ public partial class EndScreen : Control
 		var end = G.TheEnd();
 		AddChild(Kit.Figure(G.Last switch { "sell" => "wc_philadelphia", "shut" => "wc_proprietor_old", _ => "wc_reader" }, 600, new Vector2(230, 770)));
 		var v = Kit.Column(20);
-		v.AddChild(Kit.Wood(end.Head, end.Head.Length > 26 ? 38 : 50));
+		v.AddChild(Kit.Wood(end.Head, Wide(end.Head) > 26 ? 38 : 50));
 		v.AddChild(Print.Rule());
 		v.AddChild(Kit.Roman(end.Body, 28));
 		AddChild(Kit.At(Kit.Slip(v, 4, 34, Kit.White), 440, 110, 780));

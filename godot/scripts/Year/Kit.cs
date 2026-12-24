@@ -183,7 +183,7 @@ public partial class Notice : PanelContainer
 		var C = HorizontalAlignment.Center;
 		var h = headline == null ? null : g.C.LineBy[headline];
 		var text = h == null ? "" : g.LineText(h);
-		if (h != null) v.AddChild(Kit.Wood(text, S(text.Length > 34 ? 25 : text.Length > 22 ? 30 : 38), C));
+		if (h != null) v.AddChild(Kit.Wood(text, S(Wide(text) > 34 ? 25 : Wide(text) > 22 ? 30 : 38), C));
 		else v.AddChild(Kit.Italic(T("Your headline"), S(24), C, new Color(Print.Ink, 0.5f)));
 		v.AddChild(Print.Rule(2f, 0));
 		var audience = h == null || h.Audience == "" ? "everyone" : h.Audience;
@@ -251,7 +251,7 @@ public partial class Glass : Control
 			if (y > top + 1)
 			{
 				DrawRect(new Rect2(left, top, right - left, y - top), new Color(Print.Green, 0.13f));
-				DrawString(Print.FellIt, new Vector2(left, (top + y) / 2 + 6), "water", HorizontalAlignment.Center, right - left, 19, new Color(Print.Ink, 0.75f));
+				DrawString(Print.FellIt, new Vector2(left, (top + y) / 2 + 6), T("water"), HorizontalAlignment.Center, right - left, 19, new Color(Print.Ink, 0.75f));
 			}
 		}
 		var ink = Print.Ink;

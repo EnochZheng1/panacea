@@ -2,8 +2,11 @@ name: Build the game
 
 # Exports the Godot game for Linux, Windows and macOS and attaches the three builds to the run,
 # so a playable copy can be downloaded from the Actions tab without installing Godot.
+# A tag that starts with "v" is also published on the Releases page, as a beta, with docs/release-notes.md.
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
     paths:
       - 'godot/**'
       - 'sim-cs/**'
@@ -11,6 +14,11 @@ on:
       - 'packages/content/strings/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish it as a beta, under this tag (v0.9.0-beta.1). Leave empty for a build only.'
+        required: false
+        default: ''
 
 concurrency:
   group: build-${{ github.ref }}
@@ -84,6 +92,12 @@ jobs:
           build/linux/Panacea.x86_64 --headless --quit-after 30 -- --savetest 12 | tee smoke.log
           grep -q "SAVETEST OK" smoke.log
 
+      # the game itself, in every language that it's in: the words, the type to print them, and the same game
+      - name: Check the whole game plays through in every language
+        run: |
+          timeout 300 build/linux/Panacea.x86_64 --headless -- --year-test | tee year.log
+          grep -q "YEARTEST OK" year.log
+
       - name: Export for Windows
         run: |
           mkdir -p build/windows
@@ -123,3 +137,34 @@ jobs:
           compression-level: 0
           retention-days: 30
           if-no-files-found: error
+
+  release:
+    needs: export
+    if: github.ref_type == 'tag' || inputs.release != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: got
+
+      - name: Name the three downloads
+        run: |
+          mkdir out
+          mv got/Panacea-linux/Panacea-linux.tar.gz "out/Panacea-${TAG}-linux.tar.gz"
+          mv got/Panacea-macos/Panacea.zip "out/Panacea-${TAG}-macos.zip"
+          mv got/Panacea-windows "Panacea-${TAG}"
+          zip -qr "out/Panacea-${TAG}-windows.zip" "Panacea-${TAG}"
+          ls -l out
+
+      - name: Publish the beta
+        run: |
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Panacea ${TAG#v}" --notes-file docs/release-notes.md

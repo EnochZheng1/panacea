@@ -34,7 +34,7 @@ grain 格令；ounce 盎司；dozen 打；bottle 瓶；box（药粉）盒；powd
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Panacea（游戏名、药名）                                                         | 万灵药                                                     |
 | Dr. X’s Panacea / Mother X’s Syrup / Dr. X’s Bitters / Dr. X’s Powders          | X医生万灵药 / X妈妈糖浆 / X医生苦味酒 / X医生药粉          |
-| the syrup / the bitters / the powder(s) / the drops                             | 糖浆 / 苦味酒 / 药粉 / 滴剂                                |
+| the syrup / the bitters / the powder(s) / the drops                             | 糖浆 / 苦味酒 / 药粉 / 药糖                                |
 | Grain Spirit / Sugar Syrup / Horehound / Bitter Root / Laudanum / Coca Extract  | 粮食酒精 / 浓糖水 / 苦薄荷 / 苦根 / 鸦片酊 / 古柯精        |
 | the white powder                                                                | 白药粉（不要写"白粉"）                                     |
 | opium / coca / cocaine / morphine / chloral / acetanilid / coal tar             | 鸦片 / 古柯 / 可卡因 / 吗啡 / 水合氯醛 / 乙酰苯胺 / 煤焦油 |

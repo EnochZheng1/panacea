@@ -84,6 +84,9 @@ public partial class LabelledCut : Texture2D
 		}
 	}
 
+	/// <summary>A name as one piece, or, in Chinese, as two: the owner, and the remedy.</summary>
+	public static List<string> Pieces(string name) => Panacea.Slice.Lang.Code == "zh" ? Words(name) : new() { name };
+
 	private static bool Han(char c) => c >= '\u2E80';
 
 	/// <summary>The pieces that a name can be broken between: its words, or, in Chinese, the owner and the remedy (the last three characters), so that neither is split.</summary>

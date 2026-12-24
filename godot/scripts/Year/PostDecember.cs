@@ -67,7 +67,7 @@ public partial class PostDecember : Control
 			var left = Kit.Column(6);
 			left.AddChild(Kit.Italic(l.Place, 18, HorizontalAlignment.Right));
 			var text = G.Fill(l.Text);
-			left.AddChild(Print.Body(System.Text.RegularExpressions.Regex.Replace(text, @"\[([^\]]+)\]", p.Word.Length > 0 ? "[u]$1[/u]" : "$1"), text.Length > 280 ? 19 : 22, justify: false));
+			left.AddChild(Print.Body(System.Text.RegularExpressions.Regex.Replace(text, @"\[([^\]]+)\]", p.Word.Length > 0 ? "[u]$1[/u]" : "$1"), Wide(text) > 280 ? 19 : 22, justify: false));
 			left.AddChild(Kit.Italic(G.Fill(l.Signed), 20, HorizontalAlignment.Right));
 			var a = Kit.Slip(left, l.Hand == "black" ? 10 : 2, 18, Kit.White);
 			a.RotationDegrees = -0.6f;
@@ -76,7 +76,7 @@ public partial class PostDecember : Control
 			right.AddChild(Kit.Wood(p.Word.Length == 0 ? T("THE REST") : T(p.Word), 19));
 			right.AddChild(Print.Rule(1.4f, 0));
 			right.AddChild(Kit.Roman(G.Printing(p.Answer, T(p.Word)), 21));
-			right.AddChild(Kit.Roman(G.Fill("—Dr. {dr}"), 19, HorizontalAlignment.Right));
+			right.AddChild(Kit.Roman("—" + G.Fill(T("Dr. {dr}")), 19, HorizontalAlignment.Right));
 			var b = Kit.Slip(right, 4, 18);
 			b.RotationDegrees = 0.5f;
 			AddChild(Kit.At(b, 700, y + 14, 546));

@@ -31,7 +31,7 @@ public partial class Envelope : Button
 		Pressed += pressed;
 		MouseEntered += () => { if (!Disabled) Sfx.Play("tick", -14f, 0.15f); };
 		var ink = new Color(Print.Ink, l.Hand == "pencil" ? 0.72f : 1f);
-		var to = g.Fill("Dr. {dr}");
+		var to = g.Fill(T("Dr. {dr}"));
 		var (font, size) = l.Hand switch { "child" => (Print.Fell, 28), "copper" => (Print.FellIt, 29), "type" => (Print.Rye, 19), "pencil" => (Print.FellIt, 24), _ => (Print.FellIt, 26) };
 		var lines = Kit.Column(l.Hand == "child" ? 4 : 0);
 		lines.AddChild(Print.Label(l.Hand == "type" ? to.ToUpperInvariant() : to, font, size, color: ink, wrap: false));
@@ -236,7 +236,7 @@ public partial class PostScreen : Control
 		var sheet = Kit.Column(14);
 		sheet.AddChild(Kit.Italic(l.Place, 21, HorizontalAlignment.Right));
 		var text = G.Fill(l.Text);
-		var body = Print.Body(System.Text.RegularExpressions.Regex.Replace(text, @"\[([^\]]+)\]", "[u]$1[/u]"), text.Length > 260 ? 25 : 28, justify: false);
+		var body = Print.Body(System.Text.RegularExpressions.Regex.Replace(text, @"\[([^\]]+)\]", "[u]$1[/u]"), Wide(text) > 260 ? 25 : 28, justify: false);
 		sheet.AddChild(body);
 		sheet.AddChild(Kit.Italic(G.Fill(l.Signed), 25, HorizontalAlignment.Right));
 		if (l.Shown().Any())
@@ -427,6 +427,7 @@ public partial class PostScreen : Control
 			b.AddThemeFontOverride("font", Print.Fell);
 			b.AddThemeFontSizeOverride("font_size", 19);
 			b.AddThemeStyleboxOverride("normal", Print.Box(on ? Kit.White : Print.Paper, Print.Ink, on ? 3 : 1, 4));
+			b.AddThemeStyleboxOverride("disabled", Print.Box(Print.Paper, Print.Ink, 1, 4));
 			Dark(b);
 			b.Disabled = G.Grains == 0 && a.Sends is "powder" or "leave" && G.Grains == 0;
 			b.Pressed += () => Put(_hole, it.Word, id, "answer" + id);
@@ -441,7 +442,7 @@ public partial class PostScreen : Control
 		{
 			var a = G.Printed1(it.Answer);
 			show.AddChild(Kit.Roman(G.Printing(a, isRest ? "" : T(it.Word)), 21));
-			show.AddChild(Kit.Roman(G.Fill("—Dr. {dr}"), 20, HorizontalAlignment.Right));
+			show.AddChild(Kit.Roman("—" + G.Fill(T("Dr. {dr}")), 20, HorizontalAlignment.Right));
 			show.AddChild(Print.Rule(1.4f, 0));
 			var clears = G.Clears(a);
 			show.AddChild(Kit.Italic(G.Fill(a.Aside) + Space + (clears >= 0 ? F($"It clears {clears}c. on each.") : F($"It loses {-clears}c. on each.")), 18));

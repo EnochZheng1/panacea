@@ -38,8 +38,8 @@ public partial class FrontPage : Control
 			left.AddChild(Kit.Roman(item.Body, 19));
 		}
 		var i = p.City.IndexOf(T(".—"), StringComparison.Ordinal);
-		left.AddChild(Kit.Wood(p.City[..i] + Dot, 16, C));
-		left.AddChild(Kit.Roman(p.City[(i + T(".—").Length)..], 19));
+		if (i > 0) left.AddChild(Kit.Wood(p.City[..i] + Dot, 16, C));
+		left.AddChild(Kit.Roman(i > 0 ? p.City[(i + T(".—").Length)..] : p.City, 19));
 		if (p.Items.Count < 2 && p.Dead.Count < 3)
 		{
 			left.AddChild(Print.Rule(1.4f, 0));
@@ -51,18 +51,18 @@ public partial class FrontPage : Control
 
 		// the lead
 		var mid = Kit.Column(8);
-		mid.AddChild(Kit.Wood(p.Head.ToUpperInvariant(), p.Head.Length > 30 ? 36 : 44, C));
+		mid.AddChild(Kit.Wood(p.Head.ToUpperInvariant(), Wide(p.Head) > 30 ? 36 : 44, C));
 		if (p.Deck.Length > 0) mid.AddChild(Kit.Italic(p.Deck, 23, C));
 		TextureRect? picture = null;
 		if (p.Cut != null)
 		{
 			var frame = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
 			frame.AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, 3, 6));
-			picture = Kit.Picture(p.Cut, p.Head.Length > 34 ? 262 : 318);
+			picture = Kit.Picture(p.Cut, Wide(p.Head) > 34 ? 262 : 318);
 			frame.AddChild(picture);
 			mid.AddChild(frame);
 		}
-		var body = Kit.Roman(p.Body, p.Body.Length > 300 ? 21 : 23);
+		var body = Kit.Roman(p.Body, Wide(p.Body) > 300 ? 21 : 23);
 		mid.AddChild(body);
 		sheet.AddChild(Kit.At(mid, 358, 68, 502));
 		mid.Ready += () => Fit(mid, 622, picture, body);

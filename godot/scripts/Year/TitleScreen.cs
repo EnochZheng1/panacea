@@ -25,7 +25,7 @@ public partial class TitleScreen : Control
 		Rehearsal.Begin(main);
 		_again = _here is { } h && IsInstanceValid(h) && h.IsInsideTree();
 		_here = this;
-		LabelledCut.Remedy = of?.S.Remedies[0].Name ?? T("Panacea");
+		LabelledCut.Remedy = T("PANACEA");
 		LabelledCut.PriceCents = 50;
 		var C = HorizontalAlignment.Center;
 		AddChild(_stage = new TitleStage(of, !_seen));

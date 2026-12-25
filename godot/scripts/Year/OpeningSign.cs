@@ -180,7 +180,7 @@ public sealed partial class OpeningPainter : Control
 	private static readonly Vector2 StreetAt = new(40, 82);
 
 	/// <summary>Where his hand is when there's nothing to do: at the end of it, or as near as keeps him in the window.</summary>
-	private float Rest => Math.Clamp(_letters.End - 18, 24, 300);
+	private float Rest => Math.Clamp(_letters.End - 74, 24, 300);
 
 	private void Stand()
 	{

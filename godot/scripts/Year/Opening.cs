@@ -196,7 +196,7 @@ public partial class Opening : Control
 
 	private void Lamp(float f)
 	{
-		_set.Lamps(Mathf.Lerp(0.62f, 0.3f, f), new Vector4(330, 180, 330, 0.7f), new Vector4(944, 138, 900, f), new Vector4(1224, 398, 300, 0.85f), new Vector4(20, 520, 210, 0.7f));
+		_set.Lamps(Mathf.Lerp(0.62f, 0.24f, f), new Vector4(330, 180, 330, 0.7f), new Vector4(944, 138, 1060, f), new Vector4(1224, 398, 300, 0.85f), new Vector4(20, 520, 210, 0.7f));
 		_set.Paper = new Color("efe6d2").Lerp(new Color("f8efd9"), f);
 	}
 

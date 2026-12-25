@@ -187,6 +187,8 @@ public partial class BackRoom : Control
 		_cost.Text = trial.Made ? F($"It costs {_main.G.CostOf(trial)}c. to fill, and sells for {_r.Price}c.") : T("There is nothing in it.");
 		if (_done != null) _done.Disabled = !trial.Made;
 		_trial.Try(trial);
+		// (the laudanum brings in the organ, and the coca the banjo; and when it would kill an infant there's no music)
+		SoundCues.Glass(_pours);
 	}
 
 	private void Layers(float f)
@@ -324,7 +326,7 @@ public partial class BackRoom : Control
 			// the jar is as good to press as the +
 			var hand = new Grip { Position = at + new Vector2(4, 0), Size = new Vector2(150, 128) };
 			hand.Held += on => { if (on) { More.GrabFocus(); Down?.Invoke(); } else Up?.Invoke(); };
-			hand.MouseEntered += () => { _hot = true; Sfx.Play("tick", -8, 0.1f); };
+			hand.MouseEntered += () => { _hot = true; Sfx.Play("tick", 0, 0.1f); };
 			hand.MouseExited += () => _hot = false;
 			AddChild(hand);
 			Pic = Cutout.Pic("jar_" + d.Id, _home.X, _home.Y, 116, 1, 3, 0.5f);

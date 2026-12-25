@@ -43,7 +43,7 @@ public partial class PostDecember : Control
 		var enough = G.S.Cash >= wants;
 		var most = Math.Min(G.S.Cash, wants);
 		void On() { if (G.Pairs.Count > 0) Pairs(0); else List(null); }
-		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 130, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); On(); }, titleSize: 24);
+		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 130, () => { G.PutBy(most); Sfx.Play("nickels"); _main.Save(); On(); }, titleSize: 24);
 		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 130, On, titleSize: 24);
 		Ring(pay, 5); Ring(keep, 5);
 		AddChild(Kit.At(pay, 250, 420, 380, 130));
@@ -83,7 +83,7 @@ public partial class PostDecember : Control
 			y += h;
 		}
 		var more = from + 2 < G.Pairs.Count;
-		var on = Kit.Lever(more ? T("THERE ARE SOME MORE ☞") : T("TIE THEM UP ☞"), 420, 60, () => { Sfx.Play("page", -6f); if (more) Pairs(from + 2); else List(null); }, 23);
+		var on = Kit.Lever(more ? T("THERE ARE SOME MORE ☞") : T("TIE THEM UP ☞"), 420, 60, () => { Sfx.Play(more ? "page_turn" : "string"); if (more) Pairs(from + 2); else List(null); }, 23);
 		AddChild(Kit.At(on, 836, 726, 420, 60));
 		YearMain.Start(on);
 	}
@@ -119,7 +119,7 @@ public partial class PostDecember : Control
 				var way = Ways[j];
 				var on = _what[k] == way;
 				var text = way switch { "sell" => F($"SELL {Game.Money(x.Cents)}"), "keep" => T("KEEP"), "burn" => T("BURN"), _ => F($"WRITE −{Game.Money(Game.ToWrite(x))}") };
-				var c = Print.Button(text, 15, sound: "slug");
+				var c = Print.Button(text, 15, sound: "string");
 				c.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Ink : Kit.White, Print.Ink, 2, 3));
 				c.AddThemeStyleboxOverride("hover", Print.Box(on ? Print.Ink : Print.Paper, Print.Ink, 3, 3));
 				foreach (var f in new[] { "font_color", "font_hover_color", "font_focus_color" }) c.AddThemeColorOverride(f, on ? Print.Paper : Print.Ink);
@@ -139,7 +139,7 @@ public partial class PostDecember : Control
 		foot.AddChild(Kit.Italic(T("To write to them all is a stamp each: to say what was in it, and to leave it off."), 18));
 		foot.AddChild(Kit.Roman(sum >= 0 ? F($"In the till, {Game.Money(G.S.Cash)}, and {Game.Money(sum)} from Mr. Cope.") : F($"In the till, {Game.Money(G.S.Cash)}. The stamps are {Game.Money(-sum)}.") , 20));
 		AddChild(Kit.At(foot, 40, 726, 760));
-		var go = Kit.Lever(T("THAT’S THE LOT ☞"), 400, 60, () => { if (G.TheList(_what)) { _main.Save(); Sfx.Play(_what.Contains("burn") ? "slam" : "coin", -4f); Fates(); } }, 23);
+		var go = Kit.Lever(T("THAT’S THE LOT ☞"), 400, 60, () => { if (G.TheList(_what)) { _main.Save(); Sfx.Play(_what.Contains("burn") ? "burn" : "nickels"); Fates(); } }, 23);
 		Ring(go);
 		AddChild(Kit.At(go, 836, 726, 400, 60));
 		YearMain.Start(grab ?? GetChildren().OfType<Button>().FirstOrDefault() ?? go);
@@ -186,7 +186,7 @@ public partial class PostDecember : Control
 	private void Last()
 	{
 		Kit.Clear(this);
-		Sfx.Play("slam", -6f);
+		Sfx.Play("stamp");
 		AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		var C = HorizontalAlignment.Center;
 		var v = Kit.Column(16);

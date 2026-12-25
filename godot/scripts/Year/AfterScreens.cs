@@ -45,7 +45,7 @@ public partial class LedgerScreen : Control
 				var tw = row.CreateTween();
 				tw.TweenInterval(delay);
 				tw.TweenProperty(row, "modulate:a", 1f, 0.3f);
-				Sfx.After(delay, "tick", -10f);
+				Sfx.After(delay, "pen", -4);
 				delay += 0.55f;
 			}
 			y += 33.5f;
@@ -55,7 +55,7 @@ public partial class LedgerScreen : Control
 		top.OffsetTop = 742; top.OffsetRight = -1050;
 		AddChild(top);
 		var visit = G.S.Visiting != null;
-		var on = Kit.Lever(visit ? F($"{G.Year}. SOMEBODY’S HERE ☞") : G.Year >= 1905 ? T("1906 ☞") : T("GO ON ☞"), 440, 58, () => { if (visit) _main.Visit(); else if (G.On()) _main.Show(); }, 23);
+		var on = Kit.Lever(visit ? F($"{G.Year}. SOMEBODY’S HERE ☞") : G.Year >= 1905 ? T("1906 ☞") : T("GO ON ☞"), 440, 58, () => { if (visit) _main.Visit(); else if (G.On()) _main.Show(); }, 23, sound: "crank");
 		AddChild(Kit.At(on, 816, 728, 440, 58));
 		YearMain.Start(on);
 	}
@@ -163,7 +163,7 @@ public partial class MagazineScreen : Control
 		}
 		if (x.Notices.Count == 0) sheet.AddChild(Kit.At(Kit.Italic(T("He never printed one. We’ve left the space."), 24, C), 90, 360, 1052));
 		var dead = x.Named.Count + x.Streets.Count + x.Postmarks.Count + x.Rest > 0;
-		var on = Kit.Lever(dead ? T("TURN OVER ☞") : T("PUT IT DOWN ☞"), 420, 60, () => { Sfx.Play("page"); if (dead) Names(); else On(); }, 24);
+		var on = Kit.Lever(dead ? T("TURN OVER ☞") : T("PUT IT DOWN ☞"), 420, 60, () => { if (dead) Names(); else On(); Sfx.Play("page_turn"); }, 24);
 		AddChild(Kit.At(on, 836, 726, 420, 60));
 		if (!dead) AddChild(Kit.At(Kit.Italic(x.Closing, 20, color: Print.Paper), 24, 724, 780));
 		YearMain.Start(on);
@@ -198,9 +198,9 @@ public partial class MagazineScreen : Control
 			v.AddChild(t);
 			// whatever room is left on the page is theirs
 			Fill(v, t);
-			Sfx.After(0.4f, "knell", -6f);
+			Sfx.After(0.4f, "knell");
 		}
-		else Sfx.After(0.4f, "knell", -8f);
+		else Sfx.After(0.4f, "knell");
 		AddChild(Kit.At(Kit.Italic(x.Closing, 20, color: Print.Paper), 24, 722, 790));
 		var on = Kit.Lever(T("PUT IT DOWN ☞"), 420, 60, On, 24);
 		AddChild(Kit.At(on, 836, 726, 420, 60));
@@ -217,7 +217,7 @@ public partial class MagazineScreen : Control
 		t.CustomMinimumSize = new Vector2(0, Math.Max(60, 640 - v.GetCombinedMinimumSize().Y));
 	}
 
-	private void On() { if (G.On()) { Sfx.Play("slam", -8f); _main.Show(); } }
+	private void On() { if (G.On()) { _main.Show(); Sfx.Play("book_shut"); } }
 }
 
 /// <summary>The last thing to be printed: a label. Or the name may go to Philadelphia, or the shutters may go up.</summary>
@@ -311,11 +311,11 @@ public partial class LabelScreen : Control
 			var b = Print.Button(has ? T("LEAVE OUT THE WHITE POWDER") : was > 0 ? T("PUT THE WHITE POWDER BACK") : T("NO WHITE POWDER IN IT NOW"), 15);
 			Dark(b);
 			b.Disabled = !has && was == 0;
-			b.Pressed += () => { if (G.Mix("powder", has ? new Dictionary<string, int>() : new Dictionary<string, int> { ["white"] = was })) { Sfx.Play("pour", -6f); _main.Save(); Draw("powder"); } };
+			b.Pressed += () => { if (G.Mix("powder", has ? new Dictionary<string, int>() : new Dictionary<string, int> { ["white"] = was })) { Sfx.Play("powder"); _main.Save(); Draw("powder"); } };
 			if (focus == "powder" && !b.Disabled) grab = b;
 			AddChild(Kit.At(b, X + 334, 588, 322, 40));
 		}
-		var go = Kit.Lever(T("PRINT IT ☞"), 322, 70, () => End("label"), 27);
+		var go = Kit.Lever(T("PRINT IT ☞"), 322, 70, () => End("label"), 27, sound: "lever");
 		go.Disabled = line == null;
 		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
 		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
@@ -336,7 +336,7 @@ public partial class LabelScreen : Control
 
 	private static Button Slug(string text, bool on, int size, Action pressed)
 	{
-		var b = Print.Button(text, size, sound: "slug");
+		var b = Print.Button(text, size, sound: "brush");
 		b.ClipText = false;
 		b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		b.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Paper : Print.Ink, Print.Paper, on ? 2 : 1, 5));
@@ -356,7 +356,7 @@ public partial class LabelScreen : Control
 	private void End(string how)
 	{
 		if (!G.Finish(how, how == "label" ? _size : "", how == "label" ? _line : "")) return;
-		Sfx.Play("slam", -2f);
+		Sfx.Play("shutter");
 		_main.Save();
 		_main.Show();
 	}
@@ -418,7 +418,7 @@ public partial class EndScreen : Control
 	private void Fates()
 	{
 		Kit.Clear(this);
-		Sfx.Play("page");
+		Sfx.Play("page_turn");
 		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
 		AddChild(Kit.At(Kit.Wood(T("The people who came in"), 32), 48, 12, 900));
 		var all = G.C.Copy.Keys.Where(k => k.StartsWith("fate06:", StringComparison.Ordinal)).Select(k => (Key: k[7..], Item: G.Fate(k))).Where(f => f.Item.Body.Length > 0).ToList();
@@ -449,7 +449,7 @@ public partial class EndScreen : Control
 	private void Book()
 	{
 		Kit.Clear(this);
-		Sfx.Play("page");
+		Sfx.Play("page_turn");
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		AddChild(new LedgerPaper { Position = new Vector2(190, 12), Size = new Vector2(900, 600), MouseFilter = MouseFilterEnum.Ignore });
 		var C = HorizontalAlignment.Center;
@@ -474,7 +474,7 @@ public partial class EndScreen : Control
 		var tw = last.CreateTween();
 		tw.TweenInterval(1.1f);
 		tw.TweenProperty(last, "modulate:a", 1f, 1.2f);
-		Sfx.After(1.1f, "slip", -4f);
+		Sfx.After(1.1f, "slip");
 		AddChild(Kit.At(Kit.Italic(G.LastLine(), 26, C, Print.Paper), 190, 626, 900));
 		var on = Kit.Lever(T("THE END ☞"), 300, 58, _main.Leave, 24);
 		AddChild(Kit.At(on, 490, 700, 300, 58));

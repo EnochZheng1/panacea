@@ -117,7 +117,7 @@ public static class Kit
 		var ring = Print.Box(new Color(0, 0, 0, 0), Print.Paper, 3, 0);
 		ring.ExpandMarginLeft = ring.ExpandMarginRight = ring.ExpandMarginTop = ring.ExpandMarginBottom = 5;
 		b.AddThemeStyleboxOverride("focus", ring);
-		b.MouseEntered += () => Sfx.Play("tick", -14f, 0.15f);
+		b.MouseEntered += () => Sfx.Play("tick", 0, 0.15f);
 		b.Pressed += pressed;
 		var row = Row(10);
 		row.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -144,10 +144,10 @@ public static class Kit
 		return b;
 	}
 
-	/// <summary>The wood ticket used for the one main thing on a screen.</summary>
-	public static Button Lever(string text, float w, float h, Action pressed, int size = 26)
+	/// <summary>The wood ticket used for the one main thing on a screen. (<paramref name="sound"/>: "lever" is only for a press.)</summary>
+	public static Button Lever(string text, float w, float h, Action pressed, int size = 26, string? sound = "go")
 	{
-		var b = Print.Button(text, size, sound: "lever");
+		var b = Print.Button(text, size, sound: sound);
 		b.CustomMinimumSize = new Vector2(w, h);
 		b.AddThemeStyleboxOverride("normal", Print.Box(Print.Paper, Print.Ink, 4, 8));
 		b.AddThemeStyleboxOverride("hover", Print.Box(White, Print.Ink, 7, 8));

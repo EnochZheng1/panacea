@@ -37,7 +37,7 @@ public partial class Opening : Control
 		name.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 10));
 		line.AddChild(name);
 		v.AddChild(line);
-		var go = Kit.Lever(T("HANG OUT THE SIGN ☞"), 430, 62, () => signed(name.Text, 1885));
+		var go = Kit.Lever(T("HANG OUT THE SIGN ☞"), 430, 62, () => { signed(name.Text, 1885); Sfx.Play("board"); });
 		go.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 		v.AddChild(go);
 		name.TextSubmitted += t => signed(t, 1885);

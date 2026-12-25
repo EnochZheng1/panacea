@@ -63,13 +63,19 @@ async function one(page, name) {
           used.set(key, p.id); mark(e, p.id);
         }
       }
-      // shapes written out in the rig itself: over the piece's own, or under them; "like": "8" stretches one as the shape 8 is stretched
+      // shapes written out in the rig itself: over the piece's own, or under them; "like": "8" puts one where the shape 8 is, stretched as it is
       const mine = [...fig.querySelectorAll(`[data-piece="${p.id}"]`)];
       for (const s of p.draw ?? []) {
         const { tag = 'path', under, like, ...a } = s, e = el(tag, a), as = like === undefined ? null : take(String(like));
-        if (as) { e.setAttribute('transform', `${as.getAttribute('transform') ?? ''} ${a.transform ?? ''}`.trim()); e.setAttribute('vector-effect', 'non-scaling-stroke'); }
+        if (as) {
+          const m = fig.getCTM().inverse().multiply(as.getCTM());
+          e.setAttribute('transform', `matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f}) ${a.transform ?? ''}`.trim());
+          if (as.getAttribute('vector-effect')) e.setAttribute('vector-effect', 'non-scaling-stroke');
+        }
         mark(e, p.id);
-        if (under && mine[0] && mine[0].parentNode === fig) mine[0].before(e); else fig.appendChild(e);
+        let first = under && mine[0];
+        while (first && first.parentNode !== fig) first = first.parentNode;
+        if (first) first.before(e); else fig.appendChild(e);
       }
     }
     // (of a group that was taken apart, whatever is in no piece)
@@ -79,12 +85,20 @@ async function one(page, name) {
       if (!box) for (const n of left(e, String(i))) problems.push(`${n} is in no piece`);
       if (box) e.setAttribute('data-piece', '*');
     });
-    const lids = [], open1 = [], open2 = [];
+    const own = new Set(rig.pieces.map((p) => p.id));
+    const lids = [], half = [], open1 = [], open2 = [];
     for (const y of rig.eyes ?? []) {
       const [x, cy] = y.at, w = y.w / 2, h = (y.h ?? y.w * 0.5) / 2;
       lids.push(el('ellipse', { cx: x, cy, rx: w + 1, ry: h + 1.6, fill: y.lid ?? PAPER }));
       lids.push(el('path', { d: `M${x - w},${cy} Q${x},${cy + h * 1.1} ${x + w},${cy}`, fill: 'none', stroke: INK, 'stroke-width': y.line ?? 3, 'stroke-linecap': 'round' }));
+      if (y.line === 0) continue;
+      // heavy lids: a lid with a level edge, that Puppet lets down as far as it's wanted (what's not down yet isn't drawn)
+      const top = cy - h, low = cy + h, c = y.edge ?? 1.5;
+      half.push(el('path', { d: `M${x - w},${low} L${x - w},${top + h * 0.7} Q${x - w * 0.7},${top} ${x},${top} Q${x + w * 0.7},${top} ${x + w},${top + h * 0.7} L${x + w},${low} Z`, fill: y.lid ?? PAPER }));
+      half.push(el('path', { d: `M${x - w + 0.5},${low} Q${x},${low - c} ${x + w - 0.5},${low}`, fill: 'none', stroke: INK, 'stroke-width': Math.min(3, y.line ?? 3), 'stroke-linecap': 'round' }));
     }
+    if (own.has('lids')) lids.length = 0;
+    if (own.has('half')) half.length = 0;
     if (rig.mouth) {
       const { at: [x, y], w } = rig.mouth, r = rig.mouth.tilt ?? 0;
       const g = (rx, ry, teeth) => {
@@ -94,8 +108,8 @@ async function one(page, name) {
       };
       open1.push(...g(w * 0.36, w * 0.17, false)); open2.push(...g(w * 0.42, w * 0.38, w > 14));
     }
-    for (const [id, list] of [['lids', lids], ['open1', open1], ['open2', open2]]) for (const e of list) { mark(e, id); fig.appendChild(e); }
-    return { problems, gen: { lids: lids.length > 0, open1: open1.length > 0, open2: open2.length > 0 } };
+    for (const [id, list] of [['lids', lids], ['half', half], ['open1', open1], ['open2', open2]]) for (const e of list) { mark(e, id); fig.appendChild(e); }
+    return { problems, gen: { lids: lids.length > 0, half: half.length > 0, open1: open1.length > 0, open2: open2.length > 0 } };
   }, rig);
   // the filters are told how much of the sheet to work on, piece by piece: left to themselves they take the box, which leaves out how
   // thick its lines are. (The whole sheet would do, but it takes three times as long. The grain is the same wherever the edge is.)

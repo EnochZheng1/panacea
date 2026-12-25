@@ -85,16 +85,17 @@ def build(name, tmp):
     order = [p['id'] for p in src['pieces']]
     made = [i for i in info['ids'] if i not in defs]
     # the lids go over the eyes, and an open mouth where the shut one was (or under a moustache)
-    if 'lids' in made:
-        after = max(order.index(i) for i in ('eyes', 'pupils', 'head') if i in order)
-        order.insert(after + 1, 'lids')
-        defs['lids'] = {'id': 'lids', 'parent': 'head'}
+    for m in ('lids', 'half'):
+        if m in made:
+            after = max(order.index(i) for i in ('eyes', 'pupils', 'head', 'lids') if i in order)
+            order.insert(after + 1, m)
+            defs[m] = {'id': m, 'parent': 'head'}
     for m in ('open2', 'open1'):
         if m in made:
             under = src['mouth'].get('under')
             order.insert(order.index(under) if under else order.index('mouth') + 1 if 'mouth' in order else order.index('head') + 1, m)
             defs[m] = {'id': m, 'parent': 'head'}
-    unseen = ('lids', 'open1', 'open2', 'mouth_sad')
+    unseen = ('lids', 'half', 'open1', 'open2', 'mouth_sad')
     for pid in order:
         if pid not in info['where']:
             print(f'{name}: nothing in {pid}')
@@ -115,7 +116,7 @@ def build(name, tmp):
             union = b if union is None else (min(union[0], b[0]), min(union[1], b[1]), max(union[2], b[2]), max(union[3], b[3]))
         d = defs[pid]
         piece = {'id': pid, 'at': [(b[0] - PAD) / s, (b[1] - PAD) / s]}
-        for k in ('parent', 'hand', 'pivot', 'when'):
+        for k in ('parent', 'hand', 'pivot', 'when', 'by'):
             if d.get(k):
                 piece[k] = d[k]
         pieces.append(piece)
@@ -149,7 +150,7 @@ def draw(rig, sheet, pose, how=None, size=(400, 600), view=None, ground=(214, 20
 
     def matrix(pid):
         p = by[pid]
-        dx, dy, a = pose.get(pid, (0, 0, 0))
+        dx, dy, a = (v * p.get('by', 1) for v in pose.get(pid, (0, 0, 0)))
         px, py = p.get('pivot', by.get(p.get('parent'), {}).get('pivot', rig['feet']))
         c, n = math.cos(math.radians(a)), math.sin(math.radians(a))
         m = (c, -n, px - c * px + n * py + dx, n, c, py - n * px - c * py + dy)
@@ -167,12 +168,13 @@ def draw(rig, sheet, pose, how=None, size=(400, 600), view=None, ground=(214, 20
         mouth = 'mouth'
     for p in rig['pieces']:
         i, when = p['id'], p.get('when', 'held' if p['id'] == 'bottle' else None)
-        if i == 'lids' and lids <= 0.08 or i in ('mouth', 'open1', 'open2', 'mouth_sad') and i != mouth or when == 'held' and not held or when == 'empty' and held:
+        lid = 'lids' if lids > 0.92 or 'half' not in by else 'half'
+        if i in ('lids', 'half') and (lids <= 0.08 or i != lid) or i in ('mouth', 'open1', 'open2', 'mouth_sad') and i != mouth or when == 'held' and not held or when == 'empty' and held:
             continue
         x, y, w, h = p['uv']
         ay = p['at'][1]
-        if i == 'lids' and lids < 1:
-            # heavy lids: the upper part of the shut eye is up under the brow, and only what has come down of it is drawn
+        if i in ('lids', 'half') and lids < 1:
+            # heavy lids: what hasn't come down yet is up under the brow, and isn't drawn
             up = PAD + round((1 - lids) * (h - 2 * PAD) * 0.92)
             y, h, ay = y + up, h - up, ay + PAD / s
         im = sheet.crop((x, y, x + w, y + h))

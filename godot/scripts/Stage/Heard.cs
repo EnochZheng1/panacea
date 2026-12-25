@@ -80,7 +80,7 @@ public static class Heard
 	}
 
 	/// <summary>What somebody's feet sound like.</summary>
-	public static string Feet(string cut) => cut.Contains("boy") || cut.Contains("girl") && !cut.Contains("shop") ? "steps_boy" : cut.Contains("lady") || cut.Contains("mother") || cut.Contains("seamstress") || cut.Contains("widow") || cut.Contains("shopgirl") || cut.Contains("lucia") || cut.Contains("filomena") ? "steps_shoes" : "steps_boots";
+	public static string Feet(string cut) => cut.Contains("boy") || cut.Contains("girl") && !cut.Contains("shop") ? "steps_boy" : cut.Contains("lady") || cut.Contains("mother") || cut.Contains("ellsworth") || cut.Contains("seamstress") || cut.Contains("widow") || cut.Contains("shopgirl") || cut.Contains("lucia") || cut.Contains("filomena") ? "steps_shoes" : "steps_boots";
 
 	/// <summary>A noise in somebody's own voice: only the people who last do it of their own accord.</summary>
 	public static void Utter(string noise, Guest who, float db = 0) { if (!Cues.Held) Voice.Utter(noise, VoiceCast.Of(who.Who, null, who.Cut), db: db); }

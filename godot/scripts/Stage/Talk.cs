@@ -33,6 +33,9 @@ public partial class Talk : Control
 	private const float Mast = 20;
 	private Cues? _say;
 	private float _fold = 1;
+	/// <summary>How much of it is let down: till they've begun there's only their name, and what they look like, on a slip that's as high as that.</summary>
+	private float _down = 1;
+	private float _head;
 	private Vector2 _mouth = new(float.NaN, 0);
 
 	/// <summary>Whoever is talking, if there's somebody.</summary>
@@ -67,6 +70,7 @@ public partial class Talk : Control
 		_text.VisibleCharactersBehavior = TextServer.VisibleCharactersBehavior.CharsAfterShaping;
 		// (it's blank until they begin: see Say)
 		if (Motion.Now != Motion.Level.None) _text.VisibleCharacters = 0;
+		if (Motion.Now != Motion.Level.None && _text.Text.Length > 0 && _heads.Count > 0) _down = 0;
 		if (notes != null) _feet.AddRange(notes);
 		foreach (var c in _heads) AddChild(c);
 		AddChild(_text);
@@ -126,9 +130,10 @@ public partial class Talk : Control
 			Put(l, h);
 			l.Position += new Vector2(to, 0); l.Size -= new Vector2(to, 0);
 		}
+		_head = at + Pad - 8 - y;
 		if (_text.Text.Length > 0) Put(_text, body);
 		if (_feet.Count > 0) at = Math.Max(at, Slip.End.Y - Pad + 5 - _feet.Sum(c => Tall(c, width - Pad * 2) + 5));
-		foreach (var c in _feet) Put(c, Tall(c, width - Pad * 2));
+		foreach (var c in _feet) { Put(c, Tall(c, width - Pad * 2)); c.Visible = _down > 0.9f; }
 		QueueRedraw();
 	}
 
@@ -144,7 +149,7 @@ public partial class Talk : Control
 	{
 		var r = Slip;
 		if (_fold < 0.02f) return;
-		r.Size = new Vector2(r.Size.X, Math.Max(10, r.Size.Y * _fold));
+		r.Size = new Vector2(r.Size.X, Math.Max(10, Mathf.Lerp(Math.Min(_head, r.Size.Y), r.Size.Y, _down) * _fold));
 		DrawRect(new Rect2(r.Position + new Vector2(5, 6), r.Size), new Color(Print.Ink, 0.16f));
 		DrawRect(r, Print.Ink);
 		DrawRect(r.Grow(-Line), Kit.White);
@@ -177,6 +182,7 @@ public partial class Talk : Control
 	public Cues Say(Task<Timing>? line = null)
 	{
 		_say?.Finish();
+		if (_down < 1) Cues.On(this).Over(0, 0.12f, f => { _down = f; foreach (var c in _feet) c.Visible = f > 0.9f; QueueRedraw(); }).Go();
 		return _say = Type(this, _text, Who, line, n => Quoted(_text.Text, n), All);
 	}
 

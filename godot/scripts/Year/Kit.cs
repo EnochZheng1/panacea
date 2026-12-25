@@ -126,8 +126,17 @@ public static class Kit
 		return Math.Max(1, p.GetLineCount());
 	}
 
-	/// <summary>Mrs. Ellsworth, with Thomas on his feet, or where he's been put, or without him.</summary>
-	public static string Ellsworth(Game g) => !g.P("thomas").Alive ? "wc_seamstress_b" : g.S.Flags.Contains("thomas_wait") ? "wc_mother" : "wc_mother_walk";
+	/// <summary>
+	/// Mrs. Ellsworth. She's always the same woman: with Thomas awake on her arm, or on his feet, once he has any; with Thomas where he's been put, if he's
+	/// had a good deal of the bottle; and without him, with her arm held as if he were on it.
+	/// </summary>
+	public static string Ellsworth(Game g)
+	{
+		var he = g.P("thomas");
+		if (!he.Alive) return "wc_ellsworth";
+		if (g.Year == 1885) return he.Harm >= 2 || he.Strong >= 2 ? "wc_ellsworth_quiet" : g.S.Month >= 8 ? "wc_mother_walk" : "wc_mother_awake";
+		return g.S.Flags.Contains("thomas_wait") ? "wc_ellsworth_quiet" : "wc_mother_walk";
+	}
 
 	/// <summary>What might be put by out of a till: a round sum or two, and all of it.</summary>
 	public static IEnumerable<int> Sums(int most, int few) => new[] { 100, 200, 500, 1000, 2000, 5000, 10000, 20000 }.Where(c => c * 5 < most * 4).TakeLast(few).Append(most).Where(c => c > 0);

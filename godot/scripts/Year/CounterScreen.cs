@@ -217,6 +217,21 @@ public partial class CounterScreen : Control
 			var cut = o.Remedy switch { null => null, "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" };
 			Button b = null!;
 			var narrow = w < 260;
+			if (Shut(o) is { } why)
+			{
+				// it's there, with what's in the way of it, and its number; it says no if it's pressed
+				var says = new Chip("", why, ChipLook.Likely, "");
+				var fits = Tickets.Width(says) < w - 40;
+				b = Kit.Choice(o.Label, fits ? o.Note : why, w, h, () => { }, cut, "", narrow ? 19 : 20, fits ? new[] { says } : Array.Empty<Chip>(), 2);
+				b.Disabled = true; Print.Refuses(b);
+				b.AddThemeStyleboxOverride("disabled", Print.Box(new Color("d9d4c6"), Print.Ink, 1, 0));
+				b.SetMeta("card", F($"{o.Label} | shut: {why}"));
+				if (b.GetChildOrNull<Control>(0) is { } face) { face.OffsetRight = -34; foreach (var l in face.GetChildren().OfType<Label>()) l.Modulate = new Color(1, 1, 1, 0.62f); }
+				if (options.Count > 1) b.AddChild(new Numeral(cards.Count + 1) { Position = new Vector2(w - 26, 6), Modulate = new Color(1, 1, 1, 0.5f) });
+				_bench.AddChild(Kit.At(b, x, y, w, h));
+				cards.Add(b);
+				return;
+			}
 			b = Kit.Choice(o.Label, o.Note, w, h, () => Pick(o.Id, b), cut, o.Warning, narrow ? 19 : 20, G.Chips(G.Forecast(o.Id)), CardLay.Rows(o, new Rect2(x, y, w, h)));
 			// its number, in the corner: that key takes it
 			if (options.Count > 1 && b.GetChildOrNull<Control>(0) is { } row) { row.OffsetRight = -34; b.AddChild(new Numeral(cards.Count + 1) { Position = new Vector2(w - 26, 6) }); }
@@ -224,13 +239,19 @@ public partial class CounterScreen : Control
 			cards.Add(b);
 		}
 		foreach (var (o, at) in CardLay.Of(options)) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
-		if (cards.Count > 0) YearMain.Start(cards[0]);
+		_alone = options.Count == 1 ? cards[0].GetRect() : null;
+		if (cards.OfType<Button>().FirstOrDefault(b => !b.Disabled) is { } first) YearMain.Start(first);
 		return cards;
 	}
 
+	/// <summary>Why a card can't be taken, though it's there. (The rules say it: it's here so that there's one place to ask.)</summary>
+	private static string? Shut(Option o) => null;
+	/// <summary>Where the card was, if it was the only one: what comes after it's put in the same place, so that a second press goes straight on.</summary>
+	private Rect2? _alone;
+
 	private void Press(int n)
 	{
-		if (_bench.GetChildren().OfType<Button>().Where(b => b.HasMeta("card")).Skip(n - 1).FirstOrDefault() is { } b && Cards.Ready(b)) b.EmitSignal(BaseButton.SignalName.Pressed);
+		if (_bench.GetChildren().OfType<Button>().Where(b => b.HasMeta("card")).Skip(n - 1).FirstOrDefault() is { } b && Cards.Ready(b)) { if (b.Disabled) Sfx.Play("refused", at: b.GetGlobalRect().GetCenter().X); else b.EmitSignal(BaseButton.SignalName.Pressed); }
 	}
 
 	private void Pick(string id, Control card)
@@ -293,6 +314,7 @@ public partial class CounterScreen : Control
 		if (Shop is { } shop)
 		{
 			if (id == "chair") shop.GivenTheChair();
+			if (s.Id == "h2" && id == "window") shop.GivesTheWindow(c, 0.5f);
 			if (s.Id == "e_shoes" && id == "kneel") shop.ThreeSteps(c, 0.5f);
 			if (ward) shop.TheWardPays(c, 0.7f, (int)Math.Abs(moved.Where(t => t.Stat == Stat.Debt).Sum(t => t.Amount)), by => Told.Send(new Told(Stat.Debt, "", by), new Vector2(480, 552)));
 		}
@@ -316,7 +338,8 @@ public partial class CounterScreen : Control
 		}
 		var more = G.Scene != null;
 		var on = Kit.Lever(more ? T("NEXT ☞") : G.S.Phase == Phase.Round && _out ? T("BACK TO THE MAP ☞") : G.S.Phase == Phase.Years ? T("WRITE UP THE YEAR ☞") : G.S.Phase == Phase.Closed ? T("THAT’S ALL ☞") : T("SHUT THE DOOR ☞"), 408, 84, () => { if (_gone) return; Cues.FinishAll(); if (more) Serve(); else { _gone = true; Leave(); } }, 28);
-		_bench.AddChild(Kit.At(on, 846, 634, 408, 84));
+		// (after the only card there was, it lies where that lay: one press, and then one in the same place)
+		if (_alone is { } was) _bench.AddChild(Kit.At(on, was.GetCenter().X - 204, was.GetCenter().Y - 42, 408, 84)); else _bench.AddChild(Kit.At(on, 846, 634, 408, 84));
 		var deal = Cues.On(on);
 		Cards.Deal(deal, 0.12f, new[] { on });
 		deal.Go();

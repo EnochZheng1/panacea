@@ -139,6 +139,9 @@ public partial class Street : Control
 		_pool = cuts.Concat(Anybody.OrderBy(_ => r.Next())).Distinct().Take(8).ToList();
 	}
 
+	/// <summary>There'll be a car, or a cart, before long.</summary>
+	public void CarSoon(float seconds) => _nextCar = (float)_t + seconds;
+
 	/// <summary>How many go by, near the window, in a minute.</summary>
 	public void Busy(float perMinute) => _every = 60 / Math.Max(1, perMinute);
 
@@ -175,6 +178,7 @@ public partial class Street : Control
 		}
 		var lamps = new Vector4[6];
 		if (lamp) lamps[0] = new Vector4(330, 50, 120, 0.95f);
+		if (_bearer is { } b) lamps[1] = new Vector4(b.Feet.X + 38 * Math.Sign(b.Speed), 250, 150, 0.95f);
 		((ShaderMaterial)_window.Dark.Material).SetShaderParameter("lamps", lamps);
 		((ShaderMaterial)_door.Dark.Material).SetShaderParameter("lamps", new Vector4[6]);
 		_lamp.Visible = lamp;
@@ -197,12 +201,45 @@ public partial class Street : Control
 	private readonly List<Walker> _step = new();
 
 	/// <summary>Those who are waiting for the door to be opened stand along the pavement, and stamp their feet.</summary>
-	public void OnTheStep(IEnumerable<string> cuts, int most = 4)
+	public void OnTheStep(IEnumerable<string> cuts, int most = 4, float tall = 258)
 	{
 		foreach (var w in _step) { w.Gone = true; if (IsInstanceValid(w.Item)) w.Item.QueueFree(); _on.Remove(w); }
 		_step.Clear();
 		var x = 336f;
-		foreach (var cut in cuts.Take(most)) { var w = Put(cut, _window.Near, 258, new Vector2(x, 376), 0.7f, 2.5f); w.T = x; _step.Add(w); x -= most > 4 ? 50 : 84; }
+		foreach (var cut in cuts.Take(most))
+		{
+			var feet = new Vector2(x, 376);
+			// (they look about them, and in at you: people, and not pictures of them; and in the cold you can see them breathe)
+			var p = new Puppet(cut, tall, feet, 0.7f, x < 200) { Halo = 2.5f, TalksWith = false };
+			_window.Near.AddChild(p);
+			if (Cold) p.AddChild(new Puffs(2.3f, 9) { Position = p.Mouth - p.Position + new Vector2(10, 0) });
+			var w = new Walker { Item = p, Cut = cut, Feet = feet, Tall = tall, T = x };
+			_on.Add(w); _step.Add(w); x -= most > 4 ? 50 : 84;
+		}
+	}
+
+	/// <summary>Whether it's a morning for keeping one's hands in one's pockets.</summary>
+	public bool Cold { get; set; }
+
+	/// <summary>Somebody going home along the dark street with a lantern: what it falls on goes along with them.</summary>
+	public void Lantern(string cut, bool left)
+	{
+		if (Motion.Now != Motion.Level.All || _bearer != null) return;
+		Pass(cut, left, 9.5f, () => { _bearer = null; Darken(); });
+		_bearer = _on[^1];
+		_window.Near.AddChild(_light = new Lit());
+	}
+	private Walker? _bearer;
+	private Lit? _light;
+	/// <summary>It, itself: a flame in a frame, at the end of an arm.</summary>
+	private sealed partial class Lit : Prop
+	{
+		public override void _Draw()
+		{
+			DrawLine(new Vector2(0, -14), new Vector2(0, -7), Print.Ink, 2);
+			DrawRect(new Rect2(-7, -8, 14, 20), Print.Ink); DrawRect(new Rect2(-4.6f, -5, 9.2f, 14), Kit.White);
+			DrawColoredPolygon(new[] { new Vector2(-2, 6), new Vector2(0, -3), new Vector2(2, 6) }, Print.Ink);
+		}
 	}
 
 	/// <summary>And in they come.</summary>
@@ -309,6 +346,11 @@ public partial class Street : Control
 			c.Rotation = Mathf.DegToRad((car ? 0.5f : 3.2f) * s);
 			var room = car ? 180 : 95;
 			if (w.Speed > 0 ? w.Feet.X > 392 + room : w.Feet.X < -room) { w.Gone = true; var then = w.Passed; w.Passed = null; then?.Invoke(); }
+		}
+		if (_light != null)
+		{
+			if (_bearer is { } b) { _light.Position = new Vector2(b.Feet.X + 38 * Math.Sign(b.Speed), 244 + 3 * MathF.Sin(b.Stride * MathF.PI)); _light.RotationDegrees = 9 * MathF.Sin(b.Stride * MathF.PI); Darken(); }
+			else { _light.QueueFree(); _light = null; }
 		}
 		foreach (var w in _on.Where(w => w.Gone)) if (IsInstanceValid(w.Item)) w.Item.QueueFree();
 		_on.RemoveAll(w => w.Gone);

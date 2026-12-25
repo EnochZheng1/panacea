@@ -44,8 +44,8 @@ def wheel(x, r, y=62):
         a = k * math.pi / 3 + .3
         o += line(f'M{x},{y} L{x+(r-5)*math.cos(a):.1f},{y+(r-5)*math.sin(a):.1f}', 4.4)
     return o
-b += line(f'M{800-34},62 L770,640 M{800+34},62 L830,640', 3.4)
-b += line('M984,62 L996,560 M1036,62 L1040,560', 3)
+b += line(f'M{884-34},62 L852,640 M{884+34},62 L914,640', 3.4)
+b += line('M1064,62 L1070,440 M1116,62 L1114,440', 3)
 # cases of type against the wall, two deep, on their frames; a stone; a bucket
 def cases(x, y, w, n):
     o = poly([(x - 6, y - 12), (x + w + 6, y - 12), (x + w + 6, y), (x - 6, y)])
@@ -54,7 +54,7 @@ def cases(x, y, w, n):
         o += box(x, yy, w, 21, 2, 'g') + rect(x + w * .3, yy + 6, w * .4, 9, 'p') + line(f'M{x+w*.3},{yy+6} h{w*.4} v9 h{-w*.4} Z', 1.4)
     yy = y + 6 + n * 25
     return o + rect(x, yy, 9, H - 64 - yy) + rect(x + w - 9, yy, 9, H - 64 - yy) + rect(x, yy, w, 7)
-b += cases(890, 440, 196, 6) + cases(1106, 440, 196, 6)
+b += cases(934, 440, 176, 6) + cases(1128, 440, 176, 6)
 # the floor
 b += rect(0, H - 64, W, 64) + line(f'M0,{H-56} H{W}', 2.2, 'cut')
 for y in (H - 40, H - 21): b += line(f'M0,{y} H{W}', 1.3, 'cut', 'opacity=".55"')

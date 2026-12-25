@@ -187,11 +187,9 @@ public partial class CounterScreen : Control
 		{
 			var r = o.Remedy == null ? null : G.Remedy(o.Remedy);
 			var cut = o.Remedy switch { null => null, "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" };
-			var note = o.Note;
-			if (YearMain.Figures && r != null) note += Space + F($"({r.Price}c.; clears {r.Price - G.CostOf(r)}c.; {r.Pours.GetValueOrDefault("laudanum") switch { 0 => T("no opium"), 1 => T("opium 1 pour"), var n => F($"opium {n} pours") }})");
 			Button b = null!;
 			var narrow = w < 260;
-			b = Kit.Choice(o.Label, note, w, h, () => Pick(o.Id, b), cut, o.Warning, narrow ? 19 : 20, G.Chips(G.Forecast(o.Id)), CardLay.Rows(o, new Rect2(x, y, w, h)));
+			b = Kit.Choice(o.Label, o.Note, w, h, () => Pick(o.Id, b), cut, o.Warning, narrow ? 19 : 20, G.Chips(G.Forecast(o.Id)), CardLay.Rows(o, new Rect2(x, y, w, h)));
 			// its number, in the corner: that key takes it
 			if (options.Count > 1 && b.GetChildOrNull<Control>(0) is { } row) { row.OffsetRight = -34; b.AddChild(new Numeral(cards.Count + 1) { Position = new Vector2(w - 26, 6) }); }
 			_bench.AddChild(Kit.At(b, x, y, w, h));

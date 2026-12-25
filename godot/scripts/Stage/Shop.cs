@@ -157,8 +157,8 @@ public partial class Shop : StageSet
 		if (month != _month)
 		{
 			_month = month;
-			_sky = Weather.For(g.S.Month, g.Seed);
-			var m = Weather.Season(g.S.Month);
+			_sky = Weather.For(MonthOf(g), g.Seed);
+			var m = Weather.Season(MonthOf(g));
 			_electric = g.Year == 1906;
 			_sign?.QueueFree();
 			_panes.AddChild(_sign = new Lettering(g.Fill(T("DR. {dr}")).ToUpperInvariant(), T("the Green Bottle")) { Position = new Vector2(40, 96) });
@@ -199,6 +199,9 @@ public partial class Shop : StageSet
 		}
 		Stock(g);
 	}
+
+	/// <summary>The month that it looks like: an edition of 1886 that's two months long is served in the first of them.</summary>
+	private static int MonthOf(Game g) => g.Year is 1886 or 1887 ? g.S.Month - 1 : g.S.Month;
 
 	/// <summary>Whoever the player knows, and hasn't seen this month, goes by. The dead don't.</summary>
 	private static IEnumerable<string> About(Game g) => g.C.Cast.Where(c => c.Id is not ("thomas" or "stranger") && c.Year <= g.Year && g.S.People.TryGetValue(c.Id, out var p) && p.Alive && p.Visits > 0 && !g.S.Queue.Any(q => g.C.SceneBy[q].Who == c.Id)).Select(c => c.Cut).Take(3);
@@ -254,8 +257,8 @@ public partial class Shop : StageSet
 	{
 		var sky = how?.Weather ?? _sky;
 		Street!.Set(sky);
-		var hour = how?.Hour ?? HourAt(g.S.Month, g.S.At, g.S.Queue.Count);
-		Light(hour, g.S.Month, sky, _electric, now);
+		var hour = how?.Hour ?? HourAt(MonthOf(g), g.S.At, g.S.Queue.Count);
+		Light(hour, MonthOf(g), sky, _electric, now);
 		var lies = sky.Snowing ? sky.Sky == Sky.Blizzard ? 150 : 30 - 20 * (g.S.Queue.Count > 1 ? g.S.At / (float)(g.S.Queue.Count - 1) : 0) : 0;
 		Street.Lies(lies);
 	}

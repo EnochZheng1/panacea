@@ -108,13 +108,16 @@ public partial class StageSet : Control
 		var day = m is 12 or 1 or 2 ? new Color("f6f4f0") : m is 6 or 7 or 8 ? new Color("fbf5e4") : new Color("f7f3ea");
 		var wash = day.Lerp(new Color("f5ecd8"), dusk).Lerp(new Color("f3e8d2"), night);
 		if (electric) { room = 0.30f; wash = new Color("f6f2e4"); }
-		var lamps = new List<Vector4>();
-		// daylight comes in at the window; the lamp, once there's none of that; the stove, when it's lit; and the fire under the still
-		if (night < 0.98f) lamps.Add(new Vector4(210, 270, 900 - 200 * dusk, 0.95f * (1 - night) * (1 - 0.5f * dusk)));
-		if (night < 0.9f) lamps.Add(new Vector4(1050, 260, 250, 0.75f * (1 - night)));
-		if (Lit) lamps.Add(electric ? new Vector4(944, 138, 900, 1) : new Vector4(944, 138, 620, 0.98f));
-		if (cold) lamps.Add(new Vector4(1224, 398, Mathf.Lerp(170, 240, dusk), Mathf.Lerp(0.5f, 0.7f, dusk)));
-		lamps.Add(new Vector4(20, 520, 190, 0.8f * Math.Max(0.3f, dusk)));
+		// daylight comes in at the window, and at the door; the lamp, once there's none of that; the stove, when it's lit; and the fire
+		// under the still. (Each keeps its own place in the list: they come up and go down where they are)
+		var lamps = new[]
+		{
+			new Vector4(210, 270, 900 - 200 * dusk, 0.95f * (1 - night) * (1 - 0.5f * dusk)),
+			electric ? new Vector4(944, 138, 900, 1) : new Vector4(944, 138, 620, Lit ? 0.98f : 0),
+			new Vector4(1224, 398, Mathf.Lerp(170, 240, dusk), cold ? Mathf.Lerp(0.5f, 0.7f, dusk) : 0),
+			new Vector4(20, 520, 190, 0.8f * Math.Max(0.3f, dusk)),
+			new Vector4(1050, 260, 250, 0.75f * (1 - night)),
+		};
 		_sunTo = sky.Falls || sky.Sky == Sky.Fog ? 0 : 0.95f * (1 - dusk);
 		_dark.Tell("flicker", Motion.Boils && !electric ? 1f : 0f);
 		_flame.Electric = electric;
@@ -182,7 +185,7 @@ public partial class StageSet : Control
 			var f = 1 - MathF.Exp(-dt * 1.6f * Math.Max(1, Motion.Rush));
 			_d = Mathf.Lerp(_d, _dTo, f); _sun = Mathf.Lerp(_sun, _sunTo, f); _w = _w.Lerp(_wTo, f);
 			// a lamp that wasn't there comes up where it is
-			for (var i = 0; i < 6; i++) _lamps[i] = _lamps[i].W <= 0 || _lampsTo[i].W <= 0 ? _lampsTo[i] with { W = Mathf.Lerp(_lamps[i].W, _lampsTo[i].W, Math.Max(f, 0.08f)) } : _lamps[i].Lerp(_lampsTo[i], f);
+			for (var i = 0; i < 6; i++) _lamps[i] = _lamps[i].W <= 0.02f ? _lampsTo[i] with { W = Mathf.Lerp(_lamps[i].W, _lampsTo[i].W, Math.Max(f, 0.08f)) } : _lamps[i].Lerp(_lampsTo[i].Z <= 1 ? _lamps[i] with { W = 0 } : _lampsTo[i], f);
 			moving = true;
 		}
 		if (moving) Shade();

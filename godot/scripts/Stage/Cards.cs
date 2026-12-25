@@ -77,6 +77,8 @@ public partial class Prompter : Node
 	public Func<IEnumerable<Control>>? Cards { get; set; }
 	/// <summary>True while there's something over the stage: a menu, or the Book.</summary>
 	public Func<bool>? Away { get; set; }
+	/// <summary>Whether holding on runs everything faster. Not where a thing is held for its own sake: a jar.</summary>
+	public bool Hurries { get; set; } = true;
 	/// <summary>A figure from 1 to 9.</summary>
 	public Action<int>? Digit { get; set; }
 
@@ -130,7 +132,7 @@ public partial class Prompter : Node
 	{
 		_ended += delta;
 		if (Next != _nextWas) { _nextWas = Next; _nextSince = Time.GetTicksMsec(); }
-		if (!_down) return;
+		if (!_down || !Hurries) return;
 		_held += delta;
 		if (_held < 0.25) return;
 		Motion.Rush = 4;

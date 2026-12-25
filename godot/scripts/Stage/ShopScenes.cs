@@ -23,6 +23,7 @@ public partial class Shop
 		if (Shut) { Hush(); return; }
 		Empty();
 		Shut = true;
+		_flag.Visible = false;
 		_blind.Down = 1; _blind.Visible = true;
 		_bolt.Position = new Vector2(82, 214);
 		_open = _way = 0;
@@ -52,8 +53,8 @@ public partial class Shop
 	/// <summary>What light there is, before there's any.</summary>
 	private void Hush()
 	{
-		var cold = Weather.Season(_g!.S.Month) is 12 or 1 or 2 or 11 or 3;
-		Lamps(0.5f, new Vector4(225, 250, 560, 0.86f), cold ? new Vector4(1224, 398, 210, 0.6f) : Vector4.Zero, new Vector4(20, 520, 170, 0.5f));
+		var cold = Weather.Season(MonthOf(_g!)) is 12 or 1 or 2 or 11 or 3;
+		Lamps(0.5f, new Vector4(225, 250, 560, 0.86f), new Vector4(944, 138, 620, 0), new Vector4(1224, 398, 210, cold ? 0.6f : 0), new Vector4(20, 520, 170, 0.5f));
 		Lit = false;
 		Paper = new Color("eee9de");
 		Street!.Dark(0.16f, true);

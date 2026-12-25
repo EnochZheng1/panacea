@@ -337,7 +337,7 @@ def main():
     import wave
     out = os.environ.get('OUT', ASSETS); os.makedirs(out, exist_ok=True); names = sys.argv[1:] or list(S) + list(B); rows = []; by = {}
     def ogg(x, n, q=3):
-        w = f'{out}/{n}.wav'
+        w = f'{tempfile.gettempdir()}/panacea-{n}.wav'
         with wave.open(w, 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(x, -.89, .89) * 32767).round().astype('<i2').tobytes())
         subprocess.run(['oggenc', '-Q', '-q', str(q), '-o', f'{out}/{n}.ogg', w], check=True); os.remove(w); return os.path.getsize(f'{out}/{n}.ogg')
     from score import loudness

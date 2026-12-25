@@ -345,7 +345,8 @@ def render(piece, out, stems=None, level=0, curve=UPSTAIRS, wet=.16, width=.6, g
 
 def save(x, path, q=3, mono=False):
     x = np.clip(x, -1, 1); x = x.mean(1, keepdims=True) if mono else x
-    w = path[:-4] + '.wav'
+    # (never beside the .ogg: the game would take it for another sound)
+    w = path if path.endswith('.wav') else os.path.join(tempfile.gettempdir(), f'panacea{os.getpid()}-{os.path.basename(path)[:-4]}.wav')
     with wave.open(w, 'wb') as f: f.setnchannels(x.shape[1]); f.setsampwidth(2); f.setframerate(SR); f.writeframes((x * 32767).round().astype('<i2').tobytes())
     if path.endswith('.ogg'):
         subprocess.run(['oggenc', '-Q', '-q', str(q), '-o', path, w], check=True); os.remove(w)

@@ -17,7 +17,7 @@ public static class SoundCues
 	/// <summary>
 	/// A scene's own sounds, by its id: "seconds what [dB]". Up to .85 is on their way from the door to the counter, however long that
 	/// takes them; after it, it's from when they've got there. "who:cough" is a noise in somebody's voice, "me:" being whoever has
-	/// come in. (How they walk, and whether the bell goes, is in staging.json.)
+	/// come in; "sting:tuttle" is a phrase of music. (How they walk, and whether the bell goes, is in staging.json.)
 	/// </summary>
 	private const string Scenes = """
 		k1: .2 me:coughs
@@ -89,12 +89,13 @@ public static class SoundCues
 		p87_rack2: .7 pencil_tick; 1.3 pencil_tick -4
 		statement: .4 unfold; .9 pencil
 		z08_pell2: .9 book_shut
-		t1: 1.0 me:hm
-		t2: 1.0 chair 2; 1.6 chair -4
-		t3: .9 me:hm
-		t4: 1.0 book_open
+		t1: .0 sting:tuttle; 1.0 me:hm
+		t2: .0 sting:tuttle; 1.0 chair 2; 1.6 chair -4
+		t3: .0 sting:tuttle; .9 me:hm
+		t4: .0 sting:tuttle; 1.0 book_open
+		t5: .0 sting:tuttle_paid
 		t86_owns: .0 knock
-		t86_free: 1.1 chair 2
+		t86_free: .0 sting:tuttle_paid; 1.1 chair 2
 		z12_tuttle: .6 chair 2; 1.0 token
 		h1: .8 cloth; 1.1 pen
 		h4: .8 slip
@@ -253,6 +254,8 @@ public static class SoundCues
 			var at = again ? there + (when > 0.5f ? when * 0.4f : when) : when <= 0.85f ? door + when / 0.85f * (there - door) : there + when - 0.85f;
 			if (!w[1].Contains(':')) { c.Sound(at, w[1], db, at: 420); continue; }
 			var (who, what) = (w[1].Split(':')[0], w[1].Split(':')[1]);
+			// (a phrase of music isn't played either, if it's been skipped)
+			if (who == "sting") { c.At(at, () => { if (c.Playing) Music.Sting(what, db); }); continue; }
 			if (who == "baby")
 			{
 				// the thing to notice about him is when he isn't there to be heard
@@ -298,6 +301,18 @@ public static class SoundCues
 	/// <summary>The cornet and the tuba come in on the desk when the promise is a bold one, or it's half the page.</summary>
 	public static void Puff(Game g, string? claim, int size) => Music.Bring("puff", size == 2 || claim != null && g.Lines("claim").Any(l => l.Id == claim && l.Bold >= 2) ? 0 : null, 0.4f);
 
+	/// <summary>
+	/// The page is there. If there's anybody dead on it, the bell, and there's nothing else to be heard; if it's something of your own
+	/// doing that leads it, and your name's the better for it, a cornet.
+	/// </summary>
+	public static void Page(Game g)
+	{
+		Sfx.Play("paper_lands");
+		if (g.Paper is not { } p) return;
+		if (p.Dead.Count > 0) { if (p.Head.Length > 0) Sfx.After(0.9f, "knell"); }
+		else if (p.Mine && g.S.Changes.Where(c => c.Month == p.Month && c.Stat == Stat.Name).Sum(c => c.Amount) > 0) Sfx.After(1.2f, "pencil_tick", -6, then: () => Music.Sting("good"));
+	}
+
 	/// <summary>Something for the shop, or for the sack: the money, and then the thing itself.</summary>
 	public static void Bought(string id)
 	{
@@ -323,9 +338,7 @@ public static class SoundCues
 	{
 		switch (g.S.Phase)
 		{
-			case Phase.Mix:
-				Glass(g.S.Remedies[0].Pours);
-				break;
+			// (what's in the glass is the back room's to say, and what's on the form is the desk's: Glass, Puff)
 			case Phase.Counter when g.S.Month % 12 == 0:
 				// the hymn has its right note in it if nobody has died of the bottle since January, and nothing was printed that wasn't so
 				var honest = !g.S.Deaths.Any(d => d.Of == "bottle" && d.Month > g.S.Month - 12) && !g.S.Ads.Any(a => a.Month > g.S.Month - 12 && (a.Lie || a.QuoteLie));
@@ -422,7 +435,8 @@ public static class SoundCues
 		{
 			if (!c.SceneBy.ContainsKey(id)) no.Add($"scene {id}");
 			foreach (var w in cues.Select(x => x.Split(' ', StringSplitOptions.RemoveEmptyEntries)))
-				if (w[1].Split(':') is [var who, var what]) { if (!noises.Contains(what)) no.Add($"noise {what}"); if (who is not ("me" or "baby") && !VoiceCast.Knows(who)) no.Add($"voice {who}"); }
+				if (w[1].Split(':') is ["sting", var phrase]) { if (!Music.Has("sting_" + phrase)) no.Add($"music sting_{phrase}"); }
+				else if (w[1].Split(':') is [var who, var what]) { if (!noises.Contains(what)) no.Add($"noise {what}"); if (who is not ("me" or "baby") && !VoiceCast.Knows(who)) no.Add($"voice {who}"); }
 				else if (!Sfx.Has(w[1])) no.Add($"sound {w[1]}");
 		}
 		foreach (var (id, who) in By)

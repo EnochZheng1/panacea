@@ -330,7 +330,8 @@ for n, l, f in (('shop_winter', -41, winter), ('shop_spring', -40, spring), ('sh
 
 # ---------------------------------------------------------------- writing them down
 
-OTHERS = [('FluidR3_GM.sf2', 'Frank Wen', 'MIT (docs/fluidr3-licence.txt)', 'https://packages.debian.org/fluid-soundfont-gm', 'all the music: every instrument')]
+OTHERS = [('FluidR3_GM.sf2', 'Frank Wen', 'MIT (docs/fluidr3-licence.txt)', 'https://packages.debian.org/fluid-soundfont-gm', 'all the music: every instrument'),
+          ('counter_december', 'Franz Gruber, 1818 (“Stille Nacht”)', 'public domain', '', 'the tune; the setting is ours')]
 
 def main():
     import wave

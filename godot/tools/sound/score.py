@@ -26,6 +26,8 @@ import numpy as np
 SR = 44100
 SF2 = os.environ.get('SF2', '/usr/share/sounds/sf2/FluidR3_GM.sf2')
 TPB = 1000
+# (the drums are a kit, and each note of it a drum: a bass drum is C2, a snare D2 and E2)
+DRUMS = 128
 WHISTLE, TREMOLO, BASSOON, OBOE, HARP, TINKLE = 78, 44, 70, 68, 46, 112
 PIANO, HONKY, MUSICBOX, REED, ACCORDION, BANJO, FIDDLE, PIZZ, VIOLIN, CELLO, BASS, CORNET, TROMBONE, TUBA, CLARINET, FLUTE, PICCOLO, GLOCK, XYLO, BELLS, WOODBLOCK, TIMPANI, OCARINA = 0, 3, 10, 20, 21, 105, 110, 45, 40, 42, 43, 56, 57, 58, 71, 73, 72, 9, 13, 14, 115, 47, 79
 STEP = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
@@ -260,6 +262,8 @@ def midi(piece, parts, passes, tuning, path):
         strings = [(out, v)]
         if piano and tuning.level: strings = [(out - tuning.beat[p] / 2, int(v * .8)), (out + tuning.beat[p] / 2, int(v * .72))]
         if piano and tuning.level >= 2 and p in tuning.sour: strings = [(a, int(b * .8)) for a, b in strings]
+        if part.sound == DRUMS:
+            ev += [(t0, 2, bytes([0x99, p, max(1, v)])), (max(t1, t0 + .05), 1, bytes([0x89, p, 0]))]; continue
         for cents, vv in strings:
             c = min(chans, key=lambda c: (free[c] > t0, free[c]))
             if prog.get(c) != (part.sound, part.pan):

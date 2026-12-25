@@ -27,6 +27,7 @@ public partial class YearMenu : Control
 			v.AddChild(b);
 		}
 		Add(T("☞ BACK TO THE SHOP"), main.CloseCard, true);
+		if (main.Strip.Visible) Add(T("THE LIST, AND WHAT THE FIGURES ARE"), () => main.ShowList(0));
 		Add(T("SETTINGS"), () => main.ShowCard(new SettingsCard(main, () => main.ShowCard(new YearMenu(main)))));
 		var year = main.G.Year > 1887 ? 1888 : main.G.Year;
 		Add(F($"BEGIN {year} AGAIN"), () => main.ShowCard(new Sure(main, F($"Begin {year} again?"), T("Everything since its first morning will be as if you hadn’t done it. The years before it stay as they were."), T("BEGIN IT AGAIN ☞"), main.YearAgain)));

@@ -278,8 +278,17 @@ public partial class YearMain : Control
 			if (a.Done && !_ticked.Contains(a.Id) && a.Group.Length > 0) Strip.Announce(a.Title, false, T("ticked, on the list"), after);
 			else if (a.Lost && !_missed.Contains(a.Id)) Strip.Announce(a.Title, true, T("struck off the list"), after);
 		foreach (var h in _g.ThisMonth)
-			if (h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(h.Say.TrimEnd('.', '。'), false, T("that’s done"), after);
+			if (h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(First(h.Say), false, T("that’s done"), after);
 		Known();
+	}
+
+	/// <summary>The first thing that's said in it, without its stop.</summary>
+	private static string First(string say)
+	{
+		var end = say.IndexOfAny(new[] { '.', '。' });
+		// (the stop after Mr. isn't one)
+		while (end > 0 && end < say.Length - 1 && say[end] == '.' && end > 1 && (say[..end].EndsWith("Mr") || say[..end].EndsWith("Mrs") || say[..end].EndsWith("Dr"))) end = say.IndexOf('.', end + 1);
+		return end > 0 ? say[..end] : say;
 	}
 
 	/// <summary>Shows whatever the game is waiting for.</summary>

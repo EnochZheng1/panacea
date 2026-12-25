@@ -261,9 +261,12 @@ public partial class StripView : Control
 		_note.Hang(at.Position.X, at.Size.X, words);
 	}
 
+	private bool _byKey;
+
 	/// <summary>The note under whatever's pointed at, or has the keyboard.</summary>
 	private void Note(Control? of)
 	{
+		_byKey = of != null && KeyboardAid.Keyboard && of.HasFocus();
 		if (of == null || _now == null) { _note.Put(null, "", "", 0); return; }
 		if (of is GoalCell) { _note.Put(of.Position.X, _now.Goal.Title, _now.Goal.Note, of.Size.X); return; }
 		var cell = (FigureCell)of;
@@ -275,6 +278,8 @@ public partial class StripView : Control
 	public override void _Input(InputEvent e)
 	{
 		if (!IsVisibleInTree()) return;
+		// (a note that the keyboard brought up is put away as soon as there's a hand on the mouse)
+		if (_byKey && e is InputEventMouseMotion { Relative: var by } && by.LengthSquared() > 0) Note(null);
 		if (e is InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true }) { _note.Pressed(); _banner.Pressed(); }
 		if (e is not InputEventKey { Pressed: true, Echo: false } k || k.CtrlPressed || k.AltPressed || k.MetaPressed || GetViewport().GuiGetFocusOwner() is LineEdit) return;
 		var leaf = k.Unicode == '?' || k.Keycode == Key.Question || k.Keycode == Key.Slash && k.ShiftPressed ? 1 : k.Keycode == Key.G ? 0 : k.Keycode == Key.H ? 2 : -1;

@@ -182,7 +182,7 @@ public partial class Shop : StageSet
 			Kit.Clear(_hung);
 			switch (m)
 			{
-				case 12: _hung.AddChild(Cutout.Pic("wreath", 196, 92, 72, 1, 2, 0.1f)); break;
+				case 12: _hung.AddChild(Cutout.Pic("wreath", 197, 164, 70, 1, 2, 0.1f)); break;
 				case 7: _hung.AddChild(Cutout.Pic("flags", 150, 366, 160, 1, 2, 0.1f)); break;
 				case 10 or 11: _hung.AddChild(Cutout.Stand("pumpkin", 42, new Vector2(350, 430), 1, 2, 0.1f)); break;
 			}
@@ -373,7 +373,7 @@ public partial class Shop : StageSet
 		else one = Make(s, 1, 4.5f);
 		if (_sitter != null && s.Who == "bradford") { Put(one.P, _queueOn, ByTheStove, Guest.Back("wc_widow")); Unseat(); }
 		one.P.TalksWith = false;
-		if (how.Hold is { } held) one.P.Hold(Held(held), held is "clock" or "bottle_empty" or "bottle_half" or "bag" or "carpetbag" or "parcel" ? 100 : 76, true);
+		if (how.Hold is { } held) one.P.Hold(Held(held), held is "clock" or "bottle_empty" or "bottle_half" ? 96 : held is "bag" or "carpetbag" or "parcel" ? 66 : 74, true);
 		Caller = one;
 		var seconds = one.Body.Walk * Guest.Pace(how.Gait);
 		var shy = how.StopShort ?? one.Body.Short;

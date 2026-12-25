@@ -375,7 +375,7 @@ public partial class YearsStreet : Control
 		if (Here("kraus")) yield return (y < 1893 ? "wc_kraus" : "wc_kraus_old", 82, 1);
 		else if (_g.S.Deaths.Any(d => d.Person == "kraus" && d.Of == "bottle")) yield return ("wc_widow_c", 74, 1.1f);
 		if (Here("lucia")) yield return (y < 1892 ? "wc_girl" : "wc_lucia_grown", y < 1892 ? 60 : 76, 1.3f);
-		if (Here("ellsworth")) yield return (y < 1890 && Here("thomas") ? "wc_mother_walk" : "wc_seamstress_b", 76, 1);
+		if (Here("ellsworth")) yield return (y < 1890 && Here("thomas") ? "wc_mother_walk" : "wc_ellsworth", 76, 1);
 		if (Here("thomas") && y >= 1891) yield return (y < 1897 ? "wc_boy" : "wc_thomas_grown", y < 1894 ? 50 : y < 1897 ? 62 : 78, 1.35f);
 		if (Here("pell")) yield return (y < 1893 ? "wc_clerk" : "wc_pell_old", 77, 1.15f);
 		if (Here("bradford")) yield return ("wc_widow", 72, y < 1896 ? 0.8f : 0.55f);

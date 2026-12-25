@@ -17,7 +17,7 @@ public sealed class Guest
 	public float NextCough = 6, Phase;
 
 	/// <summary>The picture somebody has at the counter: a stranger's scene brings its own.</summary>
-	public static string CutOf(Game g, SceneDef s) => s.Cut ?? Staging.Of(s.Id).Cut ?? (s.Who == "ellsworth" && (g.Year > 1885 || !g.P("thomas").Alive) ? Kit.Ellsworth(g) : g.C.CastBy[s.Who].Cut);
+	public static string CutOf(Game g, SceneDef s) => s.Cut ?? Staging.Of(s.Id).Cut ?? (s.Who == "ellsworth" ? Kit.Ellsworth(g) : g.C.CastBy[s.Who].Cut);
 	public static string NameOf(Game g, SceneDef s) => s.Name ?? g.C.CastBy[s.Who].Name;
 
 	private static readonly Dictionary<string, float> High = new();

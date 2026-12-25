@@ -59,7 +59,7 @@ public partial class EveningScreen : Control
 	private static string Picture(Game g, EveningCard c) => c.Id switch
 	{
 		"order" => "stage:crate", "bills" => "prop_gazette", "wash" => "prop_bottle_empty", "bed" => "prop_clock",
-		_ => c.Who == "thomas" ? "wc_mother_walk" : c.Who == "ellsworth" ? Kit.Ellsworth(g) : g.C.CastBy[c.Who].Cut,
+		_ => c.Who is "thomas" or "ellsworth" ? Kit.Ellsworth(g) : g.C.CastBy[c.Who].Cut,
 	};
 
 	private List<Control> Deal()

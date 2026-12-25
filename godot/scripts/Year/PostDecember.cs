@@ -253,7 +253,7 @@ public partial class PostDecember : Control
 	private string? Face(string key) => key switch
 	{
 		"holm" => "wc_reader", "pett" => "wc_sergeant", "voss" => "wc_boy", "opr" => "wc_clerk_c", "pruitt" => "wc_topper", "corry" or "came" => "wc_corry",
-		"kraus" => "wc_kraus", "bradford" => "wc_widow", "ellsworth" => "wc_mother_walk", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "lucia" => "wc_girl", "pell" => "wc_clerk", "marino" => "wc_seamstress", "haviland" => "wc_lady_b", "basin" => "wc_boy", "utica" => "wc_lady_c", "dunphy" => "wc_postman", "round" => "wc_shopgirl", "pillow" => "wc_lady", "pike" => "wc_widow_c", "dora" => "wc_seamstress_c",
+		"kraus" => "wc_kraus", "bradford" => "wc_widow", "ellsworth" => Kit.Ellsworth(G), "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "lucia" => "wc_girl", "pell" => "wc_clerk", "marino" => "wc_seamstress", "haviland" => "wc_lady_b", "basin" => "wc_boy", "utica" => "wc_lady_c", "dunphy" => "wc_postman", "round" => "wc_shopgirl", "pillow" => "wc_lady", "pike" => "wc_widow_c", "dora" => "wc_seamstress_c",
 		_ => null,
 	};
 

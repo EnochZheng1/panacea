@@ -396,7 +396,7 @@ public partial class MonthCard : Control
 			_tall = tall; _lost = c.Lost;
 			var each = c.Id switch { "barrow" => 36, "letters" or "boxes" => 60, "named" => 1, _ => 7 };
 			var n = Math.Clamp((int)Math.Round(c.Count / (double)each), 1, 9);
-			var known = c.Id == "named" ? g.S.Sales.Where(s => s.Month == g.S.Month).Select(s => g.C.CastBy.TryGetValue(s.Person, out var p) ? p.Id == "thomas" ? "wc_mother" : p.Cut : "wc_clerk_b").Distinct().ToList() : new List<string>();
+			var known = c.Id == "named" ? g.S.Sales.Where(s => s.Month == g.S.Month).Select(s => g.C.CastBy.TryGetValue(s.Person, out var p) ? p.Id is "thomas" or "ellsworth" ? Kit.Ellsworth(g) : p.Cut : "wc_clerk_b").Distinct().ToList() : new List<string>();
 			for (var i = 0; i < n; i++)
 			{
 				var cut = c.Id switch { "barrow" => "stage:crate", "letters" => "wc_sack", "boxes" => "wc_powders", "named" => known.ElementAtOrDefault(i) ?? "", _ => Crowd[(i * 3 + c.Id.Length + g.S.Month) % Crowd.Length] };

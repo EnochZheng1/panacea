@@ -94,14 +94,18 @@ public partial class FrontPage : Control
 		// what it came to is for the slip to say
 		var next = g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞";
 		void Turn() { Sfx.Play("leaf"); main.Strip.Held = false; main.Door = null; g.Turn(); main.Show(); }
+		var levers = new List<Button>();
 		void On()
 		{
 			if (_slip != null) return;
+			// (what's under the slip can't be pressed, and nobody's to think it can)
+			foreach (var b in levers) b.Visible = false;
 			// an evening first, if there's one; and to go to bed is only to turn the page
 			AddChild(_slip = new MonthCard(main, g.HasEvening ? T("SHUT UP FOR THE NIGHT ☞") : next, () => { if (g.HasEvening) main.ShowEvening(Turn); else Turn(); }));
 		}
 		var on = Kit.Lever(T("WHAT IT CAME TO ☞"), 400, 54, On, 23);
 		AddChild(Kit.At(on, 856, 734, 400, 54));
+		levers.Add(on);
 		YearMain.Start(on);
 		// (a script that knows the first beta goes straight on, as it did)
 		if (Rehearsal.Scripted)
@@ -109,6 +113,7 @@ public partial class FrontPage : Control
 			var past = Print.Button(next, 14);
 			past.Pressed += Turn;
 			AddChild(Kit.At(past, 24, 746, 330, 34));
+			levers.Add(past);
 		}
 		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.5f, "knell", -8f);
 	}

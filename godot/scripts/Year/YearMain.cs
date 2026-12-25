@@ -231,6 +231,8 @@ public partial class YearMain : Control
 		{
 			("BackRoom", "CounterScreen") or ("CounterScreen", "BackRoom") or ("CounterScreen", "CopyDesk") or ("CopyDesk", "BackRoom") or ("BackRoom", "CopyDesk") => Scenery.Change.Flats,
 			("FrontPage", "CounterScreen") => Scenery.Change.Fold,
+			// the shutters go up on the day
+			("FrontPage", "EveningScreen") => Scenery.Change.Shutter,
 			_ => Scenery.Change.Cut,
 		};
 		Scenery.To(_screen, c, how);

@@ -127,8 +127,11 @@ public partial class MonthCard : Control
 	private void Who()
 	{
 		var n = Math.Max(1, _s.Came.Count);
-		var whys = _s.Came.Count(c => c.Why.Length > 0);
-		var step = Math.Min(53f, (Foot - Head - 26 - 60 - whys * 21) / n);
+		// what's too long to go beside the figure goes under it, right across; and so does whatever there is to say of them
+		bool Long(Came c) => Wide(Print.FellIt, c.What, 17) > 138;
+		string Under(Came c) => (Long(c) ? c.What : "") + (Long(c) && c.Why.Length > 0 ? Space : "") + (c.Why.Length > 0 ? "(" + c.Why + ")" : "");
+		int Deep(Came c) => Under(c).Length == 0 ? 0 : Broken(Under(c), 18, 316);
+		var step = Math.Min(53f, (Foot - Head - 26 - 60 - _s.Came.Sum(Deep) * 21) / n);
 		var y = Head + 30;
 		foreach (var c in _s.Came)
 		{
@@ -136,18 +139,22 @@ public partial class MonthCard : Control
 			var people = new Walkers(G, c, tall);
 			Put(people, C1, y, 172, step);
 			var count = new Counting(20) { To = c.Count };
-			Put(count, C1 + 182, y + (step - 46) / 2 - 1, 130, 25);
+			Put(count, C1 + 182, y + (step - 46) / 2 - 1 + (Long(c) ? 14 : 0), 130, 25);
 			var words = new List<Control>();
-			var what = Kit.Italic(c.What, Fit(Print.FellIt, c.What, 19, 136), wrap: false);
-			Put(what, C1 + 182, y + (step - 46) / 2 + 21, 138, 24);
-			words.Add(what);
-			y += step;
-			if (c.Why.Length > 0)
+			if (!Long(c))
 			{
-				var why = Kit.Italic("(" + c.Why + ")", Fit(Print.FellIt, "(" + c.Why + ")", 18, 312), HorizontalAlignment.Right, wrap: false);
-				Put(why, C1, y - 3, 316, 22);
+				var what = Kit.Italic(c.What, Fit(Print.FellIt, c.What, 19, 136), wrap: false);
+				Put(what, C1 + 182, y + (step - 46) / 2 + 21, 138, 24);
+				words.Add(what);
+			}
+			y += step;
+			if (Deep(c) > 0)
+			{
+				var why = Kit.Italic(Under(c), 18, HorizontalAlignment.Right);
+				why.AddThemeConstantOverride("line_spacing", -4);
+				Put(why, C1, y - 3, 316, 21 * Deep(c) + 1);
 				words.Add(why);
-				y += 21;
+				y += 21 * Deep(c);
 			}
 			_rows.Add(new(c, count, words, people));
 		}
@@ -240,17 +247,13 @@ public partial class MonthCard : Control
 	}
 
 	private static List<Reason> Reasons(Moved m, int each) => m.Reasons.Count <= each ? m.Reasons : m.Reasons.Take(each - 1).Append(new Reason(T("and other things"), 0, "")).ToList();
-	private static int Lines(string why)
+	private static int Lines(string why) => Math.Min(3, Broken(why, 19, 334 - 27 - 44));
+	/// <summary>How many lines something in italic will be broken into.</summary>
+	private static int Broken(string text, int px, float w)
 	{
-		// as the words will be broken
-		var n = 1; var x = 0f;
-		foreach (var w in Code == "zh" ? why.Select(c => c.ToString()) : why.Split(' ').Select(w => w + " "))
-		{
-			var by = Wide(Print.FellIt, w, 19);
-			if (x + by > 334 - 27 - 40 && x > 0) { n++; x = 0; }
-			x += by;
-		}
-		return Math.Min(3, n);
+		var p = new TextParagraph { Width = w, BreakFlags = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive };
+		p.AddString(text, Print.FellIt, px);
+		return Math.Max(1, p.GetLineCount());
 	}
 
 	// ---------- the show ----------
@@ -404,6 +407,8 @@ public partial class MonthCard : Control
 				var t = Kit.Small(cut, tall);
 				_all.Add((t, tall * t.GetWidth() / t.GetHeight()));
 			}
+			// (crates and sacks aren't stood on one another)
+			if (c.Id is "barrow" or "letters") while (_all.Count > 1 && _all.Sum(a => a.W + 4) > 166) _all.RemoveAt(_all.Count - 1);
 			TextureFilter = TextureFilterEnum.LinearWithMipmaps;
 		}
 

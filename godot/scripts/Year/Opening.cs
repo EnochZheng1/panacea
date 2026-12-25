@@ -134,7 +134,7 @@ public partial class Opening : Control
 		paper.Position = home + from;
 		paper.RotationDegrees = askew;
 		c.Over(t, 0.2f, f => { if (!IsInstanceValid(paper)) return; paper.Position = home + from * (1 - f); paper.RotationDegrees = askew * (1 - f); }, Ease.Back);
-		c.Sound(t + 0.04f, "paper_lands", -4);
+		c.Sound(t + 0.04f, "paper_lands", -3);
 	}
 
 	/// <summary>The twenty-five dollars goes in the till, and the flag on it says so.</summary>
@@ -184,7 +184,7 @@ public partial class Opening : Control
 		_ways.Visible = false;
 		c.Sound(0.1f, "match");
 		c.Over(0.1f, 0.34f, f => board.Down = f, Ease.Drop);
-		c.Sound(0.33f, "slam", -8, 1.25f);
+		c.Sound(0.33f, "board");
 		c.At(0.35f, () => { board.Swing(); _set.Knock(4); });
 		// it's lit, it gutters, and it's lit
 		c.At(0.46f, () => Lamp(0.7f)).At(0.52f, () => Lamp(0.15f)).At(0.6f, () => Lamp(1));

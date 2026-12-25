@@ -142,7 +142,7 @@ public partial class TitleStage : Control
 		{
 			var p = new Puppet(cut, tall, new Vector2(x, Floor - (int)(x / 84) % 2 * 5), 0.96f) { Halo = 3.5f, Life = body.Life, Lids = body.Lids, Tremor = Motion.Boils ? body.Tremor : 0 };
 			var one = new One { Who = who, P = p, Body = body, Breath = new Puffs(9, 20) { Going = false }, NextBreath = _rng.RandfRange(0.5f, 4), NextCough = _rng.RandfRange(3, 9), Phase = _rng.Randf() * 6, Coughs = body.Coughs || of == null && who is "kraus" or "marino" };
-			p.Step += () => { if (_on) Sfx.Play(_cold ? "steps_snow" : Heard.Feet(p.Cut), -8f, 0.08f); };
+			p.Step += () => Tread(p, -7);
 			_people.Add(one);
 			_queue.AddChild(p);
 		}
@@ -297,16 +297,16 @@ public partial class TitleStage : Control
 	private static void Turn(One o, Vector2 way) { if (o.Body.Life >= 0.4f) o.P.Look(way * Math.Min(1, o.Body.Life)); }
 	private static Vector2 Head(Puppet p) => p.Position + new Vector2(p.Size.X / 2, p.Size.Y * 0.14f);
 
-	/// <summary>
-	/// Somebody coughs. Whoever builds the voices puts them here: <c>Voice.Utter("cough", SoundCues.VoiceOf(o.Who), …)</c>. Until then it's the
-	/// one cough there is, if there is one.
-	/// </summary>
-	private static void Cough(One o, float db)
+	/// <summary>Somebody coughs, in their own voice, as they are now. (Not while there's a card over it all.)</summary>
+	private void Cough(One o, float db = 0)
 	{
 		o.P.React(Mood.Ill);
-		Sfx.Play("cough", db, 0.06f, o.Who is "marino" or "lucia" or "bradford" ? 1.2f : 0.85f);
 		o.Breath.One(5);
+		if (Cues.Held) return;
+		Voice.Utter("cough", VoiceCast.Of(o.Who, null, o.P.Cut), new VoiceState(Harm: Math.Clamp((1 - o.Body.Life) / 0.7f, 0, 1), Want: Math.Clamp(o.Body.Want, 0, 1)), db, seed: 1 + (int)(_rng.Randi() % 5));
 	}
+
+	private void Tread(Puppet p, float db) { if (_on && !Cues.Held) Sfx.Play(_cold ? "steps_snow" : Heard.Feet(p.Cut), db, 0.08f, 1, Math.Clamp(p.Feet.X, 0, 1280)); }
 
 	/// <summary>From one foot to the other.</summary>
 	private static void Stamp(Puppet p, float seconds = 0.62f) { if (!p.Walking) p.Walk(p.Feet, p.Tall, seconds); }
@@ -315,13 +315,13 @@ public partial class TitleStage : Control
 	public bool Poke(Vector2 at)
 	{
 		if (Motion.Now == Motion.Level.None) return false;
-		if (new Rect2(_doctor.Position, _doctor.Size).Grow(-30).HasPoint(at)) { _doctor.React(_rng.Randf() < 0.5f ? Mood.Bow : Mood.Laugh); return true; }
+		if (new Rect2(_doctor.Position, _doctor.Size).Grow(-30).HasPoint(at)) { _doctor.React(Mood.Laugh); Voice.Utter("laugh", VoiceCast.Of("proprietor", null, null), db: -3, seed: 1 + (int)(_rng.Randi() % 5)); return true; }
 		var o = _people.LastOrDefault(o => new Rect2(o.P.Position, o.P.Size).Grow(-14).HasPoint(at));
 		if (o == null) return false;
 		// (whoever is hard to wake isn't woken by it)
 		if (o.Body.Life < 0.4f) return true;
 		o.P.Look(new Vector2(0, 0.2f));
-		if (o.Coughs) Cough(o, -4);
+		if (o.Coughs) Cough(o);
 		else o.P.React(o.Who switch { "bradford" => Mood.Bow, "pell" => Mood.Shock, "ellsworth" => Mood.Refuse, "lucia" => Mood.Laugh, _ => Mood.Thanks });
 		return true;
 	}
@@ -348,7 +348,7 @@ public partial class TitleStage : Control
 		void Face() => p.Left = p.Cut.StartsWith("wc_lady", StringComparison.Ordinal) ? !toLeft : toLeft;
 		Face();
 		if (standing != null) return;
-		if (near) p.Step += () => { if (_on) Sfx.Play(_cold ? "steps_snow" : Heard.Feet(p.Cut), -4f, 0.08f); };
+		if (near) p.Step += () => Tread(p, 0);
 		p.Walk(to, 960 / (near ? _rng.RandfRange(128, 170) : _rng.RandfRange(30, 44)), () => { _passing.Remove(one); p.QueueFree(); });
 		Face();
 	}
@@ -403,7 +403,7 @@ public partial class TitleStage : Control
 			}
 			if (!o.Coughs || !_on) continue;
 			o.NextCough -= dt;
-			if (o.NextCough < 0) { o.NextCough = _rng.RandfRange(9, 19); Cough(o, -8); if (_people.FirstOrDefault(n => n != o && Math.Abs(n.P.Feet.X - p.Feet.X) < 100) is { } next) Turn(next, new Vector2(Math.Sign(p.Feet.X - next.P.Feet.X), 0)); }
+			if (o.NextCough < 0) { o.NextCough = _rng.RandfRange(9, 19); Cough(o, -5); if (_people.FirstOrDefault(n => n != o && Math.Abs(n.P.Feet.X - p.Feet.X) < 100) is { } next) Turn(next, new Vector2(Math.Sign(p.Feet.X - next.P.Feet.X), 0)); }
 		}
 		if (_cold) { _hisBreath.Position = _doctor.Mouth + new Vector2(10, 2); _hisNext -= dt; if (_hisNext < 0) { _hisNext = _rng.RandfRange(2.4f, 3.4f); _hisBreath.One(3.4f); } }
 		if (_t > _nextGlance && !watched && _people.Count > 0)

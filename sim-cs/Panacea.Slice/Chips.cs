@@ -47,7 +47,7 @@ public sealed partial class Game
     }
 
     /// <summary>What a choice does, in the words of its tickets, for whoever has it read out.</summary>
-    public string Spoken(IEnumerable<Effect> effects) => string.Join(T("; "), Chips(effects).Select(c => c.Icon switch { "rosette" => F($"good name {c.Text}"), "speech" => F($"talk {c.Text}"), "heart" => F($"trust {c.Text}"), _ => c.Text }));
+    public string Spoken(IEnumerable<Effect> effects) => string.Join(T("; "), Chips(effects).Select(c => (c.Text.Length > 0 && c.Text[0] is '+' or '−' ? c.Icon : "") switch { "rosette" => F($"good name {c.Text}"), "speech" => F($"talk {c.Text}"), "heart" => F($"trust {c.Text}"), _ => c.Text }));
 
     public Chip ChipOf(Effect e)
     {

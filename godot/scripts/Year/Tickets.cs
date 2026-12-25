@@ -105,7 +105,7 @@ public partial class Tickets : Control
 	public static string Notes(IEnumerable<Chip> chips) => string.Join("\n", chips.Where(c => c.Note.Length > 0).Select(c => F($"{c.Text}: {c.Note}")));
 
 	/// <summary>The same in one line of words, for the keyboard's note and the driver.</summary>
-	public static string Spoken(IEnumerable<Chip> chips) => string.Join(T("; "), chips.Where(c => c.Text.Length > 0).Select(c => c.Icon switch { "rosette" => F($"good name {c.Text}"), "speech" => F($"talk {c.Text}"), "heart" => F($"trust {c.Text}"), _ => c.Text }));
+	public static string Spoken(IEnumerable<Chip> chips) => string.Join(T("; "), chips.Where(c => c.Text.Length > 0).Select(c => Named(c).Text));
 
 	public override void _Draw()
 	{

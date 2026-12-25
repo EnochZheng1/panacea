@@ -61,7 +61,6 @@ public partial class BackRoom : Control
 		if (!_r.Made) _pours[remedy == "syrup" ? "syrup" : "spirit"] = 2;
 
 		AddChild(_set = new StageSet("back"));
-		_set.Lamps(0.3f, new Vector4(660, 128, 660, 1), new Vector4(200, 250, 420, 0.55f));
 		_set.Paper = new Color("f7f2e6");
 		var wall = _set.Plane(Depth.Wall);
 		for (var i = 0; i < 2; i++)
@@ -78,6 +77,8 @@ public partial class BackRoom : Control
 		AddChild(new Beaker());
 		var lamp = Cutout.Pic("shop_lamp", 610, 36, 100, 1, 1.5f, 0.1f);
 		AddChild(lamp);
+		_set.HangFlame(lamp, new Vector2(50, 98));
+		_set.Lamps(0.3f, new Vector4(660, 128, 660, 1), new Vector4(200, 250, 420, 0.55f));
 
 		// the three it'll be tried on; what it's good for; and what it comes to
 		AddChild(_trial = new Trial());

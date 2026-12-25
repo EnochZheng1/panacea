@@ -39,6 +39,7 @@ public partial class StageSet : Control
 	private readonly Control[] _planes = new Control[7];
 	private readonly ColorRect _dark, _wash;
 	private readonly Glow _flame = new() { Visible = false };
+	private bool _hung;
 	private Vector2 _ease;
 	private float _in = 1, _inTo = 1, _inSpeed;
 	private Vector2 _about = new(640, 330);
@@ -65,6 +66,7 @@ public partial class StageSet : Control
 		_dark.Tell("size", new Vector2(1320, 800));
 		_dark.Visible = false;
 		Plane(Depth.Dark).AddChild(_dark);
+		Plane(Depth.Dark).AddChild(_flame);
 		_wash = new ColorRect { Position = new Vector2(-20, 0), Size = new Vector2(1320, 800), MouseFilter = MouseFilterEnum.Ignore, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Mul } };
 		Plane(Depth.Wash).AddChild(_wash);
 		if (flats == "shop") return;
@@ -149,7 +151,7 @@ public partial class StageSet : Control
 	}
 
 	/// <summary>Where the flame is, for a set that has a lamp hung in it.</summary>
-	protected void HangFlame(Control on, Vector2 at) { _flame.Position = at; on.AddChild(_flame); }
+	public void HangFlame(Control on, Vector2 at) { _hung = true; _flame.GetParent()?.RemoveChild(_flame); _flame.Position = at; on.AddChild(_flame); }
 
 	protected void HideFlame() => _flame.Visible = false;
 
@@ -161,7 +163,7 @@ public partial class StageSet : Control
 		// (the sheet hangs 20 out at the side)
 		_dark.Tell("lamps", _lamps.Select(l => l.W <= 0 ? Vector4.Zero : new Vector4(l.X + 20, l.Y, Math.Max(1, l.Z), l.W)).ToArray());
 		_wash.Color = _w;
-		_flame.Visible = Lit;
+		if (IsInstanceValid(_flame)) _flame.Visible = Lit && _hung;
 	}
 
 	// ---------- the camera, such as it is ----------

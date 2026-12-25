@@ -148,8 +148,10 @@ public partial class Shop : StageSet
 	private void Empty()
 	{
 		Shut = _night = false;
+		// (some of them may not have come in yet)
+		foreach (var q in _queue) if (IsInstanceValid(q.P) && !q.P.IsInsideTree()) q.P.Free();
 		Kit.Clear(_queueOn); _queue.Clear(); _death = null;
-		if (Caller != null) { Caller.P.QueueFree(); Caller = null; }
+		if (Caller != null) { if (IsInstanceValid(Caller.P)) { if (Caller.P.IsInsideTree()) Caller.P.QueueFree(); else Caller.P.Free(); } Caller = null; }
 		Kit.Clear(Plane(Depth.Front));
 		Kit.Clear(_moving); _bought = null;
 		_held = _stays = false;

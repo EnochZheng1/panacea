@@ -8,6 +8,8 @@ public static class Players
     public const string Fickle = "fickle";
     /// <summary>Strong bottles for anyone until the summer, and then he sees what he has done.</summary>
     public const string Reformer = "reformer";
+    /// <summary>As ruthless as anybody, and hasn't room for a clock. For the one morning that only he comes to.</summary>
+    public const string Cold = "cold";
 
     /// <summary>Plays to the end of a year: 1885, or 1886 when it goes <paramref name="on"/>, or whichever is given (1887; 1906). <paramref name="each"/> is called at every step, before the player acts.</summary>
     /// <param name="rules">1 to play it as the first beta did, all the way.</param>
@@ -16,16 +18,19 @@ public static class Players
         var g = new Game(seed, doctor, rules: rules);
         var r = new Rng(seed + kind);
         var last = to > 0 ? to : on ? 1886 : 1885;
+        var cold = kind == Cold;
+        if (cold) kind = "ruthless";
         for (var guard = 0; !(g.S.Phase == Phase.Closed && g.Year >= last) && guard < 2400; guard++)
         {
             each?.Invoke(g);
             var ok = g.S.Phase switch
             {
                 Phase.Mix => MixAll(g, kind, r) && g.Open(),
+                Phase.Counter when cold && g.Scene?.Id == "b86_clock" => g.Choose("no"),
                 Phase.Counter => Serve(g, kind, r),
                 Phase.Desk => MixAll(g, kind, r) && g.Press(Write(g, kind, r)),
                 Phase.Round => Round(g, kind, r),
-                Phase.Paper => g.Turn(),
+                Phase.Paper => g.HasEvening ? Night(g, kind, r) : g.Turn(),
                 // the last of the money, before the map comes out
                 Phase.Reckoning when g.Year == 1886 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
                 Phase.Reckoning when g.Year == 1886 => g.ShutDoors(kind is "greedy" or "ruthless" ? [] : g.S.Doors.Values.Where(d => d.Remedy != null && d.Dead > 0).Select(d => d.Id).ToList()),
@@ -42,6 +47,16 @@ public static class Players
             if (!ok) throw new InvalidOperationException($"{kind}/{seed} stuck in {g.S.Phase}, month {g.S.Month}, scene {g.Scene?.Id}");
         }
         return g;
+    }
+
+    /// <summary>What each of them would do with an evening: fill what's been promised; then somebody, or the shop.</summary>
+    private static bool Night(Game g, string kind, Rng r)
+    {
+        var cards = g.Evenings();
+        var pick = kind is "random" or Fickle ? cards[r.Below(cards.Count)]
+            : cards.FirstOrDefault(c => c.Id == "order") ?? (kind is "kind" or "mild" || kind == Reformer && g.S.Month >= 6 ? cards.FirstOrDefault(c => c.Id == "sit") : null)
+            ?? cards.First(c => c.Id == (g.S.Books[^1].Bottles > 100 ? "wash" : "bills"));
+        return g.Evening(pick.Id, pick.Who);
     }
 
     private static bool MixAll(Game g, string kind, Rng r)
@@ -145,12 +160,16 @@ public static class Players
 
     private static bool Serve(Game g, string kind, Rng r)
     {
+        // an order's taken if there's something on the shelf for it
+        if (g.CanTake) return g.TakeOrder(kind is "random" or Fickle ? r.Next() < 0.5 : g.OnTheSpike!.Suits);
         if (g.Year == 1886) return g.Choose(Serve86(g, kind, r, g.Options()).Id);
         if (g.Year > 1886) return g.Choose(Serve87(g, kind, r, g.Options()).Id);
         if (kind == Reformer) kind = g.S.Month < 6 && g.Scene!.Who != "hesselbach" && !g.Scene.Id.StartsWith("k_bad") ? "greedy" : "kind";
         var o = g.Options();
         Option Any() => o[r.Below(o.Count)];
         Option? sell = o.Where(x => x.Remedy != null).OrderBy(x => x.Remedy == "syrup" ? 0 : 1).FirstOrDefault();
+        // whoever has thought about what's in them hands over the right one
+        if (kind is "kind" or "honest") sell = o.FirstOrDefault(x => x.Remedy != null && g.RightFor(g.BodyOf(g.Scene!.Who), g.Remedy(x.Remedy)!)) ?? sell;
         var who = g.Scene!.Who;
         Option? Id(params string[] ids) => ids.Select(i => o.FirstOrDefault(x => x.Id == i)).FirstOrDefault(x => x != null);
         var pick = kind switch

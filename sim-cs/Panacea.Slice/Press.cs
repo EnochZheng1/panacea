@@ -8,7 +8,8 @@ public sealed record Copy(string Remedy, string Headline, string Claim, string? 
 /// <summary>What the copy desk can say of an advertisement before it is printed.</summary>
 public sealed record Reading(string Audience, bool Lie, bool QuoteLie, double Belief, int Worn, string Says, string Truth);
 
-public sealed record Item(string Head, string Body);
+/// <remarks>Mine, if it came of something that the player did.</remarks>
+public sealed record Item(string Head, string Body, bool Mine = false);
 
 /// <summary>A front page: what the month came to.</summary>
 public sealed class Edition
@@ -18,7 +19,12 @@ public sealed class Edition
     public string Head { get; set; } = "";
     public string Deck { get; set; } = "";
     public string Body { get; set; } = "";
+    /// <summary>The picture: a cut by name, or "stage:" and one of <see cref="Scenery"/>. None leads the page twice in a year.</summary>
     public string? Cut { get; set; }
+    /// <summary>What there is of the shop's own scenery, to be printed as a picture.</summary>
+    public static readonly string[] Scenery = { "door", "stove", "till", "cradle", "beds", "press", "window", "lamp", "still" };
+    /// <summary>Whether what leads the page came of something that the player did.</summary>
+    public bool Mine { get; set; }
     public List<Item> Items { get; } = new();
     public List<string> Dead { get; } = new();
     public Ad? Yours { get; set; }
@@ -146,6 +152,8 @@ public sealed partial class Game
             why.Add(("talk", -100 * belief * S.Talk / 160));
             why.Add(("name", 100 * belief * S.GoodName / 400));
             belief = ward;
+            // a shop that's told the truth lately is believed
+            if (Rules > 1 && !lie && !quoteLie && Run > 0) Now("run", belief * (1 + 0.04 * Math.Min(3, Run)));
         }
         return (audience, lie, quoteLie, belief, worn, why);
     }
@@ -175,14 +183,15 @@ public sealed partial class Game
         {
             var read = Read(c);
             var r = Remedy(c.Remedy)!;
-            ad = new Ad { Month = S.Month, Remedy = r.Id, RemedyName = r.Name, Headline = c.Headline, Claim = c.Claim, Quote = c.Quote, Size = c.Size, Audience = read.Audience, Lie = read.Lie, QuoteLie = read.QuoteLie, Opiate = r.Opiate, Eased = r.Sum(d => d.Cough) >= 2 };
+            ad = new Ad { Month = S.Month, Remedy = r.Id, RemedyName = r.Name, Headline = c.Headline, Claim = c.Claim, Quote = c.Quote, Size = c.Size, Audience = read.Audience, Lie = read.Lie, QuoteLie = read.QuoteLie, Opiate = r.Opiate, Eased = r.Sum(d => d.Cough) >= 2, Guess = Guess(Crowd(c.Size, read.Belief, read.Audience)) };
             ad.Readers = _rng.Round(Crowd(c.Size, read.Belief, read.Audience));
             book.Space = SizesNow[c.Size].Cents;
-            Talk(S.Talk + C.LineBy[c.Claim].Bold * 0.8, T("What you promised in print"));
+            Talk(S.Talk + C.LineBy[c.Claim].Bold * 0.8, F($"In print: {LineText(C.LineBy[c.Claim])}"));
         }
+        book.PassingWhy = Sent();
         var deadBefore = S.Deaths.Count;
         if (S.Flags.Remove("lodger_dead")) S.Deaths.Add(new Death(S.Month, null, T("A lodger, second floor back, of Bayard street"), "bottle", "everyone"));
-        if (Year == 1885) Strangers(ad, book);
+        if (Year == 1885) { Strangers(ad, book); Orders(); }
         else
         {
             Deliver(book);
@@ -195,6 +204,7 @@ public sealed partial class Game
         // the barrow was stopped in the morning, and sent again by the afternoon
         if (Year > 1885 && D("grady").Remedy != null) S.News.Remove("grady_stopped");
         Bodies(book);
+        book.Right = RightToday;
         if (S.Flags.Contains("milk")) Name(Math.Min(BestName, S.GoodName + 3), T("The milk at the door"));
         if (ad != null) S.Ads.Add(ad);
         Verdict();
@@ -255,12 +265,38 @@ public sealed partial class Game
     private readonly record struct Notice(string Remedy, string Audience, double Readers, int Bold);
 
     /// <summary>Who comes in at the door in a month without having been sent by anything.</summary>
-    private double Walk()
+    private double Walk(IReadOnlyCollection<Remedy> shelf)
     {
         var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 11 : 0);
+        walk += _bills + Haviland(shelf);
         // everybody read the article, and came to see
         if (Year > 1885) walk += S.GoodName / 12 + (S.Flags.Contains("wrappers") ? 6 : 0) + (S.Flags.Contains("plate") ? 14 : 0) + (S.Flags.Contains("boards") ? 11 : 0) + (S.Month == First86 ? 9 : 3);
         return walk;
+    }
+
+    /// <summary>How many Miss Haviland sends round in a month, once she has said that she would. She tests them: it's while there's no opium on the shelf, and no coca.</summary>
+    public const int HavilandSends = 6;
+    private int Haviland(IEnumerable<Remedy> shelf) => S.Flags.Contains("haviland_friend") ? WouldSend(shelf) : 0;
+    private int WouldSend(IEnumerable<Remedy> shelf) => Rules > 1 && Here("haviland") && shelf.All(r => r.Powder || !r.Narcotic) ? HavilandSends : 0;
+
+    /// <summary>What brings in the most of whoever's passing, over and above the street.</summary>
+    private string Sent()
+    {
+        double name = S.GoodName / 5 + (Year > 1885 ? S.GoodName / 12 : 0);
+        var all = new List<(double N, Func<string, string> Say)>
+        {
+            (name, n => F($"{n} for your good name")), (_bills, n => F($"{n} for the bills")),
+            (S.Flags.Contains("wagon") ? 14 : 0, n => F($"{n} for the wagon")), (S.Flags.Contains("sign") ? 11 : 0, n => F($"{n} for the sign")),
+            (Year > 1885 && S.Flags.Contains("plate") ? 14 : 0, n => F($"{n} for the window")), (Year > 1885 && S.Flags.Contains("boards") ? 11 : 0, n => F($"{n} for the men in boards")),
+            (Year > 1885 && S.Flags.Contains("wrappers") ? 6 : 0, n => F($"{n} for the wrappers")), (S.Month == First86 ? 9 : 0, n => F($"{n} for the article in the Gazette")),
+        };
+        var (most, say) = all.MaxBy(x => x.N);
+        var first = most < 1.5 ? "" : say(Count((int)Math.Round(most * Step)));
+        // she said that she'd send people, and it's only right to say that she did
+        var she = Haviland(S.Remedies);
+        if (she == 0) return first;
+        var hers = F($"{Count(she * Step)} that Miss Haviland sent");
+        return first.Length == 0 ? hers : F($"{first}, and {hers}");
     }
 
     /// <summary>Who will ask for a bottle: of those who've had it before, and of those who haven't; and how likely they are to come again.</summary>
@@ -283,7 +319,7 @@ public sealed partial class Game
     private void Strangers(Ad? ad, MonthBook book)
     {
         var made = S.Remedies.Where(r => r.Made && !r.Powder).ToList();
-        var walk = Walk();
+        var walk = Walk(made);
         Notice? notice = ad == null ? null : new(ad.Remedy, ad.Audience, ad.Readers, C.LineBy[ad.Claim].Bold);
         var asked = made.Select(r => Asks(r, made.Count, walk, S.Pool.GetValueOrDefault(r.Id), notice)).ToList();
         // the counter has a bottle for everybody who asks, until the round takes them
@@ -458,6 +494,7 @@ public sealed partial class Game
         if (S.Month == Last87) { S.Phase = Phase.Reckoning; JudgePost(); return true; }
         S.Month += Step;
         S.Looked = 0;
+        Morning();
         if (S.Month >= 3) Slot("syrup");
         if (S.Month >= 6) Slot("bitters");
         NewLines();
@@ -481,6 +518,8 @@ public sealed partial class Game
             return C.NewsBy.GetValueOrDefault(times == 0 ? id : $"{id}_{times + 1}");
         }
         var stories = S.News.Select(Vary).OfType<NewsDef>().ToList();
+        // whatever isn't only the month's news, or somebody else's bottle, came of the shop
+        static bool Mine(NewsDef s) => !s.Id.StartsWith("month_", StringComparison.Ordinal) && !s.Id.EndsWith("_feeney", StringComparison.Ordinal) && !s.Id.EndsWith("_illness", StringComparison.Ordinal);
         void Add(string id) { if (Vary(id) is { } s) stories.Add(s); }
         foreach (var d in dead.Where(d => d.Person != null))
             stories.Add(C.NewsBy.TryGetValue($"death_{d.Person}_{d.Of}", out var own) ? own : C.NewsBy["death_any"]);
@@ -495,8 +534,10 @@ public sealed partial class Game
         e.Head = Tell(order[0], order[0].Head);
         e.Deck = Tell(order[0], order[0].Deck);
         e.Body = Tell(order[0], order[0].Body);
-        e.Cut = order[0].Cut;
-        foreach (var s in order.Skip(1).Take(3)) e.Items.Add(new Item(Tell(s, s.Head), Tell(s, s.Body)));
+        e.Mine = Mine(order[0]);
+        e.Cut = Picture(order[0]);
+        S.Leads.Add((S.Month, e.Cut));
+        foreach (var s in order.Skip(1).Take(3)) e.Items.Add(new Item(Tell(s, s.Head), Tell(s, s.Body), Mine(s)));
         // everybody of this edition, and whoever was entered while the counter was open
         e.Dead.AddRange(S.Deaths.Where(d => d.Month == S.Month).Select(d => d.Name + (d.Of == "bottle" ? C.Copy["dead:by"][_rng.Below(C.Copy["dead:by"].Count)] : d.Of == "feeney" ? C.Copy["dead:feeney"][0] : C.Copy["dead:ill"][0])));
         e.Feeney = Monthly("feeney");
@@ -519,6 +560,32 @@ public sealed partial class Game
         if (Year == 1885 && _paid > 0) e.Till.Add(paid.Trim());
         e.Till.Add((Year == 1885 ? "" : paid) + F($"In the till, {Money(S.Cash)}. ") + (S.PutBy > 0 && !GoalDone ? F($"Put by, {Money(S.PutBy)}. ") : "") + (S.Debt > 0 ? Year == 1885 ? F($"Owed to Mr. Tuttle by Christmas Eve, {Money(S.Debt)}.") : F($"Owed to Mr. Tuttle, {Money(S.Debt)}.") : T("Nothing owed to anyone.")));
         return e;
+    }
+
+    /// <summary>What else would do for a picture, by what sort of story it is; the last of them does for anything.</summary>
+    private static readonly (string Story, string[] Cuts)[] Pictures =
+    {
+        ("dead_infant", ["stage:cradle", "wc_gravestone", "wc_mother_b", "stage:lamp", "stage:beds"]),
+        ("death_", ["wc_gravestone", "stage:beds", "stage:lamp"]),
+        ("dead_", ["wc_gravestone", "wc_widow_c", "stage:lamp", "stage:beds", "wc_policeman"]),
+        ("behind_grady", ["stage:cradle", "wc_gravestone", "wc_mother_b"]),
+        ("behind_", ["wc_gravestone", "stage:lamp", "wc_policeman", "stage:beds"]),
+        ("verdict_", ["wc_policeman", "wc_clerk_c", "wc_clerk_b", "stage:door", "stage:lamp"]),
+        ("crowd_mothers", ["wc_mother_b", "wc_widow_c", "stage:door"]),
+        ("crowd_workers", ["wc_driver", "wc_longshoreman_b", "stage:door"]),
+        ("crowd_nerves", ["wc_clerk_b", "wc_lady_c", "stage:door"]),
+        ("crowd_cough", ["wc_driver", "wc_oldman_c", "stage:door"]),
+        ("crowd_everyone", ["wc_lady", "stage:till", "stage:door"]),
+        ("goal", ["stage:beds", "stage:still", "stage:window"]),
+        ("", ["stage:till", "stage:press", "wc_bottle_panacea", "stage:window", "stage:stove", "wc_horsecar", "stage:lamp", "stage:door", "wc_bottle_bitters", "stage:still", "wc_pills", "wc_tray"]),
+    };
+
+    /// <summary>The picture for what leads the page: its own, unless that has led already this year.</summary>
+    private string Picture(NewsDef lead)
+    {
+        bool Used(string cut) => S.Leads.Any(l => YearOf(l.Month) == Year && l.Cut == cut);
+        var may = new[] { lead.Cut! }.Concat(Pictures.Where(p => lead.Id.StartsWith(p.Story, StringComparison.Ordinal)).SelectMany(p => p.Cuts)).ToList();
+        return may.FirstOrDefault(c => !Used(c)) ?? lead.Cut!;
     }
 
     /// <summary>The standing matter of a month: Feeney's notice, the city's paragraph, the personals.</summary>

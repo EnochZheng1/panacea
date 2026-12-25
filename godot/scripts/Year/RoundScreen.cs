@@ -82,7 +82,7 @@ public partial class WardMap : Control
 	{
 		var large = LargePrint.Level > 0;
 		// (as wide as its name)
-		var size = new Vector2(Math.Clamp(Print.Rye.GetStringSize(name, HorizontalAlignment.Left, -1, 15).X + (cut != null ? 56 : 26), large ? 200 : 172, 240), large ? 66 : 60);
+		var size = new Vector2(Math.Clamp(Math.Max(cut == null ? 0 : Print.FellIt.GetStringSize(note, HorizontalAlignment.Left, -1, LargePrint.Size(15)).X + 48, Print.Rye.GetStringSize(name, HorizontalAlignment.Left, -1, 15).X + (cut != null ? 56 : 26)), large ? 200 : 172, 268), large ? 66 : 60);
 		var b = new Button { FocusMode = FocusModeEnum.All, MouseDefaultCursorShape = CursorShape.PointingHand, ClipContents = true, CustomMinimumSize = size, Size = size };
 		b.Position = new Vector2(Math.Clamp(at.X - size.X / 2, 4, Size.X - size.X - 4), Math.Clamp(at.Y - size.Y / 2, 4, Size.Y - size.Y - 4));
 		b.SetMeta("card", name + " | " + note);
@@ -126,7 +126,7 @@ public partial class WardMap : Control
 public partial class StillBar : Control
 {
 	private readonly int _can, _counter, _doors;
-	public StillBar(Game g) { (_can, _counter, _doors) = (g.Capacity, g.CounterWants, g.Committed); MouseFilter = MouseFilterEnum.Ignore; CustomMinimumSize = new Vector2(0, 26); }
+	public StillBar(Game g) { (_can, _counter, _doors) = (g.Capacity, g.CounterWants, g.Committed); MouseFilter = MouseFilterEnum.Ignore; CustomMinimumSize = new Vector2(0, 22); }
 	public override void _Draw()
 	{
 		var most = (float)Math.Max(_can, _doors + _counter);
@@ -158,15 +158,10 @@ public partial class RoundScreen : Control
 		_main = main;
 		MouseFilter = MouseFilterEnum.Ignore;
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		_map = Kit.At(new WardMap(G), 22, 60, 792, 722);
+		_map = Kit.At(new WardMap(G), 22, 66, 792, 718);
 		AddChild(_map);
-		AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, X - 14, 14, W + 28, 772));
+		AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, X - 14, 66, W + 28, 724));
 		AddChild(_panel);
-		var top = main.TopLine("", dark: true);
-		top.OffsetTop = 14; top.OffsetRight = -1050;
-		AddChild(top);
-		AddChild(Kit.At(Kit.Wood(T("THE ROUND"), 27, HorizontalAlignment.Center, Print.Paper, wrap: false), 240, 14, 340));
-		AddChild(Kit.At(Kit.Italic(G.When + Dot, 18, HorizontalAlignment.Right, Print.Paper, wrap: false), 540, 22, 270));
 		// whoever has only just asked comes first, and then the door he has been to
 		_door = main.Door is { } d && (d == "" || G.D(d).Open) ? main.Door : G.Doors.FirstOrDefault(x => G.D(x.Id) is { Remedy: null, Changed: 0, Shut: false })?.Id;
 		if (_door == "") _door = null;
@@ -188,28 +183,30 @@ public partial class RoundScreen : Control
 		{
 			var x = G.D(d.Id);
 			var r = x.Remedy == null ? null : G.Remedy(x.Remedy);
-			var note = x.Shut ? "shut" : x.Left ? T("has sent elsewhere") : r == null ? x.Back ? T("it came back") : x.Editions == 0 && !(d.Closed != null && G.Holds(d.Closed)) ? T("promised, not sent") : T("nothing sent") : G.Spoiled(d) ? T("will be sent back") : F($"{x.Dozens} dozen a month") + (x.Moved > 0 ? " ▲" : x.Moved < 0 ? " ▼" : "");
+			var note = x.Shut ? T("shut") : x.Left ? T("has sent elsewhere") : r == null ? x.Back ? T("it came back") : x.Editions == 0 && !(d.Closed != null && G.Holds(d.Closed)) ? T("promised, not sent") : T("nothing sent") : G.Spoiled(d) ? T("will be sent back") : F($"{x.Dozens} dozen, {Game.Signed(G.Worth(d.Id, r.Id))} a month") + (x.Moved > 0 ? " ▲" : x.Moved < 0 ? " ▼" : "");
 			var b = _map.Token(d.Name, note, _map.At(d), r != null, _door == d.Id, r == null ? null : WardMap.Cut(r.Id), () => Pick(d.Id));
 			if (_door == d.Id) grab = b;
 		}
 		if (!G.Doors.Any()) _panel.AddChild(new Control());
 
 		// the still, at the head of the page
-		var v = Kit.Column(_door is { } at && G.Spoiled(G.C.DoorBy[at]) ? 6 : 7);
-		v.AddChild(Kit.Wood(F($"The still makes {G.Capacity} dozen a month"), 19));
-		v.AddChild(new StillBar(G));
+		var v = Kit.Column(6);
+		v.AddChild(Kit.Wood(G.Committed == 0 ? F($"The still makes {G.Capacity} dozen a month") : F($"{Game.Cap(Game.Count(G.Committed))} of {Game.Count(G.Capacity)} dozen are promised"), 17));
+		var bar = new StillBar(G);
+		KeyboardAid.Explain(bar, (G.Committed == 0 ? T("Nothing is promised to other shops yet.") : F($"{Game.Cap(Game.Count(G.Committed))} dozen are promised to other shops (black).")) + Space + F($"About {Game.Count(G.CounterWants)} dozen will sell at your own counter (lined)."));
+		v.AddChild(bar);
 		var over = G.Committed + G.CounterWants - G.Capacity;
-		v.AddChild(Kit.Italic((G.Committed == 0 ? T("Nothing is promised to other shops yet.") : F($"{Game.Cap(Game.Count(G.Committed))} dozen are promised to other shops (black).")) + Space + F($"About {Game.Count(G.CounterWants)} dozen will sell at your own counter (lined).") + Space + (G.Committed > G.Capacity ? F($"That’s {Game.Count(G.Committed - G.Capacity)} dozen more than there is. Somebody will have to go without.") : G.Committed == G.Capacity ? T("There’ll be nothing left for the counter.") : over > 0 ? T("Some at the counter will be turned away.") : over < 0 ? F($"{Game.Cap(Game.Count(-over))} dozen to spare.") : T("That’s all of it.")), 17));
+		v.AddChild(Kit.Italic(G.Committed > G.Capacity ? F($"That’s {Game.Count(G.Committed - G.Capacity)} dozen more than there is. Somebody will have to go without.") : G.Committed == G.Capacity ? T("There’ll be nothing left for the counter.") : over > 0 ? T("Some at the counter will be turned away.") : over < 0 ? F($"Your own counter wants about {Game.Count(G.CounterWants)}. {Game.Cap(Game.Count(-over))} dozen to spare.") : T("That’s all of it."), 18));
 		v.AddChild(Print.Rule(2f, 0));
 		if (_door is { } id) Door(v, G.C.DoorBy[id], ref grab, focus); else Shop(v, ref grab, focus);
-		var clip = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, X, 24, W, 660);
+		var clip = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, X, 76, W, 614);
 		clip.AddChild(Kit.At(v, 0, 0, W));
 		_panel.AddChild(clip);
 
 		var on = Kit.Lever(T("TO THE COPY DESK ☞"), W, 58, () => { if (G.ToDesk()) _main.Show(); }, 23);
 		var ring = Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0);
 		on.AddThemeStyleboxOverride("focus", ring);
-		_panel.AddChild(Kit.At(on, X, 690, W, 58));
+		_panel.AddChild(Kit.At(on, X, 696, W, 54));
 		var made = G.S.Remedies.ToList();
 		var bw = (W - 6 * (made.Count - 1)) / made.Count;
 		for (var i = 0; i < made.Count; i++)
@@ -219,7 +216,7 @@ public partial class RoundScreen : Control
 			b.CustomMinimumSize = new Vector2(bw, 28);
 			b.TooltipText = T("To the back room.");
 			b.Pressed += () => _main.ShowBackRoom(rid);
-			_panel.AddChild(Kit.At(b, X + i * (bw + 6), 753, bw, 28));
+			_panel.AddChild(Kit.At(b, X + i * (bw + 6), 756, bw, 28));
 		}
 		YearMain.Start(focus == null && !G.Doors.Any() ? on : grab ?? on);
 	}
@@ -231,7 +228,7 @@ public partial class RoundScreen : Control
 		var keeper = G.C.CastBy[d.Keeper];
 		var row = Kit.Row(12);
 		var spoiled = G.Spoiled(d);
-		var tall = spoiled ? 100 : LargePrint.Level > 0 ? 112 : 132;
+		var tall = spoiled ? 88 : LargePrint.Level > 0 ? 92 : 98;
 		var pic = Kit.Picture(keeper.Cut, tall);
 		pic.CustomMinimumSize = new Vector2(84, tall);
 		row.AddChild(pic);
@@ -247,7 +244,9 @@ public partial class RoundScreen : Control
 		var small = G.PriceAt(d, "syrup");
 		// what they ask for is not the same once they have somebody to do without it
 		var asks = d.Closed != null && G.Holds(d.Closed) && G.C.Copy.TryGetValue("asks:" + d.Id, out var now) ? now[0] : d.Asks;
-		v.AddChild(Kit.Roman(x.Left ? asks : F($"{asks} Takes {Game.Count(x.Dozens)} dozen a month, at {whole}c. a bottle{(small < whole ? F($", or {small}c. for the small one") : "")}."), 18));
+		// (what goes by the month, and for how much, is on the tickets of whatever could go)
+		var could = G.S.Remedies.Any(r => r.Made && (x.Remedy == r.Id || G.Refusal(d.Id, r.Id) == null));
+		v.AddChild(Kit.Roman(x.Left || could ? asks : F($"{asks} Takes {Game.Count(x.Dozens)} dozen a month, at {whole}c. a bottle{(small < whole ? F($", or {small}c. for the small one") : "")}."), 18));
 		if (x.Shut) { v.AddChild(Kit.Italic(T("You have shut this door."), 19)); return; }
 		if (x.Left) v.AddChild(Kit.Italic(G.C.Copy["left"][0], 18));
 		else if (G.WhyMoved(d.Id) is { Length: > 0 } why && x.Remedy != null) v.AddChild(Kit.Italic(why, 18));
@@ -262,12 +261,13 @@ public partial class RoundScreen : Control
 			var on = x.Remedy == rid;
 			var no = on ? null : G.Refusal(d.Id, rid);
 			if (no != null && all != null) no = "";
-			var worth = G.Worth(d.Id, rid);
 			// what was said to somebody, and what they'll make of a bottle with nothing in it
 			var word = no == null && !on ? G.Word(d.Id, rid) : null;
-			var note = no ?? (on && spoiled ? T("It goes there, and it comes back. It clears nothing.") : (on ? T("Goes there now. ") : "") + (worth >= 0 ? F($"Clears {Game.Money(worth)} a month.") : F($"Loses {Game.Money(-worth)} a month.")) + (word != null ? Space + word : d.Felt && !Game.IsFelt(r) ? Space + G.C.Copy["unfelt"][0] : ""));
-			var tall2 = Wide(note) > 44 ? 84 : note.Length > 0 ? 60 : 42;
-			var b = Kit.Choice((on ? "☞ " : "") + F($"The {G.Short(r)}"), note, W, LargePrint.Level > 0 && !spoiled ? tall2 + 22 : tall2, () => { if (!on && G.Send(d.Id, rid)) { Sfx.Play("slam", -12f); _main.Save(); Draw("send:" + rid); } }, no != null ? null : WardMap.Cut(rid), titleSize: 18);
+			var note = no ?? (on && spoiled ? T("It goes there, and it comes back. It clears nothing.") : on ? T("Goes there now.") : word ?? (d.Felt && !Game.IsFelt(r) ? G.C.Copy["unfelt"][0] : ""));
+			var chips = no == null && !(on && spoiled) ? G.Chips(G.ForecastSend(d.Id, rid)) : new List<Chip>();
+			var one = new Tickets(chips, W - 36 - Print.Rye.GetStringSize(F($"The {G.Short(r)}"), HorizontalAlignment.Left, -1, 16).X, 2).Rows;
+			var tall2 = (one > 1 ? 66f : 42) + (note.Length == 0 ? 0 : Wide(note) > 52 ? 42 : 22);
+			var b = Kit.Choice(F($"The {G.Short(r)}"), note, W, tall2, () => { if (!on && G.Send(d.Id, rid)) { Sfx.Play("slam", -12f); _main.Save(); Draw("send:" + rid); } }, titleSize: 18, chips: chips, rows: 2);
 			Ink(b, on);
 			b.Disabled = no != null;
 			v.AddChild(b);
@@ -277,6 +277,7 @@ public partial class RoundScreen : Control
 		var stop = Print.Button(x.Remedy == null ? T("NOTHING GOES THERE") : T("SEND NOTHING"), 14);
 		stop.CustomMinimumSize = new Vector2((W - 8) / 2, 44);
 		stop.Disabled = x.Remedy == null;
+		if (x.Remedy != null) KeyboardAid.Note(stop, stop.TooltipText = Tickets.Spoken(G.Chips(G.ForecastSend(d.Id, null))));
 		stop.Pressed += () => { if (G.Send(d.Id, null)) { _main.Save(); Draw("token"); } };
 		last.AddChild(stop);
 		var can = G.CanLook(d.Id);
@@ -307,7 +308,7 @@ public partial class RoundScreen : Control
 	{
 		var rent = G.S.Rent * G.Step;
 		v.AddChild(Kit.Roman(F($"In the till, {Game.Money(G.S.Cash)}. ") + (rent < 0 ? F($"Mr. Tuttle’s room pays the wages, and {Game.Money(-rent)} over, by the time the paper’s out.") : F($"{(Owns(G) ? T("Wages") : T("Rent and wages"))}, {Game.Money(rent)}, will come out of what these two months take.")), 18));
-		void Pay(string key, string title, int most, Action<int> pay, ref Control? grab)
+		void Pay(string key, string title, int most, Action<int> pay, Func<int, List<Effect>> does, ref Control? grab)
 		{
 			v.AddChild(Kit.Wood(title, 17));
 			var row = Kit.Row(6);
@@ -319,14 +320,14 @@ public partial class RoundScreen : Control
 				row.AddChild(b);
 				if (focus == key) grab = b;
 			}
-			if (row.GetChildCount() > 0) v.AddChild(row); else v.AddChild(Kit.Italic(T("There’s nothing to do it with."), 17));
+			if (row.GetChildCount() > 0) { v.AddChild(row); v.AddChild(new Foretold(row, W, Kit.Sums(most, 2).Select(c => G.Chips(does(c))).ToList())); } else v.AddChild(Kit.Italic(T("There’s nothing to do it with."), 17));
 		}
-		if (G.S.Debt > 0) Pay("settle", F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}. Pay him:"), Math.Min(G.S.Cash, G.S.Debt), c => G.Settle(c), ref grab);
+		if (G.S.Debt > 0) Pay("settle", F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}. Pay him:"), Math.Min(G.S.Cash, G.S.Debt), c => G.Settle(c), G.ForecastSettle, ref grab);
 		if (G.Goal != null)
 		{
 			var what = What(G);
 			if (G.GoalDone) v.AddChild(Kit.Wood(F($"Paid for: {what}."), 17));
-			else if (G.S.Debt == 0) Pay("putby", F($"For {what}: {Game.Money(G.S.PutBy)} saved, of {Game.Money(G.GoalCost)}. Save now:"), Math.Min(G.S.Cash, G.GoalCost - G.S.PutBy), c => G.PutBy(c), ref grab);
+			else if (G.S.Debt == 0) Pay("putby", F($"For {what}: {Game.Money(G.S.PutBy)} saved, of {Game.Money(G.GoalCost)}. Save now:"), Math.Min(G.S.Cash, G.GoalCost - G.S.PutBy), c => G.PutBy(c), G.ForecastPut, ref grab);
 			else v.AddChild(Kit.Italic(F($"For {what}: {Game.Money(G.S.PutBy)} put by, of {Game.Money(G.GoalCost)}. Mr. Tuttle comes first."), 17));
 		}
 		v.AddChild(Kit.Wood(T("What the shop could buy"), 19));
@@ -335,14 +336,14 @@ public partial class RoundScreen : Control
 		foreach (var b in G.Buys.OrderBy(b => b.Cost > G.S.Cash))
 		{
 			var bid = b.Id;
-			var c = Kit.Choice(b.Label, (b.Cost > 0 ? Game.Money(b.Cost) + Dot + Space : "") + b.Note, W - 18, LargePrint.Level > 0 ? 104 : 84, () => { if (G.Buy(bid)) { Sfx.Play("coin", -4f); _main.Save(); Draw("bought"); } }, titleSize: 17);
+			var c = Kit.Choice(b.Label, b.Note, W - 18, new Tickets(G.Chips(G.ForecastBuy(bid)), W - 42, 2).Rows > 1 ? 132 : 104, () => { if (G.Buy(bid)) { Sfx.Play("coin", -4f); _main.Save(); Draw("bought"); } }, titleSize: 17, chips: G.Chips(G.ForecastBuy(bid)), rows: 2);
 			Ring(c);
 			c.Disabled = b.Cost > G.S.Cash;
 			if (c.Disabled) c.Modulate = new Color(1, 1, 1, 0.62f);
 			list.AddChild(c);
 		}
 		if (!G.Buys.Any()) list.AddChild(Kit.Italic(T("Nothing more that anybody is selling."), 18));
-		var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(W, G.Goal != null && !G.GoalDone || G.S.Debt > 0 ? 330 : 400) };
+		var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(W, G.Goal != null && !G.GoalDone || G.S.Debt > 0 ? 300 : 372) };
 		sc.AddChild(list);
 		Print.InkScrollbar(sc);
 		v.AddChild(sc);
@@ -378,11 +379,11 @@ public partial class DecemberScreen : Control
 		AddChild(Kit.At(Kit.Slip(v, 4, 26), 250, 130, 780));
 		var enough = G.S.Cash >= wants;
 		var most = Math.Min(G.S.Cash, wants);
-		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 130, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); Door(0); }, titleSize: 24);
-		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 130, () => Door(0), titleSize: 24);
+		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 140, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); Door(0); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
+		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 140, () => Door(0), titleSize: 24, chips: new List<Chip>());
 		foreach (var b in new[] { pay, keep }) b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
-		AddChild(Kit.At(pay, 250, 420, 380, 130));
-		AddChild(Kit.At(keep, 650, 420, 380, 130));
+		AddChild(Kit.At(pay, 250, 420, 380, 140));
+		AddChild(Kit.At(keep, 650, 420, 380, 140));
 		YearMain.Start(pay);
 	}
 
@@ -393,7 +394,7 @@ public partial class DecemberScreen : Control
 		var here = all[i];
 		var d = here.Door;
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		var map = Kit.At(new WardMap(G) { December = true }, 22, 60, 792, 722);
+		var map = Kit.At(new WardMap(G) { December = true }, 22, 66, 792, 716);
 		for (var k = 0; k <= i; k++) map.Told.Add(all[k].Door.Id);
 		AddChild(map);
 		map.Token(G.Fill(T("Dr. {dr}")), T("the shop"), map.Home, false, false, null, () => { }).FocusMode = FocusModeEnum.None;
@@ -404,8 +405,7 @@ public partial class DecemberScreen : Control
 			b.FocusMode = FocusModeEnum.None;
 			b.MouseFilter = MouseFilterEnum.Ignore;
 		}
-		AddChild(Kit.At(Kit.Wood(T("WHERE IT WENT"), 27, HorizontalAlignment.Center, Print.Paper, wrap: false), 120, 14, 600));
-		AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 824, 14, 446, 772));
+		AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 824, 66, 446, 720));
 		var v = Kit.Column(12);
 		v.AddChild(Kit.Italic(i == 0 ? T("The thirty-first of December, 1886. You have the map out, on the counter.") : F($"{Game.Cap(Game.Count(i + 1))} of {Game.Count(all.Count)}."), 19));
 		v.AddChild(Print.Rule(2f, 0));
@@ -421,16 +421,16 @@ public partial class DecemberScreen : Control
 		row.AddChild(h);
 		v.AddChild(row);
 		v.AddChild(Kit.Roman(here.Text, Wide(here.Text) > 300 ? 22 : 25));
-		AddChild(Kit.At(v, 842, 30, 410));
+		AddChild(Kit.At(v, 842, 80, 410));
 		void Next() { Sfx.Play("page", -6f); if (i + 1 < all.Count) { Door(i + 1); return; } if (G.ShutDoors(_shut.ToList())) { _main.Save(); Fates(); } }
 		Button first;
 		if (G.D(d.Id).Remedy != null)
 		{
-			first = Kit.Choice(T("Go on sending to it"), F($"{Game.Cap(Game.Count(G.D(d.Id).Dozens))} dozen in January."), 410, 78, () => { _shut.Remove(d.Id); Next(); });
-			var shut = Kit.Choice(T("Shut this door"), T("They’ll get it somewhere else, or they won’t."), 410, 78, () => { _shut.Add(d.Id); Sfx.Play("slam", -4f); Next(); });
+			first = Kit.Choice(T("Go on sending to it"), F($"{Game.Cap(Game.Count(G.D(d.Id).Dozens))} dozen in January."), 410, 66, () => { _shut.Remove(d.Id); Next(); }, chips: new List<Chip>());
+			var shut = Kit.Choice(T("Shut this door"), T("They’ll get it somewhere else, or they won’t."), 410, 90, () => { _shut.Add(d.Id); Sfx.Play("slam", -4f); Next(); }, chips: G.Chips(G.ForecastShut(d.Id)));
 			foreach (var b in new[] { first, shut }) b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
-			AddChild(Kit.At(first, 842, 606, 410, 78));
-			AddChild(Kit.At(shut, 842, 692, 410, 78));
+			AddChild(Kit.At(first, 842, 610, 410, 66));
+			AddChild(Kit.At(shut, 842, 684, 410, 90));
 		}
 		else
 		{
@@ -444,6 +444,7 @@ public partial class DecemberScreen : Control
 
 	private void Fates()
 	{
+		_main.Strips(false);
 		Kit.Clear(this);
 		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
 		AddChild(Kit.At(Kit.Wood(T("The people who came in"), 34), 48, 18, 900));

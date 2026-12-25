@@ -223,7 +223,7 @@ public partial class CardFace : Control
 		foreach (var l in GetChildren().OfType<Label>()) l.MouseFilter = MouseFilterEnum.Ignore;
 		_upright = cut != null && h >= 160;
 		// (on an upright card there's a third row only if what's over it has left the room)
-		_tickets = new Tickets(chips, w - (_upright ? 18 : 24), _upright ? Math.Min(2, rows) : rows);
+		_tickets = new Tickets(chips, w - (_upright ? 18 : h < 92 ? 36 + Print.Rye.GetStringSize(title, HorizontalAlignment.Left, -1, 16).X : 24), _upright ? Math.Min(2, rows) : rows);
 		_more = _upright && rows > 2 && _tickets.Folded > 0 ? new Tickets(chips, w - 18, rows) : null;
 		AddChild(_tickets);
 	}
@@ -248,6 +248,7 @@ public partial class CardFace : Control
 			if (Try(_h - 98 - 9)) { RemoveChild(_tickets); _tickets.QueueFree(); AddChild(_tickets = more); } else more.Free();
 			_more = null;
 		}
+		if (Low) { Along(); return; }
 		var three = _upright && _tickets.Rows > 2;
 		var foot = _tickets.Rows == 0 ? 0 : _tickets.Size.Y;
 		var room = three ? _h - 98 - 9 : _upright ? _h - 68 - 9 : _h - 8 - (foot > 0 ? foot + 14 : 8);
@@ -259,6 +260,30 @@ public partial class CardFace : Control
 		if (_pic != null) { var high = three ? 90 : _upright ? 98 : Math.Min(98, _h - 18); _pic.Position = new Vector2(6, _upright ? three ? 6 : 10 : (_h - high) / 2); _pic.CustomMinimumSize = Vector2.Zero; _pic.Size = new Vector2(62, high); }
 		_rule = _upright && foot > 0 ? _h - (three ? 98 : 68) : 0;
 		_tickets.Position = _upright ? new Vector2(9, _rule + 8) : new Vector2(left, Math.Min(_h - foot - 8, y + _a + _b + 9));
+		QueueRedraw();
+	}
+
+	/// <summary>Too low for a row of tickets under the words: they go at the right of the title.</summary>
+	private bool Low => !_upright && _pic == null && _h < 92;
+
+	private void Along()
+	{
+		var px = _size;
+		float W(int p) => _title.GetThemeFont("font").GetStringSize(_title.Text, HorizontalAlignment.Left, -1, p).X;
+		while (px > 15 && W(px) + _tickets.Wide + 31 > _w) px--;
+		TitleSize = px;
+		_title.AutowrapMode = TextServer.AutowrapMode.Off;
+		_title.AddThemeFontSizeOverride("font_size", px);
+		var foot = _tickets.Rows == 0 ? 24 : _tickets.Size.Y;
+		NoteSize = LargePrint.Pick(18, 18, 19);
+		_b = Tall(_note, _w - 24, NoteSize);
+		while (_b + foot + 12 > _h && NoteSize > 16) _b = Tall(_note, _w - 24, --NoteSize);
+		Fits = _b + foot + 8 <= _h && W(px) + _tickets.Wide + 28 <= _w;
+		var y = Math.Max(4, (_h - foot - _b - (_b > 0 ? 1 : 0)) / 2);
+		_title.Position = new Vector2(12, y + (foot - 26) / 2); _title.Size = new Vector2(_w - 24 - _tickets.Wide, 26);
+		_title.VerticalAlignment = VerticalAlignment.Center;
+		_tickets.Position = new Vector2(_w - 11 - _tickets.Wide, y);
+		_note.Position = new Vector2(12, y + foot); _note.Size = new Vector2(_w - 24, _b);
 		QueueRedraw();
 	}
 

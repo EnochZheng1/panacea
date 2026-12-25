@@ -222,11 +222,10 @@ public partial class YearMain : Control
 	/// <summary>Whether there's something to decide where the game is now: if there is, the strip's up.</summary>
 	private bool Deciding => G.S.Phase switch
 	{
-		Phase.Expose or Phase.Reader or Phase.Reckoning => false,
-		Phase.Closed => G.Year is 1886 or 1887 && !_told,
+		Phase.Expose or Phase.Reader or Phase.Closed => false,
+		Phase.Reckoning => G.Year is 1886 or 1887,
 		_ => true,
 	};
-	private bool _told;
 
 	/// <summary>The strip put up over a screen, or taken down. A page that only has something to say has the whole of the paper.</summary>
 	public void Strips(bool on)
@@ -348,7 +347,7 @@ public partial class YearMain : Control
 		PostScreen.Forget();
 		LedgerScreen.Forget();
 		_saved = -1;
-		_told = _night = false;
+		_night = false;
 		Strip.Forget(true);
 		Strip.Held = false;
 		Known();

@@ -149,3 +149,26 @@ public partial class FlyingTicket : Control
 		RotationDegrees = (to.X > from.X ? 1 : -1) * 9 * MathF.Sin(f * MathF.PI);
 	}
 }
+
+/// <summary>Under a row of buttons that haven't room for tickets of their own: what the one in hand would do, or, till there's one in hand, the last of them.</summary>
+public partial class Foretold : Control
+{
+	private readonly List<Tickets> _all = new();
+	public Foretold(Control row, float wide, List<List<Chip>> chips)
+	{
+		MouseFilter = MouseFilterEnum.Ignore;
+		CustomMinimumSize = new Vector2(wide, Tickets.High);
+		foreach (var c in chips) { var t = new Tickets(c, wide) { Visible = false }; _all.Add(t); AddChild(t); }
+		var i = 0;
+		foreach (var b in row.GetChildren().OfType<Button>())
+		{
+			if (i >= _all.Count) break;
+			var n = i++;
+			KeyboardAid.Note(b, Tickets.Notes(chips[n]));
+			b.MouseEntered += () => Show(n);
+			b.FocusEntered += () => Show(n);
+		}
+		Show(_all.Count - 1);
+	}
+	private void Show(int n) { for (var i = 0; i < _all.Count; i++) _all[i].Visible = i == n; }
+}

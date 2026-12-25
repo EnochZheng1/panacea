@@ -196,6 +196,8 @@ public partial class Talk : Control
 			end?.Invoke();
 		}
 		if (Motion.Now == Motion.Level.None || text.Length == 0) { c.At(0, All); return c.Go(); }
+		// (all of it has its place from the start: nothing under it moves down as it's said)
+		label.VisibleCharactersBehavior = TextServer.VisibleCharactersBehavior.CharsAfterShaping;
 		label.VisibleCharacters = 0;
 		Timing? by = null;
 		var begun = 0f; var shown = 0; var was = 0f; var talking = false;

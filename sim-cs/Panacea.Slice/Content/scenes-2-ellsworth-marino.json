@@ -20,7 +20,7 @@
       {
         "id": "crust",
         "label": "Tell her a hard crust, and a cold spoon",
-        "note": "It is what your mother did. It costs her nothing, and you a sale.",
+        "note": "It is what your mother did. It’s free, and you lose a sale.",
         "do": ["name 3", "flag crust", "trust ellsworth 1"],
         "reply": "“A spoon,” says Mrs. Ellsworth. She had hoped it would be something you had to pay for."
       }
@@ -322,7 +322,8 @@
         ],
         "reply": "By evening there are nine pans going in that court, and a smell you could lean on. No more crape."
       }
-    ]
+    ],
+    "cut": "wc_mother_sick"
   },
   {
     "id": "e_shoes",

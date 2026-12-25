@@ -4,6 +4,7 @@
     "kind": "head",
     "place": "Loup City, Neb.",
     "outside": "The address is your own label, cut off a bottle and pasted on.",
+    "look": "label",
     "hand": "type",
     "who": "holm",
     "when": "month=27",
@@ -37,6 +38,7 @@
     "kind": "baby",
     "place": "Loup City, Neb.",
     "outside": "It is addressed in capitals, very carefully, to THE DOCTOR, GOOD MORNING.",
+    "to": "The Doctor/Good Morning",
     "hand": "type",
     "who": "holm",
     "when": "month=30 & f.holm_words",
@@ -70,6 +72,7 @@
     "kind": "baby",
     "place": "Loup City, Neb.",
     "outside": "It is addressed in capitals, very carefully, to MY DEAR FRIEND.",
+    "to": "My Dear Friend",
     "hand": "type",
     "who": "holm",
     "when": "month=30 & f.holm_printed & powder.holm1",
@@ -103,6 +106,7 @@
     "kind": "baby",
     "place": "Loup City, Neb.",
     "outside": "It is addressed in capitals, very carefully, to THE DOCTOR, NORTH WALL.",
+    "to": "The Doctor/North Wall",
     "hand": "type",
     "who": "holm",
     "when": "month=30 & f.holm_wall",
@@ -136,6 +140,7 @@
     "kind": "baby",
     "place": "Loup City, Neb.",
     "outside": "It is addressed in capitals, very carefully, to DEAR FRIEND.",
+    "to": "Dear Friend",
     "hand": "type",
     "who": "holm",
     "when": "month=30 & f.holm_printed & !powder.holm1",
@@ -202,6 +207,7 @@
     "kind": "fever",
     "place": "Loup City, Neb.",
     "outside": "It isn’t a letter. It’s a telegram. The boy who brought it hasn’t sat down.",
+    "look": "wire",
     "hand": "type",
     "who": "holm",
     "when": "month=33 & !f.holm_told & got.holm1",
@@ -266,6 +272,7 @@
     "kind": "lonely",
     "place": "Loup City, Neb.",
     "outside": "It’s addressed in capitals. They’ve got smaller.",
+    "look": "small",
     "hand": "type",
     "who": "holm",
     "when": "month=36 & f.holm_lost & !hand.holm3b",
@@ -296,6 +303,7 @@
     "kind": "lonely",
     "place": "Loup City, Neb.",
     "outside": "It’s addressed in capitals. They’ve got smaller.",
+    "look": "small",
     "hand": "type",
     "who": "holm",
     "when": "month=36 & f.holm_lost & hand.holm3b",
@@ -326,6 +334,7 @@
     "kind": "lonely",
     "place": "Chillicothe, O.",
     "outside": "A firm hand, and a great deal of it. It has cost him four cents.",
+    "look": "two",
     "hand": "ink",
     "who": "pett",
     "when": "month=27",
@@ -359,6 +368,7 @@
     "kind": "lonely",
     "place": "Chillicothe, O.",
     "outside": "The firm hand again. He has numbered it: 2.",
+    "corner": "2.",
     "hand": "ink",
     "who": "pett",
     "when": "month=30 & f.pett_hand & !f.pett_wife",
@@ -388,6 +398,7 @@
     "kind": "lonely",
     "place": "Chillicothe, O.",
     "outside": "The firm hand again. He has numbered it: 2.",
+    "corner": "2.",
     "hand": "ink",
     "who": "pett",
     "when": "month=30 & powder.pett1",
@@ -417,6 +428,7 @@
     "kind": "lonely",
     "place": "Chillicothe, O.",
     "outside": "The firm hand again. He has numbered it: 2. He has gone up the sides.",
+    "corner": "2.",
     "hand": "ink",
     "who": "pett",
     "when": "month=30 & f.pett_wife",
@@ -446,6 +458,7 @@
     "kind": "lonely",
     "place": "Chillicothe, O.",
     "outside": "The firm hand again. He has numbered it: 2.",
+    "corner": "2.",
     "hand": "ink",
     "who": "pett",
     "when": "month=30 & got.pett1 & !f.pett_hand & !powder.pett1",
@@ -475,6 +488,7 @@
     "kind": "lonely",
     "place": "Chillicothe, O.",
     "outside": "The firm hand. He has numbered it: 3. There’s something flat in it.",
+    "corner": "3.",
     "hand": "ink",
     "who": "pett",
     "when": "month=33 & f.pett_hand",
@@ -504,6 +518,7 @@
     "kind": "lonely",
     "place": "Chillicothe, O.",
     "outside": "The firm hand. He has numbered it: 3.",
+    "corner": "3.",
     "hand": "ink",
     "who": "pett",
     "when": "month=33 & got.pett2b & !f.pett_hand | month=33 & got.pett2d & !f.pett_hand",
@@ -533,6 +548,7 @@
     "kind": "heart",
     "place": "Altoona, Penna.",
     "outside": "In pencil. The stamp is on upside down, and somebody has sat on it to make it stick.",
+    "look": "down",
     "hand": "child",
     "who": "voss",
     "when": "month=27",
@@ -545,7 +561,7 @@
         "label": "Put in a dollar, and tell him to fetch a doctor to her",
         "note": "It isn’t the head. It’s the stairs.",
         "do": ["cash -100", "flag voss_doctor", "name 3"],
-        "reply": "You put the dollar in one envelope, inside another, inside a third, so that he’ll know how much of a secret it isn’t."
+        "reply": "You put the dollar in one envelope, inside another, inside a third. It couldn’t look more like a dollar."
       },
       {
         "id": "send",
@@ -610,19 +626,19 @@
         "id": "write",
         "label": "Write to him",
         "note": "You make nine beginnings.",
-        "do": ["far Altoona, Penna.", "flag voss_dead", "flag voss_wrote", "name 3"],
+        "do": ["far Altoona, Penna. | voss", "flag voss_dead", "flag voss_wrote", "name 3"],
         "reply": "The one that you send is the shortest. You say that it was what was in the paper. You say that it wasn’t the sheets, and it wasn’t anybody who carried them."
       },
       {
         "id": "quarter",
         "label": "Send him the quarter",
         "note": "It’s what he was told that he couldn’t ask for.",
-        "do": ["far Altoona, Penna.", "flag voss_dead", "flag voss_quarter"],
+        "do": ["far Altoona, Penna. | voss", "flag voss_dead", "flag voss_quarter"],
         "reply": "You put it in. You take it out again, and put in a dollar. You put the quarter back in with it, as he’ll have been thinking of a quarter."
       }
     ],
     "got": {
-      "any": ["far Altoona, Penna.", "flag voss_dead"]
+      "any": ["far Altoona, Penna. | voss", "flag voss_dead"]
     },
     "asked": "You sent twelve and she only had the two. I have put in the other ten.",
     "weight": 14
@@ -632,6 +648,7 @@
     "kind": "heart",
     "place": "Altoona, Penna.",
     "outside": "In pencil. The stamp is upside down again. It must be how he does it.",
+    "look": "down",
     "hand": "child",
     "who": "voss",
     "when": "month=30 & f.voss_drops | month=30 & f.voss_powder & white<4",
@@ -667,6 +684,7 @@
     "kind": "lonely",
     "place": "Altoona, Penna.",
     "outside": "In ink. It has been blotted twice, and he has made the blots into something.",
+    "look": "blots",
     "hand": "child",
     "who": "voss",
     "when": "month=33 & f.voss_mangle | month=33 & f.voss_doctor & !f.voss_dead & f.voss_good | month=33 & f.voss_doctor & got.voss2c",
@@ -752,6 +770,8 @@
     "kind": "head",
     "place": "Grand Island, Neb.",
     "outside": "It’s on a telegraph form. The address leaves out your name, and your street, and has still got here.",
+    "to": "The Medicine People",
+    "look": "wire",
     "hand": "type",
     "who": "opr",
     "when": "month=27",
@@ -786,6 +806,7 @@
     "kind": "habit",
     "place": "Grand Island, Neb.",
     "outside": "It’s on a telegraph form. It has been folded very small.",
+    "look": "wire",
     "hand": "type",
     "who": "opr",
     "when": "month=30 & f.opr_many",
@@ -821,6 +842,7 @@
     "kind": "head",
     "place": "Grand Island, Neb.",
     "outside": "It’s on a telegraph form, and there are nearly two lines of it.",
+    "look": "wire",
     "hand": "type",
     "who": "opr",
     "when": "month=30 & f.opr_one & !doctor.opr1 & !kind.opr1",
@@ -843,6 +865,7 @@
     "kind": "head",
     "place": "Grand Island, Neb.",
     "outside": "It’s on a telegraph form, and there are nearly two lines of it.",
+    "look": "wire",
     "hand": "type",
     "who": "opr",
     "when": "month=30 & doctor.opr1 | month=30 & kind.opr1",
@@ -865,6 +888,7 @@
     "kind": "lonely",
     "place": "Grand Island, Neb.",
     "outside": "It’s on a telegraph form, and he has gone on to the back.",
+    "look": "wire",
     "hand": "type",
     "who": "opr",
     "when": "month=33 & f.opr_leave & hand.opr2a",
@@ -887,6 +911,7 @@
     "kind": "lonely",
     "place": "Grand Island, Neb.",
     "outside": "It’s on a telegraph form, and he has gone on to the back.",
+    "look": "wire",
     "hand": "type",
     "who": "opr",
     "when": "month=33 & f.opr_leave & !hand.opr2a",
@@ -909,6 +934,7 @@
     "kind": "lonely",
     "place": "Grand Island, Neb.",
     "outside": "It’s on a telegraph form. It’s the shortest yet.",
+    "look": "wire",
     "hand": "type",
     "who": "opr",
     "when": "month=33 & f.opr_usual",
@@ -942,6 +968,7 @@
     "kind": "blue",
     "place": "Brattleboro, Vt.",
     "outside": "It’s good paper, and it’s from a doctor. He has underlined “Doctor,” on yours, twice.",
+    "look": "under",
     "hand": "copper",
     "who": "pruitt",
     "when": "month>=30 & month<=33 & day>=7",
@@ -1024,7 +1051,13 @@
         "id": "tell",
         "label": "Tell him what it is, and how much",
         "note": "He knows. He’d like to hear it from you.",
-        "do": ["flag pruitt_told", "flag a_leave", "word STAIRS", "name 3", "far Brattleboro, Vt."],
+        "do": [
+          "flag pruitt_told",
+          "flag a_leave",
+          "word STAIRS",
+          "name 3",
+          "far Brattleboro, Vt. | pruitt"
+        ],
         "reply": "“Thank you,” writes Dr. Pruitt. “I find that I had it right to the half grain. I’d hoped that I was a worse chemist.”"
       },
       {
@@ -1032,12 +1065,12 @@
         "label": "Take a page in the Journal",
         "note": "It’s $15. It’s for the spring.",
         "when": "cash>=15",
-        "do": ["cash -1500", "flag pruitt_ads", "far Brattleboro, Vt.", "talk -4"],
+        "do": ["cash -1500", "flag pruitt_ads", "far Brattleboro, Vt. | pruitt", "talk -4"],
         "reply": "There’s a press of advertisements."
       }
     ],
     "got": {
-      "any": ["flag pruitt_journal", "far Brattleboro, Vt."]
+      "any": ["flag pruitt_journal", "far Brattleboro, Vt. | pruitt"]
     },
     "asked": "I have written to the Journal. I’ve given your name.",
     "weight": 11
@@ -1047,6 +1080,7 @@
     "kind": "lonely",
     "place": "Painted Post, N.Y.",
     "outside": "“Weather fair,” somebody has put under the stamp. “This one is from me. A. Pike, P.M.”",
+    "corner": "Weather fair.",
     "hand": "ink",
     "who": "pike",
     "when": "month=30",
@@ -1076,6 +1110,7 @@
     "kind": "lonely",
     "place": "Painted Post, N.Y.",
     "outside": "“Tied with tape,” it says, under the stamp. “Handle as you would eggs. A. Pike, P.M.”",
+    "corner": "Tied with tape.",
     "hand": "ink",
     "who": "pike",
     "when": "month=36 & got.pike1 & returned>=4",
@@ -1138,6 +1173,7 @@
     "kind": "habit",
     "place": "New York City",
     "outside": "It’s been wet through, and dried flat. It’s from four minutes away.",
+    "look": "wet",
     "hand": "pencil",
     "when": "month>=30 & kraus.alive & kraus.habit>=4 & !kraus.gone",
     "must": true,
@@ -1179,6 +1215,7 @@
     "kind": "lonely",
     "place": "New York City",
     "outside": "It’s from two doors down. It has gone up to the General Post Office, and come back.",
+    "look": "twice",
     "hand": "ink",
     "when": "month>=30 & f.f_no",
     "text": "Dear Sir: I’m a widow of sixty-one, and quite unknown to you. My late [husband] was a druggist, and very well thought of. He has shut. I mean that he’s dead. I get up at five as he did, and go down, and there’s nobody comes in. What does a person do? I only ask for her.",
@@ -1211,6 +1248,7 @@
     "kind": "lonely",
     "place": "New York City",
     "outside": "It’s from two doors down. It has gone up to the General Post Office, and come back.",
+    "look": "twice",
     "hand": "ink",
     "when": "month>=33 & !f.f_no",
     "text": "Dear Sir: I’m a widow of sixty-one, and quite unknown to you. My late [husband] was a druggist, and very well thought of. He has gone into the post. I mean that he’s dead. I get up at five as he did, and go down, and there’s nobody comes in. He always said that it was a great thing, never to have to see them. What does a person do? I only ask for her.",
@@ -1243,6 +1281,7 @@
     "kind": "lonely",
     "place": "Vineland, N.J.",
     "outside": "There’s a feather stuck in the flap. It isn’t a pigeon’s.",
+    "look": "feather",
     "hand": "ink",
     "when": "month>=30 & marino.alive & marino.gone & !f.m_stays",
     "text": "Dear Doctor: I wrote to you at the New Year, with the hen’s love, and I’ve had a printed letter. It seems to think that there’s something the matter with me. I haven’t so much as a [cough]! That was you. You did that, and you’ve forgotten. I’ve put it up in the hen house, where they can all see it.",
@@ -1288,12 +1327,12 @@
         "label": "Send her the dozen",
         "note": "She asks so nicely.",
         "when": "white>=4",
-        "do": ["far Galena, Ill."],
+        "do": ["far Galena, Ill. | chair"],
         "reply": "You put in thirteen, as she’d thanked the postman."
       }
     ],
     "got": {
-      "powder": ["far Galena, Ill."]
+      "powder": ["far Galena, Ill. | chair"]
     },
     "asked": "I have put a chair on the landing, and my husband has put a plant on the chair.",
     "weight": 8
@@ -1303,6 +1342,7 @@
     "kind": "heart",
     "place": "Red Wing, Minn.",
     "outside": "There’s a bit of straw under the stamp.",
+    "look": "straw",
     "hand": "pencil",
     "when": "month>=30",
     "text": "Doctor {dr}: I’ve to sit down half way up the ladder to the hay. I’ve no [breath] past the fourth rung. My [husband] says that the hay can’t tell. It takes me about the [heart], like somebody leaning on it, and then I go on. It’s forty rungs, up and down, by night. Have you something to take before?",
@@ -1320,12 +1360,12 @@
         "label": "Send her something to take before",
         "note": "She has asked for that.",
         "when": "white>=4",
-        "do": ["flag hay_sold", "far Red Wing, Minn."],
+        "do": ["flag hay_sold", "far Red Wing, Minn. | hay"],
         "reply": "You put, “Half way up.” It’s the first time that you’ve ever been so exact."
       }
     ],
     "got": {
-      "powder": ["far Red Wing, Minn."]
+      "powder": ["far Red Wing, Minn. | hay"]
     },
     "asked": "I’ve to sit down half way up the ladder to the hay. Have you something to take before?",
     "weight": 8
@@ -1366,6 +1406,7 @@
     "kind": "baby",
     "place": "Terre Haute, Ind.",
     "outside": "It has been begun in ink, and finished in something else.",
+    "look": "fade",
     "hand": "ink",
     "text": "Dear Sir: He is called a [baby] but I have my doubts. He weighs nineteen pounds, and has not let anybody [sleep] since the election. My [husband] walks him round the table. We have had to get a new table. My mother says that you have a thing which will put him out. I mean, put him off. Send it by return.",
     "signed": "Mrs. J. Coyle",
@@ -1393,6 +1434,7 @@
     "kind": "fever",
     "place": "Keokuk, Iowa",
     "outside": "It’s marked IN HASTE. It’s four days old.",
+    "corner": "IN HASTE",
     "hand": "ink",
     "when": "month=33",
     "must": true,
@@ -1411,12 +1453,12 @@
         "id": "write",
         "label": "Write and tell her to go",
         "note": "It’s two cents. It’ll be there by Wednesday.",
-        "do": ["far Keokuk, Iowa", "flag a_tonight", "flag sayles_late"],
+        "do": ["far Keokuk, Iowa | sayles", "flag a_tonight", "flag sayles_late"],
         "reply": "It’s a very good letter. It says everything that there is to say."
       }
     ],
     "got": {
-      "any": ["far Keokuk, Iowa"]
+      "any": ["far Keokuk, Iowa | sayles"]
     },
     "asked": "He’s quiet, and I said that I’d not do anything until I had heard from you.",
     "weight": 14
@@ -1449,7 +1491,7 @@
       }
     ],
     "got": {
-      "powder": ["far Elmira, N.Y."],
+      "powder": ["far Elmira, N.Y. | dora"],
       "any": ["flag dora_other"]
     },
     "asked": "My lips have gone blue, but I feel quite all right. My sister says that it’s the light.",
@@ -1460,6 +1502,7 @@
     "kind": "habit",
     "place": "Paducah, Ky.",
     "outside": "There are two stamps on it, side by side, where one would have done.",
+    "look": "two",
     "hand": "ink",
     "when": "month>=30",
     "text": "Dear Doctor: I take one to get up, and one for having got up. I had a [head] once, in January. I believe it’s gone, but I don’t like to look. I’d be glad to [stop]. Have you one for that?",
@@ -1493,6 +1536,7 @@
     "kind": "lonely",
     "place": "Bismarck, Dak.",
     "outside": "The ink has been frozen, and has come out brown.",
+    "look": "brown",
     "hand": "ink",
     "when": "month=27 | month=36",
     "text": "Dear Doctor: I’ve begun saying good night to the stove. I’d like to know if it’s usual, or if I ought to take something. I wouldn’t say that I was [alone], as there is the stove. It’s been four months since the last man came by, and I believe he was lost.",
@@ -1549,6 +1593,7 @@
     "kind": "head",
     "place": "Vandalia, Ill.",
     "outside": "A big slow hand. He has ruled the lines himself.",
+    "look": "ruled",
     "hand": "pencil",
     "when": "month>=30 & day>=7",
     "text": "Dear Sir: I left yours on the chair, and the dog had it. He was a good dog. He didn’t know any better. I’ve the same [head] on me this morning as I had then, and would be glad of another box.",
@@ -1580,21 +1625,21 @@
     "hand": "ink",
     "when": "month>=30 & returned>=1 & answer.a_one | month>=30 & returned>=1 & answer.a_hour | month>=30 & returned>=1 & answer.a_dollar",
     "must": true,
-    "text": "Dear Sirs: She won’t be wanting the other eleven. They’ve not been opened. Is it usual to take them back? It’s only a quarter, but my [husband] had counted on it. She was his mother. She’d gone up the [stairs] to lie down, as it says on the paper.",
+    "text": "Dear Sirs: She won’t be wanting the other eleven. They’ve not been opened. Is it usual to take them back? It’s only a quarter, but my [husband] had counted on it. She was his mother. She’d had the one, and gone up the [stairs] to lie down.",
     "signed": "Mrs. P. Gandy",
     "choices": [
       {
         "id": "back",
         "label": "Send back the quarter, and write",
         "note": "You don’t know what to put. You put that.",
-        "do": ["cash -25", "flag gandy", "name 3"],
+        "do": ["cash -25", "flag gandy", "name 3", "far Staunton, Va. | gandy"],
         "reply": "You say what was in it, and that you’re sorry, and that you’d like the other eleven as soon as she can send them."
       },
       {
         "id": "rule",
         "label": "Say that it isn’t usual",
         "note": "It’s come up before.",
-        "do": ["flag gandy_no", "name -4"],
+        "do": ["flag gandy_no", "name -4", "far Staunton, Va. | gandy"],
         "reply": "It has come up before. You’ve a sheet for it."
       }
     ],
@@ -1606,6 +1651,7 @@
     "kind": "head",
     "place": "Nashua, N.H.",
     "outside": "A schoolroom hand. She has corrected the spelling of New York.",
+    "look": "mended",
     "hand": "copper",
     "when": "month>=30 & powder.HEAD & !answer.a_dollar",
     "text": "Sir: I return your letter, marked. You’ve read “every word about your [HEAD],” which is not English, as it’s my head. You “had to put it down for a moment,” and I can’t find what. I’d have given it four out of ten. The four is for the folding.",
@@ -1634,6 +1680,7 @@
     "kind": "lonely",
     "place": "Auburn, N.Y.",
     "outside": "It’s from the State Prison. Somebody else has read it first, and has initialed it.",
+    "corner": "Read. W.T.",
     "hand": "pencil",
     "text": "Dear Sir: I had your notice round a cheese. I’ve been here nine years, and I never had half the things it speaks of, and I feel that I’ve missed something. Have you a list? I share with a man who sings. It isn’t that I’m [alone]. I’d give you a quarter to be.",
     "signed": "No. 1,140",
@@ -1661,6 +1708,7 @@
     "kind": "head",
     "place": "Xenia, O.",
     "outside": "It’s addressed very small.",
+    "look": "small",
     "hand": "ink",
     "text": "Dear Sir: I am deaf, and you needn’t shout. Your notice is all in capitals. My [head] is well enough. It’s only that it is so quiet in there. I wondered whether you had one that made a small noise.",
     "signed": "J. Purdy",
@@ -1688,6 +1736,7 @@
     "kind": "lonely",
     "place": "Ottumwa, Iowa",
     "outside": "It’s to MOTHER, and it’s scented. It’s also from a man.",
+    "to": "Mother",
     "hand": "copper",
     "when": "month>=33 & f.mother & answer.a_one | month>=33 & f.mother & answer.a_hour",
     "text": "Dear Mother {dr}: I’ve your letter. Nobody has ever had to put me down for a moment before. I’ve eighty acres, and a chair on the other side of the fire with nobody in it. I’m not young, and I can see from the picture that you’ve been through a good deal. I’m quite [alone]. Would you care to?",
@@ -1717,6 +1766,7 @@
     "kind": "head",
     "place": "Albany, N.Y.",
     "outside": "It’s heavy paper, and there’s an eagle on it. The eagle looks hopeful.",
+    "look": "eagle",
     "hand": "copper",
     "when": "month>=33",
     "text": "Sir: I act for a Member of the State Senate, who has never had a [head]. He is willing to have had one. For $40 he will have been cured. For $75 he’ll have been given up by two physicians. He’d have to see a proof.",
@@ -1773,6 +1823,7 @@
     "kind": "lonely",
     "place": "Rutland, Vt.",
     "outside": "It’s addressed to THE CALENDAR.",
+    "to": "The Calendar",
     "hand": "ink",
     "when": "month>=33 & bought.calendar",
     "text": "Dear Sir: Yours is very nice, with the kitten, but we have used it. Would you send another? My [husband] says that they only do the one a year. I said that you’d know.",

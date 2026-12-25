@@ -98,6 +98,28 @@ def card(title, sub, w, h, paper=PAPER):
 
 # name: (title, cutline, width, height, card paper or None for full-bleed layouts)
 ASSETS = {
+    # the people as the words have them, and with nothing in their hands that they haven't got
+    'wc_kraus': ('MR. KRAUS.', 'He has nothing in his hands. He has looked.', 600, 1000, PAPER),
+    'wc_kraus_old': ('MR. KRAUS, 1906.', 'He says that it is only frost.', 600, 1000, PAPER),
+    'wc_feeney_sour': ('MR. FEENEY.', 'It makes him look like somebody’s father.', 600, 1000, PAPER),
+    'wc_foreman': ('THE FOREMAN.', 'A quarter past four in the morning.', 600, 1000, PAPER),
+    'wc_corry': ('A MAN FROM CORRY.', 'He has turned his hat round.', 600, 1000, PAPER),
+    'wc_carpenter': ('THE CARPENTER’S SON.', 'It has had his father’s glue on it.', 600, 1000, PAPER),
+    'wc_harkness': ('FULTON ICE.', 'He squares the edges.', 600, 1000, PAPER),
+    'wc_mother_cry': ('LISTEN TO IT.', 'All night. All day.', 600, 1000, PAPER),
+    'wc_mother_sick': ('NINETY IN THE SHOP.', 'She has carried him.', 600, 1000, PAPER),
+    'wc_filomena_grown': ('EGGS.', 'She has a crate under each arm.', 600, 1000, PAPER),
+    'wc_oilskins': ('A HIRED BOAT.', 'Round and round her, and shout.', 600, 1000, PAPER),
+    'wc_ricci': ('THE BEST COAT.', 'She has been sent by the others.', 600, 1000, PAPER),
+    'wc_pell_old': ('MR. PELL, 1906.', 'He still turns his hat round.', 600, 1000, PAPER),
+    'wc_tray': ('SPELLED WRONG.', 'It is all perfectly regular.', 600, 1000, PAPER),
+    'wc_chemist': ('IN CHEMICALS.', 'A very clean pair of hands.', 600, 1000, PAPER),
+    'wc_gloves': ('THE GENERAL POST OFFICE.', 'Eleven of them, tied with tape.', 600, 1000, PAPER),
+    'wc_magazine': ('FROM A MAGAZINE.', 'Very bad boots.', 600, 1000, PAPER),
+    'wc_mailclerk': ('THE RAILWAY MAIL.', 'Nine hundred an hour.', 600, 1000, PAPER),
+    'wc_weiss': ('MR. WEISS.', 'There is flour on his hat.', 600, 1000, PAPER),
+    'wc_abbott': ('DR. ABBOTT.', 'He went to all of it.', 600, 1000, PAPER),
+    'wc_powders': ('POWDERS.', 'A dozen, folded. The box is left blank.', 400, 760, PAPER),
     # 1885: people as they are when nobody is selling them anything
     'wc_mother_awake': ('WIDE AWAKE.', 'And so is everybody else in the house.', 600, 1000, PAPER),
     'wc_mother_walk': ('MASTER THOMAS.', 'He goes to the green.', 600, 1000, PAPER),

@@ -29,7 +29,8 @@
     "slot": "label",
     "text": "The Names, as Many as Will Go On.",
     "aside": "The printer has asked how many that is.",
-    "when": "dead>=1 | far>=1 & !f.all_burn"
+    "when": "dead>=1 | far>=1 & !f.all_burn",
+    "prints": "Died of This, So Far as Is Known:"
   },
   {
     "id": "l_same",

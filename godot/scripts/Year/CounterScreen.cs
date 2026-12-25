@@ -37,7 +37,7 @@ public partial class CounterScreen : Control
 	}
 
 	/// <summary>Who somebody is at the counter: a stranger's scene brings its own name and picture.</summary>
-	private (string Name, string Cut) Who(SceneDef s) => (s.Name ?? G.C.CastBy[s.Who].Name, s.Cut ?? G.C.CastBy[s.Who].Cut);
+	private (string Name, string Cut) Who(SceneDef s) => (s.Name ?? G.C.CastBy[s.Who].Name, s.Cut ?? (s.Who == "ellsworth" && (G.Year > 1885 || !G.P("thomas").Alive) ? Kit.Ellsworth(G) : G.C.CastBy[s.Who].Cut));
 
 	private void Shelf()
 	{
@@ -86,14 +86,20 @@ public partial class CounterScreen : Control
 
 	private void Queue(IEnumerable<SceneDef> waiting, float from)
 	{
+		// they close up, when there are more of them than there's room for
+		var all = waiting.ToList();
+		float Wide1(SceneDef s) => Who(s).Cut is "wc_widow_chair" or "wc_mother_walk" ? 138 : 107;
 		var x = from;
+		var room = 1206 - from - (G.Stalked ? 60 : 0);
+		var need = all.Take(Math.Max(0, all.Count - 1)).Sum(Wide1);
+		var close = need > room ? room / need : 1;
 		var ink = 0.62f;
-		foreach (var s in waiting)
+		foreach (var s in all)
 		{
 			var fig = Kit.Figure(Who(s).Cut, 300, new Vector2(x, Floor), ink);
 			fig.Name = "queue_" + s.Id;
 			_stage.AddChild(fig);
-			x += Who(s).Cut is "wc_widow_chair" or "wc_mother_walk" ? 138 : 107;
+			x += Wide1(s) * close;
 			ink = Math.Max(0.34f, ink - 0.13f);
 		}
 		// he waits his turn, like anybody
@@ -120,7 +126,7 @@ public partial class CounterScreen : Control
 		Queue(all, 780);
 		var news = new List<string>();
 		// begun at 1886: the year before was somebody else's
-		if (_main.Late && G.S.Month is Game.First86 or Game.First87) news.Add(T("Somebody else had the shop until now. He was kinder than most. It’s all in the Book: who came in, and what they had, and what it did."));
+		if (G.From > 1885 && G.From == G.Year && G.S.Month is Game.First86 or Game.First87) news.Add(T("Somebody else had the shop until now. He was kinder than most. If you forget who anybody is, there’s a page about it in the Book."));
 		if (late)
 		{
 			news.Add(T("You still come down and open up yourself. It’s the same key."));
@@ -130,7 +136,7 @@ public partial class CounterScreen : Control
 			news.Add(r.Id == "syrup" ? T("The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle. Some of them have been buying the tall one.") : T("There is a crate of square bottles in the back. They would do for bitters."));
 		if (G.S.Month == 1) news.Add(T("None of them has been in before. None of them knows what is in the bottle."));
 		if (!late && G.Trade() is { Length: > 0 } trade) news.Add(trade);
-		if (!late) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
+		if (!late) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") + (G.S.Month >= 10 ? Space + T("He comes on the twenty-fourth. December’s takings aren’t counted until the thirty-first.") : "") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
 		var v = Kit.Column(10);
 		v.AddChild(Kit.Wood(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("Before you open"), 26));
 		foreach (var n in news) v.AddChild(Kit.Roman(n, 21));
@@ -245,6 +251,7 @@ public partial class CounterScreen : Control
 		var (name, _) = Who(s);
 		_out = G.S.Visiting != null;
 		var last = G.S.Queue.LastOrDefault();
+		var price = id.StartsWith("sell:") ? G.Remedy(id[5..])!.Price : 0;
 		if (!G.Choose(id)) return;
 		_main.Save();
 		if (id.StartsWith("sell:")) Sfx.Play("coin", -6f); else Sfx.Play("slip", -8f);
@@ -253,21 +260,22 @@ public partial class CounterScreen : Control
 				c.CreateTween().TweenProperty(c, "modulate:a", 0f, 0.7f);
 		// an answered question goes straight on; anything else is let lie a moment
 		if (G.Reply is not { Length: > 0 } reply) { if (G.LeftQueue == null) { Serve(); return; } reply = ""; }
-		Answer(name, reply);
+		Answer(name, reply, price);
 	}
 
-	private void Answer(string name, string reply)
+	private void Answer(string name, string reply, int price)
 	{
 		Kit.Clear(_bench);
 		foreach (var p in _stage.GetChildren().OfType<PanelContainer>()) p.QueueFree();
 		var v = Kit.Column(12);
 		if (reply.Length > 0) v.AddChild(Kit.Roman(reply, 25));
+		if (price > 0) v.AddChild(Kit.Wood(F($"{Game.Money(price)}, in the till."), 19, HorizontalAlignment.Right));
 		if (G.LeftQueue is { } left) v.AddChild(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
 		_stage.AddChild(Kit.At(Kit.Slip(v, 3, 22, Kit.White), 424, 226, 500));
 		if (G.Taken is { Kind: "quote" or "headline" or "claim" } line)
 		{
 			var t = Kit.Column(6);
-			t.AddChild(Kit.Italic(line.Kind == "quote" ? T("You take that down. It would look well in print.") : line.Kind == "claim" ? T("You could say so in print.") : T("It would make a headline."), 21, color: Print.Paper));
+			t.AddChild(Kit.Italic(line.Kind == "quote" ? T("You write that down. It would look well in print.") : line.Kind == "claim" ? T("You could say so in print.") : T("It would make a headline."), 21, color: Print.Paper));
 			var slug = Kit.Slip(Kit.Wood(line.Kind == "quote" ? $"“{G.LineText(line)}”" : G.LineText(line), 22), 0, 10);
 			t.AddChild(slug);
 			_bench.AddChild(Kit.At(t, 32, 600, 700));
@@ -287,8 +295,9 @@ public partial class Clock : Control
 	{
 		DrawRect(new Rect2(-24, -26, 48, 90), Print.Ink);
 		DrawCircle(Vector2.Zero, 19, Print.Paper);
-		DrawLine(Vector2.Zero, new Vector2(9, -5), Print.Ink, 3);
-		DrawLine(Vector2.Zero, new Vector2(-6, 13), Print.Ink, 2);
+		// ten past two, whatever it is
+		DrawLine(Vector2.Zero, new Vector2(7, -3.3f), Print.Ink, 4);
+		DrawLine(Vector2.Zero, new Vector2(12.6f, -8), Print.Ink, 1.8f);
 		DrawLine(new Vector2(0, 26), new Vector2(0, 50), Print.Paper, 2);
 		DrawCircle(new Vector2(0, 52), 5, Print.Paper);
 	}

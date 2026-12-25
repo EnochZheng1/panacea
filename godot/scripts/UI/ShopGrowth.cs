@@ -23,7 +23,7 @@ public partial class StillRow : Control
 	public StillRow()
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
-		_cut ??= ResourceLoader.Exists("res://assets/art/wc_still.card.png") ? GD.Load<Texture2D>("res://assets/art/wc_still.card.png") : null;
+		_cut ??= ResourceLoader.Exists("res://assets/art/cuts/wc_still_card.png") ? GD.Load<Texture2D>("res://assets/art/cuts/wc_still_card.png") : null;
 		Set(0, 0);
 	}
 

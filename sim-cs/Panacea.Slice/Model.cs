@@ -96,12 +96,18 @@ public sealed class Ad
     public required bool Lie { get; init; }
     public required bool QuoteLie { get; init; }
     public required double Opiate { get; init; }
+    /// <summary>Whether what was in the bottle did ease a cough.</summary>
+    public bool Eased { get; init; }
     public int Readers { get; set; }
     public int Dead { get; set; }
 }
 
 /// <summary>A death the paper reports. <see cref="Person"/> is null for someone nobody at the shop knew.</summary>
 public sealed record Death(int Month, string? Person, string Name, string Of, string Audience);
+
+/// <summary>Money that changed hands for something other than a bottle.</summary>
+/// <remarks>What is only moved, into the stocking or to and from Mr. Tuttle, is the shop's own; the paper doesn't count it as given or had.</remarks>
+public sealed record Petty(int Month, string Who, string What, int Cents, bool Own = false);
 
 public sealed class MonthBook
 {
@@ -111,6 +117,9 @@ public sealed class MonthBook
     public int Rent { get; set; }
     public int Space { get; set; }
     public int Other { get; set; }
+    /// <summary>What was given or spent besides, and what came in besides, by the names of whoever it was for.</summary>
+    public int Gave { get; set; }
+    public int Had { get; set; }
     public int Bottles { get; set; }
     public int NewBuyers { get; set; }
     /// <summary>Who bought: those the notice brought, those who had been before, and those who were passing.</summary>
@@ -152,6 +161,8 @@ public sealed class State
     public List<Sale> Sales { get; } = new();
     public List<Death> Deaths { get; } = new();
     public List<MonthBook> Books { get; } = new();
+    /// <summary>Every sum that went out of the till or came into it by hand: who it was over, and what was said.</summary>
+    public List<Petty> Petty { get; } = new();
     /// <summary>People nobody at the shop knows by name who come back for more, by remedy.</summary>
     public Dictionary<string, double> Pool { get; } = new();
     /// <summary>This month's callers, as scene ids, and which one is at the counter.</summary>

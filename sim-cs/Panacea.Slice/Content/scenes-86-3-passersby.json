@@ -23,7 +23,8 @@
         "do": ["name 2", "flag kept_article"],
         "reply": "He considers it. “It was only for wrapping,” he says. He takes two."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s86_sign2",
@@ -49,7 +50,8 @@
         "do": ["name 2", "flag kept_article"],
         "reply": "He considers it. “It was only for wrapping,” he says. He takes two."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s86_plain",
@@ -75,7 +77,8 @@
         "do": ["cash 600", "talk 2"],
         "reply": "You hear on the Thursday that he has never felt anything like it."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s86_alderman",
@@ -101,7 +104,8 @@
         "do": ["name 3"],
         "reply": "“A grand jury,” says the Alderman. He leaves by the back. He seems to know that there is one."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s86_eight",
@@ -127,7 +131,8 @@
         "do": ["name 3", "cash -40"],
         "reply": "“Is it a cure?” he says. You say that it’s goose fat. He seems relieved."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s86_bride",
@@ -154,14 +159,15 @@
         "do": ["name 4"],
         "reply": "“Her word!” he says. He writes that down. “That’s good. You could charge more for that.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s86_like",
     "who": "stranger",
     "year": 1886,
     "name": "A man with a tray",
-    "cut": "wc_clerk_b",
+    "cut": "wc_tray",
     "when": "month>=20 & month<=22 & !f.imitated",
     "stage": "He has a tray round his neck, and forty green bottles.",
     "text": "They’re very like yours. It’s Dr. {dr}’s Panacea, with two more letters in it than there should be. “It’s all perfectly regular,” he says. “It’s spelled wrong.” You ask what’s in them. “I don’t know,” he says. “What’s in yours?”",
@@ -189,14 +195,15 @@
         "do": ["flag imitated", "name 3"],
         "reply": "“Is that all?” says the man. He looks down at his tray. “I’ve been frightened to death of them,” he says."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s86_boat",
     "who": "stranger",
     "year": 1886,
     "name": "A lady in oilskins",
-    "cut": "wc_lady_c",
+    "cut": "wc_oilskins",
     "when": "month=22",
     "stage": "She has on oilskins, over a very good dress.",
     "text": "“They have put up a woman a hundred and fifty feet high,” she says, “to stand for Liberty, and there will be two thousand gentlemen to unveil her, and they’re letting in two women. So we’ve hired a boat. We’re going to go round and round her, and shout.” She looks at your shelf. “Have you anything for shouting?”",
@@ -215,7 +222,8 @@
         "do": ["cash 50", "line h_liberty"],
         "reply": "“It’s for the vote,” she says, as you’re doing it up. “It’s only that it’s quicker to say ‘boat.’”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "s86_school",
@@ -241,14 +249,15 @@
         "do": ["talk 3", "name -2", "flag s_school"],
         "reply": "“No,” she says, looking at the list. “I’ve been measuring them.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "s86_coal",
     "who": "stranger",
     "year": 1886,
     "name": "A traveler in chemicals",
-    "cut": "wc_clerk_b",
+    "cut": "wc_chemist",
     "when": "month=24 & !f.no_jar",
     "must": true,
     "stage": "He has a bag of samples, and a very clean pair of hands.",
@@ -257,7 +266,7 @@
       {
         "id": "take",
         "label": "Take a pound of it, for the New Year",
-        "note": "It has no name yet. You could give it one.",
+        "note": "$2. It has no name yet. You could give it one.",
         "do": ["cash -200", "flag jar", "flag no_jar", "line c_science"],
         "reply": "You put it up on the shelf with the others. It’s the whitest thing in the shop. You notice that the boy goes round it."
       },
@@ -268,7 +277,8 @@
         "do": ["name 3", "flag no_jar"],
         "reply": "“If everybody said that,” he says, “there’d be nothing on the shelves at all.” You both look at the shelves."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s86_debt",
@@ -296,7 +306,8 @@
         "reply": "He puts three dollars down. “It’s for the stove,” says the undertaker. “I look at it, of an evening. I’ve got used to its being only a stove.”",
         "when": "dead>=1"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y86_phil",
@@ -319,7 +330,7 @@
       {
         "id": "let",
         "label": "Let him try it",
-        "note": "He’ll get the ones that you’ve never been to see.",
+        "note": "He’ll get the ones that you’ve never been to see, and any that can’t feel yours.",
         "do": ["flag phil", "flag phil_met", "name 1"],
         "reply": "“Oh, we have tried it,” he says. “There’s Baltimore, and Albany, and Providence. But I do like to come in first, and see who it was.”"
       },
@@ -330,7 +341,8 @@
         "ask": true,
         "then": "y86_phil2"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y86_phil2",
@@ -339,7 +351,7 @@
     "name": "A gentleman from Philadelphia",
     "cut": "wc_philadelphia",
     "follow": true,
-    "text": "“Yours? Four hundred,” he says. “You’d sign a thing, and we should put you on the label. You needn’t ever come in again. We’ve one doctor who has been dead since the spring, and it’s been his best year.”",
+    "text": "“Yours? Four hundred,” he says. “Not this year. We like to see if they live. You’d sign a thing, and we should put you on the label. You needn’t ever come in again. We’ve one doctor who has been dead since the spring, and it’s been his best year.”",
     "choices": [
       {
         "id": "match",
@@ -351,11 +363,12 @@
       {
         "id": "let",
         "label": "Say that you’ll go on coming in",
-        "note": "He’ll get the doors that you’ve never been to see.",
+        "note": "He’ll get the doors that you’ve never been to see, and any that can’t feel yours.",
         "do": ["flag phil", "flag phil_met", "flag phil_asked", "name 2"],
         "reply": "“They do say that,” says the gentleman. He leaves you the card. He’ll have others."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y86_phil3",
@@ -382,7 +395,8 @@
         "ask": true,
         "then": "y86_phil4"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y86_phil4",
@@ -391,7 +405,7 @@
     "name": "A gentleman from Philadelphia",
     "cut": "wc_philadelphia",
     "follow": true,
-    "text": "“Four hundred,” he says. “You’d sign a thing, and we should put you on the label. You needn’t ever come in again. We’ve one doctor who has been dead since the spring, and it’s been his best year.”",
+    "text": "“Four hundred,” he says. “Not this year. We like to see if they live. You’d sign a thing, and we should put you on the label. You needn’t ever come in again. We’ve one doctor who has been dead since the spring, and it’s been his best year.”",
     "choices": [
       {
         "id": "no",
@@ -400,6 +414,7 @@
         "do": ["flag phil_met", "flag phil_asked", "name 2"],
         "reply": "“They do say that,” says the gentleman. He leaves you the card. He’ll have others."
       }
-    ]
+    ],
+    "sex": "he"
   }
 ]

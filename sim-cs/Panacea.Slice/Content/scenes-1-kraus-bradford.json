@@ -220,7 +220,7 @@
     "who": "kraus",
     "when": "month>=2 & kraus.bottles=0 & kraus.feeney=0",
     "stage": "He puts his head in, and only his head.",
-    "text": "“It went. The cough. You said it’d go and it went. I came by to tell you, because I’ve told everybody else you were a fool.”",
+    "text": "“It went. The cough. You sold me nothing, and it went. I came by to tell you, because I’ve told everybody else you were a fool.”",
     "do": ["name 6", "trust kraus 2", "line q_went"],
     "choices": [
       {
@@ -237,7 +237,7 @@
     "when": "month>=5 & month<=8 & !f.hurt",
     "stage": "He comes in backward, on one foot, and sits down on your barrel.",
     "do": ["flag hurt"],
-    "text": "“Hogshead of molasses. On the foot. Do you know what’s the worst of it? It wasn’t even full.” He has gone a bad colour. “Give me something. I’m on at six.”",
+    "text": "“Hogshead of molasses. On the foot. Do you know what’s the worst of it? It wasn’t even full.” He has gone a bad color. “Give me something. I’m on at six.”",
     "sell": true,
     "sellReply": "In a quarter of an hour he stands on it. He should not be able to stand on it. “There,” he says.",
     "sellDo": ["line q_stood", "flag stood"],
@@ -275,7 +275,7 @@
     "when": "month>=7 & f.strapped",
     "stage": "He walks from the door to the counter, turns, and walks back, to show you.",
     "text": "“Three weeks they held the place. Three! Foreman read your letter out. He said, it’s signed by a doctor, and nobody laughed.” He puts down a sack. “Oysters. Don’t tell me what’s wrong with them.”",
-    "do": ["name 8", "trust kraus 2", "news dock_men", "line q_foot"],
+    "do": ["name 8", "trust kraus 2", "news dock_feet", "line q_foot"],
     "choices": [
       {
         "id": "eat",
@@ -576,11 +576,11 @@
     "who": "bradford",
     "when": "month>=4 & f.chair & bradford.habit<4 & !f.minds",
     "stage": "She is there already when you unbolt the door.",
-    "text": "“I’ve been thinking, Doctor. You will keep asking people things, and they will keep walking out. Suppose I sat by the door and talked to them? I shouldn’t want paying. I’ve been saving it up.”",
+    "text": "“I’ve been thinking, Doctor. When you stop to ask anybody anything, the others look at the clock. Suppose I sat by the door and talked to them? I shouldn’t want paying. I’ve been saving it up.”",
     "choices": [
       {
         "id": "yes",
-        "label": "Give her the door",
+        "label": "Let her sit by the door",
         "note": "You will have time to ask two things of a morning, and lose nobody.",
         "do": ["flag minds", "trust bradford 3", "name 6", "news minds"],
         "reply": "She moves the chair four inches to the left, and it is hers."
@@ -599,7 +599,7 @@
     "id": "b4",
     "who": "bradford",
     "when": "month>=8 & f.minds & bradford.trust>=6",
-    "stage": "She waits until the shop is empty, and shuts the door, and turns the card.",
+    "stage": "She shuts the door behind her, and turns the card.",
     "text": "“There’s a woman comes in Fridays who doesn’t buy anything. She has a mark here, and a different one each week. I’ve been telling her about the clock. I think if there was somewhere for her to sit, she’d sit.”",
     "choices": [
       {

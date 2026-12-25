@@ -126,7 +126,7 @@
   {
     "id": "h_chest",
     "kind": "headline",
-    "text": "FROM ONE AUGUST TO THE NEXT",
+    "text": "COUGHING FROM ONE AUGUST TO THE NEXT",
     "audience": "cough",
     "bold": 1,
     "by": "marino",
@@ -300,7 +300,7 @@
   {
     "id": "q_went",
     "kind": "quote",
-    "text": "He told me to go home, and it went.",
+    "text": "He sold me nothing, and it went.",
     "audience": "cough",
     "by": "kraus",
     "signed": "Mr. K. K——, Fulton Street dock"
@@ -596,7 +596,7 @@
   {
     "id": "q_driver",
     "kind": "quote",
-    "text": "I have not slept since Sunday, and I’ve painted the kitchen.",
+    "text": "I’ve not slept since Sunday, and I’ve painted the kitchen.",
     "audience": "workers",
     "signed": "A driver on the cars"
   },

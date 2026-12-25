@@ -83,8 +83,8 @@ public sealed partial class Game
     {
         var o = r.Opiate;
         if (!r.Made) return ("", "", "");
-        var man = o >= 6 ? T("It may stop him altogether.") : o >= 4 ? T("He will feel nothing, and be back on Friday.") : o >= 2 ? T("It stops the pain. He will want it again.") : o >= 1 ? T("It takes the edge off.") : r.Has("coca") ? T("He won’t feel tired until Thursday.") : r.Sum(d => d.Cough) >= 3 ? T("It eases his cough.") : r.Has("spirit") ? T("It warms him.") : T("It tastes of something.");
-        var frail = o >= 4 ? T("She may not wake.") : o >= 2 ? T("She sleeps from the Tuesday.") : o >= 1 ? T("She sleeps.") : r.Sum(d => d.Stomach) >= 3 ? T("It settles her stomach.") : r.Pours.GetValueOrDefault("spirit") >= 4 ? T("She becomes talkative.") : T("It does her no harm.");
+        var man = o >= 6 ? T("It may stop him altogether.") : o >= 4 ? T("He will feel nothing, and be back on Friday.") : o >= 2 ? T("It stops the pain. He will want it again.") : o >= 1 ? T("It takes the edge off.") : r.Has("coca") ? T("He won’t feel tired until Thursday.") : r.Sum(d => d.Cough) >= 3 ? r.Has("spirit") ? T("It eases his cough, and it warms him.") : T("It eases his cough.") : r.Has("spirit") ? T("It warms him.") : T("It tastes of something.");
+        var frail = o >= 4 ? T("She may not wake.") : o >= 2 ? T("She goes to sleep on the Tuesday. She may not wake on the Wednesday.") : o >= 1 ? T("She sleeps.") : r.Sum(d => d.Stomach) >= 3 ? T("It settles her stomach.") : r.Pours.GetValueOrDefault("spirit") >= 4 ? T("She becomes talkative.") : T("It does her no harm.");
         var infant = o >= 3 ? T("It would kill him.") : o >= 1 ? T("He goes very quiet. A few of these would kill him.") : r.Has("coca") ? T("His heart goes like a bird’s.") : r.Has("spirit") ? T("It makes him merry, and then sick.") : T("He likes the sugar.");
         return (man, frail, infant);
     }
@@ -100,7 +100,7 @@ public sealed partial class Game
         if (b.Passing > 0) parts.Add(F($"{Count(b.Passing)} {(b.Passing == 1 ? "was" : "were")} passing"));
         if (b.Month > LastMonth)
         {
-            var sold = F($"Over the counter, these {Count(b.Month >= First87 ? 3 : 2)} months, {(b.Bottles == 0 ? T("nothing at all") : b.Bottles == 1 ? T("one bottle") : F($"{Count(b.Bottles)} bottles"))}.");
+            var sold = F($"Over the counter, the last {Count(b.Month >= First87 ? 3 : 2)} months, {(b.Bottles == 0 ? T("nothing at all") : b.Bottles == 1 ? T("one bottle") : F($"{Count(b.Bottles)} bottles"))}.");
             if (b.Round > 0) sold += F($" By the barrow, {Count(b.Round / 12)} dozen{(b.Bottles == 0 ? "" : " more")}.");
             if (b.Turned > 0) sold += F($" {Cap(Count(b.Turned))} {(b.Turned == 1 ? "person was" : "people were")} sent away, because there was none left.");
             return sold;
@@ -164,7 +164,7 @@ public sealed partial class Game
         var most = Year switch { 1885 => 4, 1886 => 5, 1887 => S.Month == First87 ? 3 : 4, _ => 99 };
         // those who must be seen come first; then whoever can't stay away; then whoever has been away longest; a stranger fills a gap
         // (and before them the man with the key, or there would be no counter for them to come to)
-        var must = found.Where(x => x.Must).OrderBy(x => x.Id == "t86_lost" ? 0 : 1).ToList();
+        var must = found.Where(x => x.Must).OrderBy(x => x.Id is "t86_lost" or "n87_bunce" ? 0 : 1).ToList();
         var rest = found.Where(x => !x.Must && x.Who != "stranger").Select(x => (x, k: _rng.Next())).OrderBy(t => P(BodyOf(t.x.Who)).Habit >= 3 ? -1 : P(t.x.Who).LastVisit).ThenBy(t => t.k).Select(t => t.x).ToList();
         var chosen = must.Concat(rest).Take(Math.Max(must.Count, most - (Year > 1885 && found.Any(x => x.Who == "stranger" && !x.Must) ? 1 : 0))).ToList();
         chosen.AddRange(found.Where(x => x.Who == "stranger" && !x.Must).Take(most - chosen.Count));
@@ -188,7 +188,7 @@ public sealed partial class Game
         return t.Replace("{panacea}", S.Remedies[0].Name);
     }
 
-    public static string Money(int cents) => cents < 0 ? "−" + Money(-cents) : cents % 100 == 0 ? $"${cents / 100}" : $"${(cents / 100).ToString(CultureInfo.InvariantCulture)}.{cents % 100:00}";
+    public static string Money(int cents) => cents < 0 ? "−" + Money(-cents) : cents % 100 == 0 ? $"${(cents / 100).ToString("#,0", CultureInfo.InvariantCulture)}" : $"${(cents / 100).ToString("#,0", CultureInfo.InvariantCulture)}.{cents % 100:00}";
 
     public List<Option> Options()
     {
@@ -197,32 +197,34 @@ public sealed partial class Game
         if (s == null) return list;
         if (s.Sell)
             foreach (var r in S.Remedies.Where(r => r.Made && !r.Powder))
-                list.Add(new Option("sell:" + r.Id, F($"Sell {Him(s.Who)} the {Short(r)}"), SaleNote(s.Who, r), r.Id, false, ""));
+                list.Add(new Option("sell:" + r.Id, F($"Sell {Him(s)} the {Short(r)}"), SaleNote(s.Who, r, s.Sex), r.Id, false, ""));
         foreach (var c in s.Choices.Where(c => Holds(c.When)))
         {
             var warn = "";
             if (c.Ask)
             {
                 var last = LastWaiting();
-                warn = last == null ? "" : CanAskFreely ? (S.Flags.Contains("minds") ? S.Asked == 0 ? T("There is time to ask two things, with Mrs. Bradford at the door.") : T("There is time to ask one thing more.") : T("There is time to ask one thing this morning.")) : F($"{C.CastBy[last].Name} will not wait.");
+                warn = last == null ? "" : CanAskFreely ? (S.Flags.Contains("minds") ? S.Asked == 0 ? T("With Mrs. Bradford at the door you can ask two things, and nobody will leave.") : T("You can ask one thing more, and nobody will leave.") : T("You can ask one thing this morning, and nobody will leave.")) : F($"{C.CastBy[last].Name} will not wait.");
             }
+            // a door more than the boy can get round to is still worth having, but it's as well to know
+            if (Year == 1886 && c.Do.Any(d => d.StartsWith("door ", StringComparison.Ordinal)) && Served >= S.Reach) warn = F($"The boy goes to {Count(S.Reach)} already, and that’s all he can do.");
             list.Add(new Option(c.Id, Fill(c.Label), Fill(c.Note), null, c.Ask, warn));
         }
         return list;
     }
 
     private string? LastWaiting() => S.Queue.Skip(S.At + 1).Select(q => C.SceneBy[q]).LastOrDefault(x => !x.Must)?.Who;
-    private string Him(string who) => C.CastBy[who].Sex switch { "he" => T("him"), "she" => T("her"), _ => T("them") };
+    private string Him(SceneDef s) => (s.Sex ?? C.CastBy[s.Who].Sex) switch { "he" => T("him"), "she" => T("her"), _ => T("them") };
     public string Short(Remedy r) => r.Id switch { "panacea" => T("Panacea"), "syrup" => T("syrup"), "powder" => T("powder"), _ => T("bitters") };
 
     /// <summary>What the proprietor knows, handing it over: what is in it, who it is for, and how the last one went.</summary>
-    private string SaleNote(string who, Remedy r)
+    private string SaleNote(string who, Remedy r, string? sex)
     {
         var body = BodyOf(who);
         var c = C.CastBy[body];
         var p = P(body);
         var o = r.Opiate;
-        var he = c.Sex switch { "he" => T("He"), "she" => T("She"), _ => T("They") };
+        var he = (sex ?? c.Sex) switch { "he" => T("He"), "she" => T("She"), _ => T("They") };
         var frame = c.Frame;
         if (p.LastRemedy != null && p.Harm >= 2 && o > 0) return F($"{he} was hard to wake after the last.");
         if (p.Weaker && o > 0 && o < 2) return T("It is not what it was, and it will be noticed.");
@@ -235,9 +237,9 @@ public sealed partial class Game
         if (o >= 6) return frame == "frail" ? F($"It is very strong, and {he.ToLowerInvariant()} is not.") : T("It is very strong.");
         if (o >= 2) return frame == "frail" ? T("It will stop the pain, and a good deal else.") : T("It will do what it says. They come back for it.");
         if (o > 0) return T("A little opium. Enough to be glad of.");
-        if (c.Complaint is "cough" or "consumption") return r.Has("horehound") ? T("It eases a cough. That is all it does.") : T("It will warm the throat, no more.");
+        if (c.Complaint is "cough" or "consumption") return r.Sum(d => d.Cough) >= 3 ? T("It eases a cough. That is all it does.") : r.Has("horehound") ? T("It eases a cough, a little.") : T("It will warm the throat, no more.");
         if (c.Complaint == "stomach" && r.Has("bitter")) return T("It will settle the stomach. Honestly.");
-        if (r.Has("spirit")) return T("It is mostly spirit. It will be felt, and forgotten.");
+        if (r.Has("spirit")) return r.Pours["spirit"] >= 8 ? T("It is mostly spirit. It will be felt, and forgotten.") : T("There is spirit in it. It will be felt, and forgotten.");
         return T("It will do no harm. It will do very little.");
     }
 
@@ -254,6 +256,7 @@ public sealed partial class Game
         if (s == null || Options().All(o => o.Id != id)) return false;
         Log("choose", id);
         Reply = null; Taken = null; LeftQueue = null;
+        var had = _other;
         if (!_midScene) { Enter(s); }
         if (id.StartsWith("sell:", StringComparison.Ordinal))
         {
@@ -264,11 +267,13 @@ public sealed partial class Game
             _sold[body] = r;
             Reply = Fill(s.SellReply, r);
             foreach (var e in s.SellDo) Do(e);
+            Enter(s, F($"Sold {Him(s)} the {Short(r)}"), had);
             Next();
             return true;
         }
         var c = s.Choices.First(x => x.Id == id);
         foreach (var e in c.Do) Do(e);
+        Enter(s, Fill(c.Label), had);
         Reply = Fill(c.Reply);
         if (c.Ask)
         {
@@ -305,6 +310,9 @@ public sealed partial class Game
         _midScene = true;
         foreach (var e in s.Do) Do(e);
     }
+
+    /// <summary>Writes down whatever has gone out of the till since, or come into it, and who it was over.</summary>
+    private void Enter(SceneDef s, string what, int had) { if (_other != had) S.Petty.Add(new Petty(S.Month, s.Name ?? C.CastBy[s.Who].Name, what, _other - had)); }
 
     private Phase AfterCounter => Year switch { 1885 => Phase.Desk, 1886 => Phase.Round, 1887 => Phase.Post, _ => Phase.Label };
 
@@ -370,7 +378,11 @@ public sealed partial class Game
             case "letters": return Letters;
             case "names": return S.Names;
             case "far": return FarDead;
-            case "returned": return S.Far.Count;
+            case "returned": return Back;
+            case "told": return S.Far.Count - Back;
+            // the dead with a name, whether they were met or only heard of; and those of the years after 1887, who are a figure
+            case "named": return S.Deaths.Count(d => d.Of == "bottle") + S.Far.Count - Back;
+            case "after": return _far;
             case "lately": return LastSort?.Holes.Sum(h => h.Dead) ?? 0;
             case "opened": return S.Opened.Count;
             case "byhand": return S.Mail.Values.Count(m => m.How.StartsWith("hand", StringComparison.Ordinal));
@@ -412,6 +424,7 @@ public sealed partial class Game
             case "sent": return S.Doors.TryGetValue(tail, out var st) ? st.Editions : 0;
             // how many of the lots that went to a door had opium in them
             case "strong": return S.Doors.TryGetValue(tail, out var sr) ? sr.Strong : 0;
+            case "proof": return S.Doors.TryGetValue(tail, out var pf) ? pf.Proof : 0;
             case "strength": return S.Doors.TryGetValue(tail, out var sg) ? sg.Opiate : 0;
             case "spirit": return B(S.Doors.TryGetValue(tail, out var sp) && sp.Spirit);
             case "coca": return B(S.Doors.TryGetValue(tail, out var cc) && cc.Coca);
@@ -464,11 +477,11 @@ public sealed partial class Game
         switch (w[0])
         {
             case "cash": S.Cash += (int)N(1); _other += (int)N(1); break;
-            case "pay": var x = Math.Min((int)N(1), S.Debt); S.Cash -= x; S.Debt -= x; _paid += x; break;
-            case "payall": _paid += S.Debt; S.Cash -= S.Debt; S.Debt = 0; break;
+            case "pay": Repay(Math.Min((int)N(1), S.Debt)); break;
+            case "payall": Repay(S.Debt); break;
             case "debt": S.Debt += (int)N(1); break;
             // the till goes first, and the ward makes up the rest
-            case "forgive": _paid += Math.Min(S.Cash, S.Debt); S.Cash -= Math.Min(S.Cash, S.Debt); S.Debt = 0; break;
+            case "forgive": Repay(Math.Min(S.Cash, S.Debt)); S.Debt = 0; break;
             case "rent": S.Rent += (int)N(1); break;
             case "trust": P(w[1]).Trust += (int)N(2); break;
             case "habit": P(w[1]).Habit = Math.Max(0, P(w[1]).Habit + N(2)); break;
@@ -495,7 +508,8 @@ public sealed partial class Game
             case "hole": S.Holes++; break;
             case "word": if (!S.Words.Contains(w[1])) S.Words.Add(w[1]); break;
             case "lamp": S.Lamp += (int)N(1); break;
-            case "far": S.Far.Add(new Far(S.Month, T(effect[4..]), "powder", "")); break;
+            // somebody that the shop was told of: "far Altoona, Penna. | voss"
+            case "far": var at = effect[4..].Split(" | "); S.Far.Add(new Far(S.Month, T(at[0]), "powder", "", C.Copy["told:" + at[1]][0])); break;
             case "grow": _grow += N(1); break;
             case "size": _size *= N(1); break;
             case "per": _per *= N(1); break;
@@ -504,6 +518,15 @@ public sealed partial class Game
     }
 
     private int _other, _paid;
+
+    /// <summary>Something off what Mr. Tuttle is owed, and a line in the Book for it.</summary>
+    private void Repay(int cents)
+    {
+        S.Cash -= cents;
+        S.Debt -= cents;
+        _paid += cents;
+        if (cents != 0) S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("Paid back"), -cents, true));
+    }
 
     private void Slot(string id)
     {
@@ -517,6 +540,18 @@ public sealed partial class Game
 
     private void Log(params string[] w) => _log.Add(string.Join("|", w));
     public int Actions => _log.Count;
+
+    /// <summary>The year in which whoever is playing came in. Until then somebody else had the shop.</summary>
+    public int From { get; private set; } = 1885;
+    public bool TakeOver()
+    {
+        Log("late");
+        From = Year;
+        return true;
+    }
+    /// <summary>What somebody who has only just come in should be told, a line or two to each: the people first, and then the rest of it.</summary>
+    public List<(string Key, Item Item)> Before() => C.Copy.Keys.Where(k => k.StartsWith("before86:", StringComparison.Ordinal) || Year > 1886 && k.StartsWith("before87:", StringComparison.Ordinal) || Year > 1887 && k.StartsWith("before06:", StringComparison.Ordinal))
+        .Select(k => (k[(k.IndexOf(':', StringComparison.Ordinal) + 1)..], Split(First(k)))).ToList();
 
     public string Save() => JsonSerializer.Serialize(new Saved(1, Seed, Doctor, _log));
     private sealed record Saved(int V, string Seed, string Doctor, List<string> Log);
@@ -561,6 +596,7 @@ public sealed partial class Game
                     "hole" => g.SetHole(int.Parse(w[1], Inv), w[2], w[3]),
                     "list" => g.TheList(w[1].Split(',')),
                     "on" => g.On(),
+                    "late" => g.TakeOver(),
                     "finish" => g.Finish(w[1], w[2], w[3]),
                     _ => false,
                 };

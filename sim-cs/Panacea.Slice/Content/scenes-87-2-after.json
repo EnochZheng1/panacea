@@ -18,7 +18,7 @@
       {
         "id": "wall",
         "label": "Let the carpenter have it",
-        "note": "There’ll be room for ninety holes. You’d only be about the place upstairs.",
+        "note": "There’ll be room for ninety holes. You’d only have the rooms upstairs.",
         "do": ["flag no_counter", "grow 0.01"],
         "reply": "“You’d get used to it, I suppose,” says Mrs. Ellsworth. Thomas has put a letter in every hole. He has kept one back, and he looks about for you, to give it to."
       }
@@ -43,7 +43,7 @@
       {
         "id": "wall",
         "label": "Let the carpenter have it",
-        "note": "There’ll be room for ninety holes. You’d only be about the place upstairs.",
+        "note": "There’ll be room for ninety holes. You’d only have the rooms upstairs.",
         "do": ["flag no_counter", "grow 0.01"],
         "reply": "“Ah,” says Mr. Kraus. He helps you to carry it out, when it thaws. He takes the one end. He says that it’s lighter than it looks."
       }
@@ -68,7 +68,7 @@
       {
         "id": "wall",
         "label": "Let the carpenter have it",
-        "note": "There’ll be room for ninety holes. You’d only be about the place upstairs.",
+        "note": "There’ll be room for ninety holes. You’d only have the rooms upstairs.",
         "do": ["flag no_counter", "grow 0.01"],
         "reply": "She has a last look, from the door. “Well, it was lovely and warm,” she says."
       }
@@ -138,7 +138,8 @@
         "do": ["name 2", "flag y_nobarn"],
         "reply": "“I’ll do you a small one,” he says, “where nobody’ll see.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y93_small",
@@ -172,7 +173,8 @@
         "do": ["flag y_cheap", "grow 0.03", "per 1.6"],
         "reply": "It’s the only window in the street with its lamp lit. The boy asks if he might go home."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y93_buttons",
@@ -231,7 +233,8 @@
         "do": ["flag y_struck", "size 0.7", "name 8"],
         "reply": "“But it’s in red,” says Mr. Bunce. He looks at the place, where you’ve ruled through it. He really is upset. A good third of the papers find that they haven’t the room for you."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y01_small",
@@ -264,7 +267,8 @@
         "do": ["flag y_made", "name 5"],
         "reply": "You burn your thumb, on the left side, just where you always do. He holds the bottle in both hands. “It’s warm,” he says. He’s been in the business since he was a boy, and he’d never had one that was."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y01_name",
@@ -297,14 +301,15 @@
         "do": ["flag y_made", "name 5"],
         "reply": "They find it for you in the end. It’s behind some boxes. You burn your thumb, on the left side, just where you always did. The whole of the second floor comes down to look."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y04_bought",
     "who": "stranger",
     "year": 1904,
     "name": "A man from a magazine",
-    "cut": "wc_clerk",
+    "cut": "wc_magazine",
     "when": "f.list_sell",
     "stage": "He writes for a magazine. He’s thirty, and has very bad boots. He has put a bundle on your desk. You know the string.",
     "text": "“I bought them in Newark,” he says. “They were half a cent. The man said that they’d been round seven firms, and there was hardly anything left in them.” It’s your own word that’s on the top. It’s in the boy’s printing. “I’ve been writing to them,” he says. “I’ve written to four hundred. I’ve had back nineteen.” He gets out a pencil. “I wondered if there was anything that you’d like to say?”",
@@ -323,14 +328,15 @@
         "do": ["flag y_said"],
         "reply": "“That’s what I’ve been hearing from them,” he says. “They say it as if they were letting you off.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y04_kept",
     "who": "stranger",
     "year": 1904,
     "name": "A man from a magazine",
-    "cut": "wc_clerk",
+    "cut": "wc_magazine",
     "when": "f.list_keep",
     "stage": "He writes for a magazine. He’s thirty, and has very bad boots.",
     "text": "“They told me that you’d have burned them,” he says. “Everybody did. Or they’d sold them. There’s a man in Newark has four million, by weight.” You’ve kept yours. They’re in the cellar, in the string. You don’t know why you did. “Would you let me see one?” he says. “I’ve written about all this for two years, and I’ve never held one.”",
@@ -356,14 +362,15 @@
         "do": ["flag y_said"],
         "reply": "“They are,” he says. He seems to be thinking about it. “Who from?”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y04_burnt",
     "who": "stranger",
     "year": 1904,
     "name": "A man from a magazine",
-    "cut": "wc_clerk",
+    "cut": "wc_magazine",
     "when": "f.list_burn",
     "stage": "He writes for a magazine. He’s thirty, and has very bad boots.",
     "text": "“I’ve got the bottles,” he says. “I’ve had them boiled. I’ve got the notices, they’re in every library. What nobody’s got is who.” He asks you whether you’d kept any of the letters. You say that you had a fire that winter. It was only in the stove. “That’s all right,” he says. He’s writing it down. “That’s a sort of an answer.”",
@@ -382,14 +389,15 @@
         "do": ["flag y_said"],
         "reply": "“No,” he says. He looks round, before he goes, for somebody to say good-by to."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "y04_wrote",
     "who": "stranger",
     "year": 1904,
     "name": "A man from a magazine",
-    "cut": "wc_clerk",
+    "cut": "wc_magazine",
     "stage": "He writes for a magazine. He’s thirty, and has very bad boots.",
     "text": "“I’ve got the bottles,” he says. “I’ve had them boiled. What I hadn’t got was who.” He has one of your letters. It’s in your own hand, and it’s gone soft along the folds. “I’ve been shown nineteen of these,” he says. “They’d all kept them. I thought that it must be some kind of an advertisement.” He gets out a pencil. “I wondered if there was anything that you’d like to add?”",
     "choices": [
@@ -407,14 +415,15 @@
         "do": ["flag y_said", "name 3"],
         "reply": "“Yes,” he says. He does it up again, along the folds. “She wants it back,” he says."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "z00_counter",
     "who": "stranger",
     "year": 1906,
     "name": "The carpenter’s son",
-    "cut": "wc_longshoreman_c",
+    "cut": "wc_carpenter",
     "when": "f.no_counter",
     "must": true,
     "stage": "They’ve been coming to the door since the magazine, and there’s nowhere for them to stand.",
@@ -427,7 +436,8 @@
         "do": ["name 2", "flag z_counter"],
         "reply": "He has his cap in his hand, and is looking to see if it’s level. You ask him what you do now. “I think that they come in,” says the carpenter’s son."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "z01_law",
@@ -480,7 +490,8 @@
         "do": ["flag z_law", "name 1"],
         "reply": "“She’d a letter,” he says. “It said that you had read every word.” He seems to be waiting. You say that you hope she was better. “Oh, yes,” he says. “She was better till 1889.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "z02_haviland",
@@ -511,7 +522,7 @@
     "who": "lucia",
     "year": 1906,
     "cut": "wc_lucia_grown",
-    "when": "far=0",
+    "when": "returned=0 & after=0",
     "must": true,
     "stage": "She’s thirty-three, and has a very sharp pencil. She has asked to see the ledger, and you’ve found that you gave it to her.",
     "text": "“It’s the last column,” says Lucia. She has it open, at the one that’s headed Returned. “It’s nought. It’s nought all the way down, for nineteen pages. I thought that somebody must have forgotten to fill it in.”",
@@ -530,7 +541,7 @@
     "who": "lucia",
     "year": 1906,
     "cut": "wc_lucia_grown",
-    "when": "f.lucia_learns & far>=1",
+    "when": "f.lucia_learns & returned>=1 | f.lucia_learns & after>=1",
     "must": true,
     "stage": "She’s thirty-three, and has a very good coat, with the sleeves the right length.",
     "text": "She puts down {lucia_owes}. She counts it out, onto the wood. “{Lucia_lent} dollars, twenty years, at four per cent,” says Miss Lucia Marino. “I said that I could do interest.” She waits for the receipt. She reads it, and she folds it up. “Now I don’t owe you anything,” she says, and opens the other bag. It’s your ledger. She’s been the auditor since March. “I’ve added up a column,” says Lucia. “I’d like you to look at it.”",
@@ -556,7 +567,7 @@
     "who": "lucia",
     "year": 1906,
     "cut": "wc_lucia_grown",
-    "when": "!f.lucia_learns & far>=1",
+    "when": "!f.lucia_learns & returned>=1 | !f.lucia_learns & after>=1",
     "must": true,
     "stage": "She’s thirty-three. She has a decent black coat, and one glove on.",
     "text": "“It’s Lucia,” she says, in case you hadn’t known her. “I do the books, for a hat firm.” She has the magazine with her. She has turned down the page. “I did this one for you once, at the back there. It was only the one year. And now they’ve printed the boxes, for every year, and they’ve printed the ones who were sent back, and nobody’s divided it.” She has a piece of paper. “So I did,” says Lucia.",
@@ -609,7 +620,8 @@
         "do": ["name 2", "flag z_eggs"],
         "reply": "There are six dozen. She has written a name on each of the crates. One of them’s yours. “She’s still got something to sell,” says Miss Marino."
       }
-    ]
+    ],
+    "cut": "wc_filomena_grown"
   },
   {
     "id": "z05_kraus",
@@ -643,7 +655,8 @@
         "do": ["name 3", "flag z_hands"],
         "reply": "“It comes in the winter,” says Mr. Kraus. “I’d miss it. It’s the only one who has known me as long as you have.”"
       }
-    ]
+    ],
+    "cut": "wc_kraus_old"
   },
   {
     "id": "z05_kraus2",
@@ -670,7 +683,8 @@
         "do": ["name 3", "flag z_wrote"],
         "reply": "It’s in the next number, on the last page, in small type. KRAUS, Karl. Add: He was funny."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "z06_clock",
@@ -697,7 +711,8 @@
         "do": ["name 4", "flag z_clockgone"],
         "reply": "“She used to be at the window,” he says. “She’d wave. I thought that I’d better wave back, but I never knew who it was to.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "z06_clock2",
@@ -724,7 +739,8 @@
         "do": ["name 4", "flag z_clockgone"],
         "reply": "“I was hoping that you’d say that,” he says. He does up his coat round it. “She worries,” he says. He means his wife."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "z06_bradford",
@@ -927,7 +943,8 @@
         "do": ["flag z_unread"],
         "reply": "He goes on holding it out for a little. “It’s only that you’d know,” says Mr. Pell."
       }
-    ]
+    ],
+    "cut": "wc_pell_old"
   },
   {
     "id": "z08_pell2",
@@ -947,14 +964,15 @@
         "do": ["name 5", "flag z_read"],
         "reply": "“He’d have liked the type,” says the other Mr. Pell. He shuts the book very gently. “It’s good paste,” he says."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "z09_voss",
     "who": "stranger",
     "year": 1906,
     "name": "A mail clerk",
-    "cut": "wc_postman",
+    "cut": "wc_mailclerk",
     "when": "f.voss_ten | f.voss_mangle | f.voss_post | f.voss_told | f.voss_doctor | f.voss_lied | f.voss_dead",
     "must": true,
     "stage": "He’s thirty, and has the cap on, of the Railway Mail. He has got both of his feet exactly together.",
@@ -971,10 +989,10 @@
       {
         "id": "why",
         "label": "Ask him why",
-        "note": "You had one from him. It’s down as not opened.",
+        "note": "The first one that he wrote is down as not opened.",
         "when": "unopened.voss1",
         "do": ["name 3", "flag z_voss"],
-        "reply": "“They’ve generally got something to ask,” says William Voss. He looks at every one of the holes. He finds the one that he’d have gone in. “Did you get mine?” he says. “I only wondered, as you didn’t say.”"
+        "reply": "“They’ve generally got something to ask,” says William Voss. He looks at every one of the holes. He finds the one that he’d have gone in. “Did you get the first one?” he says. “I only wondered, as you didn’t say.”"
       },
       {
         "id": "ten",
@@ -984,7 +1002,8 @@
         "do": ["name 6", "flag z_ten"],
         "reply": "He counts them. He does it twice. “I did wonder,” he says. He gives them back to you. “I think that they ought to stay where they are,” says William Voss. “So long as somebody knows how many.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "z10_pett",
@@ -1011,7 +1030,8 @@
         "do": ["name 4", "flag z_pett"],
         "reply": "“Dear Doctor,” it says. “212. There is still nothing the matter with me.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "z11_feeney",
@@ -1031,7 +1051,8 @@
         "do": ["name 3", "flag z_potato"],
         "reply": "She watches you to the end. “He said that you would,” she says. “He said, if he doesn’t, then you’re to bring it back.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "z11_feeney2",
@@ -1051,7 +1072,8 @@
         "do": ["name 3", "flag z_potato"],
         "reply": "She watches you to the end. “He said that you would,” she says. “He said, if he doesn’t, then you’re to bring it back.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "z12_tuttle",
@@ -1059,7 +1081,7 @@
     "year": 1906,
     "must": true,
     "stage": "He’s eighty-nine. He’s been carried up the step, chair and all, by a grandson, and has told him that he did it wrong.",
-    "text": "“I won’t stop,” says Mr. Tuttle. “I can’t stop, I’ve to be asleep by six.” He has a very old dog on his knee, in a very old coat. He gets his breath. He looks at the counter, and the stool, and the ceiling. “I asked you a thing once,” says Mr. Tuttle. “It was twenty years ago. You’d paid me, or you hadn’t. I said, what’s it for? And you told me, and I went away quite easy in my mind.” He leans forward. “I’ve forgotten what it was,” he says.",
+    "text": "“I won’t stop,” says Mr. Tuttle. “I can’t stop, I’ve to be asleep by six.” He has a very old dog on his knee, in a very old coat. He gets his breath. He looks at the counter, and the stool, and the ceiling. “I asked you a thing once,” says Mr. Tuttle. “It was twenty years ago. There was money in it. I said, what’s it for? And you told me, and I went away quite easy in my mind.” He leans forward. “I’ve forgotten what it was,” he says.",
     "choices": [
       {
         "id": "works",
@@ -1165,7 +1187,8 @@
         "do": ["flag r_ask"],
         "reply": "He looks at it. He’s very willing. He turns it one way, and he turns it the other. “Well,” he says, “what have you got?”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "zz_shut",
@@ -1198,7 +1221,8 @@
         "do": ["flag r_ask"],
         "reply": "She sits down. She takes her gloves off. It’s for her mother that she begins with. By the time she’s got to the children they have had to light the lamps."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "zz_holm",
@@ -1220,7 +1244,7 @@
       {
         "id": "no",
         "label": "Say no",
-        "note": "She’s never been ill in her life.",
+        "note": "There’s nothing the matter with her.",
         "do": ["flag r_no"],
         "reply": "“No?” says Mrs. Holm. She looks at you. She looks at the bottle. She’s the best reader in Loup City. “I know that word,” she says. “It was on the first one, on the back. It said NO CURE, NO PAY.”"
       },
@@ -1231,7 +1255,8 @@
         "do": ["flag r_ask"],
         "reply": "“It’s for the shelf,” says Mrs. Holm. “In the kitchen. I had all my words off it.” She lets the tall young man have a turn. He gets it all, first time, and he laughs at SHAKE WELL."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "zz_reader",

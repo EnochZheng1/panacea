@@ -89,16 +89,18 @@ public partial class Tally : Control
 	{
 		if (_n <= 0) return;
 		var show = Math.Min(_n, (long)(_n * Math.Pow(Math.Min(1, _t / 4.5), 1.6)) + 1);
-		// a stroke's place is two and a half times as tall as it is wide
-		var w = (float)Math.Clamp(Math.Sqrt(Size.X * Size.Y / _n / 2.6), 1.6, 9);
+		// as large as they can be with every one of them on the page: five take six widths, and a row is about three
+		var w = 9f;
+		int Per() => Math.Max(5, (int)(Size.X / (w * 6)) * 5);
+		float Row() => w * 2.4f + Math.Max(0.8f, w * 0.5f);
+		while (w > 0.3f && (_n + Per() - 1) / Per() * Row() > Size.Y) w *= 0.97f;
 		var h = w * 2.4f;
-		var per = Math.Max(5, (int)(Size.X / (w * 1.2f)) / 5 * 5);
+		var per = Per();
 		var pts = new List<Vector2>();
 		for (long i = 0; i < show; i++)
 		{
 			var c = (int)(i % per); var r = (int)(i / per);
-			var x = c * w + c / 5 * w; var y = r * (h + Math.Max(1.2f, w * 0.5f));
-			if (y > Size.Y) break;
+			var x = c * w + c / 5 * w; var y = r * Row();
 			if (c % 5 == 4) { pts.Add(new Vector2(x - 4.4f * w, y + h * 0.8f)); pts.Add(new Vector2(x - 0.4f * w, y + h * 0.2f)); }
 			else { pts.Add(new Vector2(x, y)); pts.Add(new Vector2(x, y + h)); }
 		}
@@ -248,20 +250,21 @@ public partial class LabelScreen : Control
 		v.Alignment = BoxContainer.AlignmentMode.Center;
 		// as large as the name is as large as the name: there's one size for both, and it's what there's room for
 		var large = law.Count > 4 || law.Count > 3 && _line == "l_names" ? 24 : 27;
-		v.AddChild(Kit.Wood(string.Join(Code == "zh" && Wide(G.S.Remedies[0].Name) > 22 ? "\n" : "", LabelledCut.Pieces(G.S.Remedies[0].Name.ToUpperInvariant())), _size == "large" ? large : 34, C));
+		v.AddChild(Kit.Wood(string.Join(Code == "zh" && Wide(G.S.Remedies[0].Name) > 19 ? "\n" : "", LabelledCut.Pieces(G.S.Remedies[0].Name.ToUpperInvariant())), _size == "large" ? large : 34, C));
 		v.AddChild(Kit.Italic(T("Mulberry street, New-York. Since 1885."), 19, C));
 		v.AddChild(Print.Rule());
 		foreach (var l in law) v.AddChild(_size == "large" ? Kit.Wood(l, large, C) : Kit.Roman(l, _size == "plain" ? 21 : 14, C));
 		v.AddChild(Print.Rule(2f, 0));
-		v.AddChild(line == null ? Kit.Italic(T("There’s room for one line more."), 21, C, new Color(Print.Ink, 0.6f)) : Kit.Wood(G.Fill(line.Text), Wide(line.Text) > 50 ? 18 : 21, C));
+		v.AddChild(line == null ? Kit.Italic(T("There’s room for one line more."), 21, C, new Color(Print.Ink, 0.6f)) : Kit.Wood(G.Prints(line), Wide(G.Prints(line)) > 50 ? 18 : 21, C));
 		if (_line == "l_names")
 		{
 			// as many as will go on
-			var names = Kit.Roman(string.Join(T("; "), G.Exposed!.Named.Concat(G.Exposed.Streets).Concat(G.Exposed.Postmarks)), 14, C);
+			var names = Kit.Roman(string.Join(T("; "), G.LabelNames), 14, C);
 			names.MaxLinesVisible = _size == "large" ? LargePrint.Level > 0 ? 3 : 4 : _size == "plain" ? 6 : 9;
 			names.TextOverrunBehavior = TextServer.OverrunBehavior.TrimWordEllipsis;
 			v.AddChild(names);
 		}
+		v.AddChild(Kit.Wood(T("SHAKE WELL."), 14, C));
 		AddChild(new BottleShape { Position = new Vector2(24, 14), Size = new Vector2(540, 772), MouseFilter = MouseFilterEnum.Ignore });
 		var slip = Kit.Slip(v, 4, 24, Kit.White);
 		AddChild(Kit.At(slip, 62, 226, 464, 480));
@@ -302,11 +305,14 @@ public partial class LabelScreen : Control
 		AddChild(Kit.At(room, X, 588, 322, 40));
 		if (!G.S.Flags.Contains("y_drop") && G.Powder is { } box)
 		{
+			// it can go back again, until it's printed
 			var has = box.Has("white");
-			var b = Print.Button(has ? T("LEAVE OUT THE WHITE POWDER") : T("NO WHITE POWDER IN IT NOW"), 15);
+			var was = G.LastSort?.White ?? 0;
+			var b = Print.Button(has ? T("LEAVE OUT THE WHITE POWDER") : was > 0 ? T("PUT THE WHITE POWDER BACK") : T("NO WHITE POWDER IN IT NOW"), 15);
 			Dark(b);
-			b.Disabled = !has;
-			b.Pressed += () => { if (G.Mix("powder", new Dictionary<string, int>())) { Sfx.Play("pour", -6f); _main.Save(); Draw("powder"); } };
+			b.Disabled = !has && was == 0;
+			b.Pressed += () => { if (G.Mix("powder", has ? new Dictionary<string, int>() : new Dictionary<string, int> { ["white"] = was })) { Sfx.Play("pour", -6f); _main.Save(); Draw("powder"); } };
+			if (focus == "powder" && !b.Disabled) grab = b;
 			AddChild(Kit.At(b, X + 334, 588, 322, 40));
 		}
 		var go = Kit.Lever(T("PRINT IT ☞"), 322, 70, () => End("label"), 27);
@@ -314,10 +320,10 @@ public partial class LabelScreen : Control
 		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
 		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
 		AddChild(Kit.At(go, X, 640, 322, 142));
-		var sell = Kit.Choice(T("Sell the name"), F($"To Philadelphia, for ${G.NameWorth:#,0}. They’d write it."), 322, 82, () => Ask("sell"), titleSize: 17);
-		var shut = Kit.Choice(T("Put up the shutters"), T("Then there’d be nothing to say."), 322, 58, () => Ask("shut"), titleSize: 17);
-		AddChild(Kit.At(sell, X + 334, 638, 322, 82));
-		AddChild(Kit.At(shut, X + 334, 726, 322, 58));
+		var sell = Kit.Choice(T("Sell the name"), F($"To Philadelphia, for ${G.NameWorth:#,0}. They’d write it."), 322, 88, () => Ask("sell"), titleSize: 17);
+		var shut = Kit.Choice(T("Put up the shutters"), T("Then there’d be nothing to say."), 322, 64, () => Ask("shut"), titleSize: 17);
+		AddChild(Kit.At(sell, X + 334, 630, 322, 88));
+		AddChild(Kit.At(shut, X + 334, 722, 322, 64));
 		YearMain.Start(grab ?? (line == null ? GetChildren().OfType<Button>().First() : go));
 	}
 
@@ -403,10 +409,10 @@ public partial class EndScreen : Control
 		YearMain.Start(on);
 	}
 
-	private static string Face(string key) => key switch
+	private string Face(string key) => key switch
 	{
-		"holm" => "wc_reader", "thomas" => "wc_thomas_grown", "kraus" => "wc_oldman_c", "bradford" => "wc_gravestone", "marino" => "wc_seamstress_c", "lucia" => "wc_lucia_grown", "haviland" => "wc_lady_c",
-		"pell" => "wc_clerk_b", "voss" => "wc_driver", "pett" => "wc_sergeant", "haystack" => "wc_widow_c", "dora" => "wc_shopgirl", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "opr" => "wc_clerk_c", _ => "wc_proprietor_old",
+		"holm" => G.S.Flags.Contains("holm_boy") ? "wc_thomas_grown" : "wc_reader", "thomas" => "wc_clerk_c", "kraus" => "wc_kraus_old", "bradford" => "wc_gravestone", "marino" => "wc_filomena_grown", "lucia" => "wc_lucia_grown", "haviland" => "wc_lady_c",
+		"pell" => G.P("pell").Alive ? "wc_pell_old" : "wc_clerk_b", "voss" => "wc_mailclerk", "pett" => "wc_sergeant", "haystack" => "wc_widow_c", "dora" => "wc_shopgirl", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "opr" => "wc_clerk", _ => "wc_proprietor_old",
 	};
 
 	private void Fates()
@@ -449,13 +455,19 @@ public partial class EndScreen : Control
 		var C = HorizontalAlignment.Center;
 		AddChild(Kit.At(Kit.Wood(T("January, 1885."), 26, C, wrap: false), 190, 26, 900));
 		var y = 100f;
+		// whoever came in later never saw this page, and there's somebody else's writing on it
+		if (G.From > 1885)
+		{
+			AddChild(Kit.At(Kit.Italic(T("This page is in the other man’s hand."), 22, wrap: false), 300, y, 760));
+			y += 33.5f;
+		}
 		foreach (var s in G.S.Sales.Where(s => s.Month == 1).Take(9))
 		{
 			AddChild(Kit.At(Kit.Italic(F($"{G.C.CastBy[s.Person].Name}. Sold, one. {Game.Money(s.Price)}."), 22, wrap: false), 300, y, 760));
 			y += 33.5f;
 		}
 		var last = Kit.At(Kit.Column(2), 300, Math.Max(y, 100 + 33.5f * 5), 760);
-		last.AddChild(Kit.Wood(T("June, 1906."), 21));
+		last.AddChild(Kit.Wood(G.Last == "label" ? T("January, 1907.") : T("1907."), 21));
 		last.AddChild(Kit.Italic(G.LastEntry(), 30));
 		last.Modulate = new Color(1, 1, 1, 0);
 		AddChild(last);

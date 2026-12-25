@@ -44,6 +44,8 @@ public sealed class SceneDef
     /// <summary>A caller who comes once: their own name and picture, in place of the cast's.</summary>
     public string? Name { get; init; }
     public string? Cut { get; init; }
+    /// <summary>"he" or "she", where the cast's is anybody.</summary>
+    public string? Sex { get; init; }
     public string When { get; init; } = "";
     public int Year { get; init; } = 1885;
     /// <summary>Not at the counter at all, but behind this door of the round.</summary>
@@ -126,7 +128,7 @@ public sealed class Content
     private static readonly Dictionary<string, Content> Loaded = new();
 
     /// <summary>The properties of the content that are read by the player, and so are translated. Everything else is for the rules.</summary>
-    private static readonly HashSet<string> ToBeRead = new() { "aside", "asked", "asks", "body", "deck", "head", "is", "label", "name", "note", "notice", "outside", "place", "reply", "sellReply", "signed", "stage", "street", "text" };
+    private static readonly HashSet<string> ToBeRead = new() { "aside", "asked", "asks", "body", "corner", "deck", "head", "is", "label", "name", "note", "notice", "outside", "place", "prints", "reply", "sellReply", "signed", "stage", "street", "text", "to" };
 
     /// <summary>Goes over everything in a piece of the content that is there to be read, and puts what "put" gives back in its place.</summary>
     private static void Each(JsonNode? node, bool copy, string where, Func<string, string, string> put)

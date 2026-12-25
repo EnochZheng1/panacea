@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Panacea.Slice;
 using Panacea.UI;
@@ -90,6 +92,12 @@ public static class Kit
 	public static Label Wood(string text, int size, HorizontalAlignment align = HorizontalAlignment.Left, Color? color = null, bool wrap = true) => Print.Label(text, Print.Rye, size, align, color, wrap);
 	public static Label Roman(string text, int size, HorizontalAlignment align = HorizontalAlignment.Left, Color? color = null, bool wrap = true) => Print.Label(text, Print.Fell, size, align, color, wrap);
 	public static Label Italic(string text, int size, HorizontalAlignment align = HorizontalAlignment.Left, Color? color = null, bool wrap = true) => Print.Label(text, Print.FellIt, size, align, color, wrap);
+
+	/// <summary>Mrs. Ellsworth, with Thomas on his feet, or where he's been put, or without him.</summary>
+	public static string Ellsworth(Game g) => !g.P("thomas").Alive ? "wc_seamstress_b" : g.S.Flags.Contains("thomas_wait") ? "wc_mother" : "wc_mother_walk";
+
+	/// <summary>What might be put by out of a till: a round sum or two, and all of it.</summary>
+	public static IEnumerable<int> Sums(int most, int few) => new[] { 100, 200, 500, 1000, 2000, 5000, 10000, 20000 }.Where(c => c * 5 < most * 4).TakeLast(few).Append(most).Where(c => c > 0);
 
 	/// <summary>
 	/// A choice, as a card: what it is, in wood type, and a word on what it means, in italic under it.

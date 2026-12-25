@@ -21,7 +21,7 @@
     "THE CANARSIE LINE.—A whole trainload of coffins has been sent to the wrong end of the city. The company regrets the delay, and says that nobody has complained.",
     "THE JUBILEE.—A Queen has been on her throne for fifty years, in London. There’s to be a procession here, by people who left there so as not to have one.",
     "LABOR DAY.—It has been made a holiday, by law. The men marched for five miles in the sun, in their good boots, to show how they’d spend it.",
-    "THE SPIRITS.—A lady in Lexington avenue will bring back anybody for $5. The dead have been asked if they’re happy. They all say yes. They’re said to be short."
+    "THE SPIRITS.—A lady in Lexington avenue will bring back anybody for $5. The dead have been asked if they’re happy. They all say yes. The answers are said to be short."
   ],
   "personal87": [
     "WILL the gentleman who has been writing to “Matrimony, Box 40” please stop? It’s a horse. It was a mistake in the column.",
@@ -30,68 +30,117 @@
     "TO H. It has come. It fits. How did you know? Who are you?"
   ],
   "back:head": [
-    "“It’s my head. It has been my head since the wedding.” She had put, below that, that she’d taken seven.",
-    "“Only a headache. My sister had some of yours, and she took them like almonds.” It’s on the back of a seed list.",
-    "“I’d a head on me like a church. I’ll take the lot, and see.” He’d drawn the church."
+    "HEAD :: “It’s my HEAD. It has been my HEAD since the wedding.” She had put, below that, that she’d taken seven.",
+    "HEAD :: “Only my HEAD. My sister had some of yours, and she took them like almonds.” It’s on the back of a seed list.",
+    "HEAD :: “I’d a HEAD on me like a church. I’ll take the lot, and see.” He’d drawn the church.",
+    "SLEEP :: “I’d only like to SLEEP. I took one, and then I took one for every time that the clock struck.”",
+    "HUSBAND :: “My HUSBAND says that it’s temper. I took four, so as to be nice to him.”",
+    ":: “It’s over the one eye, on Mondays. I’ve taken the box, to be sure of it.” He’d drawn the eye."
   ],
   "back:heart": [
-    "“It’s only my head. I have to stop on the STAIRS with it.” She’d put a chair there. She doesn’t say why.",
-    "“I get to the turn of the STAIRS, and I hold on to the post, and it goes by. Would that be the head?”",
-    "“I have no BREATH for the washing. My daughter says it’s my HEART, but she would. She reads.”",
-    "“It’s a sort of tightness. I sit on the STAIRS till it passes, and they all have to step over me. We laugh about it.”"
+    "HEAD STAIRS :: “It’s only my HEAD. I have to stop on the STAIRS with it.” She’d put a chair there. She doesn’t say why.",
+    "STAIRS :: “I get to the turn of the STAIRS, and I hold on to the post, and it goes by. It’s only wind.”",
+    "BREATH HEART :: “I have no BREATH for the washing. My daughter says it’s my HEART, but she would. She reads.”",
+    "STAIRS :: “It’s a sort of tightness. I sit on the STAIRS till it passes, and they all have to step over me. We laugh about it.”",
+    "HEAD :: “It’s all in my HEAD, they tell me. It goes down my arm as far as the ring.”",
+    "TIRED :: “I’m TIRED, that’s all it is. I was TIRED the whole way up from the gate. You can see the gate from here.”",
+    "SLEEP :: “I SLEEP sitting up. It’s very comfortable. I have a cushion for each side.”",
+    "HEAD :: “I’m told it’s my HEAD, as I go white. I’ve to put the pail down, and look at it.”",
+    "HUSBAND :: “My HUSBAND carries me up at night, for a joke. He says that I weigh nothing. I took it first, so as not to spoil it.”",
+    "BREATH :: “I’ve no BREATH to sing with now, so I do the hymn numbers.”",
+    ":: “It comes on with the wash basket, and goes when I put it down. I’ve put it down.”",
+    ":: “There’s somebody leaning on me. I’ve looked, and there’s nobody.”"
   ],
   "back:cough": [
-    "“A cough, only a cough. It’s kept the dog up.”",
-    "“I’ve had it since the river. I can’t SLEEP for listening to it.”"
+    "COUGH :: “A COUGH, only a COUGH. It’s kept the dog up.”",
+    "SLEEP :: “I’ve had it since the river. I can’t SLEEP for listening to it.”",
+    ":: “It tickles, and I bark. The children bark back at me.”"
   ],
   "back:lungs": [
-    "“There was some BLOOD, but it was quite a good color.” She’d thought you would want to know the color.",
-    "“I’m short of BREATH, and I’ve got thin, and everyone says that it suits me.”"
+    "BLOOD :: “There was some BLOOD, but it was quite a good color.” She’d thought you would want to know the color.",
+    "BREATH :: “I’m short of BREATH, and I’ve got thin, and everyone says that it suits me.”",
+    "COUGH :: “It’s my old COUGH. I’ve had it so long that they know me by it, at the store.”",
+    "TIRED :: “I’m TIRED by ten in the morning, and pink with it. They all say how pink I am.”",
+    ":: “I’m down to ninety pounds, and could dance. I’ve had to take in everything.”"
   ],
   "back:baby": [
-    "“He’s cross with his teeth. He’s five months. Would half of one hurt him?” It had been sent without the half being looked at.",
-    "“She has not let us SLEEP. I gave it as it says, and she’s so good now that I keep on looking at her.”"
+    "BABY :: “The BABY’s cross with his teeth. He’s five months. Would half of one hurt him?” It had been sent without the half being looked at.",
+    "SLEEP :: “She has not let us SLEEP. I gave it as it says, and she’s so good now that I keep on looking at her.”",
+    "HUSBAND :: “My HUSBAND’s on nights, and she will cry. I gave her what he has.”",
+    ":: “He’s nine weeks, and you can hear him from the road. I gave him the one. You can’t hear him now.”"
   ],
   "back:fever": [
-    "“He’s so HOT, and he has gone quiet. I’ll do nothing till I hear.” It was posted on the Tuesday. Yours was posted on the Saturday.",
-    "“The BABY is HOT, and pulls at her ear, and won’t look at me. How soon could you write?”",
-    "“He was HOT, and I’ve sponged him, and he lies there. I am sitting by him with the pen.”"
+    "HOT :: “He’s so HOT, and he has gone quiet. I’ll do nothing till I hear.” It was posted on the Tuesday. Yours was posted on the Saturday.",
+    "BABY HOT :: “The BABY is HOT, and pulls at her ear, and won’t look at me. How soon could you write?”",
+    "HOT :: “He was HOT, and I’ve sponged him, and he lies there. I am sitting by him with the pen.”",
+    "BABY :: “The BABY won’t take it. He looks past me. I’ve sent this with the milk, to be in time for the train.”",
+    "BABY :: “The BABY has left off crying, and I’m to thank you for it, I suppose.” It was posted before yours came.",
+    ":: “He won’t wake up to be cross with me. I’ll be at the gate for the post.”"
   ],
   "back:habit": [
-    "“I can’t STOP. I’ve tried it with my hands tied. I’d be glad of another box, and a word.”",
-    "“I would like to STOP, and my husband would like me to. I’ve got it down to eleven.”"
+    "STOP :: “I can’t STOP. I’ve tried it with my hands tied. I’d be glad of another box, and a word.”",
+    "STOP HUSBAND :: “I would like to STOP, and my HUSBAND would like me to. I’ve got it down to eleven.”",
+    "HEAD :: “My HEAD’s bad with them, and worse without. I find it easier to count if there aren’t any gaps.”",
+    "SLEEP :: “I can’t SLEEP unless I’ve had the six. I had the six, and then I couldn’t think if I had, and had the six.”",
+    ":: “I’ve one in my glove, and one in the hymn book. I’ve got them all over the house, like a squirrel.”"
   ],
   "back:lonely": [
-    "“There’s nothing the matter with me, really. I’m ALONE a good deal. I took them because you’d sent them.”",
-    "“I took one because you said to, and I thought that you’d ask.”"
+    "ALONE :: “There’s nothing the matter with me, really. I’m ALONE a good deal. I took them because you’d sent them.”",
+    ":: “I took one because you said to, and I thought that you’d ask.”",
+    "HUSBAND :: “I’ve had nobody to ask, since my HUSBAND. I took it at six. He always had his at six.”",
+    "HEART :: “It’s my HEART, but I don’t mean it in the way that you’d think.”"
   ],
   "back:blue": [
-    "“My lips are BLUE, and I feel quite all right! Send the same again.” It said HEAD further down, and it was HEAD that she’d underlined.",
-    "“They stopped it beautifully. My nails have gone BLUE. My niece says that it’s very becoming.”",
-    "“I’m a funny color, but I never felt so well. I have to laugh. Another two boxes.”"
+    "BLUE HEAD :: “My lips are BLUE, and I feel quite all right! Send the same again.” It said HEAD further down, and it was HEAD that she’d underlined.",
+    "BLUE :: “They stopped it beautifully. My nails have gone BLUE. My niece says that it’s very becoming.”",
+    "HEAD :: “My HEAD’s quite gone, thank you! So have my lips, nearly. They’re like a plum.”",
+    "HEAD :: “It’s wonderful for the HEAD. I look like a drowned person, my brother says, and I never felt so light.”",
+    ":: “I’m a funny color, but I never felt so well. I have to laugh. Another two boxes.”"
+  ],
+  "back:word": [
+    ":: It had been out in the rain. There’s “{word}” to be read, and there’s “oblige.”",
+    ":: “{word},” it says, and goes on down the side of the page, and round. It would have to be turned. It hadn’t been.",
+    ":: It’s in German, all but the one word. That’s “{word}.” Somebody had looked it up for her.",
+    ":: He has put “{word},” and then he has thanked you, for a page and a half."
+  ],
+  "back:rest": [
+    ":: It’s a blank sheet, with a quarter stuck to it. They hadn’t known what to put.",
+    ":: It’s four pages, about the hens. What’s the matter is on the back of the last, very small. It hadn’t been turned over.",
+    ":: It’s in German. It has been in the last hole since the summer, till there was somebody who could read it.",
+    ":: It had been out in the rain. All that you can make out is “oblige.”"
   ],
   "goal87": [
     "f.goal2_done & f.goal_works :: The second engine came in the autumn. They’ve put it where the first one was going to be. It does ninety papers a minute, and folds them, and there’s a girl to watch it, who isn’t to put her hand in.",
+    "f.goal2 & f.goal_works & putby=0 :: The works has the one engine. It’s going day and night.",
     "f.goal2 & f.goal_works :: The works has the one engine. You’d put by {putby} toward the second. It’s going day and night.",
     "f.goal2_done & f.goal_ward :: There are twelve white beds in Mott street now. They’d thought that it’d be too many. There’s one in a drawer.",
+    "f.goal2 & f.goal_ward & putby=0 :: There are six white beds in Mott street. They’d a wall free for six more. It has the umbrellas along it.",
     "f.goal2 & f.goal_ward :: There are six white beds in Mott street. You’d put by {putby} for the others. Miss Haviland has bought the coal with it. It’s the coal that they forget.",
     "f.goal2_done & f.goal_house & f.owns :: You’ve this house, and the next one, and the one after. They’re all very civil on the stairs. You lie awake, and you can hear them being quiet.",
+    "f.goal2 & f.goal_house & f.owns & putby=0 :: You’ve this house, and the one next door. They’re both quiet when you come in.",
     "f.goal2 & f.goal_house & f.owns :: You’ve this house, and the one next door. You’d put by {putby} toward the one after. You’ve seen the drains there.",
     "f.goal_done & f.goal_house & f.owns :: You bought the house next door, a year late, from Mr. Tuttle, who wept. He’d put it up fifteen per cent.",
     "f.goal2_done & f.goal_house :: You’ve the house next door as well. They’re all very civil on the stairs. You lie awake, and you can hear them being quiet.",
+    "f.goal2 & f.goal_house & putby=0 :: You’ve the one house. It’s quiet when you come in.",
     "f.goal2 & f.goal_house :: You’ve the one house. You’d put by {putby} toward the next. You’ve seen the drains there.",
     "f.goal_done & f.goal_works :: You took the lease of the works on Water street, a year late. The engine’s in. You can feel it through your boots.",
+    "f.goal_works & putby=0 :: The works went to a man from Philadelphia. You do it in the back room still, with four lamps.",
     "f.goal_works :: The works went to a man from Philadelphia. You’ve put by {putby}. You do it in the back room still, with four lamps.",
     "f.goal_done & f.goal_ward :: There are six white beds in Mott street. It took you the two years. There’s somebody in all of them.",
+    "f.goal_ward & putby=0 :: There’s a room in Mott street, measured for six. Miss Haviland keeps the mop in it.",
     "f.goal_ward :: There are two beds in Mott street, and a kettle. You’ve put by {putby}. Miss Haviland says that she’ll have the third one in March.",
     "f.goal_done & f.goal_house :: You bought the house, a year late, from Mr. Tuttle, who wept. He’d put it up fifteen per cent.",
     "f.goal_house & putby>0 :: You’ve put by {putby} for Mr. Tuttle’s house. It’s his still. He says that it’ll keep.",
     "f.goal_house :: It’s Mr. Tuttle’s house still. He’s put it up fifteen per cent. He says that it’ll keep.",
+    "putby=0 :: You were asked what it was for. You’ve been meaning to think about it.",
     "month>=1 :: You’d put by {putby}. You still aren’t sure what it was for."
   ],
   "end87": [
-    "far>=12 :: You go up to bed at two. {Far} of them have been sent back this year, by the postmasters. You’d thought that you would be able to say which hole it was. It was never the one that you’d been looking at.",
-    "far>=1 :: You go up to bed at two. {Far} of them {havefar} been sent back this year. It’s fewer than anybody would have thought. You know what was in {theirfar}. You’ve been down twice, to look.",
+    "returned>=12 & told>=1 :: You go up to bed at two. {Far} of them have been sent back this year, by the postmasters, and you’ve been written to about {told} more. You’d thought that you would be able to say which hole it was. It was never the one that you’d been looking at.",
+    "returned>=12 :: You go up to bed at two. {Far} of them have been sent back this year, by the postmasters. You’d thought that you would be able to say which hole it was. It was never the one that you’d been looking at.",
+    "returned>=1 & told>=1 :: You go up to bed at two. {Far} of them {havefar} been sent back this year, and you’ve been written to about {told} more. It’s fewer than anybody would have thought. You know what was in {theirfar}. You’ve been down twice, to look.",
+    "told>=1 :: You go up to bed at two. There wasn’t one sent back. You were written to about {told}. That one wasn’t in the rack. You’d had it in your hand.",
+    "returned>=1 :: You go up to bed at two. {Far} of them {havefar} been sent back this year. It’s fewer than anybody would have thought. You know what was in {theirfar}. You’ve been down twice, to look.",
     "month>=1 :: You go up to bed at two. There wasn’t one sent back. There’s nobody that you could tell it to, who wouldn’t want to know what you meant."
   ],
   "list:sell": ["It’s sold."],
@@ -215,7 +264,28 @@
   ],
   "fate87:came": [
     "f.n87_found :: A man from Corry|He’s sent you a ham. There isn’t any letter with it.",
-    "f.n87_rack :: A man from Corry|He went home, and was sent for. There was one of yours still in the box.",
+    "f.n87_rack :: A man from Corry|He went home. He has chalked the word up over his own door. He’s asked what it’s for, and he says that he doesn’t know.",
     "f.n87_out :: A man from Corry|He called again. He was told that you were out."
+  ],
+  "told:voss": ["Mrs. Voss, of Altoona, Penna."],
+  "told:pruitt": ["A patient of Dr. Pruitt’s, of Brattleboro, Vt."],
+  "told:chair": ["Mrs. E. Truax, of Galena, Ill."],
+  "told:hay": ["Mrs. Nils Aune, of Red Wing, Minn."],
+  "told:sayles": ["The Sayles baby, of Keokuk, Iowa"],
+  "told:dora": ["Miss Dora Finney, of Elmira, N.Y."],
+  "told:corry": ["A man’s wife, of Corry, Penna."],
+  "told:gandy": ["Mr. Gandy’s mother, of Staunton, Va."],
+  "before87:round": [
+    "served=0 :: The round|You could have sent it out to other people’s shops, and didn’t.",
+    "month>=1 :: The round|You have a barrow now, and the still makes it by the dozen. It goes out to other people’s doors: a grocer’s, a saloon, whoever asked. You went round, some mornings, to see who had it."
+  ],
+  "before87:goal": [
+    "f.goal_works & f.goal_done :: The works|You wanted something to do it all for, and saved for a lease on Water street. There’s an engine in it, to make the powders. That’s for the letters. A box costs less to fill.",
+    "f.goal_ward & f.goal_done :: The six white beds|You wanted something to do it all for, and paid for Miss Haviland’s beds. People get well in them. It’s chiefly the lying down.",
+    "f.goal_house & f.goal_done :: The house|You wanted something to do it all for, and bought the house. There’s no rent to pay now but the wages.",
+    "month>=1 :: What it’s for|Mr. Tuttle asked you what you were doing it for. You’ve been putting money by for it. There isn’t enough yet."
+  ],
+  "before87:phil": [
+    "month>=1 :: A gentleman from Philadelphia|He makes eleven thousand a day, and has been round to your customers. He’d like the name, some time."
   ]
 }

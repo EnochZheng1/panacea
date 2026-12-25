@@ -29,6 +29,15 @@ public partial class CopyDesk : Control
 	/// <summary>The papers that the notice goes to when it is for people who will never see the shop: the top one of the pile.</summary>
 	private static readonly string[] Country = { N("THE LOUP CITY LANTERN"), N("THE ALTOONA PLAIN TALKER"), N("THE CHILLICOTHE WEEKLY EAGLE"), N("THE PAINTED POST TIMES") };
 
+	/// <summary>And what else is in it.</summary>
+	private static readonly string[] Local =
+	{
+		N("STRAYED.—A red cow, from the schoolhouse. She knows the way."),
+		N("FOUND.—A gentleman’s teeth, on the bandstand. They may be had by describing them."),
+		N("LOST.—Between the church and the hotel, a Sunday hat. No questions."),
+		N("NOTICE.—I am not dead, as stated. E. Pickering."),
+	};
+
 	public CopyDesk(YearMain main)
 	{
 		_main = main;
@@ -68,9 +77,10 @@ public partial class CopyDesk : Control
 		_page.AddChild(Kit.At(Kit.Wood(Post ? T(Country[(G.S.Month - Game.First87) / 3]) : T("THE BOWERY GAZETTE"), Post ? 34 : 44, HorizontalAlignment.Center), 40, 22, 764));
 		_page.AddChild(Kit.At(Print.Rule(), 48, 82, 748));
 		var left = Kit.Column(9);
-		left.AddChild(Kit.Wood(T("DEATHS."), 19, HorizontalAlignment.Center));
+		// a country paper has its own dead, and nobody here has heard of them
+		left.AddChild(Kit.Wood(Post ? T("HOGS AND CORN.") : T("DEATHS."), 19, HorizontalAlignment.Center));
 		// the dead of the last edition, in the column beside the notice
-		var dead = G.S.Deaths.Where(d => d.Month == G.S.Month - G.Step).Take(5).ToList();
+		var dead = G.S.Deaths.Where(d => !Post && d.Month == G.S.Month - G.Step).Take(5).ToList();
 		foreach (var d in dead) left.AddChild(Kit.Roman(d.Name + Dot, 17));
 		left.AddChild(Grey(dead.Count == 0 ? 10 : Math.Max(3, 9 - dead.Count * 2)));
 		left.AddChild(Kit.Wood(T("PERSONAL."), 19, HorizontalAlignment.Center));
@@ -79,9 +89,9 @@ public partial class CopyDesk : Control
 		clip.AddChild(Kit.At(left, 0, 0, 186));
 		_page.AddChild(clip);
 		var right = Kit.Column(9);
-		right.AddChild(Kit.Wood(T("CORONER’S COURT."), 17, HorizontalAlignment.Center));
+		right.AddChild(Kit.Wood(Post ? T("AT THE GRANGE.") : T("CORONER’S COURT."), 17, HorizontalAlignment.Center));
 		right.AddChild(Grey(9));
-		var fe = G.Monthly("feeney");
+		var fe = Post ? T(Local[(G.S.Month - Game.First87) / 3]) : G.Monthly("feeney");
 		right.AddChild(Kit.Slip(Kit.Roman(fe, 17, HorizontalAlignment.Center), 3, 9));
 		right.AddChild(Grey(34));
 		var clip2 = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 612, 98, 186, 694);
@@ -164,8 +174,8 @@ public partial class CopyDesk : Control
 		sc.AddChild(list);
 		Print.InkScrollbar(sc, Print.Paper);
 		sc.GetVScrollBar().CustomMinimumSize = new Vector2(12, 0);
-		_case.AddChild(Kit.At(sc, X, 146, W, Post ? 248 : 290));
-		sc.Size = new Vector2(W, Post ? 248 : 290);
+		_case.AddChild(Kit.At(sc, X, 146, W, Post ? 228 : 270));
+		sc.Size = new Vector2(W, Post ? 228 : 270);
 		Callable.From(() => { if (IsInstanceValid(sc)) sc.ScrollVertical = keep; }).CallDeferred();
 		sc.GetVScrollBar().ValueChanged += x => _scroll = (int)x;
 
@@ -173,14 +183,14 @@ public partial class CopyDesk : Control
 		{
 			var n = i;
 			var (name, cents, _) = G.SizesNow[i];
-			var b = Post ? Tab($"{T(name).ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + i % 2 * 208, 402 + i / 2 * 42, 202, () => { _size = n; Refresh("size" + n); }, "size" + n, 11)
-				: Tab($"{T(name).ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + (i == 0 ? 0 : i == 1 ? 124 : 252), 446, i == 0 ? 118 : i == 1 ? 122 : 158, () => { _size = n; Refresh("size" + n); }, "size" + n, 13);
+			var b = Post ? Tab($"{T(name).ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + i % 2 * 208, 382 + i / 2 * 42, 202, () => { _size = n; Refresh("size" + n); }, "size" + n, 11)
+				: Tab($"{T(name).ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + (i == 0 ? 0 : i == 1 ? 124 : 252), 426, i == 0 ? 118 : i == 1 ? 122 : 158, () => { _size = n; Refresh("size" + n); }, "size" + n, 13);
 			b.Disabled = !G.CanAfford(n);
 		}
 
 		// who will read it, and what the proprietor knows
 		var draft = Draft;
-		var box = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, X, 490, W, 100);
+		var box = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, X, 470, W, 100);
 		box.AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		_case.AddChild(box);
 		var says = Kit.Column(6);
@@ -199,13 +209,18 @@ public partial class CopyDesk : Control
 			};
 			var n = Math.Clamp((int)Math.Round(readers / (Post ? 250 : 5)), 1, 12);
 			for (var i = 0; i < n; i++) box.AddChild(Kit.Figure(crowd[i % crowd.Length], 86 - i % 3 * 5, new Vector2(W * (i + 0.5f) / Math.Max(n, 5), 97)));
+			// about how many it will bring, to the nearest that anybody could guess
+			var step = readers < 20 ? 1 : readers < 200 ? 5 : 50;
+			var guess = Math.Max(1, (int)Math.Round(readers / step) * step);
+			var tag = Kit.Slip(Kit.Wood(Post ? F($"ABOUT {guess:#,0} LETTERS") : guess == 1 ? T("ABOUT ONE PERSON") : F($"ABOUT {guess:#,0} PEOPLE"), 14, HorizontalAlignment.Center, wrap: false), 2, 3, Kit.White);
+			box.AddChild(Kit.At(tag, W - 196, 70, 190));
 			// (there is room for two of the three; the crowd in the box says who it is for)
 			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says + (YearMain.Figures && !poor ? F($" (About {readers:0}, at {read.Belief * 100:0} in the hundred.)") : ""), 18, color: Print.Paper));
 			if (read.Truth.Length > 0) says.AddChild(Kit.Wood(read.Truth, 18, color: Print.Paper));
 		}
 		else if (!poor) says.AddChild(Kit.Italic(_head == null ? T("Lift a headline into the frame. It says whom the notice is for.") : T("Now a promise. It is the part they believe."), 19, color: Print.Paper));
-		if (poor) says.AddChild(Kit.Italic(Post ? T("There isn’t twenty dollars in the till. They’ll wait for it.") : T("There isn’t two dollars in the till. The Gazette will wait for it."), 18, color: Print.Paper));
-		_case.AddChild(Kit.At(says, X, 596, W));
+		if (poor) says.AddChild(Kit.Italic(Post ? T("There isn’t twenty dollars in the till. They’ll print it, and wait for the money.") : T("There isn’t two dollars in the till. The Gazette will print it, and wait for the money."), 18, color: Print.Paper));
+		_case.AddChild(Kit.At(says, X, 576, W));
 
 		var go = Kit.Lever(T("SEND TO PRESS ☞"), W, 58, () => _main.Press(Draft), 25);
 		go.Disabled = draft == null || !G.CanPrint(draft);

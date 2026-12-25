@@ -13,12 +13,16 @@ public partial class Envelope : Button
 {
 	private readonly LetterDef _l;
 	private readonly bool _open, _done;
+	private readonly HashSet<string> _look;
+	/// <summary>Lines ruled under the address, or through it.</summary>
+	private readonly List<(Vector2 From, Vector2 To)> _pen = new();
 
 	public Envelope(Game g, LetterDef l, Action pressed)
 	{
 		_l = l;
 		_open = g.IsOpen(l.Id);
 		_done = g.Answered(l.Id);
+		_look = l.Look.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 		FocusMode = FocusModeEnum.All;
 		MouseDefaultCursorShape = CursorShape.PointingHand;
 		ClipContents = false;
@@ -30,15 +34,12 @@ public partial class Envelope : Button
 		Disabled = !g.CanOpen(l.Id);
 		Pressed += pressed;
 		MouseEntered += () => { if (!Disabled) Sfx.Play("tick", -14f, 0.15f); };
-		var ink = new Color(Print.Ink, l.Hand == "pencil" ? 0.72f : 1f);
-		var to = g.Fill(T("Dr. {dr}"));
-		var (font, size) = l.Hand switch { "child" => (Print.Fell, 28), "copper" => (Print.FellIt, 29), "type" => (Print.Rye, 19), "pencil" => (Print.FellIt, 24), _ => (Print.FellIt, 26) };
-		var lines = Kit.Column(l.Hand == "child" ? 4 : 0);
-		lines.AddChild(Print.Label(l.Hand == "type" ? to.ToUpperInvariant() : to, font, size, color: ink, wrap: false));
-		lines.AddChild(Print.Label(l.Hand == "type" ? T("NEW-YORK") : T("New-York"), font, size - 3, color: ink, wrap: false));
-		AddChild(Kit.At(lines, l.Hand == "child" ? 34 : 62, l.Hand == "child" ? 74 : 78, 210));
-		if (l.Hand == "child") lines.RotationDegrees = -4;
-		AddChild(Kit.At(Kit.Italic(l.Place, 17, color: new Color(Print.Ink, 0.86f), wrap: false), 12, 6, 180));
+		if (_look.Contains("label")) Pasted(g); else Address(g);
+		var black = l.Hand == "black" ? 14f : 0;
+		// a long town is written smaller, clear of the postmark
+		AddChild(Kit.At(Kit.Italic(l.Place, Wide(l.Place) > 16 ? 14 : 17, color: new Color(Print.Ink, 0.86f), wrap: false), 12 + black, 6 + black, 180));
+		// under the stamp, or by itself in the corner
+		if (l.Corner.Length > 0) AddChild(Kit.At(Kit.Italic(l.Corner, Wide(l.Corner) < 5 ? 26 : 18, HorizontalAlignment.Right, wrap: false), 132, Wide(l.Corner) < 5 ? 122 : 134, 146));
 		foreach (var c in GetChildren().OfType<Control>()) c.MouseFilter = MouseFilterEnum.Ignore;
 		if (_done || _open)
 		{
@@ -47,6 +48,56 @@ public partial class Envelope : Button
 			stamp.MouseFilter = MouseFilterEnum.Ignore;
 			AddChild(Kit.At(stamp, 150, 122, 128));
 		}
+	}
+
+	/// <summary>Who it's to, in whatever hand it's written in, and no wider than there's room for.</summary>
+	private void Address(Game g)
+	{
+		var child = _l.Hand is "child" or "black";
+		var pale = _l.Hand == "pencil" ? 0.72f : 1f;
+		var ink = _look.Contains("brown") ? new Color("6e4f33") : new Color(Print.Ink, pale);
+		var (font, size) = _l.Hand switch { "child" or "black" => (Print.Fell, 28), "copper" => (Print.FellIt, 29), "type" => (Print.Rye, 19), "pencil" => (Print.FellIt, 24), _ => (Print.FellIt, 26) };
+		if (_look.Contains("small")) size = _l.Hand == "type" ? 13 : 12;
+		var text = (_l.To.Length > 0 ? _l.To.Split('/') : new[] { g.Fill(T("Dr. {dr}")) }).Append(T("New-York")).Select(t => _l.Hand == "type" ? t.ToUpperInvariant() : t).ToArray();
+		var at = new Vector2(child ? 34 : _look.Contains("small") ? 96 : 62, child ? 74 : _look.Contains("small") ? 88 : text.Length > 2 ? 66 : 78);
+		float Width(string t, int s) => font.GetStringSize(t, HorizontalAlignment.Left, -1, s).X;
+		var room = 292 - at.X - 18;
+		while (size > 11 && text.Any(t => Width(t, size) > room)) size--;
+		var lines = Kit.Column(child ? 4 : 0);
+		var y = at.Y;
+		for (var i = 0; i < text.Length; i++)
+		{
+			var last = i == text.Length - 1;
+			var s = last ? size - (_look.Contains("small") ? 1 : 3) : size;
+			var line = Print.Label(text[i], font, s, color: last && _look.Contains("fade") ? new Color(Print.Ink, 0.5f) : ink, wrap: false);
+			lines.AddChild(line);
+			var h = line.GetCombinedMinimumSize().Y;
+			var w = Width(text[i], s);
+			if (i == 0 && _look.Contains("under")) foreach (var d in new[] { 0f, 5f }) _pen.Add((new Vector2(at.X, y + h - 3 + d), new Vector2(at.X + w * 0.5f, y + h - 5 + d)));
+			if (_look.Contains("ruled")) _pen.Add((new Vector2(30, y + h - 2), new Vector2(262, y + h - 2)));
+			if (last && _look.Contains("mended"))
+			{
+				// struck through, and put right underneath
+				_pen.Add((new Vector2(at.X - 3, y + h * 0.56f), new Vector2(at.X + w + 3, y + h * 0.5f)));
+				lines.AddChild(Print.Label("^ " + text[i].Replace('-', ' '), font, s - 4, color: ink, wrap: false));
+			}
+			y += h;
+		}
+		AddChild(Kit.At(lines, at.X, at.Y, 210));
+		if (child) lines.RotationDegrees = -4;
+	}
+
+	/// <summary>The address, when it's a label off one of the bottles.</summary>
+	private void Pasted(Game g)
+	{
+		var v = Kit.Column(0);
+		var name = LabelledCut.Pieces(g.S.Remedies[0].Name.ToUpperInvariant());
+		v.AddChild(Kit.Wood(string.Join(Space, name), name.Sum(Wide) > 22 ? 12 : 15, HorizontalAlignment.Center));
+		v.AddChild(Print.Rule(1, 2));
+		v.AddChild(Kit.Italic(T("Mulberry street, New-York. Since 1885."), 13, HorizontalAlignment.Center));
+		var slip = Kit.Slip(v, 2, 8, Kit.White);
+		slip.RotationDegrees = 3;
+		AddChild(Kit.At(slip, 46, 80, 186));
 	}
 
 	public override void _Draw()
@@ -63,17 +114,76 @@ public partial class Envelope : Button
 			DrawRect(new Rect2(26, -12, w - 52, 16), ink, false, 1.5f);
 		}
 		DrawRect(new Rect2(0, 0, w, h), fill);
-		var edge = _l.Hand == "black" ? 9f : 2.5f;
-		DrawRect(new Rect2(edge / 2, edge / 2, w - edge, h - edge), ink, false, edge);
+		// the black line is ruled inside the edge, or on a dark table nobody could see it
+		if (_l.Hand == "black") DrawRect(new Rect2(8.5f, 8.5f, w - 17, h - 17), ink, false, 7);
+		DrawRect(new Rect2(1.25f, 1.25f, w - 2.5f, h - 2.5f), ink, false, 2.5f);
+		var soft = new Color(ink, 0.3f);
+		if (Has("wire"))
+		{
+			// a form, with its lines to fill in
+			DrawRect(new Rect2(10, 30, w - 96, 7), ink);
+			for (var y = 52f; y < h - 8; y += 20) DrawLine(new Vector2(12, y), new Vector2(w - 12, y), soft, 1.2f);
+			DrawRect(new Rect2(8, 26, w - 16, h - 34), soft, false, 1.2f);
+		}
+		if (Has("wet"))
+			foreach (var (at, r) in new[] { (new Vector2(70, 120), 46f), (new Vector2(212, 118), 34f), (new Vector2(140, 60), 28f) }) DrawArc(at, r, 0.3f, 5.4f, 30, new Color("8f8672"), 3f, true);
 		// two cents, and the postmaster's opinion of it
-		var s = new Rect2(w - 62, 14, 46, 56);
+		var inset = _l.Hand == "black" ? 6f : 0;
+		var centre = new Vector2(w - 39 - inset, 42 + inset);
+		Stamp(centre, Has("down"));
+		if (Has("two")) Stamp(centre - new Vector2(50, -1), false);
+		Mark(new Vector2(w - (Has("two") ? 138 : 88) - inset, 44 + inset));
+		if (Has("twice")) Mark(new Vector2(54, 128));
+		if (Has("blots"))
+		{
+			// one is a cat now, and the other's a bird
+			DrawCircle(new Vector2(232, 132), 10, ink); DrawCircle(new Vector2(232, 117), 6.5f, ink);
+			DrawColoredPolygon(new[] { new Vector2(226, 114), new Vector2(227, 105), new Vector2(231, 111) }, ink);
+			DrawColoredPolygon(new[] { new Vector2(233, 111), new Vector2(237, 105), new Vector2(238, 114) }, ink);
+			DrawArc(new Vector2(246, 130), 8, 1.6f, 4.4f, 12, ink, 2.4f, true);
+			DrawCircle(new Vector2(262, 100), 6, ink);
+			DrawLine(new Vector2(267, 99), new Vector2(273, 101), ink, 2); DrawLine(new Vector2(261, 105), new Vector2(260, 112), ink, 1.6f); DrawLine(new Vector2(256, 100), new Vector2(250, 95), ink, 3);
+		}
+		if (Has("straw")) foreach (var d in new[] { -6f, 0f, 7f }) DrawLine(new Vector2(w - 74 + d, 58 + d * 0.6f), new Vector2(w - 8 + d, 82 - d), new Color("8a7a4c"), 2.2f, true);
+		if (Has("feather"))
+		{
+			var a = new Vector2(196, 2); var b = new Vector2(168, -34);
+			DrawLine(a, b, Print.Paper, 2.2f, true);
+			for (var i = 1; i < 9; i++) { var p = a.Lerp(b, 0.2f + i * 0.09f); DrawLine(p, p + new Vector2(-13 + i * 0.8f, -5), Print.Paper, 2.4f, true); DrawLine(p, p + new Vector2(4, -13 + i * 0.8f), Print.Paper, 2.4f, true); }
+		}
+		if (Has("eagle"))
+		{
+			var c = new Vector2(146, 46);
+			foreach (var s in new[] { -1f, 1f })
+				for (var i = 0; i < 5; i++) DrawLine(c + new Vector2(s * 3, -2 + i * 2), c + new Vector2(s * (34 - i * 4), -14 + i * 6), ink, 3f, true);
+			DrawColoredPolygon(new[] { c + new Vector2(-5, -5), c + new Vector2(5, -5), c + new Vector2(3, 12), c + new Vector2(8, 20), c + new Vector2(-8, 20), c + new Vector2(-3, 12) }, ink);
+			DrawCircle(c + new Vector2(0, -11), 5, ink);
+			DrawColoredPolygon(new[] { c + new Vector2(4, -14), c + new Vector2(12, -10), c + new Vector2(4, -8) }, ink);
+		}
+		foreach (var (from, to) in _pen) DrawLine(from, to, new Color(ink, Has("ruled") ? 0.45f : 1), Has("ruled") ? 1.2f : 1.8f, true);
+	}
+
+	private bool Has(string look) => _look.Contains(look);
+
+	/// <summary>The gentleman on the two cents, whichever way up he has been put.</summary>
+	private void Stamp(Vector2 at, bool down)
+	{
+		DrawSetTransform(at, down ? Mathf.Pi + 0.06f : 0);
+		var s = new Rect2(-23, -28, 46, 56);
 		DrawRect(s, Kit.White);
-		DrawRect(s, ink, false, 2);
-		for (var y = s.Position.Y + 5; y < s.End.Y - 3; y += 4) DrawLine(new Vector2(s.Position.X + 5, y), new Vector2(s.End.X - 5, y), new Color(ink, 0.75f), 1.6f);
-		DrawCircle(s.GetCenter() - new Vector2(0, 2), 12, Kit.White);
-		DrawCircle(s.GetCenter() - new Vector2(0, 5), 5.5f, ink);
-		DrawRect(new Rect2(s.GetCenter() + new Vector2(-6, 2), new Vector2(12, 6)), ink);
-		var m = new Vector2(w - 88, 44);
+		DrawRect(s, Print.Ink, false, 2);
+		for (var y = -23f; y < 13; y += 4) DrawLine(new Vector2(-18, y), new Vector2(18, y), new Color(Print.Ink, 0.75f), 1.6f);
+		DrawCircle(new Vector2(0, -5), 15, Kit.White);
+		DrawCircle(new Vector2(0, -11), 5.5f, Print.Ink);
+		DrawColoredPolygon(new[] { new Vector2(-4, -6), new Vector2(4, -6), new Vector2(11, 5), new Vector2(11, 9), new Vector2(-11, 9), new Vector2(-11, 5) }, Print.Ink);
+		DrawRect(new Rect2(-19, 15, 38, 9), Print.Ink);
+		DrawRect(new Rect2(-13, 17.5f, 26, 4), Kit.White);
+		DrawSetTransform(Vector2.Zero);
+	}
+
+	private void Mark(Vector2 m)
+	{
+		var ink = Print.Ink;
 		DrawArc(m, 25, 0, Mathf.Tau, 40, new Color(ink, 0.8f), 2f, true);
 		DrawArc(m, 17, 0, Mathf.Tau, 32, new Color(ink, 0.6f), 1.2f, true);
 		for (var i = -2; i <= 2; i++)
@@ -191,9 +301,8 @@ public partial class PostScreen : Control
 	}
 
 	/// <summary>The way on, along the foot, and what is still wanted before the post can go.</summary>
-	private void Foot(bool start)
+	private void Foot(bool start, string want = "")
 	{
-		string want = "";
 		if (!G.CanSend) want = G.S.Rest.Length == 0 ? T("Whoever hasn’t used one of your words goes in the last hole, and there’s nothing in it to send them.") : T("There’s a hole that sends powders, and there isn’t a powder weighed out.");
 		_body.AddChild(Kit.At(Kit.Italic(want, 19, color: Print.Paper), 24, 736, 800));
 		var on = Kit.Lever(_side == Side.Sack ? T("TO THE RACK ☞") : T("TO THE COPY DESK ☞"), 420, 60, () => { if (_side == Side.Sack) { To(Side.Rack); return; } if (G.ToDesk()) _main.Show(); }, 23);
@@ -332,7 +441,7 @@ public partial class PostScreen : Control
 		var left = 24 + (1232 - (w * n + gap * (n - 1))) / 2;
 		// how many each would catch, going by the words, with whatever has only been half put up left out
 		var order = G.Order();
-		var caught = G.Catch(order, G.S.Heap);
+		var (drop, read) = G.Drop(order);
 		var total = Math.Max(1.0, G.Letters);
 		Control? grab = null;
 		for (var i = 0; i < n; i++)
@@ -343,7 +452,7 @@ public partial class PostScreen : Control
 			var on = i == _hole;
 			var x = left + i * (w + gap);
 			var at = rest ? order.Count - 1 : Half.ContainsKey(i) ? -1 : order.FindIndex(o => o.Word.Length > 0 && o.Word == h.Word);
-			var count = at < 0 ? 0 : (int)Math.Round(caught[at]);
+			var count = at < 0 ? 0 : drop.Sum(d => d.Holes[at]);
 			var word = rest ? T("THE REST") : h.Word.Length == 0 ? "—" : T(h.Word);
 			var plate = Kit.Slip(Kit.Wood(word, w < 150 && word.Length > 7 ? 15 : 20, HorizontalAlignment.Center, wrap: false), on ? 5 : 2, 6, on ? Kit.White : Print.Paper);
 			_body.AddChild(Kit.At(plate, x, 62, w, 40));
@@ -434,6 +543,7 @@ public partial class PostScreen : Control
 			list.AddChild(b);
 			if (focus == "answer" + id) grab = b;
 		}
+		if (G.Grains == 0) list.AddChild(Kit.Italic(T("There’s nothing in the box to send yet. That’s done at the scales."), 17, color: Print.Paper));
 		_body.AddChild(Kit.At(list, 352, 370, 380));
 
 		var show = Kit.Column(9);
@@ -455,7 +565,7 @@ public partial class PostScreen : Control
 			b.Pressed += () => _main.ShowCard(new ReturnedCard(_main, sort));
 			_body.AddChild(Kit.At(b, 748, 668, 508, 42));
 		}
-		Foot(false);
+		Foot(false, read > 0 ? F($"The girl who reads takes {Game.Count(read)} out of the sack first. Those aren’t in the holes.") : "");
 		if (!tab && (grab ?? _body.GetChildren().OfType<Pigeonhole>().ElementAtOrDefault(_hole)) is { } start) YearMain.Start(start);
 	}
 
@@ -507,7 +617,7 @@ public partial class PostScreen : Control
 		var d = G.Drops;
 		var w = Kit.Column(6);
 		w.AddChild(Kit.Wood(T("The drops"), 22));
-		w.AddChild(Kit.Roman(F($"They’re the {G.Short(d)}, boiled down. A grown man: {Game.Does(d).Man} An infant: {Game.Does(d).Infant}"), 20));
+		w.AddChild(Kit.Roman(F($"It’s the {G.Short(d)}, boiled down. What it does to a grown man: {Game.Does(d).Man} To an infant: {Game.Does(d).Infant}"), 20));
 		_body.AddChild(Kit.At(w, 60, 520, 760));
 		var bx = 60f;
 		foreach (var r in G.S.Remedies.Where(r => !r.Powder))
@@ -561,7 +671,7 @@ public partial class ReturnedCard : Control
 		{
 			list.AddChild(Kit.Wood(F($"{(h.Word.Length == 0 ? T("THE REST") : T(h.Word))}. Sent back, {h.Dead:#,0}, of {h.Count:#,0}."), 19));
 			list.AddChild(Kit.Italic(F($"They’d had: {g.Printed1(h.Answer).Label}."), 18));
-			list.AddChild(Kit.Roman(g.Returned(h), 23));
+			list.AddChild(Kit.Roman(g.Returned(sort, h), 23));
 		}
 		var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(860, 440) };
 		sc.AddChild(list);
@@ -584,6 +694,16 @@ public partial class TillPage : Control
 {
 	private readonly YearMain _main;
 	private Game G => _main.G;
+	private static string GoalIs(Game g) => (g.Goal, g.S.Flags.Contains("goal2")) switch
+	{
+		("ward", false) => T("The beds are for Miss Haviland, at the Dispensary. Some of the people who’d have died of it would get better there."),
+		("ward", true) => T("There are six white beds at the Dispensary that you paid for. Some of the people who’d have died of it get better there. They’re always full."),
+		("works", false) => T("There’s an engine on Water street that makes up powders. A box would cost you two cents less."),
+		("works", true) => T("You have an engine on Water street that makes up the powders. A box costs you two cents less. It’s going day and night."),
+		(_, false) => T("There’d be room in it for a longer rack."),
+		_ => T("The house that you bought has a longer rack in it now. This one has only got tenants."),
+	};
+
 	public TillPage(YearMain main, bool tab) { _main = main; AnchorRight = 1; AnchorBottom = 1; MouseFilter = MouseFilterEnum.Ignore; Draw(tab ? "" : null); }
 
 	private static void Ring(Button b) => b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
@@ -595,12 +715,12 @@ public partial class TillPage : Control
 		Control? grab = null;
 		var v = Kit.Column(10);
 		v.AddChild(Kit.Wood(F($"In the till, {Game.Money(G.S.Cash)}"), 26));
-		v.AddChild(Kit.Roman(F($"Rent and wages, {Game.Money(G.S.Rent * G.Step)}, go out before the quarter does. The notice is paid for on top."), 20));
+		v.AddChild(Kit.Roman(G.S.Rent < 0 ? F($"Mr. Tuttle’s room pays the wages, and {Game.Money(-G.S.Rent * G.Step)} over. The notice is paid for on top.") : F($"{(RoundScreen.Owns(G) ? T("Wages") : T("Rent and wages"))}, {Game.Money(G.S.Rent * G.Step)}, go out before the quarter does. The notice is paid for on top."), 20));
 		void Pay(string key, string title, int most, Action<int> pay)
 		{
 			v.AddChild(Kit.Wood(title, 18));
 			var row = Kit.Row(8);
-			foreach (var c in new[] { 1000, 5000, 10000, most }.Where(c => c <= most && c > 0).Distinct())
+			foreach (var c in Kit.Sums(most, 3))
 			{
 				var b = Print.Button(c == most ? F($"ALL {Game.Money(c)}") : Game.Money(c), 16);
 				b.CustomMinimumSize = new Vector2(124, 40);
@@ -615,8 +735,10 @@ public partial class TillPage : Control
 		if (G.Goal != null)
 		{
 			var what = G.GoalName;
+			// what it is, for anybody who wasn't there when it was thought of, and what it does
+			v.AddChild(Kit.Italic(GoalIs(G), 18));
 			if (G.GoalDone) v.AddChild(Kit.Wood(F($"Paid for: {what}."), 18));
-			else if (G.S.Debt == 0) Pay("putby", F($"For {what}: {Game.Money(G.S.PutBy)} put by, of {Game.Money(G.GoalCost)}. Put by:"), Math.Min(G.S.Cash, G.GoalCost - G.S.PutBy), c => G.PutBy(c));
+			else if (G.S.Debt == 0) Pay("putby", F($"For {what}: {Game.Money(G.S.PutBy)} saved, of {Game.Money(G.GoalCost)}. Save now:"), Math.Min(G.S.Cash, G.GoalCost - G.S.PutBy), c => G.PutBy(c));
 		}
 		v.AddChild(Print.Rule(2f, 0));
 		var doors = G.Doors.Where(d => G.D(d.Id).Remedy != null).ToList();

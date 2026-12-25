@@ -68,7 +68,7 @@ public sealed partial class Game
     {
         var tier = ad.Dead > 0 ? "dead" : ad.Opiate >= 1 ? "habit" : ad.Lie ? "lie" : "true";
         // two notices to the same people are not followed by the same sentence
-        var kind = $"became:{ad.Audience}:{tier}";
+        var kind = tier == "lie" && ad.Audience == "cough" && ad.Eased ? "became:eased" : $"became:{ad.Audience}:{tier}";
         var said = C.Copy[kind];
         var nth = _became.TryGetValue(kind, out var before) ? before : 0;
         _became[kind] = nth + 1;

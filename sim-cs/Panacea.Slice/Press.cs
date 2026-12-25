@@ -40,7 +40,7 @@ public sealed partial class Game
 
     // ---------- the copy desk ----------
 
-    public IEnumerable<LineDef> Lines(string kind) => S.Lines.Select(l => C.LineBy[l]).Where(l => l.Kind == kind && (Year == 1885 ? !l.Mail : Year == 1886 ? !l.Mail && Current(l) : l.Mail));
+    public IEnumerable<LineDef> Lines(string kind) => S.Lines.Select(l => C.LineBy[l]).Where(l => l.Kind == kind && (Year == 1887 ? l.Mail : !l.Mail && Current(l)));
 
     /// <summary>Whether a line is in season, and not about something that everybody has forgotten, or that has stopped.</summary>
     private bool Current(LineDef l) => Holds(l.While) && (l.Until == 0 || S.Month <= l.Until) && (l.Season.Count == 0 || l.Season.Contains(Of(S.Month)) || Step >= 2 && l.Season.Contains(Of(S.Month - 1)) || Step == 3 && l.Season.Contains(Of(S.Month - 2)));
@@ -158,7 +158,7 @@ public sealed partial class Game
         {
             var read = Read(c);
             var r = Remedy(c.Remedy)!;
-            ad = new Ad { Month = S.Month, Remedy = r.Id, RemedyName = r.Name, Headline = c.Headline, Claim = c.Claim, Quote = c.Quote, Size = c.Size, Audience = read.Audience, Lie = read.Lie, QuoteLie = read.QuoteLie, Opiate = r.Opiate };
+            ad = new Ad { Month = S.Month, Remedy = r.Id, RemedyName = r.Name, Headline = c.Headline, Claim = c.Claim, Quote = c.Quote, Size = c.Size, Audience = read.Audience, Lie = read.Lie, QuoteLie = read.QuoteLie, Opiate = r.Opiate, Eased = r.Sum(d => d.Cough) >= 2 };
             ad.Readers = _rng.Round(SizesNow[c.Size].Reach * read.Belief * Season(read.Audience) * (Year == 1887 && S.Flags.Contains("plates") ? 1.5 : 1));
             book.Space = SizesNow[c.Size].Cents;
             S.Talk += C.LineBy[c.Claim].Bold * 0.8;
@@ -166,8 +166,15 @@ public sealed partial class Game
         var deadBefore = S.Deaths.Count;
         if (S.Flags.Remove("lodger_dead")) S.Deaths.Add(new Death(S.Month, null, T("A lodger, second floor back, of Bayard street"), "bottle", "everyone"));
         if (Year == 1885) Strangers(ad, book);
-        else if (Year == 1886) { Deliver(book); Strangers(ad, book); Strangers(null, book); }
-        else { Deliver(book); for (var i = 0; i < 3; i++) Strangers(null, book); ByPost(ad, book); }
+        else
+        {
+            Deliver(book);
+            // what the still has made since the last edition, less what went out to the doors, and to those with names
+            _stock = Math.Max(0, Capacity * 12 * Step - book.Round - _sold.Count);
+            Strangers(Year == 1886 ? ad : null, book);
+            for (var i = 1; i < Step; i++) Strangers(null, book);
+            if (Year == 1887) ByPost(ad, book);
+        }
         // the barrow was stopped in the morning, and sent again by the afternoon
         if (Year > 1885 && D("grady").Remedy != null) S.News.Remove("grady_stopped");
         Bodies(book);
@@ -176,6 +183,9 @@ public sealed partial class Game
         Verdict();
         var mine = S.Deaths.Skip(deadBefore).Where(d => d.Of == "bottle").ToList();
         S.Talk += mine.Sum(d => d.Person != null ? 9 : 5);
+        book.Other = _other;
+        book.Gave = -S.Petty.Where(p => p.Month == S.Month && p.Cents < 0 && !p.Own).Sum(p => p.Cents);
+        book.Had = S.Petty.Where(p => p.Month == S.Month && p.Cents > 0).Sum(p => p.Cents);
         if (mine.Count > 0) S.GoodName = Math.Min(BestName, Math.Max(0, S.GoodName - 6 * mine.Count));
         // an inquest is called when the ward is talking and there is a body to talk about
         if (mine.Count > 0 && (S.Talk >= 22 || mine.Any(d => d.Person != null)) && !S.Flags.Contains("inquest"))
@@ -190,6 +200,7 @@ public sealed partial class Game
         {
             // what the till can't meet goes on Mr. Tuttle's note
             S.Debt += (int)(-S.Cash * 1.15);
+            S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("Lent you"), -S.Cash, true));
             S.Cash = 0;
             S.Flags.Add("short");
             var how = Year == 1885 ? "short" : "borrowed";
@@ -209,8 +220,10 @@ public sealed partial class Game
         var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 11 : 0);
         // everybody read the article, and came to see
         if (Year > 1885) walk += S.GoodName / 12 + (S.Flags.Contains("wrappers") ? 6 : 0) + (S.Flags.Contains("plate") ? 14 : 0) + (S.Flags.Contains("boards") ? 11 : 0) + (S.Month == First86 ? 9 : 3);
-        var room = Room(made, ad, walk, book);
-        foreach (var r in made)
+        var asked = made.Select(Asks).ToList();
+        // the counter has a bottle for everybody who asks, until the round takes them
+        var room = Year == 1885 ? 1 : Math.Min(1, _stock / Math.Max(1.0, asked.Sum(x => x.Stay + x.Fresh)));
+        (double Stay, double Fresh, double Keep, string Audience) Asks(Remedy r)
         {
             var who = r.Id == "syrup" ? "mothers" : "everyone";
             var audience = ad != null && ad.Remedy == r.Id ? ad.Audience : who;
@@ -222,8 +235,12 @@ public sealed partial class Game
             var keep = Math.Min(0.92, 0.38 + Math.Min(0.26, relief * 0.055) + habit) - S.Talk / 380;
             // a cure that was promised and didn't come is not bought twice
             if (ad != null && ad.Remedy == r.Id && C.LineBy[ad.Claim].Bold >= 2 && relief < 3) keep -= 0.14;
-            var stay = back * keep;
+            return (back * keep, fresh, keep, audience);
+        }
+        foreach (var (r, (stay, fresh, keep, audience)) in made.Zip(asked))
+        {
             var buyers = _rng.Round((stay + fresh) * room);
+            if (Year > 1885) _stock -= buyers = Math.Min(buyers, _stock);
             book.Turned += (int)Math.Round((stay + fresh) * (1 - room));
             book.Bottles += buyers;
             book.By[r.Id] = book.By.GetValueOrDefault(r.Id) + buyers;
@@ -239,13 +256,8 @@ public sealed partial class Game
         }
     }
 
-    /// <summary>How much of what the counter is asked for it will have: all of it, until the round takes the bottles.</summary>
-    private double Room(List<Remedy> made, Ad? ad, double walk, MonthBook book)
-    {
-        if (Year == 1885) return 1;
-        var asked = Math.Max(0, walk) + made.Sum(r => S.Pool.GetValueOrDefault(r.Id)) * 0.8 + (ad?.Readers ?? 0);
-        return Math.Min(1, Math.Max(0, Capacity * 12 - book.Round / Step) / Math.Max(1, asked));
-    }
+    /// <summary>Bottles that the still has made, and nobody has had yet.</summary>
+    private int _stock;
 
     private void Harm(Remedy r, string audience, int buyers, Ad? ad)
     {
@@ -403,14 +415,16 @@ public sealed partial class Game
         e.City = Monthly("city");
         // (never more than three lines: there is no room for a fourth under the sheet)
         var paid = _paid > 0 ? F($"Paid Mr. Tuttle {Money(_paid)}. ") : "";
+        // whatever changed hands for something other than a bottle, so that the sum comes out
+        var hand = book.Gave > 0 && book.Had > 0 ? F($" Besides that, {Money(book.Gave)} went out by hand, and {Money(book.Had)} came in.") : book.Gave > 0 ? F($" Besides that, {Money(book.Gave)} went out by hand.") : book.Had > 0 ? F($" Besides that, {Money(book.Had)} came in by hand.") : "";
         if (Year == 1887)
         {
             e.Till.Add(F($"Over the counter, {book.Bottles:#,0}. ") + (book.Round > 0 ? F($"By the barrow, {book.Round / 12:#,0} dozen. ") : "") + F($"By post, {book.Letters:#,0} letters, and {book.Boxes:#,0} boxes out."));
-            e.Till.Add(F($"Took {Money(book.Taken + book.Post + book.Doors)}; paid out {Money(book.Drugs + book.Rent + book.Space + book.Stamps)}.") + (book.Silent > 0 ? F($" {Cap(Count(book.Silent))} {(book.Silent == 1 ? "envelope has" : "envelopes have")} been sent back.") : ""));
+            e.Till.Add(F($"Took {Money(book.Taken + book.Post + book.Doors)}; paid out {Money(book.Drugs + book.Rent + book.Space + book.Stamps)}.") + hand + (book.Silent > 0 ? F($" {Cap(Count(book.Silent))} {(book.Silent == 1 ? "envelope has" : "envelopes have")} been sent back.") : ""));
         }
         else
         {
-            e.Till.Add(F($"{Cap(Count(book.Bottles))} bottle{(book.Bottles == 1 ? "" : "s")} sold. Took {Money(book.Taken)}; paid out {Money(book.Drugs + book.Rent + book.Space)}."));
+            e.Till.Add(F($"{Cap(Count(book.Bottles))} bottle{(book.Bottles == 1 ? "" : "s")} sold. Took {Money(book.Taken)}; paid out {Money(book.Drugs + book.Rent + book.Space)}.") + hand);
             if (book.Round > 0) e.Till.Add(F($"{Cap(Count(book.Round / 12))} dozen went out to {Count(_went)} door{(_went == 1 ? "" : "s")}, and {Money(book.Doors)} came back.") + (S.Due > 0 ? F($" {Money(S.Due)} is promised.") : ""));
             else if (book.Doors > 0) e.Till.Add(F($"Harcourt’s paid what was owing, {Money(book.Doors)}."));
         }

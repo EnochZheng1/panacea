@@ -123,6 +123,10 @@ public partial class YearMain : Control
 				if (Lang.Printed.SelectMany(s => s).Distinct().Where(c => c > ' ' && !font.HasChar(c)).ToArray() is { Length: > 0 } none) return $"YEARTEST: {font.GetFontName()} has no {new string(none)}";
 		}
 		Lang.Set(Lang.English);
+		// every picture that somebody has, or that the paper runs
+		var c = Content.Load();
+		var gone = c.Cast.Select(x => x.Cut).Concat(c.Scenes.Select(x => x.Cut ?? "")).Concat(c.News.Select(x => x.Cut ?? "")).Append("wc_still_card").Append("wc_scales").Append("wc_sack").Append("wc_gravestone").Where(n => n.Length > 0 && Print.Cut(n) == null).Distinct().ToList();
+		if (gone.Count > 0) return "YEARTEST: no picture of " + string.Join(", ", gone);
 		return "YEARTEST OK " + first;
 	}
 
@@ -234,9 +238,10 @@ public partial class YearMain : Control
 
 	public DeskDraft? Desk;
 	/// <summary>Begun in a later year, with somebody else's behind it.</summary>
-	public bool Late { get; private set; }
 	/// <summary>The door last looked at on the map.</summary>
 	public string? Door;
+	/// <summary>Who everybody is, for somebody who came in on a later year.</summary>
+	public void ShowBefore() => Set(new Before(this, Show));
 	public void ShowBackRoom(string remedy) => Set(new BackRoom(this, remedy, Show));
 
 	/// <summary>The shop goes on into the next year.</summary>
@@ -257,9 +262,9 @@ public partial class YearMain : Control
 		var seed = _seed.Length > 0 ? _seed : Guid.NewGuid().ToString("N")[..10];
 		// a later year needs the ones before it: somebody kinder than most has had the shop
 		_g = year == 1885 ? new Game(seed, name) : Players.Play("kind", seed, doctor: name, to: year == 1906 ? 1887 : year - 1);
-		if (year > 1885) _g.NextYear();
-		Late = year > 1885 && year < 1888;
+		if (year > 1885) { _g.NextYear(); _g.TakeOver(); }
 		Begin();
+		if (year > 1885) ShowBefore();
 	}, ShowTitle));
 	}
 
@@ -277,8 +282,9 @@ public partial class YearMain : Control
 	/// <summary>The year over again, from its first morning.</summary>
 	public void YearAgain()
 	{
+		var from = G.From;
 		_g = G.YearAgain();
-		Late = false;
+		if (from == G.Year && from > 1885) _g.TakeOver();
 		Begin();
 	}
 

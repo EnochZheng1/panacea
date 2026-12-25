@@ -36,6 +36,7 @@
   ],
   "year:1896": [
     "f.counter :: Four bottles over the counter, in all of May.",
+    "bought.calendar :: The calendar again, with the kitten. It’s the same kitten.",
     "month>=1 :: A calendar, with a kitten. One in every box."
   ],
   "year:1897": [
@@ -44,7 +45,7 @@
   ],
   "year:1898": [
     "f.y_struck :: A third of the papers haven’t the room.",
-    "month>=1 :: All of the papers. A line in red."
+    "month>=1 :: The same papers. There’s a line in the contract, in red."
   ],
   "year:1899": [
     "far>=200 & !f.y_drop :: Returned: there’s a shed for them.",
@@ -56,8 +57,8 @@
     "f.y_half :: Half of it’s in Philadelphia.",
     "f.y_made & firm<14000 :: A gentleman from Philadelphia was given one, hot.",
     "f.y_made :: The Doctor made some. It has been put in a case, in the hall.",
-    "firm<14000 :: A photograph was taken, on the step. He isn’t in it much.",
-    "month>=1 :: A portrait, in oils. He isn’t in it much."
+    "firm<14000 :: A photograph was taken, on the step. You can’t see much of him.",
+    "month>=1 :: A portrait, in oils. You can’t see much of him."
   ],
   "year:1902": [
     "firm<14000 & far<5 :: A girl was taken on who can read. She does.",
@@ -88,7 +89,7 @@
     "f.x_dead & f.y_gave & f.list_keep :: Dr. {dr} let us see the letters. He gave us the key. We had thought that we were going to have to break in, and we went down there quite cross about it.",
     "f.x_dead & f.y_gave :: Dr. {dr} gave us the ledgers himself. He told us what the last column was. It’s the only time, in two years, that a gentleman in this trade has told us anything.",
     "f.x_dead & f.y_one :: Dr. {dr} let us have one of the letters. It’s printed opposite. He’d chosen it himself, and it had taken him until dark. We’ve put beside it what he was saying at the time.",
-    "f.x_dead & f.list_sell :: These letters were bought in Newark, at half a cent each. They were written to Dr. {dr}. He’d sold them on, that Christmas, by the pound.",
+    "f.x_dead & f.list_sell :: These letters were bought in Newark, at half a cent each. They were written to Dr. {dr}. He had sold them, at the end of 1887, by the bundle.",
     "f.x_dead :: Dr. {dr} would sooner not say anything. We’ve therefore printed what he said at the time.",
     "f.x_liar :: Nobody has died of Dr. {dr}’s, that we could find, and we did look. We’d like it to be clear how unusual that is. We’ve only printed what he said about it.",
     "month>=1 :: This magazine has boiled two hundred and six of them, and has printed two hundred and five articles. The last one was held over, as we didn’t know what to call it."
@@ -97,20 +98,20 @@
     "From a counter, nine feet by three. {N} died of it that month. The printer’s boy took it round."
   ],
   "x:1885:lie": ["It wasn’t so. {Readers} people came in to see."],
-  "x:1885:true": ["It was so. {Readers} people came in, and it was a small shop."],
+  "x:1885:true": ["It was true. {Readers} people came in, and it was a small shop."],
   "x:1886:dead": ["{N} of the people who answered it {are} dead. It had been put very kindly."],
   "x:1886:lie": ["It wasn’t so. By that time it didn’t need to be."],
   "x:1886:true": [
-    "It was so. We read the rest of the page, to be sure that we’d got the right one."
+    "It was true. We read the rest of the page, to be sure that we’d got the right one."
   ],
   "x:1887:dead": [
-    "{Readers} people wrote in to say what was wrong with them. {N} of them {are} dead. They’d each put in a quarter."
+    "{Readers} people wrote in because of this one, to say what was wrong with them. {N} of them {are} dead. They’d each put in a quarter."
   ],
   "x:1887:lie": [
-    "{Readers} people wrote in to say what was wrong with them. It’s not known if anybody read it."
+    "{Readers} people wrote in because of this one, to say what was wrong with them. It’s not known if anybody read it."
   ],
   "x:1887:true": [
-    "{Readers} people wrote in, to a stranger, to say what was wrong with them. He seems to have answered some."
+    "{Readers} people wrote in because of this one, to a stranger, to say what was wrong with them. He seems to have answered some."
   ],
   "x:close": [
     "f.x_dead & dead=0 & behind=0 & returned>=1 & f.y_gave & f.list_keep :: We have put the towns. We’ve some of the names, too. They’d signed their letters. We’ve written to the houses, to ask if we may.",
@@ -132,8 +133,8 @@
   ],
   "reads06": [
     "f.nothing_to_say :: She looks on the back, in case there’s more. “Is that all it was?” she says.",
-    "f.bad_label & f.size_small & opium.panacea=0 :: She has to do it twice. It’s very small. “Cocaine,” she says again. “They’ve put it as if they hoped that I’d not have my glasses.”",
-    "f.bad_label & f.size_small :: She has to do it twice. It’s very small. “Opium,” she says again. “They’ve put it as if they hoped that I’d not have my glasses.”",
+    "f.bad_label & f.size_small & opium.panacea=0 :: She has to do it twice. It’s very small. “Cocaine,” she says again. “You’ve put it as if you hoped that I’d not have my glasses.”",
+    "f.bad_label & f.size_small :: She has to do it twice. It’s very small. “Opium,” she says again. “You’ve put it as if you hoped that I’d not have my glasses.”",
     "f.bad_label :: She stops at the second word. She goes back, and does it over again. “I know that one,” she says. “It was in here all the time?”",
     "f.tar_label & f.size_small :: “A-cet,” she reads. She holds it nearer. “A-cet-an.” She tries it with the light behind her. “I can’t make it out,” she says. “Is it good?”",
     "f.tar_label & f.l_stairs :: “A-cet-an-i-lid.” She gets it on the third try. Then she reads the line that’s under that, the one about the stairs, and she stops there for some time. “It’s for my husband,” she says.",
@@ -152,6 +153,7 @@
     "f.l_names :: THE NAMES|It wouldn’t all go on. You’d to have a longer label made, and it had to be folded, and in the end it went twice round. The newspapers canceled by noon. Nobody bought one. But they came in, and they turned it round, and they read it until it got dark, and some of them were looking for somebody.",
     "f.l_infants & all>=1 :: NOT TO BE GIVEN TO INFANTS|It’s six words. The printer had it set by dinner time. You asked him how long it would have taken him in 1885. He thought about it, to be fair to you. He said, about the same.",
     "f.l_nothing & f.bad_label | f.l_nothing & f.tar_label :: IT DOESN’T CURE ANYTHING|They laughed, and they bought it, and they asked for it by that. They’d got past what was in it by then. You could have told it to them at any time.",
+    "f.l_same & f.left_out :: THE SAME AS EVER|It wasn’t. You’d left out the white powder the week before. They turned it round, and read that it was the same as ever, and bought it. A man has written to say that it does nothing for his head now. He thinks that it’s his head.",
     "f.l_same & f.bad_label | f.l_same & f.tar_label :: THE SAME AS EVER|It’s what they’d wanted to hear. They turned it round, and read down as far as that, and turned it back. It’s directly under what’s in it. Nobody has put the two together.",
     "f.bad_label & f.l_guaranteed & !f.size_large :: GUARANTEED|They read as far as GUARANTEED, and they bought two. It only meant that you had promised it was all there. It’s your best year.",
     "f.bad_label & f.size_large & opium.panacea=0 :: IT SAID SO|You’d put it as large as it would go. COCAINE. It sold better than it ever had. You had thought that they didn’t know.",
@@ -164,7 +166,7 @@
     "f.tar_label & f.l_guaranteed :: GUARANTEED|They read as far as GUARANTEED, and they bought two. It only meant that you had promised it was all there. It’s your best year.",
     "f.tar_label & far>=1 :: THE LONG WORD|Hardly anybody can say it. They ask you if it’s good. You find that you have to tell them, one at a time, with them standing there; and that it takes the whole of the day; and that it’s how you used to spend it.",
     "f.tar_label :: THE LONG WORD|Hardly anybody can say it. They ask you if it’s good. You tell them: for a headache; one; and to sit down. They do say, after that, how was it that nobody ever told them.",
-    "f.nothing_to_say & f.counter & all=0 :: A SMALL SHOP|There’s nothing in it. It says so. You do about four a day. There’s generally somebody on the stool. You sold nineteen gross of it, that first week, to people who said that they’d always known; and then it was quiet, and you could hear the clock.",
+    "f.nothing_to_say & f.counter & all=0 :: A SMALL SHOP|There’s nothing in it. It says so. You do a few a day. There’s generally somebody on the stool. You sold nineteen gross of it, that first week, to people who said that they’d always known; and then it was quiet, and you could hear the clock.",
     "f.nothing_to_say & all=0 :: NOTHING TO DECLARE|You’d taken eleven words of the law, and you hadn’t needed one. Sales went down by half. They thought that you’d left something out.",
     "f.nothing_to_say & f.l_nothing :: IT DOESN’T CURE ANYTHING|It’s all you put. They laughed, and they bought it, and they asked for it by that. You’d wanted to tell them something. It’s in quite large type. You could have told it to them at any time.",
     "f.nothing_to_say :: NOTHING IN IT|It’s clean. There’s nothing in it at all, now. It’s a very good label. You’ve looked at it a good deal. It says what’s in the bottle. It doesn’t say since when.",
@@ -256,9 +258,12 @@
     "month>=1 :: Mr. Amos Tuttle|He was asleep by six."
   ],
   "fate06:men": [
-    "f.end_sell :: Dr. {dr}|He’s on the bottle. They say that he’s looking very well.",
-    "f.end_shut & f.goal_ward & f.goal_done :: Dr. {dr}|He has the chair by the door, at the Dispensary. If you’re on your own he’ll ask you what’s the matter, and then he’ll wait.",
-    "f.end_shut :: Dr. {dr}|He’s by the stove. If you’re on your own he’ll ask you what’s the matter, and then he’ll show you the hats.",
-    "month>=1 :: Dr. {dr}|He comes in, still. He’s on the stool, mostly. If you’re on your own he’ll ask you what’s the matter."
+    "f.end_sell :: Dr. {dr}|You’re on the bottle. They say that you’re looking very well.",
+    "f.end_shut & f.goal_ward & f.goal_done :: Dr. {dr}|You have the chair by the door, at the Dispensary. If they’ve come in alone, you ask what’s the matter, and then you wait.",
+    "f.end_shut :: Dr. {dr}|You’re by the stove. If they’ve come in alone, you ask what’s the matter, and then you show them the hats.",
+    "month>=1 :: Dr. {dr}|You come in, still. You’re on the stool, mostly. If they’ve come in alone, you ask what’s the matter."
+  ],
+  "before06:post": [
+    "month>=1 :: The post|In 1887 a Mr. Bunce put your notice into eleven hundred newspapers, and the letters came in by the sack. Nobody could read them all. You put a word over each pigeonhole, and whoever had written that word got what was printed for it."
   ]
 }

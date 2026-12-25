@@ -32,6 +32,48 @@ public class YearThreeTests
     }
 
     [Fact]
+    public void AReturnedLetterHasTheWordsItSaysItHas()
+    {
+        foreach (var (k, v) in C.Copy.Where(x => x.Key.StartsWith("back:", StringComparison.Ordinal) && x.Key is not ("back:word" or "back:rest")))
+            foreach (var t in v)
+            {
+                var at = t.IndexOf("::", StringComparison.Ordinal);
+                var words = t[..at].Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+                var said = System.Text.RegularExpressions.Regex.Matches(t[at..], "[A-Z]{3,}").Select(m => m.Value).Where(w => Game.AllWords.Contains(w)).ToHashSet();
+                Assert.True(words.SetEquals(said), $"{k}: {t}");
+            }
+    }
+
+    [Fact]
+    public void ThePostAddsUp()
+    {
+        foreach (var kind in Everyone)
+        {
+            var seen = new HashSet<string>();
+            var sorts = 0;
+            var g = Players.Play(kind, "adds", x =>
+            {
+                if (x.Year != 1887 || x.S.Phase != Phase.Paper || x.S.Sorts.Count == sorts) return;
+                sorts = x.S.Sorts.Count;
+                var last = x.LastSort!;
+                Assert.Equal(x.S.Sorts.Sum(s => s.Holes.Sum(h => h.Dead)), x.Back);
+                foreach (var h in last.Holes.Where(h => h.Dead > 0))
+                {
+                    var said = x.Returned(last, h);
+                    Assert.True(said.Length > 0 && (h.Word.Length == 0 || said.Contains(h.Word)), $"{h.Word}: {said}");
+                    Assert.True(seen.Add(said), "twice: " + said);
+                }
+            }, to: 1906);
+            Assert.Equal(g.Exposed!.Named.Count, g.S.Deaths.Count(d => d.Of == "bottle") + g.ToldOf.Count);
+            // every cent that went through the till is on some page of the Book
+            Assert.Equal(g.S.Petty.Where(p => !p.Own).Sum(p => p.Cents), g.S.Books.Sum(b => b.Had - b.Gave));
+            // and so is what was put by, or paid back; and what was short, which Mr. Tuttle lent
+            var net = g.S.Books.Sum(b => b.Taken + b.Doors + b.Post - b.Drugs - b.Rent - b.Stamps - b.Space);
+            Assert.Equal(g.S.Cash, Game.StartCash + net + g.S.Petty.Sum(p => p.Cents));
+        }
+    }
+
+    [Fact]
     public void ALetterSaysTheWordsItIsSortedBy()
     {
         foreach (var l in C.Letters)

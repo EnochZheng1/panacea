@@ -3,7 +3,7 @@
     "id": "kraus",
     "name": "Mr. Karl Kraus",
     "sex": "he",
-    "cut": "wc_longshoreman",
+    "cut": "wc_kraus",
     "complaint": "cough",
     "frame": "grown",
     "audience": "workers",
@@ -96,7 +96,7 @@
     "id": "weiss",
     "name": "Mr. Jakob Weiss",
     "sex": "he",
-    "cut": "wc_oldman_b",
+    "cut": "wc_weiss",
     "year": 1886
   },
   {

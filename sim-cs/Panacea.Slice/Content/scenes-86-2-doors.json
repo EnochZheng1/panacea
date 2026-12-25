@@ -6,7 +6,7 @@
     "when": "month=14",
     "must": true,
     "stage": "There is flour on his hat. He has walked here in his apron.",
-    "text": "“Weiss. I’ve a grocery, in Hester street. They come in for bread, and they say, have you got the green bottle? I say, it’s six streets, go and walk. They’d sooner walk to God.” He holds up five fingers. “Five dozen, every month. I pay thirty-three cents. Only, let it be a thing that I could give to Mrs. Weiss.”",
+    "text": "“Weiss. I’ve a grocery, in Hester street. They come in for bread, and they say, have you got the green bottle? I say, it’s six streets, go and walk. You’d think that I’d said Philadelphia.” He holds up five fingers. “Five dozen, every month. I pay thirty-three cents. Only, let it be a thing that I could give to Mrs. Weiss.”",
     "choices": [
       {
         "id": "send",
@@ -80,7 +80,7 @@
     "year": 1886,
     "when": "month=16",
     "must": true,
-    "stage": "He is behind his hand before he is through the door.",
+    "stage": "He has his hand up to his mouth before he’s through the door.",
     "text": "“It’s the Sundays,” says Mr. Kehoe. “I’ve a house on the Bowery, and the law says that I’m to be shut on a Sunday, and dry, and there’s a policeman to see that I am, and he’s the thirstiest of the lot. But there’s no law about medicine. A man may be taken ill on a Sunday.” He winks, with difficulty. “Six dozen. And let there be something in it.”",
     "choices": [
       {
@@ -329,7 +329,7 @@
         "label": "Have a small cough yourself",
         "note": "You’ve been standing in the street.",
         "do": ["name -1", "cash 50", "trust kehoe 1"],
-        "reply": "They make room for you. Somebody’s uncle sings. It’s a song about a mother, and by the third verse they’re all of them ill."
+        "reply": "They make room for you. Mr. Kehoe finds you fifty cents, as you’re a doctor, and have called. Somebody’s uncle sings. It’s a song about a mother, and by the third verse they’re all of them ill."
       },
       {
         "id": "leave",
@@ -371,7 +371,7 @@
     "year": 1886,
     "door": "cars",
     "name": "The foreman",
-    "cut": "wc_longshoreman_b",
+    "cut": "wc_foreman",
     "when": "at.cars & sent.cars>=1",
     "stage": "The car barn, by the river. It’s a quarter past four in the morning.",
     "text": "There’s a tin bath of coffee, and your bottles stood in it, to warm. The men drink it with their gloves on. They’re all talking. You have never heard so many men talk at four in the morning, and none of them seems to be saying it to anybody. A horse is lying down in the straw. “We’ve tried it on the horses,” says the foreman. “They won’t touch it.”",
@@ -404,7 +404,7 @@
     "year": 1886,
     "door": "cars",
     "name": "The foreman",
-    "cut": "wc_longshoreman_b",
+    "cut": "wc_foreman",
     "when": "at.cars & sent.cars>=2 & lost.cars>=1",
     "stage": "The car barn, by the river. There’s a car in the yard with a tarpaulin on it.",
     "text": "“It’ll have to be repainted,” says the foreman. “It’s only the one side.” The driver’s sitting on the shaft. He is still talking. “I saw him,” he says. “I saw him the whole way. I’d seen so many, that’s all it was. I thought that he was another of them.”",
@@ -813,7 +813,8 @@
         "do": ["flag x_driver", "talk 2"],
         "reply": "“Good,” he says. “That’s good. It’s only that I’m on again at four.” You watch him go off up the street. He gives way to a dray, very correctly, with both hands."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "x_pledge",
@@ -840,7 +841,8 @@
         "do": ["flag x_pledge", "talk 3"],
         "reply": "“That’s what he said,” she says. “It took him four tries.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "x_word",
@@ -867,7 +869,8 @@
         "do": ["flag x_word", "name -5", "talk 3"],
         "reply": "He nods. He says another word, and touches his hat, and you know that one. It’s ‘thank you.’"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "x_girl",
@@ -894,7 +897,8 @@
         "do": ["name 3", "flag x_girl"],
         "reply": "She sits there until six. She watches everybody come in, with great interest. “They’re all sitting down,” she says to you, once."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "x_girl3",
@@ -921,7 +925,8 @@
         "do": ["name 3", "flag x_girl"],
         "reply": "She sits there until six. She watches everybody come in, with great interest. “They’re all sitting down,” she says to you, once."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "x_maid",
@@ -948,7 +953,8 @@
         "do": ["flag x_maid", "name -6", "talk 4", "flag told_garden"],
         "reply": "“Is there a garden?” she says. You say that there’s a garden. “She’ll like that,” she says. She puts the rattle on your counter. “Would you send it on?”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "x_pledge2",
@@ -975,7 +981,8 @@
         "do": ["cash -5", "name -5", "flag x_pledge2"],
         "reply": "She puts the nickel down on your counter again. “It was a present,” she says."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "x_driver2",
@@ -1002,7 +1009,8 @@
         "do": ["name -6", "talk 2", "flag x_driver2"],
         "reply": "“I knew it,” says the driver. He’s so pleased that he shakes your hand, and then he finds that he can’t leave go."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "x_girl2",
@@ -1029,7 +1037,8 @@
         "do": ["name -4", "flag x_girl2"],
         "reply": "“No,” she says. “I’m all right.” She stands in the middle of the floor until it leaves off raining."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "x_tray",
@@ -1056,7 +1065,8 @@
         "do": ["cash -2", "name -3", "flag x_tray"],
         "reply": "They’re good apples. You eat one of them on the way back to the still."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "p86_cherry2",

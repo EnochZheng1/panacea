@@ -52,6 +52,8 @@ public sealed class Door
     /// <summary>What was in the last lot: pours of opium, and whether there was any spirit or coca.</summary>
     public double Opiate { get; set; }
     public bool Spirit { get; set; }
+    /// <summary>Pours of spirit in it.</summary>
+    public int Proof { get; set; }
     public bool Coca { get; set; }
     /// <summary>Whether the last lot was a bottle that anybody would feel.</summary>
     public bool Felt { get; set; }
@@ -126,6 +128,7 @@ public sealed partial class Game
         {
             // Mr. Tuttle can't make it himself, and lets it back to the only man who can
             S.Debt = 0;
+            if (S.Cash > 1500) S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("What was in the till"), 1500 - S.Cash, true));
             S.Cash = Math.Min(S.Cash, 1500);
             S.Rent += 700;
         }
@@ -205,8 +208,8 @@ public sealed partial class Game
     /// <summary>What was said to somebody about this door, if sending this there would go back on it.</summary>
     public string? Word(string door, string remedy) => S.Flags.Contains("word_" + door) && !(door is "weiss" or "grady" or "dispensary" && !Remedy(remedy)!.Narcotic) ? C.Copy["word:" + door][0] : null;
 
-    /// <summary>A door the man from Philadelphia has been to, where nobody from the shop ever has.</summary>
-    public bool Courted(DoorDef def) => S.Flags.Contains("phil") && D(def.Id).Remedy != null && D(def.Id).Looks == 0;
+    /// <summary>A door the man from Philadelphia has been to, where nobody from the shop ever has, though there has been a morning to do it in.</summary>
+    public bool Courted(DoorDef def) => S.Flags.Contains("phil") && D(def.Id).Remedy != null && D(def.Id).Looks == 0 && D(def.Id).Editions > (S.Phase == Phase.Desk ? 1 : 0);
 
     /// <summary>Sends a bottle to a door from now on, or nothing.</summary>
     public bool Send(string door, string? remedy)
@@ -251,6 +254,7 @@ public sealed partial class Game
         Log("buy", id);
         S.Cash -= b.Cost;
         _other -= b.Cost;
+        S.Petty.Add(new Petty(S.Month, "", b.Label, -b.Cost));
         S.Bought.Add(id);
         foreach (var e in b.Do) Do(e);
         return true;
@@ -275,6 +279,7 @@ public sealed partial class Game
         cents = Math.Min(cents, GoalCost - S.PutBy);
         S.Cash -= cents;
         S.PutBy += cents;
+        S.Petty.Add(new Petty(S.Month, "", F($"Put by for {GoalName}"), -cents, true));
         // nobody pays rent on a house that he has bought
         if (GoalDone && Goal == "house" && !S.Flags.Contains("goal2") && !S.Flags.Contains("owns")) S.Rent -= S.Flags.Contains("lost") ? 1600 : 900;
         if (GoalDone && Year == 1887) { S.News.Add((S.Flags.Contains("goal2") ? "goal2_" : "goal87_") + Goal); S.Flags.Add(S.Flags.Contains("goal2") ? "goal2_done" : "goal_done"); }
@@ -288,9 +293,7 @@ public sealed partial class Game
     {
         if (S.Phase is not (Phase.Round or Phase.Post) || cents <= 0 || cents > S.Cash || cents > S.Debt) return false;
         Log("settle", cents.ToString(Inv));
-        S.Cash -= cents;
-        S.Debt -= cents;
-        _paid += cents;
+        Repay(cents);
         return true;
     }
 
@@ -351,6 +354,7 @@ public sealed partial class Game
             d.Opiate = r.Pours.GetValueOrDefault("laudanum");
             if (r.Has("laudanum")) d.Strong++;
             d.Spirit = r.Has("spirit");
+            d.Proof = r.Pours.GetValueOrDefault("spirit");
             d.Coca = r.Has("coca");
             d.Felt = IsFelt(r);
             if (def.Good > 0) S.GoodName = Math.Min(BestName, S.GoodName + def.Good);
@@ -371,7 +375,9 @@ public sealed partial class Game
     private void Reorder(DoorDef def, Door d, Remedy r)
     {
         var was = d.Dozens;
-        if (def.Felt && !IsFelt(r))
+        // a house that has been told doesn't want it felt, or want more of it
+        if (def.Closed != null && Holds(def.Closed)) d.Why = "";
+        else if (def.Felt && !IsFelt(r))
         {
             // they were given it to be quiet with, and it doesn't do it
             d.Dozens -= 2;

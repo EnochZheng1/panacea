@@ -93,9 +93,9 @@ public partial class SettingsCard : Control
 		void Again(int i) { main.Refresh(); main.ShowCard(new SettingsCard(main, back, i)); }
 		Add(F($"LANGUAGE: {All.First(l => l.Code == Code).Name}"), () => { main.Speak(Next); main.ShowCard(new SettingsCard(main, back)); });
 		Add(F($"TYPE: {T(LargePrint.Names[LargePrint.Level])}"), () => { Settings.SetTextSize((LargePrint.Level + 1) % 3); Again(1); });
-		Add(Settings.Fullscreen ? T("THE WINDOW: FULL SCREEN") : T("THE WINDOW: A WINDOW"), () => { Settings.SetFullscreen(!Settings.Fullscreen); Again(2); });
-		Add(Sfx.Enabled ? T("SOUND: THE SHOP HEARD") : T("SOUND: HUSHED"), () => { Settings.SetSound(!Sfx.Enabled); Again(3); });
-		Add(YearMain.Figures ? T("FIGURES: PRINTED ON EVERYTHING") : T("FIGURES: KEPT IN THE BOOK"), () => { YearMain.Figures = !YearMain.Figures; Again(4); });
+		Add(Settings.Fullscreen ? T("SCREEN: FULL") : T("SCREEN: WINDOW"), () => { Settings.SetFullscreen(!Settings.Fullscreen); Again(2); });
+		Add(Sfx.Enabled ? T("SOUND: ON") : T("SOUND: OFF"), () => { Settings.SetSound(!Sfx.Enabled); Again(3); });
+		Add(YearMain.Figures ? T("NUMBERS: ON EVERY SCREEN") : T("NUMBERS: ONLY IN THE BOOK"), () => { YearMain.Figures = !YearMain.Figures; Again(4); });
 		Add(T("☜ BACK"), back, true);
 		var c = new CenterContainer { AnchorRight = 1, AnchorBottom = 1 };
 		c.AddChild(Kit.Slip(v, 5, 26));

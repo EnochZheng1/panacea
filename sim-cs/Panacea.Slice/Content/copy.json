@@ -323,8 +323,8 @@
     "f.b_island :: Mrs. Bradford is on the Island. They have a clock. It’s right, and she has asked if it might be seen to.",
     "f.b_dry :: Mrs. Bradford minds the door. She has the key of the shelf on a string round her neck, and won’t give it to you.",
     "f.b_gone :: Mrs. Bradford is in Yonkers. She has written to ask who does the door.",
-    "f.b_lives :: Mrs. Bradford minds the door, and sleeps by the still. She has set the clock by it. It is wrong.",
-    "f.minds & f.clock_shop :: Mrs. Bradford minds the door. The clock says twenty to four. It is a quarter past nine.",
+    "f.b_lives :: Mrs. Bradford minds the door, and sleeps by the still. She hasn’t set the clock right. She says that it would only be upset.",
+    "f.minds & f.clock_shop :: Mrs. Bradford minds the door. The clock says ten past two. It is a quarter past nine.",
     "f.minds :: Mrs. Bradford minds the door. She has not mentioned her face since April.",
     "f.clock :: Mrs. Bradford says good night, still, to the place on the wall.",
     "bradford.habit>=4 :: Mrs. Bradford is no trouble to anyone. She sleeps a good deal.",
@@ -361,5 +361,8 @@
   ],
   "end:open:nearly": [
     "Dr. {dr} printed {ads} notices with us this year. The writer, who is used to the trade, has been over each of them with a glass. All but {lies} appear to be so. He has asked his editor whether that is a record. The editor thought that it was more likely an oversight."
+  ],
+  "became:eased": [
+    "{Readers} came in coughing because of this, and it eased them. The rest of what it says isn’t so."
   ]
 }

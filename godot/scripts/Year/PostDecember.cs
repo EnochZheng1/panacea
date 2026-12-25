@@ -95,7 +95,7 @@ public partial class PostDecember : Control
 	{
 		Kit.Clear(this);
 		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
-		AddChild(Kit.Figure("wc_cope", 560, new Vector2(1120, 716)));
+		AddChild(Kit.Figure("wc_cope", 560, new Vector2(1126, 716)));
 		var b = G.Bundles;
 		while (_what.Count < b.Count) _what.Add("keep");
 		var sum = b.Select((x, i) => _what[i] == "sell" ? x.Cents : _what[i] == "write" ? -Game.ToWrite(x) : 0).Sum();
@@ -148,8 +148,8 @@ public partial class PostDecember : Control
 	/// <summary>Whose picture goes with a name: most of those who wrote have never been seen.</summary>
 	private string? Face(string key) => key switch
 	{
-		"holm" => "wc_reader", "pett" => "wc_sergeant", "voss" => "wc_boy", "opr" => "wc_clerk_c", "pruitt" => "wc_topper", "corry" or "came" => "wc_longshoreman_b",
-		"kraus" => "wc_longshoreman", "bradford" => "wc_widow", "ellsworth" => "wc_mother_walk", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "lucia" => "wc_girl", "pell" => "wc_clerk", "marino" => "wc_seamstress", "haviland" => "wc_lady_b", "basin" => "wc_boy", "utica" => "wc_lady_c", "dunphy" => "wc_postman", "round" => "wc_shopgirl", "pillow" => "wc_lady", "pike" => "wc_widow_c", "dora" => "wc_seamstress_c",
+		"holm" => "wc_reader", "pett" => "wc_sergeant", "voss" => "wc_boy", "opr" => "wc_clerk_c", "pruitt" => "wc_topper", "corry" or "came" => "wc_corry",
+		"kraus" => "wc_kraus", "bradford" => "wc_widow", "ellsworth" => "wc_mother_walk", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "lucia" => "wc_girl", "pell" => "wc_clerk", "marino" => "wc_seamstress", "haviland" => "wc_lady_b", "basin" => "wc_boy", "utica" => "wc_lady_c", "dunphy" => "wc_postman", "round" => "wc_shopgirl", "pillow" => "wc_lady", "pike" => "wc_widow_c", "dora" => "wc_seamstress_c",
 		_ => null,
 	};
 
@@ -194,7 +194,7 @@ public partial class PostDecember : Control
 		v.AddChild(Print.Rule(2f, 0));
 		v.AddChild(Kit.Italic(G.Ending87, 26, C));
 		v.AddChild(Print.Rule(2f, 0));
-		v.AddChild(Kit.Roman(F($"{G.S.Names:#,0} people wrote. You opened {Game.Count(G.S.Opened.Count)} of the letters, and the rack did the others.") + (G.S.Far.Count == 0 ? "" : Space + F($"{G.S.Far.Count:#,0} came back.")), 23, C));
+		v.AddChild(Kit.Roman(F($"{G.S.Names:#,0} people wrote. You opened {Game.Count(G.S.Opened.Count)} of the letters, and the rack did the others.") + (G.Back == 0 ? "" : Space + F($"{G.Back:#,0} came back.")) + (G.ToldOf.Count == 0 ? "" : Space + (G.ToldOf.Count == 1 ? T("Somebody wrote to you about one more.") : F($"Somebody wrote to you about {Game.Count(G.ToldOf.Count)} more."))), 23, C));
 		if (G.GoalText87.Length > 0) v.AddChild(Kit.Roman(G.GoalText87 + Space + F($"There is {Game.Money(G.S.Cash)} in the till."), 23, C));
 		AddChild(Kit.At(v, 150, 28, 980));
 		AddChild(Kit.At(Kit.Picture("wc_blizzard", 210), 440, 440, 400, 210));

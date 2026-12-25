@@ -37,7 +37,7 @@
   {
     "id": "scales",
     "label": "A proper scale",
-    "note": "The little one’s out by a grain or two, either way. It’s who gets the two.",
+    "note": "The little one’s out by a grain or two, either way. Somebody gets the two.",
     "cost": 4500,
     "year": 1887,
     "when": "white>=1",

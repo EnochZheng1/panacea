@@ -2,103 +2,87 @@
 
 _A business in patent medicines. New York, 1885–1906._
 
-No FDA, no labelling law, and no limit on what you may bottle and call a cure. You open a small apothecary on
-Mulberry street with $150, a still and a column of advertising space, and you have until the Pure Food and Drug Act
-of 1906 to make something of it. Whether that something is an honest tonic or a ward full of customers who can't stop
-buying is up to you. The newspaper will print the result either way.
+[简体中文](README.zh.md)
 
-![The Bowery Gazette, July 1885: the coroner's jury names the shop's bottle](docs/screenshots/gazette.png)
+You have a shop on Mulberry street, twenty-five dollars, a debt of a hundred and fifty, and six jars. One of them is laudanum. There is no
+law about what goes into the bottle, or what you print on it. They call you Doctor. Nobody has asked.
 
-Panacea is a dark-satirical tycoon game told entirely in printed matter: a sensational weekly, a proof sheet, the
-morning's post, a formula book and a ledger, in black ink on newsprint. Scheele's green is kept for the product.
+![The counter: a customer, what the customer says, and what you could sell them](docs/screenshots/counter.png)
 
-> **A note before the shop opens.** Panacea is a satire of the patent-medicine trade. It shows drug use and
-> addiction, deaths (among them the deaths of infants) and the frauds the trade practised. The joke is on the sellers
-> and the men who let them sell, never on the people they sold to.
+Panacea is a dark-satirical game about selling a patent medicine to people whom you get to know. It is played in
+printed matter, black ink on newsprint, with Scheele's green kept for the product. It has a beginning and an end, and
+takes two or three hours.
 
-## How a month goes
+> **A note before the shop opens.** It shows drug use and addiction, deaths (among them the deaths of infants) and the
+> frauds of the trade. The joke is on the sellers, and on the men who let them sell. It is never on the people they
+> sold to.
 
-1. **Read the paper.** Each month opens on a new edition of _The Bowery Gazette_. Its lead story, its deaths column,
-   its coroner's court and its trade notes are what your last month did to the ward. Any item can be clipped for the
-   details.
-2. **Correct the proof.** The next edition's proof is your desk. From it you:
-   - mix a remedy in the **formula book**, pouring from the drug shelf into a measuring glass while the assay tells
-     you what the bottle will do to whoever takes it;
-   - light **the still** and bottle a batch;
-   - set the **claims** on your label, from "SOOTHES THE NERVES" to "CURES CONSUMPTION !!!", and buy space in the
-     Gazette to print them;
-   - answer **the morning's post**: the coroner, the Board of Health, a rival two doors down, the benefit society, a
-     widow, a detective who keeps a book of who paid;
-   - order drugs, take up **ventures** (a second shop, an almanac, a wholesale contract), and read **the books**.
-3. **Send to press.** The month runs, and the consequences arrive in the next edition.
+## How it goes
 
-A full game runs from January 1885 to December 1906: 264 months. A shop can also be closed sooner, by its creditors or by the Board of Health.
+| Year             | What you do                                                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1885**         | **The counter.** Mix the bottle. Serve whoever comes in, and hear what they want it for. Then set an advertisement for the _Bowery Gazette_ out of headlines, promises and things that your customers have said. Next month's paper is what came of it. |
+| **1886**         | **The round.** Other people's doors: a grocer, a dispensary, a saloon, a store with sixty girls on their feet, a woman who minds eleven infants. You choose what goes to each, and you can go and look at what it did.                                  |
+| **1887**         | **The post.** You sell by mail, to people whom you'll never see. They write to you, thousands of them. There's a rack, with a word over each hole, and a printed answer for each word. Something has to go over the last hole.                          |
+| **1888 to 1906** | **What became of it.** The years, one line at a time, with somebody at the door in some of them; then a magazine has a look at everything that you printed, there's a law, and you have a last label to set.                                            |
 
-## Screenshots
+There's no score. The game remembers what was in every bottle, who had it, what you promised in print and whether it
+was so, and it's all brought up again, mostly by people who were there. Selling the truth is a way to play it. So is
+the other thing.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/proof.png" alt="The proof: notes for the proprietor, the type case, the counter and the works"></td>
-    <td width="50%"><img src="docs/screenshots/letters.png" alt="The morning's post: the Flynn Guard asks for a prize, and each reply prints what it costs"></td>
+    <td width="50%"><img src="docs/screenshots/desk.png" alt="The copy desk: an advertisement being set, with a headline, a promise and a testimonial"></td>
+    <td width="50%"><img src="docs/screenshots/paper.png" alt="The front page of the Bowery Gazette, made out of what the shop did last month"></td>
   </tr>
   <tr>
-    <td><b>The proof.</b> Notes for the month, what moved suspicion, your regulars at the counter and the state of the works.</td>
-    <td><b>The morning's post.</b> About 180 letters across two decades. Every reply prints what it will cost before you choose.</td>
+    <td><b>The copy desk.</b> A headline, a promise, and somebody's own words. The type case only has what is on the shelf, or what somebody has said to you.</td>
+    <td><b>The Bowery Gazette.</b> The deaths, the coroner's court and the front page are what your last month did.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/formula.png" alt="The formula book: the drug shelf, the measuring glass and the assay"></td>
-    <td><img src="docs/screenshots/books.png" alt="The books: where the month's money went, what a bottle earns, and every month so far"></td>
+    <td><img src="docs/screenshots/round.png" alt="The map of the ward in 1886, with the doors that the barrow goes to"></td>
+    <td><img src="docs/screenshots/rack.png" alt="The rack in 1887: a word over each hole, and a printed answer under it"></td>
   </tr>
   <tr>
-    <td><b>The formula book.</b> Pour from the shelf into the glass. The assay reads kick, calm, habit and danger as you pour.</td>
-    <td><b>The books.</b> Kept by the month, to the cent: where the money went, what a bottle clears, and the shop's whole history.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/title.png" alt="The title page, with its content note"></td>
-    <td><b>The title page.</b> One shop, saved as you go. CONTINUE puts you back on the page you left.</td>
+    <td><b>The round, 1886.</b> Each door has a use for the bottle, and a reason not to ask what is in it.</td>
+    <td><b>The rack, 1887.</b> A sorter stops at the first word that they know. You decide which words those are.</td>
   </tr>
 </table>
 
-## What's in it
+- **English and Simplified Chinese (简体中文)**, all of it, and it can be changed in the middle of a game. Another
+  language is a set of files: see [Languages](sim-cs/Panacea.Slice/Languages/README.md).
+- **Three sizes of type**, strong contrast, nothing told by color alone, and every screen worked from the keyboard if
+  you'd rather.
+- **It keeps your place by itself**, one shop at a time.
 
-- **A paper that keeps up with you.** Each edition is written from what happened in your shop and set among the news
-  of its month: Grant's funeral, Jumbo, the Pedestal Fund, the Blizzard, Roosevelt's Police Board, the 1906 Act.
-  Its written items are rationed to last the whole game: a city item is never printed twice within ten years.
-- **A market with a conscience, of sorts.** Price, strength and claims all matter, and each has a cost. A habit
-  sells bottles and fills the deaths column. Bold claims sell in the first year and disappoint after it. A quarter
-  of the ward's households won't have a strong narcotic in the house at all.
-- **Consequences you can read.** Suspicion, the health of every regular and the reasons for both are on the proof in
-  words. An inquest letter prints the odds of each reply before you make it.
-- **An honest shop is a real way to play.** So is the other kind. The paper has a headline for both.
-- **Readable and reachable.** Three text sizes, strong contrast, nothing shown by colour alone, and every screen
-  and drawer reachable from the keyboard.
-- **Deterministic underneath.** A save is a seed and a list of what you did. Loading replays it, so the shop and the
-  paper come back exactly.
+## Play the beta
 
-## Play it
+1. Go to the [**Releases**](https://github.com/EnochZheng1/panacea/releases) page, and take the download for your
+   system from the newest one.
+2. Unpack it, all of it, into a folder of its own, and run it from there.
 
-There is no hosted version: the game is a desktop program. Every change to the game is built for Linux, Windows and
-macOS by a GitHub workflow, and the builds are attached to the run.
+| System  | To run it                                                                                                                                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows | Run `Panacea.exe`. The build isn't signed, so SmartScreen may ask: choose **More info**, then **Run anyway**.                                                                                                 |
+| macOS   | Open `Panacea.app` (Intel or Apple silicon). It isn't notarized, so the first time it has to be allowed under **System Settings → Privacy & Security → Open Anyway**. It hasn't been tried on a real Mac yet. |
+| Linux   | `tar -xzf` the archive, and run `./Panacea.x86_64` (x86-64).                                                                                                                                                  |
 
-1. Open the [**Build the game** workflow](https://github.com/EnochZheng1/panacea/actions/workflows/build.yml) and
-   choose the latest run with a green tick.
-2. Under **Artifacts**, download the build for your system. You need to be signed in to GitHub to download.
-   Builds are kept for 30 days; if the latest has expired, press **Run workflow** to make a new one.
+**F11** is full screen, **Esc** is the menu, and the menu has the settings: the language, the size of type, the sound.
+The game needs a graphics card that can do Vulkan, Direct3D 12 or Metal; without one, it falls back on OpenGL.
 
-| System  | Artifact          | To run it                                                                                                                                                                                                                          |
-| ------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows | `Panacea-windows` | Unzip, keep the files together, and run `Panacea.exe`. The build is unsigned, so SmartScreen may ask: choose **More info**, then **Run anyway**.                                                                                   |
-| macOS   | `Panacea-macos`   | Unzip twice to get `Panacea.app` (Intel and Apple silicon). It is ad-hoc signed and not notarized, so the first launch must be allowed under **System Settings → Privacy & Security → Open Anyway**. Not yet tested on a real Mac. |
-| Linux   | `Panacea-linux`   | Unzip, then `tar -xzf Panacea-linux.tar.gz` and run `./Panacea.x86_64` (x86-64).                                                                                                                                                   |
+Your shop is kept in Godot's folder for the game:
 
-The game needs a graphics card that supports Vulkan (Metal on macOS). It keeps one shop, saved as you go, in Godot's
-user folder:
-
-| System  | Save folder                                                 |
+| System  | Folder                                                      |
 | ------- | ----------------------------------------------------------- |
 | Windows | `%APPDATA%\Godot\app_userdata\Panacea\`                     |
 | macOS   | `~/Library/Application Support/Godot/app_userdata/Panacea/` |
 | Linux   | `~/.local/share/godot/app_userdata/Panacea/`                |
+
+`year-1885.save` in it is a list of what you did, in plain text. If something goes wrong, that file is the best thing
+that you could send with the report. A save from one beta may not open in the next.
+
+Every change to the game is also built, and the builds are attached to each run of the
+[**Build the game** workflow](https://github.com/EnochZheng1/panacea/actions/workflows/build.yml) for thirty days.
 
 ## Run it from source
 
@@ -126,34 +110,36 @@ cd godot && godot --headless --export-release Linux ../build/linux/Panacea.x86_6
 
 The presets are `Linux`, `Windows` and `macOS`. Builds go to `build/`, which git ignores.
 
-Arguments after `--` are for development. They skip the title page and never touch the save:
+Arguments after `--` are for development, and never touch your shop:
 
-| Argument                          | What it does                                                           |
-| --------------------------------- | ---------------------------------------------------------------------- |
-| `--seed NAME`                     | Start a shop from a named seed                                         |
-| `--play N --dose D`               | Let a scripted proprietor play N months first, at D ounces of laudanum |
-| `--screen proof --drawer letters` | Open on the proof, with a drawer open                                  |
-| `--textsize larger`               | Start at a text size (`regular`, `large`, `larger`)                    |
-| `--shot out.png --frames 40`      | Save a screenshot and quit                                             |
-| `--driver PORT`                   | Take clicks and keys over a local socket (see `godot/tools/drive.py`)  |
+| Argument                                 | What it does                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `--year-seed NAME`                       | A shop from a named seed                                                                       |
+| `--year-play KIND --year-at MONTH:PHASE` | Let a scripted proprietor (`honest`, `kind`, `greedy` and others) play up to a point, and stop |
+| `--lang zh`                              | Start in a language                                                                            |
+| `--textsize larger`                      | Start at a size of type (`regular`, `large`, `larger`)                                         |
+| `--shot out.png --frames 40`             | Save a picture of the screen, and quit                                                         |
+| `--driver PORT`                          | Take clicks and keys over a local socket (see `godot/tools/drive.py`)                          |
+| `--year-test`                            | Play whole games in every language, with no window, and say whether anything is missing        |
 
 ## How it's built
 
-The rules live in a pure, deterministic simulation with no rendering and no clock. It exists twice: the TypeScript
-reference, which the bots and the balance tools play at speed, and a C# port, which the game runs. Recorded games
-(`sim-cs/fixtures`) hold the two to the same result, action for action.
+The rules and the words are in one small C# library with no screen in it (`Panacea.Slice`): the scenes, the letters and
+the papers are JSON, with conditions on what the player has done. A save is a seed and a list of actions, and loading
+it plays them again, so a shop comes back exactly, in any language. The screens are Godot.
 
-| Path                | What it is                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------- |
-| `godot/`            | The game: Godot 4 (.NET), C# scripts, the woodcut art and its build tools, the paper's copy |
-| `sim-cs/`           | The simulation in C#, its tests, and the parity fixtures                                    |
-| `packages/sim`      | The simulation in TypeScript: state, the month's pipeline, actions, a machine API for bots  |
-| `packages/content`  | Game data (ingredients, letters, ventures, the ward), schemas, strings and a content linter |
-| `packages/playtest` | Strategy bots, a batch harness, an exploit-hunting optimizer and balance reports            |
-| `packages/client`   | A debug client in the browser, for playing the simulation by hand                           |
-| `packages/game`     | An earlier browser prototype of the shop in 3D, kept for reference                          |
-| `playtests/`        | Eleven rounds of persona playtests, with the write-up of each fix pass between them         |
-| `docs/`             | The design and technical documents                                                          |
+| Path                       | What it is                                                                                    |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| `godot/scripts/Year/`      | The screens of the game                                                                       |
+| `sim-cs/Panacea.Slice/`    | Its rules, its content (`Content/`) and its translations (`Languages/`)                       |
+| `sim-cs/Panacea.Slice.*`   | Its tests, and the scripted players that go through thousands of games to see what can happen |
+| `godot/art`, `godot/tools` | The woodcuts, authored as SVG, and what builds them                                           |
+| `docs/redesign/`           | The design of the game as it is now                                                           |
+
+Before it there was a sandbox: the same shop, 264 months long, with a deeper market and no story. It can still be
+played, from **THE SMALL PRINT** on the title page. It lives in the rest of `godot/scripts`, in `sim-cs/Panacea.Sim`
+(ported from the TypeScript in `packages/`, and held to the same results by recorded games in `sim-cs/fixtures`), and
+in the older documents.
 
 ### Checks
 
@@ -186,15 +172,15 @@ Two workflows run on GitHub: `ci.yml` runs the checks on every push, and `build.
 
 ## Playtesting
 
-The game is reviewed in rounds by panels of simulated first-time players, each with a persona (a historian, a
-min-maxer, a low-vision player, a keyboard-only player, a commuter who plays in ten-minute bursts). They play a frozen
-build by hand through the driver and write a report; a fix pass follows each round. The reports, summaries and
-fix-pass write-ups are in [`playtests/`](playtests/), most recently
-[round 11](playtests/round11/SUMMARY.md).
+The game has been reviewed so far by scripted players, and by panels of simulated first-time players, each with a
+persona (a historian, a min-maxer, a low-vision player, a keyboard-only player). They play a build by hand through the
+driver, and write a report. The reports are in [`playtests/`](playtests/). What it hasn't had yet is people. That's
+what the beta is for.
 
 ## Documents
 
-- [Game design](docs/GAME_DESIGN.md): premise, systems, progression, and the rules the satire keeps
+- [The redesign](docs/redesign/): the game as it is now, year by year
+- [Game design](docs/GAME_DESIGN.md): the sandbox, and the rules the satire keeps
 - [Technical plan](docs/TECHNICAL_PLAN.md): architecture and milestones (written for the first, TypeScript client;
   the engine note at its top describes the move to Godot)
 - [Playtest and release pipeline](docs/PLAYTEST_PIPELINE.md)
@@ -205,11 +191,13 @@ fix-pass write-ups are in [`playtests/`](playtests/), most recently
 The art, the writing and the sounds are original to this repository; the woodcuts are authored as SVG and the sounds
 are synthesised (`godot/tools`). Third-party material:
 
-| Material                                    | Licence     | Notice                                  |
-| ------------------------------------------- | ----------- | --------------------------------------- |
-| IM Fell English (and its lining-figure cut) | SIL OFL 1.1 | `godot/assets/fonts/OFL.txt`            |
-| Liberation Serif figures                    | SIL OFL 1.1 | `godot/assets/fonts/OFL-Liberation.txt` |
-| Rye                                         | SIL OFL 1.1 | `godot/assets/fonts/OFL-Rye.txt`        |
-| Poly Haven models and textures              | CC0 1.0     | `godot/assets/polyhaven/LICENSES.json`  |
+| Material                                    | Licence     | Notice                                   |
+| ------------------------------------------- | ----------- | ---------------------------------------- |
+| IM Fell English (and its lining-figure cut) | SIL OFL 1.1 | `godot/assets/fonts/OFL.txt`             |
+| Liberation Serif figures                    | SIL OFL 1.1 | `godot/assets/fonts/OFL-Liberation.txt`  |
+| Rye                                         | SIL OFL 1.1 | `godot/assets/fonts/OFL-Rye.txt`         |
+| Noto Serif SC (cut down, as Panacea Song)   | SIL OFL 1.1 | `godot/assets/fonts/OFL-NotoSerifSC.txt` |
+| LXGW WenKai (cut down, as Panacea Kai)      | SIL OFL 1.1 | `godot/assets/fonts/OFL-LXGWWenKai.txt`  |
+| Poly Haven models and textures              | CC0 1.0     | `godot/assets/polyhaven/LICENSES.json`   |
 
 Built with [Godot Engine](https://godotengine.org) (MIT).

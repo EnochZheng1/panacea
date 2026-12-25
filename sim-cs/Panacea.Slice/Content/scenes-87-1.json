@@ -8,7 +8,7 @@
     "when": "month=27",
     "must": true,
     "stage": "He has come in backwards, talking to somebody in the street, and has shut the door on him.",
-    "text": "“Eleven hundred newspapers,” says Mr. Lysander Bunce. “Nebraska. Ohio. I couldn’t tell you what’s in them. Matter, I believe. It goes between the notices.” He puts a sack of letters down on your counter. “I ran you in forty, in December, for a sample. I didn’t ask, as you’d have said no. That’s a hundred and seventy people, about. They’ve put what’s the matter with them, and a quarter, and they’d like something back. What you run now, you’ll have in the spring.”",
+    "text": "“Eleven hundred newspapers,” says Mr. Lysander Bunce. “Nebraska. Ohio. I couldn’t tell you what’s in them. Matter, I believe. It goes between the notices.” He puts a sack of letters down on your counter. “I ran you in forty papers, in December, for a sample. I didn’t ask, as you’d have said no. That’s a hundred and seventy people, about. They’ve put what’s the matter with them, and a quarter, and they’d like something back. Whatever you run now, the letters won’t come till the spring.”",
     "choices": [
       {
         "id": "open",
@@ -24,18 +24,19 @@
         "do": ["flag bunce", "talk 1"],
         "reply": "“Whatever you like,” says Mr. Bunce. “That’s what is so restful about it. They’re in Nebraska.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_jar",
     "who": "stranger",
     "year": 1887,
     "name": "A traveler in chemicals",
-    "cut": "wc_clerk_c",
+    "cut": "wc_chemist",
     "when": "month=27 & f.jar",
     "must": true,
     "stage": "He looks for his jar. It’s where you put it. There’s a ring of dust round it.",
-    "text": "“It’s got a name now,” says the traveler in chemicals. “And they’ve looked! It’s only the lips. They go a sort of blue, at ten grains, and then they go back.” He has brought you a box of folded papers. “It’s the very thing for the post. It’s dry, it’s light, and it does what you say. The doctors give four. I’ve a house in Buffalo gives eight. He gets a great many letters.”",
+    "text": "“It’s called acetanilid now,” says the traveler in chemicals. “And they’ve looked! It’s only the lips. They go a sort of blue, at ten grains, and then they go back.” He has brought you a box of folded papers. “It’s the very thing for the post. It’s dry, it’s light, and it does what you say. The doctors give four. There’s a man in Buffalo gives eight. He gets a great many letters.”",
     "choices": [
       {
         "id": "four",
@@ -51,23 +52,24 @@
         "do": ["flag white"],
         "reply": "It’s a very pretty scale. It’ll weigh an eyelash. The boy has tried it."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_jar2",
     "who": "stranger",
     "year": 1887,
     "name": "A traveler in chemicals",
-    "cut": "wc_clerk_c",
+    "cut": "wc_chemist",
     "when": "month=27 & !f.jar",
     "must": true,
     "stage": "He has the jar with him. He’s had it under his coat, like a cat.",
-    "text": "“You said to come back when somebody had looked,” says the traveler in chemicals. “They’ve looked! It’s only the lips. They go a sort of blue, at ten grains, and then they go back. And it stops a headache, Doctor. It isn’t like the rest of this.” He means your shelves. “It really does it. The doctors give four. I’ve a house in Buffalo gives eight.”",
+    "text": "“You said to come back when somebody had looked,” says the traveler in chemicals. “They’ve looked! It’s only the lips. They go a sort of blue, at ten grains, and then they go back. And it stops a headache, Doctor. It isn’t like the rest of this.” He means your shelves. “It really does it. The doctors give four. There’s a man in Buffalo gives eight.”",
     "choices": [
       {
         "id": "take",
         "label": "Take a pound of it",
-        "note": "It’s the first thing that anybody ever brought in here that does what it says.",
+        "note": "$2. It’s the first thing that anybody ever brought in here that does what it says.",
         "do": ["cash -200", "flag white", "flag jar", "line c_science"],
         "reply": "He gives you a box of folded papers, and a very small scale. “You can’t post a bottle,” he says. “I don’t know if you’d thought.”"
       },
@@ -78,7 +80,8 @@
         "do": ["flag nowhite", "name 4"],
         "reply": "He puts it back under his coat. “They’ll only get it from Buffalo,” he says. He’s quite right."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_rack",
@@ -88,7 +91,7 @@
     "cut": "wc_boy",
     "when": "month=27 & !f.lucia_learns & !f.lucia_school & !f.country & !f.lucia_bench",
     "must": true,
-    "stage": "He has built it out of a bottle crate, and is standing in front of it so that you’ll ask.",
+    "stage": "He has built a rack for the letters, out of a bottle crate, and is standing in front of it so that you’ll ask.",
     "text": "“It’s pigeonholes,” says the boy. “You put a word up, over each. If they’ve put that word in the letter, it goes in there, and they get what’s in there. Whatever’s left over goes in the end one.” You ask him what happens if they’ve put two. “It goes in the first that I come to. I go left to right.” You ask what happens if they mean something else. “I can’t go by what they mean,” says the boy. “I’d be here all night.”",
     "choices": [
       {
@@ -114,7 +117,8 @@
         "do": ["flag rack"],
         "reply": "“That’s you,” says the boy. “I only do the putting.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "l87_rack",
@@ -122,7 +126,7 @@
     "year": 1887,
     "when": "month=27 & f.lucia_learns | month=27 & f.lucia_school | month=27 & f.country | month=27 & f.lucia_bench",
     "must": true,
-    "stage": "She has built it out of a bottle crate, and has ruled a line under each hole.",
+    "stage": "She has built a rack for the letters, out of a bottle crate, and has ruled a line under each hole.",
     "text": "“You put a word up, over each,” says Lucia. “If they’ve put that word in the letter, it goes in there, and they get what’s in there. Whatever is left over goes in the end one.” You ask her what happens if they’ve put two. “It goes in the first that I come to. I go left to right. It has to be a rule, or it isn’t one.” You ask what happens if they mean something else. “I can’t go by what they mean,” says Lucia. “I’d be here all night.”",
     "choices": [
       {
@@ -161,8 +165,8 @@
     "choices": [
       {
         "id": "ask",
-        "label": "Ask her what she’d want to know, if she couldn’t be",
-        "note": "She has to think. Nobody could ever not be there before.",
+        "label": "Ask her what she’d want to know, if she couldn’t be there",
+        "note": "She has to think. She has always been there.",
         "do": [
           "word STAIRS",
           "word BLUE",
@@ -377,7 +381,8 @@
         "do": ["talk 3", "name -2"],
         "reply": "“Yes,” she says. “That’s what it always is.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "k87_ice",
@@ -398,15 +403,15 @@
       {
         "id": "ask2",
         "label": "Ask Mr. Kraus what he’d put",
-        "note": "He has never had to. He’s stood next to it for nineteen years.",
+        "note": "He’s never had to leave it off. He has stood next to men who did, for nineteen years.",
         "when": "!f.kraus_clean & !f.promised_wife & kraus.strong<3",
         "do": ["word STOP", "flag a_leave", "flag k87_wrote", "trust kraus 2", "name 4"],
         "reply": "“I’d say by halves,” says Mr. Kraus. “There were four of them on the ice who did it like that. And I’d say, it’s worst on the Thursday. Nobody tells you which day.” It takes him the whole evening. He puts in a drawing of a boot."
       },
       {
         "id": "put",
-        "label": "Say that they get a good many",
-        "note": "You do. It’s the ones who are on Toledo time.",
+        "label": "Say that you have a good many letters",
+        "note": "You do. That was only the one sack.",
         "do": ["word STOP", "trust kraus -2", "talk 1"],
         "reply": "“I’m sure,” says Mr. Kraus. He takes both the sacks upstairs. He comes down again, after a time, without the letter."
       }
@@ -487,7 +492,8 @@
     "who": "stranger",
     "year": 1887,
     "name": "A man from Corry",
-    "cut": "wc_longshoreman_b",
+    "cut": "wc_corry",
+    "do": ["far Corry, Penna. | corry"],
     "when": "month>=33 & returned>=1 & !f.n87_came & answer.a_one | month>=33 & returned>=1 & !f.n87_came & answer.a_hour",
     "must": true,
     "stage": "He’s in his good boots, and there’s hay in the turnup. He has one of your envelopes. He has been holding it since the train.",
@@ -504,7 +510,7 @@
         "id": "rack",
         "label": "Show him how it’s done",
         "note": "The rack, and the word, and the printed letter. He’ll see it in a minute.",
-        "do": ["name 1", "talk 9", "flag n87_came", "flag n87_rack", "far Corry, Penna."],
+        "do": ["name 1", "talk 9", "flag n87_came", "flag n87_rack"],
         "reply": "He looks at the word over the hole. He looks at it for so long that the sorting leaves off. “It’s spelled right,” he says."
       },
       {
@@ -514,14 +520,16 @@
         "do": ["name -6", "talk 2", "flag n87_came", "flag n87_out"],
         "reply": "“I’ll wait, then,” he says. He waits until you close. He says good night to you, very civilly, and asks you to say that he called."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_came2",
     "who": "stranger",
     "year": 1887,
     "name": "A man from Corry",
-    "cut": "wc_longshoreman_b",
+    "cut": "wc_corry",
+    "do": ["far Corry, Penna. | corry"],
     "when": "month>=33 & returned>=1 & !f.n87_came & !answer.a_one & !answer.a_hour",
     "must": true,
     "stage": "He’s in his good boots, and there’s hay in the turnup. He has one of your envelopes. He has been holding it since the train.",
@@ -538,7 +546,7 @@
         "id": "rack",
         "label": "Show him how it’s done",
         "note": "The rack, and the word, and the printed letter. He’ll see it in a minute.",
-        "do": ["name 1", "talk 9", "flag n87_came"],
+        "do": ["name 1", "talk 9", "flag n87_came", "flag n87_rack"],
         "reply": "He finds the word in his own one, and he looks for it over the holes. It takes him some time. “You’d not have known her, then,” he says."
       },
       {
@@ -548,7 +556,8 @@
         "do": ["name -6", "talk 2", "flag n87_came", "flag n87_out"],
         "reply": "“I’ll wait, then,” he says. He waits until you close. He says good night to you, very civilly, and asks you to say that he called."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_real",
@@ -575,7 +584,8 @@
         "do": ["name 1", "talk 1", "flag n87_came"],
         "reply": "“There,” she says to the husband. “I said that it’d be something like that.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "n87_cope1",
@@ -601,7 +611,8 @@
         "do": ["talk 1", "flag cope_how"],
         "reply": "“It depends how ill they are,” says Mr. Cope. He isn’t being unkind. He says it as you might of eggs."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "t87_wrote",
@@ -708,7 +719,8 @@
         "do": ["name 1", "flag y87_answer"],
         "reply": "He puts on his hat. “Oh, I shouldn’t do that,” he says. He’s quite concerned. “They’ll only write again.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "l87_count",
@@ -803,7 +815,8 @@
         "do": ["talk -2", "name -3", "flag p87_alphabet"],
         "reply": "“Oh,” he says. He’s twenty-one. He was taught it in a row, with a tune, and you watch him sing it."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_cope2",
@@ -826,11 +839,12 @@
       {
         "id": "door",
         "label": "Show him the door",
-        "note": "He’ll be back on the thirty-first. He always is.",
+        "note": "He’ll be back on the thirty-first. He has put it in his book.",
         "do": ["flag cope", "name 3"],
         "reply": "“That’s all right,” he says. “They mostly say that in October.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_cope3",
@@ -841,7 +855,7 @@
     "when": "month=36 & f.cope_no | month=36 & f.cope_how",
     "must": true,
     "stage": "He has the small scale, and a big one, and a boy with a ball of string.",
-    "text": "“I said Christmas,” says Mr. Cope. “Your lad let me look in from the yard. They’re beautifully kept.” He goes along the rack with one finger. “Heads are a cent. Everybody has heads. But you’ve got them sorted, Doctor! You don’t know how rare that is.” He has stopped. “These, now,” says Mr. Cope. He has taken his cap off. “They’re really ill, aren’t they?”",
+    "text": "“I thought that you’d be having a clear-out,” says Mr. Cope. “Your lad let me look in from the yard. They’re beautifully kept.” He goes along the rack with one finger. “Heads are a cent. Everybody has heads. But you’ve got them sorted, Doctor! You don’t know how rare that is.” He has stopped. “These, now,” says Mr. Cope. He has taken his cap off. “They’re really ill, aren’t they?”",
     "choices": [
       {
         "id": "wait",
@@ -853,11 +867,12 @@
       {
         "id": "door",
         "label": "Show him the door",
-        "note": "He’ll be back on the thirty-first. He always is.",
+        "note": "He’ll be back on the thirty-first. He has put it in his book.",
         "do": ["flag cope", "name 3"],
         "reply": "“That’s all right,” he says. “They mostly say that in October.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "e87_post",
@@ -941,14 +956,15 @@
         "do": ["talk 1", "name -1"],
         "reply": "“What for?” he says. It’s a fair question. He stands there until you’ve thought of something."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_god",
     "who": "stranger",
     "year": 1887,
     "name": "A gentleman from the Post Office",
-    "cut": "wc_clerk_b",
+    "cut": "wc_gloves",
     "when": "month=30 | month=33",
     "stage": "He’s from the General Post Office, uptown. He has gloves on, and eleven envelopes, tied with tape.",
     "text": "“We’ve a difficulty,” he says. “They’re addressed to God. We get them, about Easter. We’ve no carrier for it.” He puts them down, a little to one side of the others. “It’s only that somebody noticed the handwriting. They’re all from people who’ve written to you. We wondered whether you’d care to have them. They’re stamped.”",
@@ -967,7 +983,8 @@
         "do": ["name 1", "flag god_no"],
         "reply": "“No,” he says. “That’s what the Bishop said.” He takes them away again, looking for somebody."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "n87_postman",
@@ -993,7 +1010,8 @@
         "do": ["name 2", "flag postman_coffee"],
         "reply": "He tells you about the parrot. It can do the bell."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "v87_vance",
@@ -1019,7 +1037,8 @@
         "do": ["name -1", "flag v87_busy"],
         "reply": "She writes it down, by each of the names. “That’s what they thought,” she says."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "n87_dollar",
@@ -1045,6 +1064,7 @@
         "do": ["name 4", "flag bunce_no"],
         "reply": "“Help them?” says Mr. Bunce. He isn’t shocked. He’s turning it over, to see if there’s a dollar on the back."
       }
-    ]
+    ],
+    "sex": "he"
   }
 ]

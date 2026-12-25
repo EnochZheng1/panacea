@@ -80,11 +80,15 @@ public partial class FrontPage : Control
 
 		// the till, on the black
 		var till = Kit.Column(0);
-		foreach (var line in p.Till) till.AddChild(Kit.Italic(line, p.Till.Count > 2 ? 17 : 19, color: Print.Paper, wrap: false));
+		// (a long line is set smaller, so that it stops short of the lever)
+		var pt = p.Till.Count > 2 ? 17 : 19;
+		float Long(int at) => p.Till.Max(l => Print.FellIt.GetStringSize(l, HorizontalAlignment.Left, -1, LargePrint.Size(at)).X);
+		while (pt > 14 && Long(pt) > 636) pt--;
+		foreach (var line in p.Till) till.AddChild(Kit.Italic(line, pt, color: Print.Paper, wrap: Long(pt) > 636));
 		var tl = main.TopLine("", dark: true);
 		tl.OffsetTop = 738; tl.OffsetLeft = 24; tl.OffsetRight = -1080;
 		AddChild(tl);
-		AddChild(Kit.At(till, 206, p.Till.Count > 2 ? 722 : 732, 620));
+		AddChild(Kit.At(till, 206, Long(pt) > 636 && p.Till.Count > 2 ? 716 : p.Till.Count > 2 || Long(pt) > 636 ? 722 : 732, 638));
 		var on = Kit.Lever(g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞", 400, 58, () => { Sfx.Play("page"); main.Door = null; g.Turn(); main.Show(); }, g.Step > 1 ? 18 : 21);
 		AddChild(Kit.At(on, 856, 730, 400, 58));
 		YearMain.Start(on);

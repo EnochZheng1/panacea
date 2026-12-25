@@ -65,6 +65,7 @@ public partial class BackRoom : Control
 			AddChild(Kit.At(Kit.Slip(row, 2, 10, Kit.White), 30, 108 + i * 101, 470, 92));
 			i++;
 		}
+		AddChild(Kit.At(Kit.Italic(F($"Each pour is half an ounce, and there’s room for {Game.Count(Drugs.Capacity)}."), 18), 34, 718, 480));
 		AddChild(Kit.At(_glass, 512, 116, 270, 520));
 		var v = Kit.Column(12);
 		v.AddChild(Kit.Wood(T("What it will do"), 26));

@@ -15,6 +15,11 @@ public sealed class LetterDef
     public string Outside { get; init; } = "";
     /// <summary>ink, pencil, child, copper, black or type: how the outside is addressed.</summary>
     public string Hand { get; init; } = "ink";
+    /// <summary>Who it's addressed to, if that isn't the Doctor, with a stroke between the lines; and anything put in the corner of it.</summary>
+    public string To { get; init; } = "";
+    public string Corner { get; init; } = "";
+    /// <summary>What else can be seen of it: "down" for a stamp that's upside down, "two" stamps, "small" writing, and so on.</summary>
+    public string Look { get; init; } = "";
     public string When { get; init; } = "";
     /// <summary>Always one of those laid face up.</summary>
     public bool Must { get; init; }
@@ -72,6 +77,8 @@ public sealed class FormDef
     public required string Id { get; init; }
     public required string Slot { get; init; }
     public required string Text { get; init; }
+    /// <summary>What is set on the label, if it isn't what the choice is called.</summary>
+    public string Prints { get; init; } = "";
     public string When { get; init; } = "";
     public string Aside { get; init; } = "";
 }
@@ -86,16 +93,20 @@ public sealed class Caught
     public required string Answer { get; init; }
     public SortedDictionary<string, int> Kinds { get; } = new(StringComparer.Ordinal);
     public int Count => Kinds.Values.Sum();
-    public int Dead { get; set; }
-    /// <summary>What the first of the dead really had.</summary>
-    public string? Kind { get; set; }
+    /// <summary>The dead, by what they really had.</summary>
+    public SortedDictionary<string, int> Lost { get; } = new(StringComparer.Ordinal);
+    public int Dead => Lost.Values.Sum();
 }
 
-/// <summary>A quarter's sorting.</summary>
-public sealed record Sorting(int Month, int White, List<Caught> Holes);
+/// <summary>A quarter's sorting, and how many of the letters were read, and answered, by whoever reads for sense.</summary>
+public sealed record Sorting(int Month, int White, List<Caught> Holes, int Read);
 
-/// <summary>Somebody at the other end of the railroad: where, what of ("powder", "drops" or "late"), and the word that they were filed under.</summary>
-public sealed record Far(int Month, string Place, string Of, string Word);
+/// <summary>
+/// Somebody at the other end of the railroad: where, what of ("powder", "drops" or "late"), and the word that they were
+/// filed under. Whoever the shop was told of, by a letter or to its face, has a name of a sort; the others were an
+/// envelope, sent back by a postmaster.
+/// </summary>
+public sealed record Far(int Month, string Place, string Of, string Word, string Who = "");
 
 /// <summary>A letter nobody opened, beside what it was answered with.</summary>
 public sealed record Pair(LetterDef Letter, AnswerDef Answer, string Word);
@@ -110,7 +121,7 @@ public sealed partial class Game
     public const string TheRest = "";
     public static readonly (string Name, int Cents, double Reach)[] Papers =
     {
-        (N("Forty papers"), 2000, 260), (N("Two hundred"), 6500, 700), (N("Six hundred"), 17000, 1650), (N("Every paper"), 40000, 3400),
+        (N("Forty papers"), 2000, 260), (N("Two hundred"), 6500, 700), (N("Six hundred"), 17000, 1650), (N("Eleven hundred"), 40000, 3400),
     };
     /// <summary>What a notice may cost this year.</summary>
     public (string Name, int Cents, double Reach)[] SizesNow => Year == 1887 ? Papers : Sizes;
@@ -241,8 +252,10 @@ public sealed partial class Game
         Log("reply", choice);
         S.Lamp--;
         Taken = null;
+        var had = _other;
         S.Mail[l.Id] = new Mail(l.Id, S.Month, "hand:" + c.Id, true, "");
         foreach (var e in c.Do) Do(e);
+        if (_other != had) S.Petty.Add(new Petty(S.Month, l.Place, Fill(c.Label), _other - had));
         Reply = Fill(c.Reply);
         S.Reading = null;
         return true;
@@ -293,6 +306,42 @@ public sealed partial class Game
         return got;
     }
 
+    /// <summary>
+    /// The quarter's letters, dropped: of each kind of trouble, how many in each hole; and how many were read first by
+    /// whoever reads for sense, who takes the ones that a word would get wrong. They're whole letters, and they come to
+    /// what was in the sack, so that what the rack shows is what the post does.
+    /// </summary>
+    public (List<(string Kind, int[] Holes)> Drop, int Read) Drop(IReadOnlyList<Hole> order)
+    {
+        var all = new List<(string, int[])>();
+        var free = S.Flags.Contains("reader") ? 60 : 0;
+        var read = 0;
+        foreach (var kind in Kinds)
+        {
+            var n = S.Heap.GetValueOrDefault(kind);
+            if (kind is "heart" or "fever" or "blue")
+            {
+                var took = Math.Min(free - read, (int)(n * 0.7));
+                read += took;
+                n -= took;
+            }
+            if (n == 0) continue;
+            var got = Catch(order, new Dictionary<string, int> { [kind] = n });
+            var holes = new int[order.Count];
+            double sum = 0;
+            var gone = 0;
+            for (var i = 0; i < holes.Length; i++)
+            {
+                sum += got[i];
+                var to = i == holes.Length - 1 ? n : (int)Math.Round(sum, MidpointRounding.AwayFromZero);
+                holes[i] = to - gone;
+                gone = to;
+            }
+            all.Add((kind, holes));
+        }
+        return (all, read);
+    }
+
     /// <summary>The post goes when everybody has something to be sent, and there's something in the paper if a paper is promised.</summary>
     public bool CanSend => S.Phase == Phase.Post && S.Reading == null && S.Rest.Length > 0 && (Grains > 0 || Order().All(h => C.AnswerBy[h.Answer].Sends is not ("powder" or "leave")));
 
@@ -333,11 +382,11 @@ public sealed partial class Game
                 if (kind == "blue") again = 0.6;
                 var dead = kind switch
                 {
-                    "heart" => (g <= 3 ? 0.002 : g <= 4 ? 0.006 : g <= 5 ? 0.014 : g <= 7 ? 0.032 : 0.055) * (a.Take >= 3 ? 1.7 : 1) * ward,
+                    "heart" => (g <= 3 ? 0.002 : g <= 4 ? 0.006 : g <= 5 ? 0.014 : g <= 7 ? 0.032 : 0.055 + (g - 8) * 0.012) * (a.Take >= 3 ? 1.7 : 1) * ward,
                     "blue" => 0.05 + day * 0.0014,
                     "baby" => g <= 3 ? 0.002 : 0.007,
                     "habit" => day >= 20 ? 0.006 : 0.001,
-                    _ => day < 11 ? 0 : day < 21 ? 0.0009 : day < 34 ? 0.0026 : 0.0052,
+                    _ => day < 11 ? 0 : day < 21 ? 0.0009 : day < 34 ? 0.0026 : 0.0052 * Math.Max(1, day / 60),
                 };
                 return (Math.Min(0.92, again), dead * sure, "powder");
             }
@@ -384,35 +433,28 @@ public sealed partial class Game
             S.Mail[id] = new Mail(id, S.Month, a.Id, IsOpen(id), h.Word);
             foreach (var e in l.Got.TryGetValue(a.Sends, out var got) ? got : l.Got.GetValueOrDefault("any") ?? new()) Do(e);
         }
-        var run = new Sorting(S.Month, Grains, order.Select(h => new Caught { Word = h.Word, Answer = h.Answer }).ToList());
         var next = new Dictionary<string, double>();
         var letters = Letters;
-        // whoever reads for sense takes the ones that a word would get wrong
-        var read = S.Flags.Contains("reader") ? 60 : 0;
-        foreach (var kind in Kinds)
+        var (drop, read) = Drop(order);
+        var run = new Sorting(S.Month, Grains, order.Select(h => new Caught { Word = h.Word, Answer = h.Answer }).ToList(), read);
+        if (read > 0)
         {
-            var n = S.Heap.GetValueOrDefault(kind);
-            if (n == 0) continue;
-            if (kind is "heart" or "fever" or "blue" && read > 0)
-            {
-                var took = Math.Min(read, (int)(n * 0.7));
-                read -= took;
-                n -= took;
-                S.Eased += took;
-                S.Cash -= took * Stamp;
-                _other -= took * Stamp;
-            }
-            var got = Catch(order, new Dictionary<string, int> { [kind] = n });
+            S.Eased += read;
+            S.Cash -= read * Stamp;
+            _other -= read * Stamp;
+            S.Petty.Add(new Petty(S.Month, T("The girl who reads"), T("Stamps"), -read * Stamp));
+        }
+        foreach (var (kind, holes) in drop)
+        {
             for (var i = 0; i < order.Count; i++)
             {
                 var a = C.AnswerBy[order[i].Answer];
-                var here = _rng.Round(got[i]);
+                var here = holes[i];
                 if (here == 0) continue;
                 run.Holes[i].Kinds[kind] = here;
                 var (again, dead, of) = Fate(kind, a);
                 var died = Math.Min(here, _rng.Round(here * dead));
-                run.Holes[i].Dead += died;
-                if (died > 0) run.Holes[i].Kind ??= kind;
+                if (died > 0) run.Holes[i].Lost[kind] = died;
                 for (var j = 0; j < died; j++) S.Far.Add(new Far(S.Month, T(Towns[_rng.Below(Towns.Length)]), of, order[i].Word));
                 book.Post += (a.Back ? 0 : here * Quarter) + (a.More > 0 ? _rng.Round(here * (kind == "habit" ? 0.4 : 0.18)) * a.More : 0);
                 book.Stamps += here * Stamp;
@@ -443,12 +485,12 @@ public sealed partial class Game
         book.Silent = run.Holes.Sum(h => h.Dead);
         S.Names += Math.Max(0, letters - S.Known);
         // whoever died of it wrote because of the notice before
-        if (S.Ads.LastOrDefault(a => a.Month == S.Month - Step) is { } was) was.Dead += book.Silent;
+        if (S.Ads.LastOrDefault(a => a.Month == S.Month - Step && a.Month >= First87) is { } was) was.Dead += book.Silent;
         S.Lamp = 0;
         S.Heap.Clear();
         foreach (var (k, n) in next) S.Heap[k] = _rng.Round(n);
         S.Known = Letters;
-        if (ad != null) Arrive(ad.Readers, ad.Audience);
+        if (ad != null) { Arrive(ad.Readers, ad.Audience); ad.Readers = Letters - S.Known; }
         else Arrive(20, "everyone");
         if (run.Holes.Any(h => h.Dead > 0)) S.Flags.Add("came_back");
         if (Letters > 0 && S.Heap.GetValueOrDefault("blue") >= 2) S.Flags.Add("blue");
@@ -457,8 +499,38 @@ public sealed partial class Game
     /// <summary>The last sorting, for the rack to show what each hole did.</summary>
     public Sorting? LastSort => S.Sorts.Count == 0 ? null : S.Sorts[^1];
 
-    /// <summary>Inside one of the envelopes that came back: what they had written, and the word that was missed.</summary>
-    public string Returned(Caught h) => h.Kind == null ? "" : Fill(C.Copy["back:" + h.Kind][(S.Month / 3 + h.Word.Length) % C.Copy["back:" + h.Kind].Count]);
+    /// <summary>How many envelopes the postmasters have sent back. Whoever the shop was told of isn't one of them.</summary>
+    public int Back => S.Far.Count(f => f.Who.Length == 0);
+    public List<Far> ToldOf => S.Far.Where(f => f.Who.Length > 0).ToList();
+
+    /// <summary>
+    /// Inside one of the envelopes that came back: what they had written. It has the hole's word in it, and none that a
+    /// hole before it was looking for, or it would have dropped there; and nobody's letter is read out twice.
+    /// </summary>
+    public string Returned(Sorting sort, Caught hole)
+    {
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var s in S.Sorts)
+        {
+            var sooner = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var h in s.Holes)
+            {
+                var said = "";
+                if (h.Dead > 0)
+                {
+                    // "STAIRS HEAD :: what it said", with every word in it that a sorter could stop at
+                    bool Fits(string t) => !used.Contains(t) && t[..t.IndexOf("::", StringComparison.Ordinal)].Split(' ', StringSplitOptions.RemoveEmptyEntries) is var w && !w.Any(sooner.Contains) && (h.Word.Length == 0 ? w.All(x => x != h.Word) : w.Contains(h.Word));
+                    said = h.Lost.OrderByDescending(k => k.Value).SelectMany(k => C.Copy["back:" + k.Key]).FirstOrDefault(Fits) ?? "";
+                    var plain = C.Copy[h.Word.Length == 0 ? "back:rest" : "back:word"];
+                    if (said.Length == 0) said = plain.FirstOrDefault(t => !used.Contains(t)) ?? plain[0];
+                    used.Add(said);
+                }
+                if (ReferenceEquals(h, hole)) { var i = said.IndexOf("::", StringComparison.Ordinal); return Fill(said[(i < 0 ? 0 : i + 2)..].Trim().Replace("{word}", T(h.Word))); }
+                sooner.Add(h.Word);
+            }
+        }
+        return "";
+    }
 
     // ---------- the last day of 1887 ----------
 
@@ -476,7 +548,12 @@ public sealed partial class Game
         Pairs = S.Mail.Values.Where(m => !m.How.StartsWith("hand", StringComparison.Ordinal) && C.LetterBy[m.Letter].Asked.Length > 0)
             .OrderByDescending(m => C.LetterBy[m.Letter].Weight + (m.Opened ? 0 : 3)).ThenBy(m => m.Month).ThenBy(m => m.Letter, StringComparer.Ordinal).Take(4).OrderBy(m => m.Month)
             .Select(m => new Pair(C.LetterBy[m.Letter], C.AnswerBy[m.How], m.Word)).ToList();
-        if (S.Bundles.Count == 0) Bundles = S.Sorts.SelectMany(s => s.Holes).GroupBy(h => h.Word).Select(g => new Bundle(g.Key, g.Sum(h => h.Count), Math.Max(1, g.Sum(h => h.Count) * Tenths(g.Key) / 10), g.Sum(h => h.Dead))).Where(b => b.Count > 0).OrderByDescending(b => b.Word.Length > 0).ThenByDescending(b => Tenths(b.Word)).ToList();
+        if (S.Bundles.Count == 0)
+            Bundles = S.Sorts.SelectMany(s => s.Holes).GroupBy(h => h.Word)
+                // (and those that were read, and answered, had no hole to go in)
+                .Select(g => (Word: g.Key, Count: g.Sum(h => h.Count) + (g.Key.Length == 0 ? S.Sorts.Sum(s => s.Read) : 0), Dead: g.Sum(h => h.Dead))).Where(b => b.Count > 0)
+                .Select(b => new Bundle(b.Word, b.Count, Math.Max(1, b.Count * Tenths(b.Word) / 10), b.Dead))
+                .OrderByDescending(b => b.Word.Length > 0).ThenByDescending(b => Tenths(b.Word)).ToList();
         Fates87 = C.Copy.Keys.Where(k => k.StartsWith("fate87:", StringComparison.Ordinal)).Select(k => Split(First(k))).Where(f => f.Body.Length > 0).ToList();
     }
 
@@ -499,7 +576,10 @@ public sealed partial class Game
         if (S.Cash + S.PutBy + sum < 0) return false;
         Log("list", string.Join(",", what));
         S.Cash += sum;
-        if (S.Cash < 0) { S.PutBy += S.Cash; S.Cash = 0; }
+        if (Bundles.Where((_, i) => what[i] == "sell").Sum(b => b.Cents) is > 0 and var sold) S.Petty.Add(new Petty(S.Month, T("Mr. Cope"), T("Letters, by the bundle"), sold, true));
+        if (Bundles.Where((_, i) => what[i] == "write").Sum(ToWrite) is > 0 and var stamps) S.Petty.Add(new Petty(S.Month, "", T("Stamps, to write to them"), -stamps, true));
+        // what isn't in the till comes out of what was put by
+        if (S.Cash < 0) { S.Petty.Add(new Petty(S.Month, "", T("Out of what was put by"), -S.Cash, true)); S.PutBy += S.Cash; S.Cash = 0; }
         for (var i = 0; i < what.Count; i++) { S.Flags.Add("list_" + what[i]); S.Bundles.Add(what[i] + ":" + Bundles[i].Word); if (what[i] == "write") S.Wrote += Bundles[i].Count; if (what[i] == "sell") S.Sold += Bundles[i].Count; }
         if (what.All(w => w == what[0])) S.Flags.Add("all_" + what[0]);
         JudgePost();

@@ -415,7 +415,7 @@ public partial class StillDrawing : Control
 		CustomMinimumSize = new Vector2(310, 384);
 		MouseFilter = MouseFilterEnum.Ignore;
 		// the card, not the bare sprite: the cut keeps its ruled ground and frame in the drawer
-		_cut ??= ResourceLoader.Exists("res://assets/art/wc_still.card.png") ? GD.Load<Texture2D>("res://assets/art/wc_still.card.png") : null;
+		_cut ??= ResourceLoader.Exists("res://assets/art/cuts/wc_still_card.png") ? GD.Load<Texture2D>("res://assets/art/cuts/wc_still_card.png") : null;
 	}
 
 	public void Flare() => _flare = 1.2f;

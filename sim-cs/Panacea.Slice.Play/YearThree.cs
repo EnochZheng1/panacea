@@ -44,7 +44,7 @@ static class YearThree
             {
                 last = x.S.Month;
                 Console.WriteLine($"== {x.When}  cash {Game.Money(x.S.Cash)}  put by {Game.Money(x.S.PutBy)}");
-                foreach (var h in x.LastSort!.Holes) Console.WriteLine($"   {(h.Word == "" ? "THE REST" : h.Word),-9} {h.Answer,-9} {h.Count,5}  dead {h.Dead}  {string.Join(" ", h.Kinds.Select(k => $"{k.Key}:{k.Value}"))}  {x.Returned(h)}");
+                foreach (var h in x.LastSort!.Holes) Console.WriteLine($"   {(h.Word == "" ? "THE REST" : h.Word),-9} {h.Answer,-9} {h.Count,5}  dead {h.Dead}  {string.Join(" ", h.Kinds.Select(k => $"{k.Key}:{k.Value}"))}  {x.Returned(x.LastSort!, h)}");
                 foreach (var t in x.Paper!.Till) Console.WriteLine("   | " + t);
             }
         }, to: 1906);

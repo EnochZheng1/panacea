@@ -249,14 +249,14 @@
         "id": "p40",
         "label": "Pay him $40",
         "when": "cash>=40",
-        "note": "It would break the back of it.",
+        "note": "He’d feel it. So would you.",
         "do": ["pay 4000"],
         "reply": "He folds it into a purse that already has a good deal in it. “I shall miss you,” says Mr. Tuttle, “if you go on like this.”"
       },
       {
         "id": "infants",
         "label": "Say you don’t sell to the infants",
-        "when": "opiate=0",
+        "when": "opiate=0 & !r.syrup",
         "note": "It is true, and he will not like it.",
         "do": ["name 3", "flag tuttle_cross"],
         "reply": "“How very expensive,” says Mr. Tuttle."
@@ -401,7 +401,7 @@
         "id": "clean",
         "label": "Give her a bottle to take away and test",
         "when": "opiate=0 & coca=0",
-        "note": "There is nothing in it. It’s an odd thing to be proud of.",
+        "note": "There’s no opium in it, and no coca. It’s an odd thing to be proud of.",
         "do": ["flag haviland_truth", "flag haviland_friend", "line q_haviland", "name 9"],
         "reply": "She comes back herself, on the Thursday. “It’s quite harmless,” says Miss Haviland, as if she had found a gold piece in the street. “May I send people?”"
       },
@@ -465,8 +465,8 @@
     "who": "haviland",
     "when": "month>=10 & f.haviland_friend & babies=0 & misused.q_haviland=0",
     "stage": "She has bought something, for the first time. It’s a packet of pins.",
-    "text": "“Last April I had eleven that wouldn’t wake. This October I had three. None of them was on your side of the street.” She is having some difficulty with it. “I only thought that somebody ought to come and tell you a number.”",
-    "do": ["name 6", "line q_number"],
+    "text": "“Last March I had eleven that wouldn’t wake. This October I had three. None of them was on your side of the street.” She is having some difficulty with it. “I only thought that somebody ought to come and tell you a number.”",
+    "do": ["name 6", "line q_number", "flag number"],
     "choices": [
       {
         "id": "thanks",
@@ -667,12 +667,12 @@
     "when": "month>=5 & month<=6",
     "must": true,
     "stage": "He has his thumbs in his waistcoat, and is reading your shelf as if it were a menu.",
-    "text": "“Mick Feeney, two doors down. I’ve been undercutting you since March and you’ve been very decent about it. What I say is, let us both go up a nickel, and the ward can go to the devil by whichever door it likes.”",
+    "text": "“Mick Feeney, two doors down. I’ve been undercutting you all this year and you’ve been very decent about it. What I say is, let us both go up a nickel, and the ward can go to the devil by whichever door it likes.”",
     "choices": [
       {
         "id": "yes",
         "label": "Shake on it",
-        "note": "$4 a month, and he will tell everyone you did.",
+        "note": "It comes to $4 for you. He’ll tell everyone that you did.",
         "do": ["cash 400", "flag feeney_pact", "talk 3", "name -3"],
         "reply": "He has a warm, dry, honest hand. “I put a third of an ounce of opium in the baby one,” he says, as a man might mention his church. “What do you do?”"
       },
@@ -709,7 +709,7 @@
       {
         "id": "yes",
         "label": "Shake on the nickel all the same",
-        "note": "$4 a month.",
+        "note": "It comes to $4 for you.",
         "do": ["cash 400", "flag feeney_pact", "talk 3", "name -3"],
         "reply": "“I knew you were all right,” says Mr. Feeney."
       }
@@ -762,7 +762,8 @@
         "do": ["name 3", "line q_peck"],
         "reply": "Mrs. Peck leans in. “I know, dear,” she says. “I’ve had it since Tuesday. I only want to be able to say I was told.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "s_rev",
@@ -788,7 +789,8 @@
         "do": ["name 3", "cash -25"],
         "reply": "He says grace over it, and means it. “I had a parish,” says Mr. Orme. “It was the roof.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s_hair",
@@ -809,7 +811,8 @@
         "do": ["name 2"],
         "reply": "He comes by on Saturday to show you. It’s a very good hat. He is a different man."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s_captain",
@@ -834,7 +837,8 @@
         "do": ["name 2", "talk 3"],
         "reply": "He carries it off at arm’s length. It’s said the captain hasn’t coughed since, for fear of being sent another."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s_empty",
@@ -859,7 +863,8 @@
         "do": ["name 2", "flag asked_name"],
         "reply": "“James,” she says, and spells it. You find that there is nowhere in the book to put it. You put it at the front."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "s_strong",
@@ -880,7 +885,8 @@
         "do": ["name 4", "talk 1"],
         "reply": "“But we’ve the whole afternoon still to do,” says Miss Lutz."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "s_plain",
@@ -915,7 +921,8 @@
         "do": ["name 2"],
         "reply": "“Everybody’s going to ask,” says Miss Lutz. She thanks you. She goes back, since the dinner hour is twenty minutes."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "statement",
@@ -1013,7 +1020,8 @@
         "do": ["flag no_wagon", "name 2"],
         "reply": "“That’s the only one of us who’s had a square deal all week,” says Mr. Crumb."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "s_sign",
@@ -1040,7 +1048,8 @@
         "do": ["cash -50", "flag no_sign", "name 1"],
         "reply": "He does it beautifully, and grieves over it."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "h5",

@@ -3,8 +3,8 @@
     "id": "month_27",
     "weight": 26,
     "head": "IT CANNOT BE LEFT OUT",
-    "deck": "Eleven Hundred Newspapers Agree.",
-    "body": "Persons traveling in Nebraska report that they have seen the same notice in every newspaper there, and beside it a different murder. The murders are local. The notice is from Mulberry street.",
+    "deck": "Nebraska Papers Agree.",
+    "body": "Persons traveling in Nebraska report that they have seen the same notice in every newspaper that they opened, and beside it a different murder. The murders are local. The notice is from Mulberry street.",
     "cut": "wc_bunce"
   },
   {
@@ -20,7 +20,7 @@
     "weight": 26,
     "head": "IT IS HOT EVERYWHERE",
     "deck": "We Have Sent to Find Out.",
-    "body": "It’s ninety in Omaha, and ninety-six in Troy. A gentleman who was found asleep in the reservoir said that he’d been told to lie down. He had it in a letter, which he showed to the constable.",
+    "body": "It’s ninety in Omaha, and ninety-six in Troy. A gentleman who was found asleep in the reservoir said that he was only doing as he’d been told. He had it in a letter, which he showed to the constable.",
     "cut": "wc_policeman"
   },
   {

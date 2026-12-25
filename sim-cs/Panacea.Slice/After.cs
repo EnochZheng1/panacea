@@ -39,12 +39,15 @@ public sealed partial class Game
 
     private double _size, _grow, _per;
     private long _far;
+    /// <summary>How many newspapers the shop was in, when the ledger was begun.</summary>
+    private int _papers;
 
     private bool ToTheYears()
     {
         Log("year");
         foreach (var c in C.Cast.Where(c => c.Year == 1888)) S.People[c.Id] = new Person { Id = c.Id, Limit = 9 };
         S.News.Clear();
+        _papers = S.Ads.LastOrDefault(a => a.Month >= First87) is { } ad ? new[] { 40, 200, 600, 1100 }[ad.Size] : 0;
         S.Month = 48;
         // the counter, the doors that are left, and whoever goes on writing
         var day = LastSort!.Holes.Max(h => C.AnswerBy[h.Answer].Take) * Grains;
@@ -66,7 +69,7 @@ public sealed partial class Game
             var back = _rng.Round(_size * _per);
             _far += back;
             var boxes = (long)_size;
-            Ledger.Add(new YearLine(y, boxes, (long)(_size * 0.23), (int)Math.Min(9200, 8 + _size / 38 * (S.Flags.Contains("y_barns") ? 1.6 : 1)), back, First("year:" + y)));
+            Ledger.Add(new YearLine(y, boxes, (long)(_size * 0.23), (int)Math.Min(9200, _papers + 8 + _size / 38 * (S.Flags.Contains("y_barns") ? 1.6 : 1)), back, First("year:" + y)));
             S.Month = (y - 1885) * 12 + 12;
             if (Stops.Contains(y) && C.Scenes.FirstOrDefault(s => s.Year == y && !s.Follow && !S.Seen.Contains(s.Id) && Holds(s.When)) is { } stop) { S.Visiting = stop.Id; return; }
         }
@@ -107,9 +110,10 @@ public sealed partial class Game
         var x = new Expose();
         var mine = S.Deaths.Where(d => d.Of == "bottle").ToList();
         x.Named.AddRange(mine.Where(d => d.Person != null).Select(d => d.Name));
+        x.Named.AddRange(ToldOf.Select(f => f.Who));
         x.Named.AddRange(mine.Where(d => d.Person == null).Select(d => d.Name));
         foreach (var d in S.Doors.Values.Where(d => d.Dead > 0)) x.Streets.Add(F($"{C.DoorBy[d.Id].Street}, {Count(d.Dead)}"));
-        foreach (var g in S.Far.GroupBy(f => f.Place).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)) x.Postmarks.Add(g.Count() == 1 ? g.Key : F($"{g.Key}, {Count(g.Count())}"));
+        foreach (var g in S.Far.Where(f => f.Who.Length == 0).GroupBy(f => f.Place).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)) x.Postmarks.Add(g.Count() == 1 ? g.Key : F($"{g.Key}, {Count(g.Count())}"));
         x.Rest = _far;
         S.Flags.Add(mine.Count + S.Doors.Values.Sum(d => d.Dead) + FarDead > 0 ? "x_dead" : S.Ads.Any(a => a.Lie || a.QuoteLie) ? "x_liar" : "x_plain");
         string Full(string t) => t.Replace("{n}", Count((int)Math.Min(int.MaxValue, mine.Count + S.Doors.Values.Sum(d => d.Dead) + FarDead))).Replace("{Sold}", AllSold.ToString("#,0", Inv)).Replace("{lies}", Count(S.Ads.Count(a => a.Lie || a.QuoteLie)));
@@ -173,7 +177,7 @@ public sealed partial class Game
             S.Flags.Add(line);
             if (Law().Count == 0) S.Flags.Add("nothing_to_say");
             if (S.Remedies[0].Has("laudanum") || S.Remedies[0].Has("coca")) S.Flags.Add("bad_label");
-            if (!S.Flags.Contains("y_drop") && Powder!.Has("white")) S.Flags.Add("tar_label");
+            if (!S.Flags.Contains("y_drop")) { if (Powder!.Has("white")) S.Flags.Add("tar_label"); else if (LastSort!.White > 0) S.Flags.Add("left_out"); }
         }
         S.Phase = Phase.Reader;
         S.Visiting = C.Scenes.First(s => s.Year == 1907 && Holds(s.When)).Id;
@@ -182,7 +186,7 @@ public sealed partial class Game
 
     /// <summary>Every flag that the rules themselves set from 1887 on, for the test that no condition waits for one that never comes.</summary>
     public static IEnumerable<string> LaterFlags(Content c) =>
-        new[] { "goal2", "goal2_done", "came_back", "blue", "x_dead", "x_liar", "x_plain", "end_label", "end_sell", "end_shut", "nothing_to_say", "bad_label", "tar_label" }
+        new[] { "goal2", "goal2_done", "came_back", "blue", "x_dead", "x_liar", "x_plain", "end_label", "end_sell", "end_shut", "nothing_to_say", "bad_label", "tar_label", "left_out" }
             .Concat(new[] { "sell", "keep", "burn", "write" }.SelectMany(w => new[] { "list_" + w, "all_" + w }))
             .Concat(LabelSizes.Select(x => "size_" + x)).Concat(c.Forms.Select(f => f.Id))
             .Concat(c.Letters.SelectMany(l => l.Choices.SelectMany(x => x.Do).Concat(l.Do).Concat(l.Got.Values.SelectMany(x => x))).Where(e => e.StartsWith("flag ", StringComparison.Ordinal)).Select(e => e[5..]));
@@ -191,18 +195,30 @@ public sealed partial class Game
     private string Later(string t)
     {
         if (!t.Contains('{', StringComparison.Ordinal)) return t;
-        var far = S.Far.Count;
+        var far = Back;
         var lent = S.Flags.Contains("lucia_ten") ? 10 : 15;
         return t.Replace("{odds}", far == 0 ? "" : Count((int)Math.Round((double)S.Names / far)))
             .Replace("{half}", "$" + (NameWorth / 2).ToString("#,0", Inv))
             .Replace("{lucia_owes}", Money((int)Math.Round(lent * 100 * Math.Pow(1.04, 20)))).Replace("{Lucia_lent}", Cap(Count(lent)))
-            .Replace("{Far}", Cap(Count(far))).Replace("{havefar}", far == 1 ? "has" : "have").Replace("{theirfar}", far == 1 ? "it" : T("all of them"))
+            .Replace("{Far}", Cap(Count(far))).Replace("{told}", Count(S.Far.Count - far)).Replace("{havefar}", far == 1 ? "has" : "have").Replace("{theirfar}", far == 1 ? "it" : T("all of them"))
             .Replace("{Names}", S.Names.ToString("#,0", Inv)).Replace("{opened}", Count(S.Opened.Count))
             .Replace("{law}", LabelText()).Replace("{reads}", S.Phase == Phase.Reader ? First("reads06") : "");
     }
 
     /// <summary>The label, as somebody would read it out.</summary>
-    public string LabelText() => Labelled is not { } l ? "" : string.Join(Space, Law().Append(Rest()).Append(Fill(C.Forms.First(f => f.Id == l.Line).Text)));
+    public string LabelText()
+    {
+        if (Labelled is not { } l) return "";
+        var say = Prints(C.Forms.First(f => f.Id == l.Line));
+        var names = LabelNames.ToList();
+        if (l.Line == "l_names") say += Space + (names.Count > 4 ? F($"{string.Join(T("; "), names.Take(4))}; and all of the others.") : string.Join(T("; "), names).TrimEnd('.', '。') + Dot);
+        return string.Join(Space, Law().Append(Rest()).Append(say).Append(T("SHAKE WELL.")));
+    }
+
+    /// <summary>A line as it's set on the label, which isn't always how it was asked for.</summary>
+    public string Prints(FormDef f) => Fill(f.Prints.Length > 0 ? f.Prints : f.Text);
+    /// <summary>Everybody who would go on a label, in the order that the magazine had them.</summary>
+    public IEnumerable<string> LabelNames => Exposed!.Named.Concat(Exposed.Streets).Concat(Exposed.Postmarks);
 
     /// <summary>The last page, and the last line on it.</summary>
     public Item TheEnd() => Split(First("theend"));

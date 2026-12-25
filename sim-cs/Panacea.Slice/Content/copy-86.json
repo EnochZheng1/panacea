@@ -264,13 +264,13 @@
   ],
   "end86": [
     "behind>=1 & shut>=1 & sending=0 :: In January nobody came with a barrow. You could hear the clock. You stood at the counter, and waited to see who it would be.",
-    "behind>=1 & shut>=1 :: In January there were fewer going out. You knew which. You’d like it to have been that you didn’t know before.",
-    "lost.cars>=1 & at.cars | lost.weiss>=1 & at.weiss & strength.weiss>=1 | lost.kehoe>=1 & at.kehoe & strength.kehoe>=1 | lost.grady>=1 & at.grady & strength.grady>=1 | lost.store>=1 & at.store & strength.store>=1 | lost.ship>=1 & at.ship & strength.ship>=1 | lost.feeney>=1 & at.feeney :: In January the orders came in, a little up on December. It’s all quite regular. Nobody has complained.",
+    "behind>=1 & shut>=1 :: In January there were fewer going out. You knew why. You’d known it for some time before that, and would sooner not have.",
+    "lost.cars>=1 & at.cars | lost.weiss>=1 & at.weiss & strength.weiss>=1 | lost.kehoe>=1 & at.kehoe & strength.kehoe>=1 | lost.grady>=1 & at.grady & strength.grady>=1 | lost.store>=1 & at.store & strength.store>=1 | lost.ship>=1 & at.ship & strength.ship>=1 | lost.feeney>=1 & at.feeney :: In January the orders came in. It’s all quite regular. Nobody has complained.",
     "behind>=1 & sending>=1 :: In January the barrow went out. You looked at what was on it, before it went.",
     "behind>=1 :: They’re all shut now. It’s mostly a question of when.",
     "sending>=1 & shut>=1 :: In January there were fewer going out. You could spare them.",
-    "sending>=1 & looks>=2 :: In January the orders came in, a little up on December. You went round to have a look at one of them. You’ve got into the way of it.",
-    "sending>=1 :: In January the orders came in, a little up on December. You’ve been meaning to go round and have a look at one of them.",
+    "sending>=1 & looks>=2 :: In January the orders came in. You went round to have a look at one of them. You’ve got into the way of it.",
+    "sending>=1 :: In January the orders came in. You’ve been meaning to go round and have a look at one of them.",
     "served=0 & f.wagon :: In January it was the counter, and the wagon, and the banjo. You knew most of the ones who came in.",
     "served=0 :: You never sent out a bottle to anyone that you hadn’t seen. It’s a small shop. It was warm, and there was somebody in it.",
     "month>=1 :: In January it was only the counter. You knew most of them."
@@ -300,7 +300,9 @@
     "A dozen fewer. There’s no horehound in it, and they still have the cough."
   ],
   "why:kehoe:more": ["A dozen more. There’s a deal of sickness about."],
-  "why:kehoe:less": ["A dozen fewer. They say that they could get that at home."],
+  "why:kehoe:less": [
+    "A dozen fewer. They say that they could get that at home. It wants five pours of spirit, or one of opium."
+  ],
   "why:cars:more": ["A dozen more. He has put on a night car."],
   "why:grady:more": ["A dozen more. She says that they do go through it."],
   "why:grady:unfelt": [
@@ -323,5 +325,39 @@
   "feeney86:yours": [
     "FEENEY’S CORDIAL. Improved Out of All Knowledge.",
     "FEENEY’S CORDIAL. You Will Feel the Difference. Mr. Feeney Can’t Account for It."
+  ],
+  "before86:kraus": [
+    "kraus.dead :: Mr. Karl Kraus|He carried ice, on the Fulton street dock, and had a cough. He’s dead. His wife isn’t.",
+    "f.strapped :: Mr. Karl Kraus|He carries ice, on the Fulton street dock. A hogshead came down on his foot in May. You strapped it, and signed a letter as his doctor, so that he’d keep his place.",
+    "month>=1 :: Mr. Karl Kraus|He carries ice, on the Fulton street dock, and had a cough. You’re on good terms."
+  ],
+  "before86:bradford": [
+    "bradford.dead :: Mrs. Bradford|She was a widow, with a clock that was wrong. She came in most days, on her way past. She’s dead.",
+    "f.minds :: Mrs. Bradford|She’s a widow, with a clock that’s wrong. What she had was nobody to talk to. She sits by your door now, and talks to whoever is waiting.",
+    "month>=1 :: Mrs. Bradford|She’s a widow, with a clock that’s wrong. She comes in most days, on her way past. What she has is nobody to talk to."
+  ],
+  "before86:ellsworth": [
+    "thomas.dead :: Mrs. Ellsworth|She had a baby, Thomas, who wouldn’t sleep. Every shop has something for that, and there’s opium in it. He’s dead.",
+    "month>=1 :: Mrs. Ellsworth, and Thomas|He was a baby who wouldn’t sleep. Every shop has something for that, and there’s opium in it. You told her no. He’s walking now, and he bites."
+  ],
+  "before86:marino": [
+    "marino.dead :: The Marinos|Filomena sewed shirts, and coughed. She’s dead. Lucia is her sister, and does sums.",
+    "f.sent_marino :: The Marinos|Filomena sewed shirts, and coughed. You found her the fare to an aunt with hens, in New Jersey, and she’s paying it back. Lucia is her sister, and does sums.",
+    "month>=1 :: The Marinos|Filomena sews shirts, and coughs. Lucia is her sister, and does sums."
+  ],
+  "before86:pell": [
+    "f.bribed_pell :: Mr. Nathan Pell|He takes the advertisements for the Gazette, and kept yours in a scrapbook. You gave him ten dollars for it. He printed the receipt, on a page all about you.",
+    "month>=1 :: Mr. Nathan Pell|He takes the advertisements for the Gazette, and kept yours in a scrapbook. At the New Year he printed a whole page about you. People have cut it out."
+  ],
+  "before86:haviland": [
+    "month>=1 :: Miss Cora Haviland|She runs the Dispensary, on Mott street, and tests everybody’s bottles. She’d like six white beds, for people to get well in, and there isn’t the money."
+  ],
+  "before86:feeney": [
+    "month>=1 :: Mr. Feeney|He’s the druggist, two doors down. His has opium in it, and costs a nickel less. He sends a wreath to every one of them."
+  ],
+  "before86:tuttle": [
+    "f.owns :: Mr. Amos Tuttle|He was the landlord, and lent you the money for the shop. You’ve paid him, and the house is yours.",
+    "debt<=0 :: Mr. Amos Tuttle|He’s the landlord, and lent you the money for the shop. You paid him on Christmas Eve. He had been looking forward to the other thing.",
+    "month>=1 :: Mr. Amos Tuttle|He’s the landlord, and lent you the money for the shop. You still owe him some of it."
   ]
 }

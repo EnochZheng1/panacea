@@ -6,7 +6,7 @@
     "when": "month=14 & !f.lost & !f.owns",
     "must": true,
     "stage": "He sits down, in a chair of yours. He used to bring his own.",
-    "text": "“What’s it for?” says Mr. Tuttle. “I’ve known men who worked for the rent, and men who worked for the note. You’ve no note to speak of. So you get up in the dark, and you light that thing, and what’s it for? I only ask because I couldn’t sleep.”",
+    "text": "“What’s it for?” says Mr. Tuttle. “I’ve known men who worked for the rent, and men who worked for the note. You’ve no note with me. So you get up in the dark, and you light that thing, and what’s it for? I only ask because I couldn’t sleep.”",
     "choices": [
       {
         "id": "works",
@@ -293,7 +293,8 @@
         "do": ["flag young_pell", "talk -2"],
         "reply": "“It’s good paste,” he says, turning it over. “I might soak them off.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "p86_cherry",
@@ -549,7 +550,8 @@
         "do": ["talk 3", "name -3"],
         "reply": "“He was,” says Mrs. Kraus."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "k86_paid",
@@ -576,7 +578,8 @@
         "do": ["name -1", "flag kraus_paid"],
         "reply": "“No,” says Mrs. Kraus. She pushes them across again. “You’ll write it down. I’ll not have him owing it to you, where he is.”"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "b86_door",
@@ -713,7 +716,8 @@
         "do": ["cash 22", "flag b_bottles", "gone bradford", "name -4"],
         "reply": "They are very clean. You’ve sold all eleven by the Thursday."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "b86_clock",
@@ -740,7 +744,8 @@
         "do": ["name -3"],
         "reply": "He looks at the wall. He looks at you. He takes it away with him, and you hear it strike, going down the street. It strikes six."
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "e86_five",
@@ -873,7 +878,8 @@
         "do": ["talk 8", "flag rose_lied", "name -4"],
         "reply": "She nods. She looks along the shelf, at all of the small bottles, with their labels to the front. “That’s what I’ll tell her, then,” she says."
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "e86_small",
@@ -994,7 +1000,8 @@
         "do": ["name 2", "line q_vineland", "flag m_post"],
         "reply": "“She has a hen that follows her,” says the postman. “I’ll not spoil it for you.”"
       }
-    ]
+    ],
+    "sex": "he"
   },
   {
     "id": "m86_back",
@@ -1031,7 +1038,8 @@
         "reply": "“It’s all right,” she says. “I only thought I’d see how it sounded.”",
         "when": "cash<6"
       }
-    ]
+    ],
+    "sex": "she"
   },
   {
     "id": "l86_place",
@@ -1238,7 +1246,7 @@
       {
         "id": "send",
         "label": "Say that he may have eight dozen",
-        "note": "Thirty cents. He will only take it strong.",
+        "note": "Thirty cents. He’ll only take it strong: two pours of opium, or more.",
         "do": ["door feeney", "flag f_offer", "flag f_sells"],
         "reply": "“They’ll say it’s improved,” says Mr. Feeney. He has found his waistcoat again."
       },
@@ -1249,7 +1257,8 @@
         "do": ["flag f_offer", "flag f_no", "name 1"],
         "reply": "“And do what?” says Mr. Feeney. He really would like to know. He waits quite a time, in case you’ve thought of something."
       }
-    ]
+    ],
+    "cut": "wc_feeney_sour"
   },
   {
     "id": "f86_better",
@@ -1264,7 +1273,7 @@
         "label": "Thank him for speaking up",
         "note": "He did it out of kindness.",
         "do": ["cash 100", "name 1"],
-        "reply": "“She’s bringing her sister,” says Mr. Feeney."
+        "reply": "“She’s bringing her sister,” says Mr. Feeney. He puts down a dollar, for what the sister will have."
       },
       {
         "id": "stop",

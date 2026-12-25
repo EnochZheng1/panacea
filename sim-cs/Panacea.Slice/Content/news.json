@@ -52,7 +52,7 @@
     "weight": 10,
     "head": "NINETY-FIVE IN THE SHADE",
     "deck": "There Is No Shade.",
-    "body": "People are sleeping on the roofs, and some have come down faster than they went up. Ice is at a dollar. The shops with green windows are looked at with longing, for the color.",
+    "body": "People are sleeping on the roofs, and some have come down faster than they went up. Ice is at a dollar. General Grant has died, up the river, and the trade is reminded that crape may be had on credit.",
     "cut": "wc_seamstress_b"
   },
   {
@@ -237,7 +237,7 @@
     "deck": "The Neighbors Had Remarked on It.",
     "weight": 48,
     "cut": "wc_death",
-    "body": "An infant of the ward could not be got up on Wednesday. The bottle was one of Dr. {dr}’s, with the spoon still standing in it. It’s in the next column."
+    "body": "An infant of the ward could not be got up on Wednesday. The bottle was one of Dr. {dr}’s, with the spoon still standing in it. See Deaths."
   },
   {
     "id": "dead_infant_2",
@@ -245,7 +245,7 @@
     "deck": "It Was the First Time.",
     "weight": 48,
     "cut": "wc_death",
-    "body": "A family in the ward had its first whole night on Thursday. The infant didn’t wake them. There was a bottle of Dr. {dr}’s by the cradle. It’s in the next column."
+    "body": "A family in the ward had its first whole night on Thursday. The infant didn’t wake them. There was a bottle of Dr. {dr}’s by the cradle. See Deaths."
   },
   {
     "id": "dead_infant_3",
@@ -307,7 +307,7 @@
     "weight": 46,
     "head": "ICE MEN IN MULBERRY STREET",
     "deck": "They Came to Be Told No.",
-    "body": "Eleven men from the Fulton street dock called at Dr. {dr}’s on Saturday, one after another, and asked for something strong. They went away with felt, peppermint and advice, and are said to be delighted.",
+    "body": "Eleven men from the Fulton street dock called at Dr. {dr}’s on Saturday, one after another, and asked for something strong, to see if they’d be told no. Several of them were, and are said to be delighted.",
     "cut": "wc_longshoreman_b"
   },
   {
@@ -335,7 +335,7 @@
     "id": "clock_shop",
     "weight": 41,
     "head": "THE WRONG TIME, FREE",
-    "body": "A clock has been hung over Dr. {dr}’s door. It is wrong, and beside it is a card which is right, and which a lady changes.",
+    "body": "A clock has been hung over Dr. {dr}’s counter. It is wrong, and beside it is a card which is right, and which a lady changes.",
     "cut": "wc_widow_chair"
   },
   {
@@ -349,8 +349,8 @@
     "id": "coal",
     "weight": 57,
     "head": "NINE PANS IN ONE COURT",
-    "deck": "And No Crape.",
-    "body": "There is a court off Mulberry street where nobody has lost a child since the first of the month. They are boiling the milk there. Somebody paid for the coal. The other courts would like to know who it was, and whether he has any more.",
+    "deck": "And No New Crape.",
+    "body": "There is a court off Mulberry street where nobody has lost a child since they began to boil the milk. Somebody paid for the coal. The other courts would like to know who it was, and whether he has any more.",
     "cut": "wc_mother_awake"
   },
   {
@@ -388,7 +388,7 @@
     "id": "number",
     "weight": 43,
     "head": "A SMALL NUMBER",
-    "body": "The Dispensary’s figure for infants that couldn’t be woken was eleven in April. It is three. Miss Haviland says that she would like it to be printed, although it isn’t large.",
+    "body": "The Dispensary’s figure for infants that couldn’t be woken was eleven in March. It is three. Miss Haviland says that she would like it to be printed, although it isn’t large.",
     "cut": "wc_lady_b"
   },
   {
@@ -497,7 +497,7 @@
     "weight": 48,
     "head": "NOT TO BE WOKEN",
     "deck": "It Was Tried.",
-    "body": "Another person of the ward has been found with a bottle of Dr. {dr}’s, corked again, very neatly. The name is in the next column.",
+    "body": "Another person of the ward has been found with a bottle of Dr. {dr}’s, corked again, very neatly. See Deaths.",
     "cut": "wc_bottle_panacea"
   },
   {
@@ -513,7 +513,7 @@
     "weight": 48,
     "head": "THE SAME AGAIN",
     "deck": "We Have Kept the Type Standing.",
-    "body": "A person of the ward, and a bottle of Dr. {dr}’s, two-thirds gone. We have only had to change the name. It’s in the next column.",
+    "body": "A person of the ward, and a bottle of Dr. {dr}’s, two-thirds gone. See Deaths. We have only had to change the name.",
     "cut": "wc_bottle_panacea"
   },
   {
@@ -795,5 +795,13 @@
     "deck": "The Coroner Has Been and Gone.",
     "body": "There was to have been an inquest on Tuesday. Persons who came for it found the door shut, and a card on it saying that it had been natural. It was signed. The signature was very steady, considering the hour.",
     "cut": "wc_oldman_c"
+  },
+  {
+    "id": "dock_feet",
+    "weight": 46,
+    "head": "THE DOCK HAS SORE FEET",
+    "deck": "All of Them, and All on Saturday.",
+    "body": "Eleven men from the Fulton street dock called at Dr. {dr}’s, one after another, to have a foot looked at. One of them had nothing the matter with his. He had it looked at all the same, and says that he’d never had that done.",
+    "cut": "wc_longshoreman_b"
   }
 ]

@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Panacea.Slice;
+using Panacea.UI;
+using static Panacea.Slice.Lang;
+
+namespace Year1885;
+
+/// <summary>The copy desk's own pictures, and how its words are measured.</summary>
+internal static class DeskArt
+{
+	public static Texture2D Of(string name) => GD.Load<Texture2D>($"res://assets/art/desk/{name}.png");
+
+	/// <summary>A piece of it at a place, as wide as it's said to be.</summary>
+	public static TextureRect Pic(string name, float x, float y, float w, float halo = 0, float life = 0, float tone = 1) => Pic(Of(name), x, y, w, halo, life, tone);
+	public static TextureRect Pic(Texture2D t, float x, float y, float w, float halo = 0, float life = 0, float tone = 1)
+	{
+		var r = new TextureRect
+		{
+			Texture = t, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
+			Position = new Vector2(x, y), Size = new Vector2(w, w * t.GetHeight() / t.GetWidth()), MouseFilter = Control.MouseFilterEnum.Ignore,
+		};
+		return Cutout.Dress(r, tone, halo, life);
+	}
+
+	/// <summary>The table, black, with the gas on it.</summary>
+	public static ColorRect Table(Vector2 lamp, Vector2 reach)
+	{
+		var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://assets/art/desk/table.gdshader") };
+		m.SetShaderParameter("wob", Cutout.Wobble);
+		m.SetShaderParameter("lamp", lamp - new Vector2(0, StripView.High));
+		m.SetShaderParameter("reach", reach);
+		m.SetShaderParameter("flicker", Motion.Boils ? 1f : 0f);
+		return new ColorRect { Position = new Vector2(0, StripView.High), Size = new Vector2(1280, 800 - StripView.High), Color = Print.Ink, Material = m, MouseFilter = Control.MouseFilterEnum.Ignore };
+	}
+
+	public static float Wide(string text, Font font, int size) => font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
+
+	/// <summary>A word that's too long for its line would be broken in the middle.</summary>
+	public static bool Broken(string text, Font font, int size, float w) => text.Split(' ', '\n').Any(word => !word.Any(c => c > 0x2e80) && Wide(word, font, size) > w);
+
+	private static readonly TextParagraph Rule = new();
+	/// <summary>How many lines that makes, and how tall they are, as a label sets them. (A label doesn't know till it's on the page.)</summary>
+	public static (int Lines, float Tall) Set(string text, Font font, int size, float w)
+	{
+		if (text.Length == 0) return (0, 0);
+		Rule.Clear();
+		Rule.BreakFlags = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive;
+		Rule.Width = w;
+		Rule.AddString(text, font, size);
+		var n = Rule.GetLineCount();
+		return (n, MathF.Ceiling(n * (font.GetHeight(size) - 2) + 2));
+	}
+
+	/// <summary>Sets a label in a size, at a width, and says how tall that makes it.</summary>
+	public static float Tall(Label l, float w, int size)
+	{
+		l.AddThemeFontSizeOverride("font_size", size);
+		l.CustomMinimumSize = Vector2.Zero;
+		var tall = l.AutowrapMode == TextServer.AutowrapMode.Off ? l.GetThemeFont("font").GetHeight(size) : Set(l.Text, l.GetThemeFont("font"), size, w).Tall;
+		Lay(l, w, tall);
+		return tall;
+	}
+
+	/// <summary>As wide and as tall as this. (A label that was narrower thinks that it needs a great many lines, till it has been wider for a moment.)</summary>
+	public static void Lay(Label l, float w, float h)
+	{
+		l.Size = new Vector2(w, h);
+		if (l.Size.Y <= h + 0.5f) return;
+		l.UpdateMinimumSize();
+		l.Size = new Vector2(w, h);
+		if (l.Size.Y <= h + 0.5f) return;
+		Callable.From(() => { if (GodotObject.IsInstanceValid(l) && l.Size.X == w) l.Size = new Vector2(w, h); }).CallDeferred();
+	}
+
+	/// <summary>Sets a label in the largest type, from one size down to another, that goes into so much room.</summary>
+	public static float Fit(Label l, float w, float h, int from, int least)
+	{
+		for (var s = from; ; s--)
+		{
+			var tall = Tall(l, w, s);
+			var font = l.GetThemeFont("font");
+			if (s <= least || tall <= h && !Broken(l.Text, font, s, w) && (l.AutowrapMode != TextServer.AutowrapMode.Off || Wide(l.Text, font, s) <= w)) { Lay(l, w, Math.Max(h, tall)); return tall; }
+		}
+	}
+
+	/// <summary>The largest size, from one down to another, at which a line goes into so much room.</summary>
+	public static int Fit(string text, Font font, float w, int from, int least)
+	{
+		while (from > least && Wide(text, font, from) > w) from--;
+		return from;
+	}
+
+	/// <summary>Words that are drawn, and not set as a label, for whoever reads the page out.</summary>
+	public static Label Said(string text) => new() { Text = text, SelfModulate = Colors.Transparent, MouseFilter = Control.MouseFilterEnum.Ignore };
+}
+
+/// <summary>A column of type that nobody has to read: words of all lengths, in paragraphs, as they look from where you're standing.</summary>
+internal sealed partial class DeskGreek : Prop
+{
+	private readonly int _seed;
+	private readonly float _ink;
+	public DeskGreek(int seed, float ink = 0.2f) { _seed = seed; _ink = ink; ClipContents = true; }
+
+	public override void _Draw()
+	{
+		var rng = new Random(_seed);
+		var ink = new Color(Print.Ink, _ink);
+		var left = 0;
+		var first = true;
+		for (var y = 1f; y < Size.Y; y += 11.5f)
+		{
+			if (left == 0) { left = rng.Next(3, 9); first = true; }
+			left--;
+			var x = first ? 12f : 0;
+			first = false;
+			var end = left == 0 ? Size.X * (0.25f + 0.6f * (float)rng.NextDouble()) : Size.X;
+			while (x < end - 5)
+			{
+				var w = Math.Min(end - x, 7 + 30 * (float)rng.NextDouble());
+				// (a full line is spaced out to the edge)
+				if (left > 0 && end - x - w < 12) w = end - x;
+				DrawRect(new Rect2(x, y, w, 5), ink);
+				x += w + 4.5f;
+			}
+		}
+	}
+}

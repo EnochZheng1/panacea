@@ -7,48 +7,57 @@ using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
-/// <summary>The title page: the shop as it was left, or a new one, and the language that it's all to be read in.</summary>
+/// <summary>The title page: the shop as it was left, or a new one, and the language that it's all to be read in. Behind the words is <see cref="TitleStage"/>.</summary>
 public partial class TitleScreen : Control
 {
 	public static string Version => T("0.9 beta");
 
-	public TitleScreen(YearMain main, string? saved, Action go, Action fresh)
-	{
-		var C = HorizontalAlignment.Center;
-		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
-		AddChild(new ColorRect { Color = Print.Ink, AnchorTop = 1, AnchorBottom = 1, AnchorRight = 1, OffsetTop = -112, MouseFilter = MouseFilterEnum.Ignore });
-		AddChild(Kit.At(Kit.Wood(T("PANACEA"), 112, C, wrap: false), 0, 14, 1280));
-		AddChild(Kit.At(Kit.Italic(T("A business in patent medicines. New-York, 1885 to 1906."), 25, C, wrap: false), 0, 152, 1280));
-		AddChild(Kit.At(Print.Rule(), 90, 194, 1100));
+	/// <summary>The one that's up, so that a setting that's pressed doesn't bring the curtain down.</summary>
+	private static TitleScreen? _here;
+	private static bool _seen;
 
-		// whoever is waiting, and what for
-		var x = 96f;
-		foreach (var cut in new[] { "wc_longshoreman", "wc_widow", "wc_mother", "wc_seamstress", "wc_girl" })
-		{
-			AddChild(Kit.Figure(cut, cut == "wc_girl" ? 262 : 330, new Vector2(x, 700), 0.62f));
-			x += 104;
-		}
-		AddChild(Kit.Figure("wc_proprietor", 468, new Vector2(648, 700)));
+	private readonly TitleStage _stage;
+	private readonly bool _again;
+
+	/// <param name="of">The game that's on the books, for the people in it: null when there isn't one.</param>
+	public TitleScreen(YearMain main, string? saved, Action go, Action fresh, Game? of = null)
+	{
+		Rehearsal.Begin(main);
+		_again = _here is { } h && IsInstanceValid(h) && h.IsInsideTree();
+		_here = this;
+		LabelledCut.Remedy = T("PANACEA");
+		LabelledCut.PriceCents = 50;
+		var C = HorizontalAlignment.Center;
+		AddChild(_stage = new TitleStage(of, !_seen, _again));
 
 		var v = Kit.Column(11);
 		void Add(string text, string? under, Action pressed, int size = 23)
 		{
-			var b = under == null ? Print.Button(text, size == 23 ? 20 : 15) : Kit.Choice(text, under, 440, 78, pressed, titleSize: size);
-			if (under == null) { b.CustomMinimumSize = new Vector2(440, 42); b.Pressed += pressed; }
-			b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
+			var b = under == null ? Print.Button(text, size == 23 ? 20 : 15) : Kit.Choice(text, under, 436, 78, pressed, titleSize: size);
+			if (under == null) { b.CustomMinimumSize = new Vector2(436, 42); b.Pressed += pressed; }
+			// (they're bills, on a dark hoarding: the ring that says which is in hand is paper, and stands off from it)
+			var ring = Print.Box(new Color(0, 0, 0, 0), Print.Paper, 3, 0);
+			ring.ExpandMarginLeft = ring.ExpandMarginRight = ring.ExpandMarginTop = ring.ExpandMarginBottom = 6;
+			b.AddThemeStyleboxOverride("focus", ring);
 			v.AddChild(b);
 		}
-		if (saved != null) Add(T("☞ GO ON"), saved, go);
+		// whatever's chosen is there at once, behind the flats: they only have to get out of the way
+		void Leave(Action next) => TitleStage.Part(_stage, main, next);
+		if (saved != null) Add(T("☞ GO ON"), saved, () => Leave(go));
 		Add(T("A NEW SHOP"), T("From January, 1885. Two or three hours, to the end."), () =>
 		{
 			// a shop that's on the books isn't thrown away on one press
-			if (saved == null) fresh();
-			else main.ShowCard(new Sure(main, T("A new shop?"), F($"The one on the books will be lost. {saved}."), T("BEGIN ANOTHER ☞"), fresh));
+			if (saved == null) Leave(fresh);
+			else main.ShowCard(new Sure(main, T("A new shop?"), F($"The one on the books will be lost. {saved}."), T("BEGIN ANOTHER ☞"), () => Leave(fresh)));
 		});
 		Add(T("SETTINGS"), null, () => main.ShowCard(new SettingsCard(main, main.CloseCard)));
 		Add(T("THE SMALL PRINT"), null, () => main.ShowCard(new SmallPrint(main)));
 		Add(T("QUIT"), null, () => main.GetTree().Quit());
-		AddChild(Kit.At(v, 784, saved == null ? 250 : 216, 440));
+		_stage.Bills.AddChild(Kit.At(v, 780, saved == null ? 304 : 276, 436));
+
+		AddChild(_stage.Front);
+		_stage.Pelmet.AddChild(Kit.At(Kit.Wood(T("PANACEA"), 112, C, wrap: false), 0, 8, 1280));
+		_stage.Pelmet.AddChild(Kit.At(Kit.Italic(T("A business in patent medicines. New-York, 1885 to 1906."), 25, C, wrap: false), 0, 144, 1280));
 
 		// each of the other languages, in its own words
 		var tongues = Kit.Row(8);
@@ -61,10 +70,27 @@ public partial class TitleScreen : Control
 			tongues.AddChild(b);
 		}
 		tongues.Alignment = BoxContainer.AlignmentMode.End;
-		AddChild(Kit.At(tongues, 960, 22, 296));
+		_stage.Pelmet.AddChild(Kit.At(tongues, 940, 26, 296));
 
-		AddChild(Kit.At(Kit.Roman(T("This is a satire of the patent-medicine trade. There is drug use and addiction in it, and there are deaths, some of them of infants. The joke is on the men who sold it, and never on the people that they sold it to."), 19, C, Print.Paper), 90, 700, 1100));
-		AddChild(Kit.At(Kit.Italic(Version, 16, HorizontalAlignment.Right, Print.Paper, wrap: false), 1140, 772, 120));
+		_stage.Apron.AddChild(Kit.At(Kit.Roman(T("This is a satire of the patent-medicine trade. There is drug use and addiction in it, and there are deaths, some of them of infants. The joke is on the men who sold it, and never on the people that they sold it to."), 19, C, Print.Paper), 90, 724, 1100));
+		_stage.Apron.AddChild(Kit.At(Kit.Italic(Version, 16, HorizontalAlignment.Right, Print.Paper, wrap: false), 1140, 776, 120));
 		foreach (var c in v.GetChildren().OfType<Button>().Take(1)) YearMain.Start(c);
+	}
+
+	public override void _Ready()
+	{
+		if (_seen && !_again) _stage.Return(); else _stage.Rise();
+		_seen = true;
+	}
+
+	/// <summary>Any key or click has the curtain up at once; and it's still that key, or that click.</summary>
+	public override void _Input(InputEvent e)
+	{
+		if (e is InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true }) _stage.Up();
+	}
+
+	public override void _GuiInput(InputEvent e)
+	{
+		if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } m && _stage.Poke(m.Position)) AcceptEvent();
 	}
 }

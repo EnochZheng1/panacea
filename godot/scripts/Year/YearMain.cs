@@ -32,11 +32,14 @@ public partial class YearMain : Control
 	public StripView Strip { get; private set; } = null!;
 
 	/// <summary>The line the title page prints under 1885, if a year is on the books.</summary>
-	public static string? SavedLine()
+	public static string? SavedLine() => SavedLine(OnTheBooks());
+	private static string? SavedLine(Game? g)
 	{
-		var g = Read();
-		return g == null || Done(g) ? null : g.S.Phase == Phase.Closed ? F($"Dr. {g.Doctor} · {g.Year + 1} is waiting · {Game.Money(g.S.Cash)}") : F($"Dr. {g.Doctor} · {g.When} · {Game.Money(g.S.Cash)}");
+		return g == null ? null : g.S.Phase == Phase.Closed ? F($"Dr. {g.Doctor} · {g.Year + 1} is waiting · {Game.Money(g.S.Cash)}") : F($"Dr. {g.Doctor} · {g.When} · {Game.Money(g.S.Cash)}");
 	}
+
+	/// <summary>The game that's on the books, if there's any more of it to play: the title page shows whoever is left in it.</summary>
+	private static Game? OnTheBooks() => Read() is { } g && !Done(g) ? g : null;
 
 	/// <summary>Nothing further has been written: the second year is over.</summary>
 	private static bool Done(Game g) => g.S.Phase == Phase.Closed && g.Year > 1887;
@@ -144,7 +147,8 @@ public partial class YearMain : Control
 	{
 		_title = true;
 		Strips(false);
-		Set(new TitleScreen(this, SavedLine(), () => { _title = false; _g = Read(); Begin(); }, ShowOpening));
+		var g = OnTheBooks();
+		Set(new TitleScreen(this, SavedLine(g), () => { _title = false; _g = Read(); Begin(); }, ShowOpening, g));
 	}
 
 	/// <summary>Sets everything again, as after a change of type.</summary>

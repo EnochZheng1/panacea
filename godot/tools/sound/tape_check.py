@@ -11,7 +11,7 @@ import numpy as np
 D = sys.argv[1]; out = next((a for a in sys.argv[2:] if a.endswith('.png')), None); W = [a.split('=') for a in sys.argv[2:] if '=' in a]
 def rd(n):
     # (a bus is recorded before its own fader: put the fader on. See Mixer)
-    with wave.open(f'{D}/{n}.wav') as w: return np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, w.getnchannels()).astype(float) / 32768 * 10 ** (dict(voices=-2, music=-6).get(n, 0) / 20), w.getframerate()
+    with wave.open(f'{D}/{n}.wav') as w: return np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, w.getnchannels()).astype(float) / 32768 * 10 ** (dict(voices=-2, music=-6, effects=3).get(n, 0) / 20), w.getframerate()
 def kw(x, sr):
     # the ear's own curve, near enough (ITU 1770)
     f = np.fft.rfftfreq(len(x), 1 / sr); g = 1 / (1 + (60 / np.maximum(f, 1)) ** 2); g *= 1 + .58 / (1 + (1500 / np.maximum(f, 1)) ** 4)

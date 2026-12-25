@@ -303,14 +303,14 @@ public static class SoundCues
 
 	/// <summary>
 	/// The page is there. If there's anybody dead on it, the bell, and there's nothing else to be heard; if it's something of your own
-	/// doing that leads it, and your name's the better for it, a cornet.
+	/// doing that leads it, your name's the better for it, and what you printed was so, a cornet. (The first page of all is let be looked at in peace.)
 	/// </summary>
 	public static void Page(Game g)
 	{
 		Sfx.Play("paper_lands");
 		if (g.Paper is not { } p) return;
 		if (p.Dead.Count > 0) { if (p.Head.Length > 0) Sfx.After(0.9f, "knell"); }
-		else if (p.Mine && g.S.Changes.Where(c => c.Month == p.Month && c.Stat == Stat.Name).Sum(c => c.Amount) > 0) Sfx.After(1.2f, "pencil_tick", -6, then: () => Music.Sting("good"));
+		else if (p.Mine && p.Month > 1 && p.Yours is not ({ Lie: true } or { QuoteLie: true }) && g.S.Changes.Where(c => c.Month == p.Month && c.Stat == Stat.Name).Sum(c => c.Amount) > 0) Sfx.After(1.2f, "pencil_tick", -6, then: () => Music.Sting("good"));
 	}
 
 	/// <summary>Something for the shop, or for the sack: the money, and then the thing itself.</summary>

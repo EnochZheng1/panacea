@@ -85,10 +85,10 @@ public static class Settings
 	private static void Apply()
 	{
 		// headless runs have no window to change, and a window that somebody has stretched is left as it is
-		if (DisplayServer.GetName() != "headless" && _window != Fullscreen)
+		if (DisplayServer.GetName() != "headless" && _window != Fullscreen && Engine.GetMainLoop() is SceneTree { Root: { } window })
 		{
-			if (Fullscreen) DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
-			else { DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed); FitWindow(); }
+			window.Mode = Fullscreen ? Window.ModeEnum.Fullscreen : Window.ModeEnum.Windowed;
+			if (!Fullscreen) FitWindow(window);
 			_window = Fullscreen;
 		}
 		Sfx.SetEnabled(Sound);
@@ -98,17 +98,18 @@ public static class Settings
 	private static bool? _window;
 
 	/// <summary>Opens the window as large as the screen will comfortably take: the page is drawn at whatever size that is.</summary>
-	private static void FitWindow()
+	private static void FitWindow(Window window)
 	{
 		// (the tools ask for the size that they want)
 		if (OS.GetCmdlineUserArgs().Length > 0) return;
-		var room = DisplayServer.ScreenGetUsableRect(DisplayServer.WindowGetCurrentScreen());
+		var room = DisplayServer.ScreenGetUsableRect(window.CurrentScreen);
 		if (room.Size.X < 320 || room.Size.Y < 200) return;
 		var by = Math.Clamp(Math.Min(room.Size.X * 0.94f / 1280, room.Size.Y * 0.88f / 800), 0.5f, 3f);
 		var size = new Vector2I((int)(1280 * by), (int)(800 * by));
-		DisplayServer.WindowSetMinSize(new Vector2I(640, 400));
-		DisplayServer.WindowSetSize(size);
-		DisplayServer.WindowSetPosition(room.Position + (room.Size - size) / 2);
+		// (through the window itself, and not behind its back: the page is only drawn to the new size if the window knows of it)
+		window.MinSize = new Vector2I(640, 400);
+		window.Size = size;
+		window.Position = room.Position + (room.Size - size) / 2;
 	}
 
 	private static void Save()

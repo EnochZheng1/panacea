@@ -126,15 +126,6 @@ public partial class BackRoom : Control
 		}
 		AddChild(new Prompter { Away = () => main.HasCard, Hurries = false });
 
-		// the band along the top, until there's a strip to put there
-		AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 1280, 56));
-		AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 0, 53, 1280, 3));
-		var top = main.TopLine("");
-		top.OffsetTop = 11;
-		AddChild(top);
-		AddChild(Kit.At(Kit.Wood(g.When, 20, wrap: false), 196, 3, 460, 24));
-		AddChild(Kit.At(Kit.Italic(g.S.Phase is Phase.Mix or Phase.Counter ? T("Before you open.") : T("In the back room."), 17, wrap: false), 196, 28, 460, 20));
-
 		Count();
 		_level = Total / (float)Drugs.Capacity;
 		Layers(1);

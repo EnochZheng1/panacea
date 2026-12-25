@@ -44,7 +44,20 @@ public partial class CounterScreen : Control
 		if (G.S.At == 0 && G.CanMix) Morning(); else Serve();
 	}
 
-	public override void _ExitTree() { if (IsInstanceValid(_set)) _set.Rest(); }
+	public override void _EnterTree() => Told.Flew += Took;
+	private void Took(Told t, Vector2 from)
+	{
+		if (_slip is not { } slip || !IsInstanceValid(slip) || !slip.Theirs(t)) return;
+		if (Motion.Now == Motion.Level.None) { slip.Take(t, G); return; }
+		var chip = G.ChipOf(new Effect(t.Stat, "", t.Amount));
+		if (t.Stat != Stat.Trust) { slip.Take(t, G); return; }
+		var flier = new FlyingTicket(chip);
+		_over.AddChild(flier);
+		var to = slip.Of(t.Stat);
+		Cues.On(this).Over(0, 0.35f, f => flier.Fly(from, to, f), Ease.Both).At(0.35f, () => { flier.QueueFree(); if (IsInstanceValid(slip)) slip.Take(t, G); }).Go();
+	}
+
+	public override void _ExitTree() { Told.Flew -= Took; if (IsInstanceValid(_set)) _set.Rest(); }
 
 	/// <summary>The door the proprietor has gone round to; null in his own shop.</summary>
 	private DoorDef? Out => G.S.Visiting != null && G.C.SceneBy[G.S.Visiting].Door is { } d ? G.C.DoorBy[d] : null;
@@ -52,13 +65,16 @@ public partial class CounterScreen : Control
 	/// <summary>What's painted over the counter at the very end, when it isn't his any more.</summary>
 	private string? Board => G.S.Phase != Phase.Reader ? null : G.Last == "sell" ? T("DRUGS") : G.Last == "shut" ? T("HATS") : null;
 
-	/// <summary>There's no strip along the top yet: what it will say is said here and there.</summary>
-	private const bool Bare = true;
+	/// <summary>There's no strip along the top (it's the last reader): what it would say is said here and there.</summary>
+	private bool Bare => !_main.Strip.Visible;
+	private PersonSlip? _slip;
 
 	/// <summary>The top of the page, until there's a strip to put there: the menu, the Book, and what day it is.</summary>
 	private void Band(string under)
 	{
 		_band?.QueueFree();
+		_band = null;
+		if (!Bare) return;
 		AddChild(_band = new Control { AnchorRight = 1, MouseFilter = MouseFilterEnum.Ignore });
 		_band.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 1280, 56));
 		_band.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 0, 53, 1280, 3));
@@ -148,6 +164,7 @@ public partial class CounterScreen : Control
 		}
 		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null);
 		_words.AddChild(talk);
+		if (!Bare && !Guest.Nobody(cut)) { _slip = new PersonSlip(G.CardOf(s.Who)); _words.AddChild(_slip); _slip.Drop(c, Math.Max(0, there - 0.3f)); }
 		// their name is up before they've quite got there, but they aren't to walk behind it
 		var up = Math.Max(0, there - 0.24f);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(up, () => { talk.Visible = true; talk.Unfold(); }); }
@@ -166,9 +183,6 @@ public partial class CounterScreen : Control
 	private List<Control> Bench(List<Option> options)
 	{
 		var cards = new List<Control>();
-		var sells = options.Where(o => o.Remedy != null).ToList();
-		var rest = options.Where(o => o.Remedy == null).ToList();
-		const float top = 572, tall = 206, gap = 12, left = 26, right = 1254;
 		void Put(Option o, float x, float y, float w, float h)
 		{
 			var r = o.Remedy == null ? null : G.Remedy(o.Remedy);
@@ -176,30 +190,14 @@ public partial class CounterScreen : Control
 			var note = o.Note;
 			if (YearMain.Figures && r != null) note += Space + F($"({r.Price}c.; clears {r.Price - G.CostOf(r)}c.; {r.Pours.GetValueOrDefault("laudanum") switch { 0 => T("no opium"), 1 => T("opium 1 pour"), var n => F($"opium {n} pours") }})");
 			Button b = null!;
-			b = Kit.Choice(o.Label, note, w, h, () => Pick(o.Id, b), cut, o.Warning, w < 260 ? 19 : 20);
+			var narrow = w < 260;
+			b = Kit.Choice(o.Label, note, w, h, () => Pick(o.Id, b), cut, o.Warning, narrow ? 19 : 20, G.Chips(G.Forecast(o.Id)), CardLay.Rows(o, new Rect2(x, y, w, h)));
 			// its number, in the corner: that key takes it
 			if (options.Count > 1 && b.GetChildOrNull<Control>(0) is { } row) { row.OffsetRight = -34; b.AddChild(new Numeral(cards.Count + 1) { Position = new Vector2(w - 26, 6) }); }
 			_bench.AddChild(Kit.At(b, x, y, w, h));
 			cards.Add(b);
 		}
-		// one thing to be done takes the middle of the bench, under what was said
-		if (options.Count == 1) Put(options[0], 440, 586, 500, 170);
-		else
-		{
-			// the shelf to the left, upright cards; what else could be done to the right, in rows
-			var sw = sells.Count == 0 ? 0 : sells.Count == 1 ? 300f : sells.Count == 2 ? 252f : 226f;
-			var x = left;
-			foreach (var o in sells) { Put(o, x, top, sw, tall); x += sw + gap; }
-			if (rest.Count > 0)
-			{
-				var w = right - x;
-				var cols = rest.Count <= 1 ? 1 : sells.Count == 0 && rest.Count == 3 ? 3 : sells.Count == 0 || rest.Count > 2 ? 2 : 1;
-				var rows = (int)Math.Ceiling(rest.Count / (double)cols);
-				var cw = (w - gap * (cols - 1)) / cols;
-				var ch = (tall - gap * (rows - 1)) / rows;
-				for (var i = 0; i < rest.Count; i++) Put(rest[i], x + i % cols * (cw + gap), top + i / cols * (ch + gap), cw, ch);
-			}
-		}
+		foreach (var (o, at) in CardLay.Of(options)) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
 		if (cards.Count > 0) YearMain.Start(cards[0]);
 		return cards;
 	}
@@ -217,13 +215,15 @@ public partial class CounterScreen : Control
 		var mark = G.S.Changes.Count;
 		var (cash, trust) = (G.S.Cash, G.S.People.TryGetValue(s.Who, out var p) ? p.Trust : 0);
 		var price = id.StartsWith("sell:") ? G.Remedy(id[5..])!.Price : 0;
+		// (whatever was still in the air belongs to the one before)
+		Cues.FinishAll();
+		var all = G.Foresee(id).All;
 		if (!G.Choose(id)) return;
 		_main.Save();
-		Cues.FinishAll();
 		Sfx.Play("card");
 		// an answered question goes straight on; anything else is let lie a moment
 		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(Told.Since(G, mark), 0.05f); Serve(); return; }
-		Answer(s, id, price, G.S.Cash - cash, trust, Told.Since(G, mark), card);
+		Answer(s, id, price, G.S.Cash - cash, trust, Told.Since(G, mark), card, G.Chips(all));
 	}
 
 	/// <summary>Lets whoever keeps the figures know what has moved: one after another, from whoever it was over.</summary>
@@ -235,7 +235,7 @@ public partial class CounterScreen : Control
 	}
 	private Vector2 From => (Shop != null ? Shop.Caller : ((Premises)_set).Keeper) is { } who && IsInstanceValid(who.P) ? who.P.Mouth : new Vector2(300, 320);
 
-	private void Answer(SceneDef s, string id, int price, int cash, int trust, List<Told> moved, Control card)
+	private void Answer(SceneDef s, string id, int price, int cash, int trust, List<Told> moved, Control card, List<Chip> chips)
 	{
 		var c = Cues.On(this);
 		Cards.Sweep(_bench, card);
@@ -243,6 +243,8 @@ public partial class CounterScreen : Control
 		var guest = Shop != null ? Shop.Caller : ((Premises)_set).Keeper;
 		var notes = new List<Control>();
 		if (G.LeftQueue is { } left) notes.Add(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
+		// what did happen, till the next of them
+		if (chips.Count > 0) notes.Add(new Tickets(chips, 452, 2));
 		var say = Math.Min(0.25f, price > 0 ? 0.25f : 0.1f);
 		var talk = _talk = new Talk(Guest.NameOf(G, s), "", G.Reply ?? "", guest?.P, notes);
 		_words.AddChild(talk);

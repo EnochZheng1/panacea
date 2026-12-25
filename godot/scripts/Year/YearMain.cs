@@ -348,6 +348,7 @@ public partial class YearMain : Control
 		Desk = null;
 		Door = null;
 		Show();
+		Music.Sting("year");
 	}
 
 	private void ShowOpening()

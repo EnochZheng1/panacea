@@ -188,6 +188,12 @@ public static class Print
 		return _remedyCut ??= new LabelledCut(tex);
 	}
 
+	/// <summary>A button that's shut says so, if it's pressed: it would be silent, and it looks nearly like the rest.</summary>
+	public static void Refuses(Button b) => b.GuiInput += e =>
+	{
+		if (b.Disabled && (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } || e.IsActionPressed("ui_accept"))) Sfx.Play("refused", at: b.GetGlobalRect().GetCenter().X);
+	};
+
 	/// <summary>
 	/// A printed ticket: woodtype caption inside a ruled border. Hovering inks it in (the colours
 	/// invert); "solid" tickets are the main action of a slip and start inked.
@@ -226,6 +232,7 @@ public static class Print
 		b.AddThemeStyleboxOverride("disabled", Make(Paper, new Color(Ink, 0.76f), 1));
 		Anim.LiftOnHover(b);
 		b.MouseEntered += () => { if (!b.Disabled) Sfx.Play("tick", 0, 0.15f); };
+		Refuses(b);
 		if (sound != null) b.Pressed += () => Sfx.Play(sound);
 		// the keyboard's place is marked the same way round every control, over everything, by
 		// KeyboardAid (a heavy rule and a fist): the ticket itself keeps a plain second rule under it

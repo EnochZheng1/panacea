@@ -194,7 +194,7 @@ public partial class Shop : StageSet
 		var plate = g.S.Flags.Contains("plate") || g.Year == 1906;
 		_muntins.Visible = !plate;
 		_clock.Visible = g.S.Flags.Contains("clock_shop") || g.S.Flags.Contains(g.Year < 1888 ? "clock" : "z_clock");
-		var busy = 17f * (plate || g.S.Flags.Contains("boards") ? 2 : 1) * (g.S.Talk > 45 ? 0.6f : 1);
+		var busy = _busy = 17f * (plate || g.S.Flags.Contains("boards") ? 2 : 1) * (g.S.Talk > 45 ? 0.6f : 1);
 		Street!.Busy(busy);
 		Seat(g);
 		var now = $"{g.S.Month}|{plate}|{g.S.Bought.Count}|{string.Join(",", g.S.Remedies.Select(r => r.Made))}|{g.S.Flags.Contains("sign")}";
@@ -257,6 +257,8 @@ public partial class Shop : StageSet
 		}
 		// and two or three of them in the window, for the street
 		Kit.Clear(_sills);
+		if (HasTheWindow(g)) { _sills.AddChild(_milk = new Boil()); return; }
+		_milk = null;
 		var row = new[] { 66f, 400f, 98f, 370f, 128f, 340f };
 		var n = Math.Min(6, kinds.Count * 2 * (g.S.Flags.Contains("plate") ? 2 : 1));
 		for (var i = 0; i < n; i++) { var k = kinds[(i / 2) % kinds.Count]; _sills.AddChild(Cutout.Stand(Plain(k), Small(k) * 0.97f, new Vector2(row[i], 427), 0.92f, 2.5f, 0.1f)); }
@@ -378,11 +380,14 @@ public partial class Shop : StageSet
 		else one = Make(s, 1, 4.5f);
 		if (_sitter != null && s.Who == "bradford") { Put(one.P, _queueOn, ByTheStove, Guest.Back("wc_widow")); Unseat(); }
 		one.P.TalksWith = false;
-		if (how.Hold is { } held) one.P.Hold(Held(held), held is "clock" or "bottle_empty" or "bottle_half" ? 96 : held is "bag" or "carpetbag" or "parcel" ? 66 : 74, true);
+		if (how.Hold is { } held) one.P.Hold(Held(held), High(held) * one.P.Tall / tall);
 		Caller = one;
 		var seconds = one.Body.Walk * Guest.Pace(how.Gait);
 		var shy = how.StopShort ?? one.Body.Short;
+		// (a big man with something in his hand would have it behind his own words)
+		if (how.Hold != null && one.P.Size.X * tall / one.P.Tall > 200) shy -= 46;
 		var stop = feet + new Vector2(shy, 0);
+		_stand = (stop, tall);
 
 		if (how.Enter == "there") { Put(one.P, front, stop, tall); Forward(one); there = 0.05f; }
 		else if (how.Enter is "doorway" or "peek" && one.P.GetParent() != _queueOn)
@@ -440,6 +445,10 @@ public partial class Shop : StageSet
 		return there;
 	}
 
+	/// <summary>Where whoever's being talked to will stand, when they've got there.</summary>
+	private (Vector2 Feet, float Tall) _stand;
+	private float _busy = 17;
+
 	private static void Forward(Guest one) { one.P.Left = false; one.P.Look(new Vector2(1, 0)); }
 
 	/// <summary>They come to a stand: they look at you. Whoever's to have the chair sits down on it.</summary>
@@ -449,7 +458,9 @@ public partial class Shop : StageSet
 	private static void SitDown(Cues c, float t, Guest one)
 	{
 		var (feet, tall) = Guest.At(one.Cut);
-		c.Walk(t, one.P, one.P.Feet + new Vector2(0, 26), one.P.Tall, 0.12f);
+		// (from where they'll have got to, that is, and not from where they are now)
+		var up = Guest.At(Guest.OnFoot(one.Cut));
+		c.Walk(t, one.P, up.Feet + new Vector2(0, 26), up.Tall, 0.12f);
 		c.At(t + 0.13f, () => { if (!IsInstanceValid(one.P)) return; one.P.Swap(one.Cut); one.P.Walk(feet, tall, 0); Forward(one); });
 		c.Sound(t + 0.12f, "chair", at: 240);
 	}
@@ -679,6 +690,7 @@ public partial class Shop : StageSet
 		_open = still ? to : Mathf.MoveToward(_open, to, dt * rush / 0.15f);
 		_leaf.Scale = new Vector2(1 - 0.8f * _open, 1);
 		if (still) return;
+		if (Shut) Alone(dt);
 		_rang += dt; _slammed += dt; _shaken += dt; _ear += dt; _up += dt; _rung += dt * rush;
 		_bell.RotationDegrees = _rang < 1.2 ? 15 * MathF.Exp(-(float)_rang * 3.2f) * MathF.Sin((float)_rang * 24) : 0;
 		_lampPic.RotationDegrees = (_slammed < 4 ? 2.4f * _slam * MathF.Exp(-(float)_slammed * 1.1f) * MathF.Sin((float)_slammed * 4.4f) : 0) + (_ajar > 0 ? 0.6f * MathF.Sin((float)_t * 0.9f) : 0);

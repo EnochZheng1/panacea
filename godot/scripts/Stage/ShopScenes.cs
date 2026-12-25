@@ -49,7 +49,12 @@ public partial class Shop
 		}
 		Street!.Set(_sky);
 		Street.Lies(_sky.Snowing ? 32 : 0);
-		Street.OnTheStep(waiting.Skip(1).Select(s => Guest.CutOf(g, s)));
+		Street.Cold = Weather.Season(MonthOf(g)) is 12 or 1 or 2 or 11 or 3;
+		// (there's an order over the top half of the window: they stand farther off, so as not to have it for a head)
+		Street.OnTheStep(waiting.Skip(1).Select(s => Guest.OnFoot(Guest.CutOf(g, s))), tall: g.OnTheSpike != null ? 172 : 258);
+		_alone = 0; _knocks = 5.5f;
+		// (they're all going to work, and the milk's going round)
+		Street.Busy(30); Street.CarSoon(2.4f);
 		Hush();
 	}
 	private float _wasAjar;
@@ -57,13 +62,135 @@ public partial class Shop
 	/// <summary>What light there is, before there's any.</summary>
 	private void Hush() => Before(Weather.Season(MonthOf(_g!)) is 12 or 1 or 2 or 11 or 3);
 
-	private void Before(bool cold)
+	private void Before(bool cold, float light = 0)
 	{
-		Lamps(0.5f, new Vector4(225, 250, 560, 0.86f), new Vector4(944, 138, 620, 0), new Vector4(1224, 398, 210, cold ? 0.6f : 0), new Vector4(20, 520, 170, 0.5f));
+		// (it gets lighter all the time that you stand there)
+		Lamps(Mathf.Lerp(0.5f, 0.3f, light), new Vector4(225, 250, 560, 0.86f), new Vector4(944, 138, 620, 0), new Vector4(1224, 398, 210, cold ? 0.6f : 0), new Vector4(20, 520, 170, 0.5f));
 		Lit = false;
 		Paper = new Color("eee9de");
-		Street!.Dark(0.16f, true);
+		Street!.Dark(Mathf.Lerp(0.16f, 0.04f, light), true);
 		HideFlame();
+	}
+
+	// ---------- what goes on while nobody's being served ----------
+
+	private float _alone, _knocks = 6, _goesBy = 3, _tick;
+	private Moth? _moth;
+
+	/// <summary>
+	/// The shop by itself, before it's open and after it's shut: it gets light, and whoever's first on the step knocks; or the lamp swings a little and there's a
+	/// moth at it, somebody goes by in the dark with a lantern, and whoever's trying the door is seen on the blind. The cat has her own arrangements.
+	/// </summary>
+	private void Alone(float dt)
+	{
+		if (!Motion.Boils || Cues.Held || _g == null) return;
+		_alone += dt; _tick += dt;
+		var step = _tick > 1 / 10f;
+		if (step) _tick = 0;
+		if ((_goesBy -= dt) < 0)
+		{
+			// she gets up, and turns round, and lies down again exactly as she was
+			_goesBy = _rng.RandfRange(9, 15);
+			if (_rng.Randf() < 0.6f) _up = 0;
+			if (_night) { if (_rng.Randf() < 0.55f) Street!.Lantern(new[] { "wc_policeman", "wc_longshoreman_c", "wc_oldman_c", "wc_driver" }[_rng.RandiRange(0, 3)], _rng.Randf() < 0.5f); else OnTheBlind(); }
+		}
+		if (!_night)
+		{
+			if (_moth != null) { if (IsInstanceValid(_moth)) _moth.QueueFree(); _moth = null; }
+			if (step && _alone < 16) Before(Street!.Cold, Math.Min(1, _alone / 15));
+			if ((_knocks -= dt) > 0 || _shades.Count == 0) return;
+			_knocks = _rng.RandfRange(13, 20);
+			var one = _shades[^1]; var at = one.Position;
+			var c = Cues.On(this); c.Idle = true;
+			foreach (var t in new[] { 0f, 0.24f }) { c.Over(t, 0.16f, f => { if (IsInstanceValid(one)) one.Position = at + new Vector2(5 * MathF.Sin(f * MathF.PI), 0); }, Ease.Even); c.Sound(t + 0.07f, "knock", -9, 1.1f, at: 1044); }
+			c.Go();
+			return;
+		}
+		if (_moth == null || !IsInstanceValid(_moth)) Plane(Depth.Dark).AddChild(_moth = new Moth());
+		if (!step) return;
+		var swing = MathF.Sin(_alone * 1.15f);
+		_lampPic.RotationDegrees = 1.6f * swing;
+		var cold = Street!.Cold;
+		Lamps(0.66f, new Vector4(944 - 9 * swing, 150, 470, 0.98f), new Vector4(1224, 398, 200, cold ? 0.6f : 0), new Vector4(20, 520, 150, 0.45f));
+	}
+
+	/// <summary>Somebody has come up to the door, tried it, and gone on: the street lamp's behind them.</summary>
+	private void OnTheBlind()
+	{
+		var cut = new[] { "wc_policeman", "wc_widow_c", "wc_clerk_c", "wc_topper", "wc_boy" }[_rng.RandiRange(0, 4)];
+		var p = Cutout.Stand(cut, 312, new Vector2(-70, 324));
+		p.Material = null; p.Modulate = new Color(0.08f, 0.07f, 0.07f, 0.5f);
+		_blind.AddChild(p); _blind.MoveChild(p, 0);
+		var from = p.Position;
+		var c = Cues.On(p); c.Idle = true;
+		void To(float t, float s, float a, float b) => c.Over(t, s, f => { p.Position = from + new Vector2(a + (b - a) * f, -3 * MathF.Abs(MathF.Sin(f * MathF.PI * 3))); p.RotationDegrees = 2 * MathF.Sin(f * MathF.PI * 3); }, Ease.Even);
+		To(0, 1.9f, 0, 132);
+		c.Sound(2.3f, "rattle", -12, 0.8f, at: 1044);
+		c.Over(2.3f, 0.3f, f => _bolt.Position = new Vector2(82 + 1.6f * MathF.Sin(f * 30), 214), Ease.Even);
+		To(3.4f, 1.9f, 132, 292);
+		c.At(5.4f, p.QueueFree);
+		c.Go();
+	}
+
+	/// <summary>It has the one lamp to choose from.</summary>
+	private sealed partial class Moth : Prop
+	{
+		private float _t; private double _step;
+		public override void _Process(double delta)
+		{
+			if (!Motion.Boils || Cues.Held || (_step += delta) < 1 / 14.0) return;
+			_t += (float)_step; _step = 0;
+			Position = new Vector2(944 + 34 * MathF.Cos(_t * 2.3f) + 13 * MathF.Sin(_t * 5.7f), 152 + 17 * MathF.Sin(_t * 3.1f) + 7 * MathF.Cos(_t * 7.3f));
+			QueueRedraw();
+		}
+		public override void _Draw()
+		{
+			var w = 5.5f * MathF.Abs(MathF.Sin(_t * 23)) + 1.5f;
+			foreach (var s in new[] { -1, 1 }) { var wing = new[] { Vector2.Zero, new Vector2(s * w, -4.5f), new Vector2(s * w * 0.8f, 3) }; DrawColoredPolygon(wing, Kit.White); DrawPolyline(new[] { wing[0], wing[1], wing[2], wing[0] }, Print.Ink, 1.1f, true); }
+			DrawRect(new Rect2(-1, -4, 2, 8), Print.Ink);
+		}
+	}
+
+	// ---------- the window, when it's been given away ----------
+
+	/// <summary>Miss Haviland has had the whole of it: for what's left of the month, and the next one.</summary>
+	private static bool HasTheWindow(Game g) => g.Year == 1885 && g.S.Flags.Contains("boiled") && g.S.Changes.Any(c => c.Stat == Stat.Trust && c.Who == "haviland" && c.Amount >= 2 && c.Month is 7 or 8 && c.Month >= g.S.Month - 1);
+	private Boil? _milk;
+
+	/// <summary>The bottles come out of it, and she puts her cards up herself.</summary>
+	public void GivesTheWindow(Cues c, float t)
+	{
+		foreach (var b in _sills.GetChildren().OfType<Control>()) { var at = b.Position; c.Over(t, 0.24f, f => { b.Position = at - new Vector2(0, 70 * f); b.Modulate = new Color(1, 1, 1, f > 0.95f ? 0 : 1); }, Ease.In).At(t + 0.25f, b.QueueFree); }
+		c.Sound(t, "bottles_run", -4, at: 230);
+		_sills.AddChild(_milk = new Boil { Up = 0 });
+		var milk = _milk;
+		c.Over(t + 0.35f, 19 * 0.09f, f => milk.Up = (int)MathF.Ceiling(19 * f), Ease.Even);
+		for (var i = 0; i < 19; i += 2) c.Sound(t + 0.35f + i * 0.09f, "slip", -8, 1 + i * 0.012f, at: 80 + i * 37 % 330);
+	}
+
+	/// <summary>Nineteen cards, crooked. They're for the street: from in here it's the backs of them, with the words coming through the wrong way round.</summary>
+	private sealed partial class Boil : Prop
+	{
+		private int _up = 19;
+		public int Up { set { if (_up == value) return; _up = value; QueueRedraw(); } }
+		public override void _Draw()
+		{
+			var r = new Random(19);
+			for (var i = 0; i < 19; i++)
+			{
+				var at = new Vector2(82 + i % 5 * 74 + r.Next(-13, 14) + i / 5 % 2 * 18, 130 + i / 5 * 78 + r.Next(-13, 14)); var turn = (r.Next(-90, 91) + (i % 2 * 2 - 1) * 30) / 1000f;
+				if (i >= _up) continue;
+				DrawSetTransform(at, turn, new Vector2(-1, 1));
+				DrawRect(new Rect2(-33, -23, 68, 48), new Color(Print.Ink, 0.3f));
+				DrawRect(new Rect2(-34, -25, 68, 48), Print.Ink); DrawRect(new Rect2(-32.4f, -23.4f, 64.8f, 44.8f), new Color("f3eee0"));
+				var ink = new Color(Print.Ink, 0.42f);
+				var says = T("BOIL THE MILK").Split(' ');
+				if (says.Length < 2) DrawString(Print.Rye, new Vector2(-31, 5), says[0], HorizontalAlignment.Center, 62, 15, ink);
+				else { DrawString(Print.Rye, new Vector2(-31, -4), says[0], HorizontalAlignment.Center, 62, 16, ink); DrawString(Print.Rye, new Vector2(-31, 13), string.Join(' ', says[1..]), HorizontalAlignment.Center, 62, 10, ink); }
+				DrawCircle(new Vector2(-29, -20), 1.6f, Print.Ink); DrawCircle(new Vector2(29, -20), 1.6f, Print.Ink);
+			}
+			DrawSetTransform(Vector2.Zero);
+		}
 	}
 
 	/// <summary>The bolt goes back and the blind goes up: whoever was on it comes in, by way of <see cref="NextUp"/>.</summary>
@@ -71,6 +198,9 @@ public partial class Shop
 	{
 		if (!Shut) return;
 		Shut = false;
+		if (_moth != null && IsInstanceValid(_moth)) _moth.QueueFree();
+		_moth = null;
+		Street!.Busy(_busy);
 		_ajar = _wasAjar;
 		_unbolted = true;
 		var c = Cues.On(this);
@@ -93,7 +223,9 @@ public partial class Shop
 	public void Evening(Game g)
 	{
 		if (_g != g || !_night) { Empty(); Dress(g); }
+		Street!.Cold = Weather.Season(MonthOf(g)) is 12 or 1 or 2 or 11 or 3;
 		Shut = _night = true;
+		_alone = 0; _goesBy = 2.5f;
 		Hang(null);
 		_flag.Visible = false;
 		_blind.Down = 1; _blind.Visible = true; _bolt.Position = new Vector2(82, 214); _open = _way = 0;
@@ -230,6 +362,12 @@ public partial class Shop
 	// ---------- what they do ----------
 
 	/// <summary>The picture of a thing that's held, if there's one.</summary>
+	/// <summary>How high a thing is, in somebody's hand at the counter. (A parcel's a parcel, and not a trunk.)</summary>
+	private static float High(string what) => what switch
+	{
+		"cigar" => 22, "card" => 34, "glove" or "envelope" => 46, "row_of_letters" or "parcel" => 56, "bundle" or "shawl_bundle" or "gazette" or "case_of_medals" => 64, "ice_block" or "cutting" or "ledger" or "envelopes" or "jar_white" => 70,
+		"spoon" or "letter" or "forms" or "scrapbook" => 76, "bag" or "jug" => 84, "list" or "carpetbag" or "bottle_empty" or "bottle_half" or "small_scale" => 98, "clock" => 112, "clock_wrapped" => 130, _ => 74,
+	};
 	private static string? Held(string what) => Print.Cut("prop_" + what) != null ? "prop_" + what : null;
 
 	/// <summary>What the scene's own stage line has them do. What hasn't been built is passed over.</summary>
@@ -239,6 +377,14 @@ public partial class Shop
 		if (Caller is not { } one) return;
 		var p = one.P;
 		var t = there + 0.1f;
+		// (whoever's sitting has it on her lap: she has her hands folded)
+		if (one.Cut == "wc_widow_chair" && how.Hold is { } on_ && Held(on_) is { } lap)
+		{
+			var it = Cutout.Stand(lap, High(on_), new Vector2(286, 520), 1, 3);
+			it.Visible = false; it.RotationDegrees = 7;
+			Plane(Depth.Front).AddChild(it); _down.Add(it);
+			c.At(there + 0.16f, () => { if (IsInstanceValid(it)) it.Visible = true; });
+		}
 		foreach (var cue in how.Cues)
 		{
 			var w = cue.Split(':');
@@ -263,7 +409,8 @@ public partial class Shop
 					t += 0.2f;
 					break;
 				case "wipe_feet":
-					for (var i = 0; i < 4; i++) { var k = i; c.Walk(there + k * 0.11f, p, p.Feet + new Vector2(k % 2 == 0 ? 9 : 0, 0), p.Tall, 0.1f); }
+					// (where he'll be standing, and not where he is now: he hasn't come up yet)
+					for (var i = 0; i < 4; i++) { var k = i; c.Walk(there + k * 0.11f, p, _stand.Feet + new Vector2(k % 2 == 0 ? 9 : 0, 0), _stand.Tall, 0.1f); }
 					c.Sound(there, "shuffle", at: 300).Sound(there + 0.22f, "shuffle", at: 300);
 					c.At(there + 0.46f, () => Forward(one));
 					break;

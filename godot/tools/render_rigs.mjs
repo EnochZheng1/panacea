@@ -86,7 +86,7 @@ async function one(page, name) {
       if (box) e.setAttribute('data-piece', '*');
     });
     const own = new Set(rig.pieces.map((p) => p.id));
-    const lids = [], half = [], open1 = [], open2 = [];
+    const lids = [], half = [], half_2 = [], open1 = [], open2 = [];
     for (const y of rig.eyes ?? []) {
       const [x, cy] = y.at, w = y.w / 2, h = (y.h ?? y.w * 0.5) / 2;
       lids.push(el('ellipse', { cx: x, cy, rx: w + 1, ry: h + 1.6, fill: y.lid ?? PAPER }));
@@ -94,11 +94,13 @@ async function one(page, name) {
       if (y.line === 0) continue;
       // heavy lids: a lid with a nearly level edge, that Puppet lets down as far as it's wanted (what's not down yet isn't drawn)
       const [hw, hh, dy] = y.half ?? [y.w, h * 2, 0], a = hw / 2, top = cy + (dy ?? 0) - hh / 2, low = top + hh, c = y.edge ?? hh * 0.18;
-      half.push(el('path', { d: `M${x - a},${low} L${x - a},${top + hh * 0.35} Q${x - a * 0.7},${top} ${x},${top} Q${x + a * 0.7},${top} ${x + a},${top + hh * 0.35} L${x + a},${low} Q${x},${low - c} ${x - a},${low} Z`, fill: y.lid ?? PAPER }));
-      half.push(el('path', { d: `M${x - a + 0.5},${low} Q${x},${low - c} ${x + a - 0.5},${low}`, fill: 'none', stroke: INK, 'stroke-width': Math.min(3, y.line ?? 3), 'stroke-linecap': 'round' }));
+      // (where one eye is higher than the other each lid is a piece of its own, or they wouldn't come down together)
+      const to = Math.abs(cy - rig.eyes[0].at[1]) > 1.5 ? half_2 : half;
+      to.push(el('path', { d: `M${x - a},${low} L${x - a},${top + hh * 0.35} Q${x - a * 0.7},${top} ${x},${top} Q${x + a * 0.7},${top} ${x + a},${top + hh * 0.35} L${x + a},${low} Q${x},${low - c} ${x - a},${low} Z`, fill: y.lid ?? PAPER }));
+      to.push(el('path', { d: `M${x - a + 0.5},${low} Q${x},${low - c} ${x + a - 0.5},${low}`, fill: 'none', stroke: INK, 'stroke-width': Math.min(3, y.line ?? 3), 'stroke-linecap': 'round' }));
     }
     if (own.has('lids')) lids.length = 0;
-    if (own.has('half')) half.length = 0;
+    if (own.has('half')) half.length = half_2.length = 0;
     if (rig.mouth) {
       const { at: [x, y], w } = rig.mouth, r = rig.mouth.tilt ?? 0;
       const g = (rx, ry, teeth) => {
@@ -108,8 +110,8 @@ async function one(page, name) {
       };
       open1.push(...g(w * 0.36, w * 0.17, false)); open2.push(...g(w * 0.42, w * 0.38, w > 14));
     }
-    for (const [id, list] of [['lids', lids], ['half', half], ['open1', open1], ['open2', open2]]) for (const e of list) { mark(e, id); fig.appendChild(e); }
-    return { problems, gen: { lids: lids.length > 0, half: half.length > 0, open1: open1.length > 0, open2: open2.length > 0 } };
+    for (const [id, list] of [['lids', lids], ['half', half], ['half_2', half_2], ['open1', open1], ['open2', open2]]) for (const e of list) { mark(e, id); fig.appendChild(e); }
+    return { problems, gen: { lids: lids.length > 0, half: half.length > 0, half_2: half_2.length > 0, open1: open1.length > 0, open2: open2.length > 0 } };
   }, rig);
   // the filters are told how much of the sheet to work on, piece by piece: left to themselves they take the box, which leaves out how
   // thick its lines are. (The whole sheet would do, but it takes three times as long. The grain is the same wherever the edge is.)

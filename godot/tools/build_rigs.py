@@ -85,9 +85,9 @@ def build(name, tmp):
     order = [p['id'] for p in src['pieces']]
     made = [i for i in info['ids'] if i not in defs]
     # the lids go over the eyes, and an open mouth where the shut one was (or under a moustache)
-    for m in ('lids', 'half'):
+    for m in ('lids', 'half', 'half_2'):
         if m in made:
-            after = max(order.index(i) for i in ('eyes', 'pupils', 'head', 'lids') if i in order)
+            after = max(order.index(i) for i in ('eyes', 'pupils', 'head', 'lids', 'half') if i in order)
             order.insert(after + 1, m)
             defs[m] = {'id': m, 'parent': 'head'}
     for m in ('open2', 'open1'):
@@ -95,7 +95,7 @@ def build(name, tmp):
             under = src['mouth'].get('under')
             order.insert(order.index(under) if under else order.index('mouth') + 1 if 'mouth' in order else order.index('head') + 1, m)
             defs[m] = {'id': m, 'parent': 'head'}
-    unseen = ('lids', 'half', 'open1', 'open2', 'mouth_sad')
+    unseen = ('lids', 'half', 'half_2', 'open1', 'open2', 'mouth_sad')
     for pid in order:
         if pid not in info['where']:
             print(f'{name}: nothing in {pid}')
@@ -170,11 +170,11 @@ def draw(rig, sheet, pose, how=None, size=(400, 600), view=None, ground=(214, 20
     for p in rig['pieces']:
         i, when = p['id'], p.get('when', 'held' if p['id'] == 'bottle' else None)
         lid = 'lids' if lids > 0.92 or 'half' not in by else 'half'
-        if i in ('lids', 'half') and (lids <= 0.08 or i != lid) or i in ('mouth', 'open1', 'open2', 'mouth_sad') and i != mouth or when and when != now['ill' if when in ('ill', 'well') else 'held']:
+        if i in ('lids', 'half', 'half_2') and (lids <= 0.08 or i[:4] != lid) or i in ('mouth', 'open1', 'open2', 'mouth_sad') and i != mouth or when and when != now['ill' if when in ('ill', 'well') else 'held']:
             continue
         x, y, w, h = p['uv']
         ay = p['at'][1]
-        if i in ('lids', 'half') and lids < 1:
+        if i in ('lids', 'half', 'half_2') and lids < 1:
             # heavy lids: what hasn't come down yet is up under the brow, and isn't drawn
             up = PAD + round((1 - lids) * (h - 2 * PAD) * 0.92)
             y, h, ay = y + up, h - up, ay + PAD / s

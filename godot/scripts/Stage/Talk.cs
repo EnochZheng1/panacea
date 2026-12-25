@@ -177,46 +177,60 @@ public partial class Talk : Control
 	public Cues Say(Task<Timing>? line = null)
 	{
 		_say?.Finish();
-		var c = _say = Cues.On(this);
-		if (Motion.Now == Motion.Level.None || _text.Text.Length == 0) { c.At(0, All); return c.Go(); }
-		_text.VisibleCharacters = 0;
+		return _say = Type(this, _text, Who, line, n => Quoted(_text.Text, n), All);
+	}
+
+	/// <summary>
+	/// Types any words there are, in somebody's voice, with their mouth going: for a label that isn't on a slip. <paramref name="aloud"/>
+	/// says, by how many characters are up, whether it's being said or only told; it's all said, without it.
+	/// </summary>
+	public static Cues Type(Node on, Label label, Puppet? who, Task<Timing>? line, Func<int, bool>? aloud = null, Action? end = null)
+	{
+		var c = Cues.On(on);
+		var text = label.Text;
+		bool Alive() => who != null && IsInstanceValid(who) && who.IsInsideTree();
+		void All()
+		{
+			if (IsInstanceValid(label)) label.VisibleCharacters = -1;
+			if (Alive()) { who!.Say(0, 0); who.Talking = false; }
+			end?.Invoke();
+		}
+		if (Motion.Now == Motion.Level.None || text.Length == 0) { c.At(0, All); return c.Go(); }
+		label.VisibleCharacters = 0;
 		Timing? by = null;
-		var begun = 0f;
-		var shown = 0;
-		var talking = false;
+		var begun = 0f; var shown = 0; var was = 0f; var talking = false;
 		c.Until(0, t =>
 		{
+			if (!IsInstanceValid(label)) return true;
 			if (by == null)
 			{
 				// it's worked out while they walk up. If it isn't ready by now they begin without it
 				if (line is { IsCompleted: false } && t < 0.6f) return false;
-				by = line is { IsCompletedSuccessfully: true } ? line.Result : Timing.Of(_text.Text);
+				by = line is { IsCompletedSuccessfully: true } ? line.Result : Timing.Of(text);
 				begun = t;
 				Heard.Begin(by);
 			}
 			var now = Heard.Now;
 			if (now < 0) now = t - begun;
 			while (shown < by.At.Length && by.At[shown] <= now) shown++;
-			_text.VisibleCharacters = shown;
-			if (Alive)
+			label.VisibleCharacters = shown;
+			if (Alive())
 			{
 				var m = (int)(now * 100);
 				var open = m >= 0 && m < by.Mouth.Length ? by.Mouth[m] / 255f : 0;
-				var on = Quoted(shown);
-				if (on != talking) { talking = on; Who!.Talking = on; if (on) Who.Look(new Vector2(0.7f, 0.1f)); }
-				if (open > 0.12f && Math.Abs(open - _open) > 0.07f) Who!.Say(open, 0.1);
-				_open = open;
+				var said = aloud?.Invoke(shown) ?? true;
+				if (said != talking) { talking = said; who!.Talking = said; if (said) who.Look(new Vector2(0.7f, 0.1f)); }
+				if (open > 0.12f && Math.Abs(open - was) > 0.07f) who!.Say(open, 0.1);
+				was = open;
 			}
 			return now >= by.Seconds;
 		}, () => { if (by != null) Heard.Stop(); All(); });
 		return c.Go();
 	}
-	private float _open;
 
 	/// <summary>Whether what's being printed is being said, or only told.</summary>
-	private bool Quoted(int at)
+	private static bool Quoted(string text, int at)
 	{
-		var text = _text.Text;
 		for (var i = Math.Min(at, text.Length) - 1; i >= 0; i--) { if (Timing.Unquotes(text[i])) return false; if (Timing.Quotes(text[i])) return true; }
 		return false;
 	}

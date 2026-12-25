@@ -42,6 +42,8 @@ public partial class CounterScreen : Control
 		_prompter = new Prompter { Away = () => _main.HasCard, Digit = Press, Cards = () => _bench.GetChildren().OfType<Button>() };
 		AddChild(_prompter);
 		if (G.S.At == 0 && G.CanMix) Morning(); else Serve();
+		// (come in from the street)
+		if (Out != null) Ready += () => Scenery.Opens(_over, new Vector2(640, 380), seconds: 0.26f); else Scenery.Shut = null;
 	}
 
 	public override void _EnterTree() => Told.Flew += Took;
@@ -300,7 +302,7 @@ public partial class CounterScreen : Control
 			}
 		}
 		var more = G.Scene != null;
-		var on = Kit.Lever(more ? T("NEXT ☞") : G.S.Phase == Phase.Round && _out ? T("BACK TO THE MAP ☞") : G.S.Phase == Phase.Years ? T("WRITE UP THE YEAR ☞") : G.S.Phase == Phase.Closed ? T("THAT’S ALL ☞") : T("SHUT THE DOOR ☞"), 408, 84, () => { if (_gone) return; Cues.FinishAll(); if (more) Serve(); else { _gone = true; _main.Show(); } }, 28);
+		var on = Kit.Lever(more ? T("NEXT ☞") : G.S.Phase == Phase.Round && _out ? T("BACK TO THE MAP ☞") : G.S.Phase == Phase.Years ? T("WRITE UP THE YEAR ☞") : G.S.Phase == Phase.Closed ? T("THAT’S ALL ☞") : T("SHUT THE DOOR ☞"), 408, 84, () => { if (_gone) return; Cues.FinishAll(); if (more) Serve(); else { _gone = true; Leave(); } }, 28);
 		_bench.AddChild(Kit.At(on, 846, 634, 408, 84));
 		var deal = Cues.On(on);
 		Cards.Deal(deal, 0.12f, new[] { on });
@@ -309,6 +311,13 @@ public partial class CounterScreen : Control
 		YearMain.Start(on);
 	}
 	private bool _gone;
+
+	/// <summary>That's all here. From behind somebody else's door it's out into the street, and up, to the map.</summary>
+	private void Leave()
+	{
+		if (_out && G.S.Phase == Phase.Round && Motion.Now == Motion.Level.All) Scenery.Shut = new Vector2(640, 400);
+		_main.Show();
+	}
 
 	/// <summary>The number of a card, on a slug in its corner.</summary>
 	private sealed partial class Numeral : Prop

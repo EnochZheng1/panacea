@@ -97,8 +97,46 @@ public static partial class Scenery
 		return c.Go();
 	}
 
+	// ---------- the iris: into a street, and out of it ----------
+
+	/// <summary>Where the ink has closed, if it has: the next screen opens from there (<see cref="Opens"/>).</summary>
+	public static Vector2? Shut { get; set; }
+
+	/// <summary>The ink closes round a place on the page, in so many seconds, and then there's the next thing. The strip stays.</summary>
+	public static Cues Closes(Control on, Vector2 at, float seconds, Action<float>? near, Action then)
+	{
+		var c = Cues.On(on);
+		if (Motion.Now != Motion.Level.All) { c.At(0, then); return c.Go(); }
+		var ink = Ink(on, at);
+		Shut = at;
+		c.Over(0, seconds, f => near?.Invoke(f), Ease.In);
+		c.Over(seconds * 0.2f, seconds * 0.8f, f => ink.Tell("hole", 1180 * (1 - f)), Ease.Out);
+		c.At(seconds, then);
+		return c.Go();
+	}
+
+	/// <summary>If the ink had closed, it opens again; the screen under it's there already, and can be pressed.</summary>
+	public static void Opens(Control on, Vector2? at = null, Action<float>? far = null, float seconds = 0.34f)
+	{
+		if (Shut is not { } was) return;
+		Shut = null;
+		if (Motion.Now != Motion.Level.All) { far?.Invoke(1); return; }
+		var ink = Ink(on, at ?? was);
+		ink.Tell("hole", 0f);
+		far?.Invoke(0);
+		Cues.On(on).Over(0, seconds, f => ink.Tell("hole", 1180 * f), Ease.In).Over(0, seconds * 1.15f, f => far?.Invoke(f), Ease.Out).At(seconds * 1.15f, ink.QueueFree).Go();
+	}
+
+	private static ColorRect Ink(Control on, Vector2 at)
+	{
+		var ink = Cutout.Sheet("iris", 0, 56, 1280, 744);
+		ink.Tell("at", at - new Vector2(0, 56)); ink.Tell("ink", Print.Ink);
+		on.AddChild(ink);
+		return ink;
+	}
+
 	/// <summary>It's only a picture of itself from here on: nothing in it moves, can be pressed, or can be found.</summary>
-	private static void Still(Control o)
+	public static void Still(Control o)
 	{
 		o.ProcessMode = Node.ProcessModeEnum.Disabled;
 		void Quiet(Node n)

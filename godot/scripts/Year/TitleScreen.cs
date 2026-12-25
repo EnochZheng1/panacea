@@ -28,7 +28,7 @@ public partial class TitleScreen : Control
 		LabelledCut.Remedy = T("PANACEA");
 		LabelledCut.PriceCents = 50;
 		var C = HorizontalAlignment.Center;
-		AddChild(_stage = new TitleStage(of, !_seen));
+		AddChild(_stage = new TitleStage(of, !_seen, _again));
 
 		var v = Kit.Column(11);
 		void Add(string text, string? under, Action pressed, int size = 23)

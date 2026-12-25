@@ -85,7 +85,7 @@ public partial class TitleStage : Control
 	private static Control Layer() => new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 
 	/// <summary>With the people of a game, as it has left them; or everybody, if there isn't one.</summary>
-	public TitleStage(Game? of, bool curtain)
+	public TitleStage(Game? of, bool curtain, bool again = false)
 	{
 		SetAnchorsPreset(LayoutPreset.FullRect);
 		MouseFilter = MouseFilterEnum.Ignore;
@@ -147,7 +147,8 @@ public partial class TitleStage : Control
 			_queue.AddChild(p);
 		}
 		foreach (var one in _people) _queue.AddChild(one.Breath);
-		_pool = new[] { "wc_clerk_b", "wc_clerk_c", "wc_mother_b", "wc_oldman_b", "wc_lady", "wc_lady_c", "wc_policeman", "wc_postman", "wc_seamstress_c", "wc_widow_c", "wc_newcomer", "wc_boy", "wc_carpenter", "wc_driver" };
+		// (five of them for one evening: every one is a sheet of pictures)
+		_pool = new[] { "wc_clerk_b", "wc_clerk_c", "wc_mother_b", "wc_oldman_b", "wc_lady", "wc_lady_c", "wc_policeman", "wc_postman", "wc_seamstress_c", "wc_widow_c", "wc_newcomer", "wc_boy", "wc_carpenter", "wc_driver" }.OrderBy(_ => _rng.Randi()).Take(5).ToArray();
 		_doctor = new Puppet(of?.Year >= 1893 ? "wc_proprietor_old" : "wc_proprietor", 440, new Vector2(646, Floor + 4)) { Halo = 4.5f };
 		_queue.AddChild(_doctor);
 		_queue.AddChild(_hisBreath);
@@ -182,6 +183,8 @@ public partial class TitleStage : Control
 
 		if (Motion.Now == Motion.Level.None) { _hang = 1; Hang(0); _drop.Visible = false; Crowd(); return; }
 		if (!curtain) _drop.Visible = false;
+		// (whoever has only changed a setting finds it as it was)
+		if (again) { _t = 1.2; _hang = 1; Hang(0); }
 	}
 
 	/// <summary>Who's there, where they stand, and what has been done to them.</summary>

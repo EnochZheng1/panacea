@@ -172,10 +172,10 @@ public partial class Opening : Control
 		var name = _name.Text;
 		if (Motion.S(1) <= 0) { signed(name, year); return; }
 		var main = _main;
-		_letters.Finish();
 		var over = Off();
 		signed(name, year);
 		main.AddChild(over);
+		_letters.Say(Sign(main.G.Doctor)); _letters.Finish();
 		var board = new OpeningBoard(Sign(main.G.Doctor), T("the Green Bottle")) { Down = 0 };
 		over.AddChild(board);
 		var c = Cues.On(over);

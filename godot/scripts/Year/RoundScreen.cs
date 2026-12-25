@@ -207,6 +207,8 @@ public partial class RoundScreen : Control
 		var ring = Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0);
 		on.AddThemeStyleboxOverride("focus", ring);
 		_panel.AddChild(Kit.At(on, X, 696, W, 54));
+		// (on the water, where there's nothing sent)
+		if (HintHere.Of(G, 620) is { } hint) { hint.Position = new Vector2(34, 740); _panel.AddChild(hint); }
 		var made = G.S.Remedies.ToList();
 		var bw = (W - 6 * (made.Count - 1)) / made.Count;
 		for (var i = 0; i < made.Count; i++)
@@ -361,7 +363,15 @@ public partial class DecemberScreen : Control
 	{
 		_main = main;
 		MouseFilter = MouseFilterEnum.Ignore;
-		if (G.S.Phase == Phase.Closed) Last(); else if (G.Goal != null && !G.GoalDone && G.S.Debt == 0 && G.S.Cash >= 100) Till(); else Door(0);
+		if (G.S.Phase == Phase.Closed) Last(); else if (G.Goal != null && !G.GoalDone && G.S.Debt == 0 && G.S.Cash >= 100) Till(); else Tallied();
+	}
+
+	/// <summary>The map, and over it what the year was for, and what came of it.</summary>
+	private void Tallied()
+	{
+		Door(0);
+		var on = GetChildren().OfType<Button>().ToList();
+		AddChild(new TallyCard(G, 1886, T("THE MAP ☞"), () => { if (on.FirstOrDefault(IsInstanceValid) is { } b) YearMain.Start(b); }, strip: true));
 	}
 
 	/// <summary>December's takings come in after the last round, and there is still something to be done with them.</summary>
@@ -379,8 +389,8 @@ public partial class DecemberScreen : Control
 		AddChild(Kit.At(Kit.Slip(v, 4, 26), 250, 130, 780));
 		var enough = G.S.Cash >= wants;
 		var most = Math.Min(G.S.Cash, wants);
-		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 140, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); Door(0); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
-		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 140, () => Door(0), titleSize: 24, chips: new List<Chip>());
+		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 140, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); Tallied(); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
+		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 140, Tallied, titleSize: 24, chips: new List<Chip>());
 		foreach (var b in new[] { pay, keep }) b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
 		AddChild(Kit.At(pay, 250, 420, 380, 140));
 		AddChild(Kit.At(keep, 650, 420, 380, 140));

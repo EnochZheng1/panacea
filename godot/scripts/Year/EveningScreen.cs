@@ -211,3 +211,22 @@ public partial class SpikeSlip : Control
 		if (o.Taken) ListLeaf.Stamp(this, new Vector2(Size.X - 70, Size.Y - 26), T("TAKEN"), 18, 1);
 	}
 }
+
+/// <summary>An order that's been taken, chalked on the lip of the counter while there's anybody to serve; with a tick, if there's anything on the shelf that would do for it.</summary>
+public partial class SpikeLine : Control
+{
+	private readonly Order _o;
+	public SpikeLine(Order o)
+	{
+		_o = o;
+		MouseFilter = MouseFilterEnum.Pass;
+		Position = new Vector2(520, 543); Size = new Vector2(300, 24);
+		TooltipText = $"{o.Words} {o.Say}";
+	}
+	public override void _Draw()
+	{
+		DrawRect(new Rect2(2, 5, 14, 14), Print.Paper, false, 1.6f);
+		if (_o.Suits) Icon.Tick(this, new Vector2(3, 0), 18, Print.Paper);
+		DrawString(Print.FellIt, new Vector2(24, 18), F($"{_o.From}, tonight"), HorizontalAlignment.Left, 276, 19, new Color(Print.Paper, 0.92f));
+	}
+}

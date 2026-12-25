@@ -387,7 +387,11 @@ public partial class EndScreen : Control
 	{
 		_main = main;
 		MouseFilter = MouseFilterEnum.Ignore;
-		The();
+		// what it was all for: the years, and then every year there's been, in boxes; and then what became of it
+		if (Rehearsal.Scripted) { The(); return; }
+		Kit.Clear(this);
+		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
+		AddChild(new TallyCard(G, 1888, T("WHAT IT WAS ALL FOR ☞"), () => { Kit.Clear(this); AddChild(new ShapePage(G, The)); }));
 	}
 
 	private static void Ring(Button b) => b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0));

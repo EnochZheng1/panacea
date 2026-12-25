@@ -34,11 +34,27 @@ public partial class Tickets : Control
 		// the pointer goes through to the card, but finds the note on the way
 		MouseFilter = MouseFilterEnum.Pass;
 		LargePrint.NoFit(this);
-		_set = Pack(chips, width, Math.Max(1, rows));
+		_set = Spell(chips, width, Math.Max(1, rows));
 		Folded = Math.Max(0, chips.Count - _set.Count + (_set.Count < chips.Count ? 1 : 0));
 		Rows = _set.Count == 0 ? 0 : 1 + (int)Math.Round(_set.Max(s => s.At.Position.Y) / Row);
 		Wide = _set.Count == 0 ? 0 : _set.Max(s => s.At.End.X);
 		Size = CustomMinimumSize = new Vector2(width, Rows == 0 ? 0 : (Rows - 1) * Row + High);
+	}
+
+	/// <summary>
+	/// The strip's own word for a figure is said on its ticket (good name +3, talk +2, trust +1), so that nobody has to know the pictures; it's left
+	/// off again, the plainest picture first, only when there isn't the room.
+	/// </summary>
+	public static Chip Named(Chip c) => c.Text.Length > 0 && c.Text[0] is '+' or '−' ? c.Icon switch
+	{
+		"rosette" => c with { Text = F($"good name {c.Text}") }, "speech" => c with { Text = F($"talk {c.Text}") }, "heart" => c with { Text = F($"trust {c.Text}") }, _ => c,
+	} : c;
+
+	private static List<(Chip, Rect2)> Spell(IReadOnlyList<Chip> chips, float width, int rows)
+	{
+		foreach (var bare in new[] { "", "heart", "heart speech", "heart speech rosette" })
+			if (Try(chips.Select(c => bare.Contains(c.Icon) && c.Icon.Length > 0 ? c : Named(c)).ToList(), width, rows) is { } set) return set;
+		return Pack(chips, width, rows);
 	}
 
 	/// <summary>How wide a ticket is.</summary>
@@ -48,22 +64,7 @@ public partial class Tickets : Control
 	/// <summary>Sets them in rows, a short one at the end of whichever row has room for it; and if that isn't room enough, puts the last of them away under one that says how many.</summary>
 	private static List<(Chip, Rect2)> Pack(IReadOnlyList<Chip> chips, float width, int rows)
 	{
-		List<(Chip, Rect2)>? Try(IReadOnlyList<Chip> some)
-		{
-			var at = new float[rows];
-			var set = new List<(Chip, Rect2)>();
-			foreach (var c in some)
-			{
-				var w = Width(c);
-				var r = Array.FindIndex(at, x => x == 0 ? true : x + w <= width);
-				if (r < 0) return null;
-				if (at[r] + w > width + 0.5f && at[r] > 0) return null;
-				set.Add((c, new Rect2(at[r], r * Row, Math.Min(w, width), High)));
-				at[r] += w + Gap;
-			}
-			return set;
-		}
-		if (Try(chips) is { } all) return all;
+		if (Try(chips, width, rows) is { } all) return all;
 		// a fold that's there already is opened, and made again
 		for (var keep = chips.Count - 1; keep > 0; keep--)
 		{
@@ -73,9 +74,25 @@ public partial class Tickets : Control
 				return Pack(chips.OrderBy(c => c.Look == ChipLook.Hurts ? 0 : 1).ToList(), width, rows);
 			var n = over.Sum(c => Away(c)?.Length ?? 1);
 			var fold = new Chip("", F($"and {Game.Count(n)} more"), ChipLook.Certain, string.Join(T("; "), over.Select(c => Away(c) is { } f ? c.Note : c.Text)));
-			if (Try(chips.Take(keep).Append(fold).ToList()) is { } set) return set;
+			if (Try(chips.Take(keep).Append(fold).ToList(), width, rows) is { } set) return set;
 		}
-		return Try(chips.Take(1).ToList()) ?? new();
+		return Try(chips.Take(1).ToList(), width, rows) ?? new();
+	}
+
+	/// <summary>In so many rows, a short one at the end of whichever has room for it; or null, if they won't go.</summary>
+	private static List<(Chip, Rect2)>? Try(IReadOnlyList<Chip> some, float width, int rows)
+	{
+		var at = new float[rows];
+		var set = new List<(Chip, Rect2)>();
+		foreach (var c in some)
+		{
+			var w = Width(c);
+			var r = Array.FindIndex(at, x => x == 0 || x + w <= width);
+			if (r < 0 || w > width && some.Count > 1) return null;
+			set.Add((c, new Rect2(at[r], r * Row, Math.Min(w, width), High)));
+			at[r] += w + Gap;
+		}
+		return set;
 	}
 
 	/// <summary>What's been put away under a ticket by the rules, if it's that sort.</summary>
@@ -127,7 +144,7 @@ public partial class FlyingTicket : Control
 	private readonly Rect2 _r;
 	public FlyingTicket(Chip chip)
 	{
-		_chip = chip;
+		_chip = chip = Tickets.Named(chip);
 		MouseFilter = MouseFilterEnum.Ignore;
 		_r = new Rect2(0, 0, Tickets.Width(chip), Tickets.High);
 		Size = _r.Size;

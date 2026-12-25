@@ -584,7 +584,7 @@ public partial class StripView : Control
 			if (_stamp.Length == 0) return;
 			var w = Print.Rye.GetStringSize(_stamp, HorizontalAlignment.Left, -1, 19).X + 22;
 			var big = 1 + 0.9f * (1 - _stamped);
-			DrawSetTransform(new Vector2(6 + _wide / 2, 35), -0.045f, Vector2.One * big);
+			DrawSetTransform(new Vector2(6 + _wide * 0.62f, 34), -0.045f, Vector2.One * big);
 			DrawRect(new Rect2(-w / 2, -13, w, 26), Kit.White);
 			DrawRect(new Rect2(-w / 2, -13, w, 26), Print.Ink, false, 2.4f);
 			DrawRect(new Rect2(-w / 2 + 4, -9, w - 8, 18), Print.Ink, false, 0.9f);

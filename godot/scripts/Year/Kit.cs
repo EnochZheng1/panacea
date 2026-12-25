@@ -336,6 +336,13 @@ public partial class CardFace : Control
 				(TitleSize, NoteSize) = (t, n);
 				if (_a + _b + (_b > 0 ? 1 : 0) <= room && !Broken(_title, tw, t) && !Broken(_note, nw, n)) return true;
 			}
+		// (as a last resort: it's better small than cut off)
+		for (var n = least - 1; n >= 14; n--)
+		{
+			_a = Tall(_title, tw, 15); _b = Tall(_note, nw, n);
+			(TitleSize, NoteSize) = (15, n);
+			if (_a + _b <= room + 1) return true;
+		}
 		return false;
 	}
 

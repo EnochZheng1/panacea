@@ -24,7 +24,15 @@ public partial class PostDecember : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		if (G.S.Phase == Phase.Closed) Last();
 		else if (G.Goal != null && !G.GoalDone && G.S.Debt == 0 && G.S.Cash >= 100) Till();
-		else if (G.Pairs.Count > 0) Pairs(0); else List(null);
+		else Tallied();
+	}
+
+	/// <summary>The letters, and over them what the year was for, and what came of it.</summary>
+	private void Tallied()
+	{
+		if (G.Pairs.Count > 0) Pairs(0); else List(null);
+		var on = GetChildren().OfType<Button>().ToList();
+		AddChild(new TallyCard(G, 1887, T("THE LETTERS ☞"), () => { if (on.FirstOrDefault(IsInstanceValid) is { } b) YearMain.Start(b); }, strip: true));
 	}
 
 	private static void Ring(Button b, int w = 6) => b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, w, 0));
@@ -42,7 +50,7 @@ public partial class PostDecember : Control
 		AddChild(Kit.At(Kit.Slip(v, 4, 26), 250, 130, 780));
 		var enough = G.S.Cash >= wants;
 		var most = Math.Min(G.S.Cash, wants);
-		void On() { if (G.Pairs.Count > 0) Pairs(0); else List(null); }
+		void On() => Tallied();
 		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 140, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); On(); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
 		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 140, On, titleSize: 24, chips: new List<Chip>());
 		Ring(pay, 5); Ring(keep, 5);

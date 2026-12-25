@@ -266,25 +266,25 @@ public partial class MonthCard : Control
 		show.Sound(0, "card_over");
 
 		// they walk on, and are counted
-		var t = 0.3f;
+		var t = 0.24f;
 		foreach (var r in _rows)
 		{
 			show.Over(t, 0.55f, f => r.People.At = f, Ease.Even);
 			show.Over(t + 0.06f, 0.42f, r.N.Count, Ease.Out);
 			In(t, r.Words);
 			for (var i = 0; i < Math.Min(3, r.People.Many); i++) show.Sound(t + 0.1f + i * 0.09f, "steps_shoes", -5, 0.92f + 0.08f * i);
-			t += 0.15f;
+			t += 0.12f;
 		}
 		show.Over(t + 0.1f, 0.18f, f => { _ruleA = f; QueueAll(); });
 		In(t + 0.2f, _totals);
 
 		// the till is added up
-		t = 0.95f;
+		t = 0.75f;
 		for (var i = 0; i < _tillLines.Count; i += 2)
 		{
 			Drops(t, _tillLines[i]); Drops(t, _tillLines[i + 1]);
 			show.Sound(t + 0.04f, _s.Till[i / 2].Cents > 0 ? "coin" : "tick", -2, 1 + 0.03f * i);
-			t += 0.09f;
+			t += 0.07f;
 		}
 		show.Over(t, 0.16f, f => { _ruleB = f; QueueAll(); });
 		In(t + 0.05f, _net2);
@@ -294,7 +294,7 @@ public partial class MonthCard : Control
 		show.At(t + 0.42f, () => strip.Send(Stat.Till, new Chip("coin", (_s.Net < 0 ? "−" : "+") + Game.Cents(Math.Abs(_s.Net)), ChipLook.Certain, ""), new Vector2(C2 + 240, _sum + 24), () => { strip.Roll("till", paid); Sfx.Play("till"); }));
 
 		// what moved
-		t = Math.Max(t + 0.35f, 1.7f);
+		t = Math.Max(t + 0.25f, 1.35f);
 		foreach (var (m, all, top) in _moved)
 		{
 			foreach (var c in all) Drops(t, c, -6);
@@ -306,16 +306,16 @@ public partial class MonthCard : Control
 			}
 			else if (m.Stat == Stat.Death) show.Sound(t + 0.1f, "knell", -8);
 			else show.Sound(t + 0.1f, "heart", -3);
-			t += 0.2f;
+			t += 0.15f;
 		}
 
 		// and the bar runs on
-		t = Math.Max(t + 0.1f, 2.45f);
-		show.Over(t, 0.6f, f => _bar.At = f, Ease.Both);
+		t = Math.Max(t + 0.05f, 2f);
+		show.Over(t, 0.5f, f => _bar.At = f, Ease.Both);
 		show.At(t + 0.3f, () => strip.Roll(_s.Now));
 		if (_s.Was.Black + _s.Was.Lined < _s.Was.MarkAt && _s.Now.MarkAt > 0 && _s.Now.Black + _s.Now.Lined >= _s.Now.MarkAt) show.Sound(t + 0.45f, "mark");
 		In(t + 0.35f, _last.Take(2), 0.2f);
-		t += 0.55f;
+		t += 0.45f;
 		foreach (var k in _ticks)
 		{
 			show.Over(t, 0.26f, f => k.In = f);

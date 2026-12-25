@@ -300,7 +300,8 @@ public partial class PostScreen : Control
 	private void Foot(bool start, string want = "")
 	{
 		if (!G.CanSend) want = G.S.Rest.Length == 0 ? T("Whoever hasn’t used one of your words goes in the last hole, and there’s nothing in it to send them.") : T("There’s a hole that sends powders, and there isn’t a powder weighed out.");
-		_body.AddChild(Kit.At(Kit.Italic(want, 19, color: Print.Paper), 24, 736, 800));
+		if (want.Length == 0 && HintHere.Of(G, 780, dark: true) is { } hint) { hint.Position = new Vector2(16, 736); _body.AddChild(hint); }
+		else _body.AddChild(Kit.At(Kit.Italic(want, 19, color: Print.Paper), 24, 736, 800));
 		var on = Kit.Lever(_side == Side.Sack ? T("TO THE RACK ☞") : T("TO THE COPY DESK ☞"), 420, 60, () => { if (_side == Side.Sack) { To(Side.Rack); return; } if (G.ToDesk()) _main.Show(); }, 23);
 		on.Disabled = _side != Side.Sack && !G.CanSend;
 		on.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));

@@ -209,8 +209,9 @@ public partial class WardMap : Control
 	/// <summary>They won't have it: he's as far as the corner, and back, with the crate still on.</summary>
 	public void Refuse(Cues c, string door)
 	{
-		Lay();
+		// (he may never have been that way before)
 		var h = Of(door);
+		Lay();
 		if (Motion.Now == Motion.Level.None || h.Acting) return;
 		var was = h.Along; var on = h.Served;
 		h.Acting = true; h.Full = true; h.Way = 1;

@@ -168,7 +168,6 @@ public sealed partial class Game
 
     private bool ToThePost()
     {
-        Log("year");
         var done = GoalDone;
         S.Month = First87;
         S.News.Clear();
@@ -176,7 +175,7 @@ public sealed partial class Game
         _paid = 0;
         S.Flags.Remove("short");
         S.Flags.Remove("inquest");
-        S.Talk *= 0.6;
+        Talk(S.Talk * 0.6, T("A new year"));
         foreach (var c in C.Cast.Where(c => c.Year == 1887)) S.People[c.Id] = new Person { Id = c.Id, Limit = 9 };
         // whatever was paid for has to be gone on with
         if (done) { S.Flags.Add("goal2"); S.PutBy = 0; }
@@ -231,6 +230,7 @@ public sealed partial class Game
         Reply = null; Taken = null; LeftQueue = null;
         if (S.Opened.Add(id))
         {
+            _why = C.LetterBy[id].Place;
             S.Lamp--;
             foreach (var w in C.LetterBy[id].Words()) if (!S.Words.Contains(w)) S.Words.Add(w);
             foreach (var e in C.LetterBy[id].Do) Do(e);
@@ -253,6 +253,7 @@ public sealed partial class Game
         S.Lamp--;
         Taken = null;
         var had = _other;
+        _why = F($"{l.Place}: {Fill(c.Label)}");
         S.Mail[l.Id] = new Mail(l.Id, S.Month, "hand:" + c.Id, true, "");
         foreach (var e in c.Do) Do(e);
         if (_other != had) S.Petty.Add(new Petty(S.Month, l.Place, Fill(c.Label), _other - had));
@@ -356,6 +357,10 @@ public sealed partial class Game
 
     private static readonly string[] Towns = { N("Fremont, Neb."), N("Galena, Ill."), N("Altoona, Penna."), N("Elmira, N.Y."), N("Terre Haute, Ind."), N("Brattleboro, Vt."), N("Sedalia, Mo."), N("Eau Claire, Wis."), N("Paducah, Ky."), N("Ottumwa, Iowa"), N("Bangor, Me."), N("Chillicothe, O."), N("Winona, Minn."), N("Salina, Kans."), N("Corry, Penna."), N("Utica, N.Y."), N("Natchez, Miss."), N("Laramie, Wyo."), N("Yazoo City, Miss."), N("Kalamazoo, Mich."), N("Pawtucket, R.I."), N("Staunton, Va."), N("Tyrone, Penna."), N("Keokuk, Iowa"), N("Oswego, N.Y."), N("Sandusky, O."), N("Rutland, Vt."), N("Decatur, Ala."), N("Bismarck, Dak."), N("Nashua, N.H."), N("Vandalia, Ill."), N("Tiffin, O."), N("Cairo, Ill."), N("Pueblo, Colo."), N("Xenia, O."), N("Deadwood, Dak."), N("Skowhegan, Me."), N("Shamokin, Penna."), N("Hastings, Neb."), N("Red Wing, Minn.") };
 
+    /// <summary>How many weak hearts so many grains will stop, as a part of one; and how much worse it is every hour.</summary>
+    private static double HeartStops(double g) => g < 1 ? 0 : g <= 3 ? 0.002 : g <= 4 ? 0.006 : g <= 5 ? 0.014 : g <= 7 ? 0.032 : 0.055 + (g - 8) * 0.012;
+    private const double HourlyWorse = 1.7;
+
     /// <summary>What becomes of one kind of trouble when it is sent one kind of answer: how many write again, and how many can't.</summary>
     private (double Again, double Dead, string Of) Fate(string kind, AnswerDef a)
     {
@@ -382,7 +387,7 @@ public sealed partial class Game
                 if (kind == "blue") again = 0.6;
                 var dead = kind switch
                 {
-                    "heart" => (g <= 3 ? 0.002 : g <= 4 ? 0.006 : g <= 5 ? 0.014 : g <= 7 ? 0.032 : 0.055 + (g - 8) * 0.012) * (a.Take >= 3 ? 1.7 : 1) * ward,
+                    "heart" => HeartStops(Math.Max(1, g)) * (a.Take >= 3 ? HourlyWorse : 1) * ward,
                     "blue" => 0.05 + day * 0.0014,
                     "baby" => g <= 3 ? 0.002 : 0.007,
                     "habit" => day >= 20 ? 0.006 : 0.001,
@@ -431,6 +436,7 @@ public sealed partial class Game
             var h = Falls(l);
             var a = C.AnswerBy[h.Answer];
             S.Mail[id] = new Mail(id, S.Month, a.Id, IsOpen(id), h.Word);
+            _why = F($"{l.Place}: {a.Label}");
             foreach (var e in l.Got.TryGetValue(a.Sends, out var got) ? got : l.Got.GetValueOrDefault("any") ?? new()) Do(e);
         }
         var next = new Dictionary<string, double>();
@@ -440,7 +446,7 @@ public sealed partial class Game
         if (read > 0)
         {
             S.Eased += read;
-            S.Cash -= read * Stamp;
+            Till(-read * Stamp, T("The girl who reads"));
             _other -= read * Stamp;
             S.Petty.Add(new Petty(S.Month, T("The girl who reads"), T("Stamps"), -read * Stamp));
         }
@@ -575,11 +581,11 @@ public sealed partial class Game
         var sum = Bundles.Select((b, i) => what[i] == "sell" ? b.Cents : what[i] == "write" ? -ToWrite(b) : 0).Sum();
         if (S.Cash + S.PutBy + sum < 0) return false;
         Log("list", string.Join(",", what));
-        S.Cash += sum;
+        Till(sum, T("Letters, by the bundle"));
         if (Bundles.Where((_, i) => what[i] == "sell").Sum(b => b.Cents) is > 0 and var sold) S.Petty.Add(new Petty(S.Month, T("Mr. Cope"), T("Letters, by the bundle"), sold, true));
         if (Bundles.Where((_, i) => what[i] == "write").Sum(ToWrite) is > 0 and var stamps) S.Petty.Add(new Petty(S.Month, "", T("Stamps, to write to them"), -stamps, true));
         // what isn't in the till comes out of what was put by
-        if (S.Cash < 0) { S.Petty.Add(new Petty(S.Month, "", T("Out of what was put by"), -S.Cash, true)); S.PutBy += S.Cash; S.Cash = 0; }
+        if (S.Cash < 0) { S.Petty.Add(new Petty(S.Month, "", T("Out of what was put by"), -S.Cash, true)); S.PutBy += S.Cash; Till(-S.Cash, T("Out of what was put by")); }
         for (var i = 0; i < what.Count; i++) { S.Flags.Add("list_" + what[i]); S.Bundles.Add(what[i] + ":" + Bundles[i].Word); if (what[i] == "write") S.Wrote += Bundles[i].Count; if (what[i] == "sell") S.Sold += Bundles[i].Count; }
         if (what.All(w => w == what[0])) S.Flags.Add("all_" + what[0]);
         JudgePost();

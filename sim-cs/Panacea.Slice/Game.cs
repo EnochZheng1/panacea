@@ -28,9 +28,14 @@ public sealed partial class Game
     private readonly List<string> _toFeeney = new();
     private string? _verdict;
 
-    public Game(string seed, string doctor, Content? content = null)
+    /// <summary>Which rules it's played by: 1 is how the first beta did it, and its saved games go on by those until the next New Year.</summary>
+    public int Rules { get; private set; }
+    public const int Latest = 2;
+
+    public Game(string seed, string doctor, Content? content = null, int rules = Latest)
     {
         C = content ?? Content.Load();
+        Rules = _opened = rules;
         Seed = seed;
         Doctor = Clean(doctor);
         _rng = new Rng(seed);
@@ -176,6 +181,7 @@ public sealed partial class Game
         order.InsertRange(0, must);
         // the last morning has an order of its own
         S.Queue.AddRange((Year == 1906 ? order.OrderBy(x => x.Id, StringComparer.Ordinal) : order.AsEnumerable()).Select(x => x.Id));
+        PutUp();
     }
 
     public string Fill(string text) => Fill(text, null);
@@ -257,14 +263,19 @@ public sealed partial class Game
         Log("choose", id);
         Reply = null; Taken = null; LeftQueue = null;
         var had = _other;
+        var label = Options().First(o => o.Id == id).Label;
+        _why = NameOf(s);
         if (!_midScene) { Enter(s); }
+        _why = F($"{NameOf(s)}: {label}");
         if (id.StartsWith("sell:", StringComparison.Ordinal))
         {
             var r = Remedy(id[5..])!;
             var body = BodyOf(s.Who);
             S.Sales.Add(new Sale(S.Month, body, r.Id, r.Opiate, r.Price));
             S.Owed["sale:" + body] = 1;
-            _sold[body] = r;
+            _handed.Add(_sold[body] = new Handed(r.Id, r.Opiate, r.Habit, r.Price, CostOf(r)));
+            // it goes in the till when it's said to
+            if (Rules > 1) { Till(r.Price, _why); S.TakenToday += r.Price; }
             Reply = Fill(s.SellReply, r);
             foreach (var e in s.SellDo) Do(e);
             Enter(s, F($"Sold {Him(s)} the {Short(r)}"), had);
@@ -284,7 +295,7 @@ public sealed partial class Game
                 S.Walked.Add(last);
                 LeftQueue = last;
                 var b = BodyOf(last);
-                P(last).Trust--;
+                Trust(last, -1, F($"{Plain(last)}: wasn’t waited for"));
                 if (P(b).Habit >= 3 || C.CastBy[b].Complaint != "none") _toFeeney.Add(b);
             }
             S.Asked++;
@@ -300,7 +311,9 @@ public sealed partial class Game
         return true;
     }
 
-    private readonly Dictionary<string, Remedy> _sold = new();
+    /// <summary>The month's bottles, by whoever they were for; and all of them, since two strangers are two people.</summary>
+    private readonly Dictionary<string, Handed> _sold = new();
+    private readonly List<Handed> _handed = new();
 
     private void Enter(SceneDef s)
     {
@@ -476,21 +489,21 @@ public sealed partial class Game
         double N(int i) => double.Parse(w[i], Inv);
         switch (w[0])
         {
-            case "cash": S.Cash += (int)N(1); _other += (int)N(1); break;
+            case "cash": Till((int)N(1), _why); _other += (int)N(1); break;
             case "pay": Repay(Math.Min((int)N(1), S.Debt)); break;
             case "payall": Repay(S.Debt); break;
-            case "debt": S.Debt += (int)N(1); break;
+            case "debt": Owe((int)N(1), _why); break;
             // the till goes first, and the ward makes up the rest
-            case "forgive": Repay(Math.Min(S.Cash, S.Debt)); S.Debt = 0; break;
-            case "rent": S.Rent += (int)N(1); break;
-            case "trust": P(w[1]).Trust += (int)N(2); break;
-            case "habit": P(w[1]).Habit = Math.Max(0, P(w[1]).Habit + N(2)); break;
-            case "harm": P(w[1]).Harm = Math.Max(0, P(w[1]).Harm + (int)N(2)); break;
+            case "forgive": Repay(Math.Min(S.Cash, S.Debt)); Owe(-S.Debt, T("The ward")); break;
+            case "rent": Costs((int)N(1), _why); break;
+            case "trust": Trust(w[1], (int)N(2), _why); break;
+            case "habit": Habit(w[1], P(w[1]).Habit + N(2), _why); break;
+            case "harm": Harm(w[1], P(w[1]).Harm + (int)N(2), _why); break;
             case "bottles": P(w[1]).Bottles += (int)N(2); if (P(w[1]).LastOpiate >= 1) P(w[1]).Strong += (int)N(2); break;
             case "flag": S.Flags.Add(w[1]); break;
             case "unflag": S.Flags.Remove(w[1]); break;
-            case "talk": S.Talk = Math.Clamp(S.Talk + N(1), 0, 100); break;
-            case "name": S.GoodName = Math.Clamp(S.GoodName + N(1), 0, BestName); break;
+            case "talk": Talk(Math.Clamp(S.Talk + N(1), 0, 100), _why); break;
+            case "name": Name(Math.Clamp(S.GoodName + N(1), 0, BestName), _why); break;
             case "line": if (!S.Lines.Contains(w[1])) { S.Lines.Add(w[1]); Taken = C.LineBy[w[1]]; } break;
             case "news": if (!S.News.Contains(w[1])) S.News.Add(w[1]); break;
             case "gone": P(w[1]).Gone = true; break;
@@ -522,8 +535,8 @@ public sealed partial class Game
     /// <summary>Something off what Mr. Tuttle is owed, and a line in the Book for it.</summary>
     private void Repay(int cents)
     {
-        S.Cash -= cents;
-        S.Debt -= cents;
+        Till(-cents, F($"{Plain("tuttle")}, on account"));
+        Owe(-cents, T("Paid back"));
         _paid += cents;
         if (cents != 0) S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("Paid back"), -cents, true));
     }
@@ -538,7 +551,8 @@ public sealed partial class Game
 
     // ---------- saving ----------
 
-    private void Log(params string[] w) => _log.Add(string.Join("|", w));
+    /// <summary>What's ticked is ticked before anything else is done.</summary>
+    private void Log(params string[] w) { Tick(); _log.Add(string.Join("|", w)); }
     public int Actions => _log.Count;
 
     /// <summary>The year in which whoever is playing came in. Until then somebody else had the shop.</summary>
@@ -553,14 +567,16 @@ public sealed partial class Game
     public List<(string Key, Item Item)> Before() => C.Copy.Keys.Where(k => k.StartsWith("before86:", StringComparison.Ordinal) || Year > 1886 && k.StartsWith("before87:", StringComparison.Ordinal) || Year > 1887 && k.StartsWith("before06:", StringComparison.Ordinal))
         .Select(k => (k[(k.IndexOf(':', StringComparison.Ordinal) + 1)..], Split(First(k)))).ToList();
 
-    public string Save() => JsonSerializer.Serialize(new Saved(1, Seed, Doctor, _log));
+    /// <summary>The rules that the shop was opened under, which is the number on its saved games.</summary>
+    private readonly int _opened;
+    public string Save() => JsonSerializer.Serialize(new Saved(_opened, Seed, Doctor, _log));
     private sealed record Saved(int V, string Seed, string Doctor, List<string> Log);
 
     /// <summary>The same shop, on the first morning of the year that it's in, with everything since then not done.</summary>
     public Game YearAgain()
     {
-        var log = _log.Take(_log.LastIndexOf("year") + 1).ToList();
-        return Load(JsonSerializer.Serialize(new Saved(1, Seed, Doctor, log)))!;
+        var log = _log.Take(_log.FindLastIndex(l => l == "year" || l.StartsWith("year|", StringComparison.Ordinal)) + 1).ToList();
+        return Load(JsonSerializer.Serialize(new Saved(_opened, Seed, Doctor, log)))!;
     }
 
     /// <summary>Plays a saved game's actions again. Null if it isn't one, or no longer plays the same.</summary>
@@ -569,8 +585,8 @@ public sealed partial class Game
         try
         {
             var s = JsonSerializer.Deserialize<Saved>(json);
-            if (s is not { V: 1 }) return null;
-            var g = new Game(s.Seed, s.Doctor);
+            if (s is not { V: >= 1 and <= Latest }) return null;
+            var g = new Game(s.Seed, s.Doctor, rules: s.V);
             foreach (var line in s.Log)
             {
                 var w = line.Split('|');
@@ -582,7 +598,7 @@ public sealed partial class Game
                     "press" => g.Press(w[1] == "" ? null : new Copy(w[1], w[2], w[3], w[4] == "" ? null : w[4], int.Parse(w[5], Inv))),
                     "turn" => g.Turn(),
                     "answer" => g.Answer(w[1]),
-                    "year" => g.NextYear(),
+                    "year" => g.NextYear(w.Length > 1 ? int.Parse(w[1], Inv) : 1),
                     "send" => g.Send(w[1], w[2] == "" ? null : w[2]),
                     "look" => g.Look(w[1]),
                     "buy" => g.Buy(w[1]),

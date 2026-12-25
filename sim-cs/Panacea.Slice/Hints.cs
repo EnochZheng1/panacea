@@ -1,0 +1,190 @@
+using static Panacea.Slice.Lang;
+
+namespace Panacea.Slice;
+
+/// <summary>Something sensible to do next, and why; and the screens that it belongs on. Met, once it's been done.</summary>
+public sealed class Hint
+{
+    public required string Id { get; init; }
+    public required int Rank { get; init; }
+    public required string Say { get; init; }
+    public required string Why { get; init; }
+    public required Phase[] On { get; init; }
+    public bool Met { get; internal set; }
+    internal Func<bool> Is { get; init; } = () => false;
+}
+
+public sealed partial class Game
+{
+    private bool Shelf(string id) => Remedy(id) is { Made: true };
+    private Remedy? Strongest => S.Remedies.Where(r => r.Made && !r.Powder && r.Opiate >= 1).OrderByDescending(r => r.Opiate).FirstOrDefault();
+    private int DeadLast => LastBook is { } b ? S.Deaths.Count(d => d.Of == "bottle" && d.Person == null && d.Month == b.Month) : 0;
+    private Person? Ailing => S.People.Values.Where(p => p.Id != "stranger" && p.Alive && !p.Gone && p.Harm >= 2).OrderByDescending(p => p.Harm).FirstOrDefault();
+    /// <summary>Whose time of year it is.</summary>
+    public string InSeason => Of(S.Month) switch { <= 3 or >= 10 => "cough", 4 or 5 => "workers", _ => "mothers" };
+
+    /// <summary>The door that would pay best of those that nothing goes to, and that no word's been given about; for a bottle with nothing in it that anybody could mind.</summary>
+    public (DoorDef Door, Remedy Bottle, int Worth)? BestDoor()
+    {
+        (DoorDef, Remedy, int)? best = null;
+        foreach (var d in Doors.Where(d => D(d.Id) is { Remedy: null, Shut: false } && !S.Flags.Contains("word_" + d.Id)))
+            foreach (var r in S.Remedies.Where(r => r.Made && !r.Powder && !r.Narcotic))
+                if (Refusal(d.Id, r.Id) == null && Worth(d.Id, r.Id) is var w && w > 0 && (best == null || w > best.Value.Item3)) best = (d, r, w);
+        return best;
+    }
+
+    /// <summary>What would be sensible now, the most sensible first. Nothing here touches the game, and no dice are thrown.</summary>
+    public List<Hint> Hints()
+    {
+        var l = new List<Hint>();
+        // (what's said is only worked out if it's going to be)
+        void Add(string id, int rank, bool when, Func<string> say, Func<string> why, Func<bool>? met, params Phase[] on) { if (when) l.Add(new Hint { Id = id, Rank = rank, Say = say(), Why = why(), On = on, Is = met ?? (() => false) }); }
+        if (Year > 1887) return l;
+        var big = Big();
+        var month = S.Month;
+        var ad = S.Ads.LastOrDefault(a => a.Month == month - Step);
+        bool Printed(Func<Ad, bool>? how = null) => S.Ads.Any(a => a.Month == month && (how == null || how(a)));
+        bool Pressed() => S.Books.Any(b => b.Month == month);
+        string Whom(string a) => a switch { "cough" => T("coughs"), "mothers" => T("mothers"), _ => T("men who work out of doors") };
+        var strong = Strongest;
+
+        if (Year <= 1886)
+        {
+            // who is in danger comes before money
+            if (Ailing is { } ill)
+            {
+                var (who, harm) = (ill.Id, ill.Harm);
+                var ask = who == "thomas" ? "ellsworth" : who;
+                Add("ailing", 100, strong != null, () => who == "thomas" ? F($"Don’t sell {Plain(ask)} anything with opium in it.") : F($"Don’t sell {Plain(who)} anything with opium in it."), () => harm >= 3 ? T("The next one could be the last.") : C.CastBy[who].Sex == "he" ? T("It was hard to wake him after the one before.") : T("It was hard to wake her after the one before."), () => P(who).Harm < 2, Phase.Mix, Phase.Counter);
+            }
+            if (strong != null)
+            {
+                var was = strong.Opiate;
+                Add("dead", 90, DeadLast > 0, () => F($"Take a pour of opium out of the {Short(strong)}."), () => F($"{Cap(Count(DeadLast))} died of a bottle last {(Step == 1 ? T("month") : T("time"))}. Two pours do more than twice what one does, and it’s worst for infants."), () => strong.Opiate < was, Phase.Mix, Phase.Counter);
+            }
+            Add("talk", 80, S.Talk >= CoronerAt && strong != null, () => T("Print something plainer, and let the talk die down."), () => S.Talk >= JuryAt ? T("At this much talk a jury would find against you, whatever was in it.") : T("At this much talk, any death brings the coroner."), () => S.Talk < CoronerAt || Printed(a => C.LineBy[a.Claim].Bold == 0), Phase.Desk, Phase.Counter);
+        }
+        if (Year == 1885)
+        {
+            Add("last", 95, month == 11 && S.Cash < S.Debt, () => F($"Find {Cents(S.Debt - S.Cash)} this month."), () => T("He comes on the twenty-fourth of December, and December isn’t counted till the thirty-first."), () => S.Cash >= S.Debt, Phase.Counter, Phase.Desk);
+            Add("poor", 88, S.Cash < 500 && month > 1, () => T("Print a corner this month, or nothing."), () => F($"There’s {Cents(S.Cash)} in the till. What you can’t meet goes on the note, with fifteen cents on every dollar."), () => Pressed() && !Printed(a => a.Size > 0), Phase.Desk, Phase.Counter);
+            Add("first", 85, month == 1, () => T("Put a notice in the Gazette. A column is $5."), () => T("It’s how anybody hears of you. A column brings about fifteen."), () => Printed(), Phase.Counter, Phase.Desk);
+            Add("syrup", 75, month >= 3 && !Shelf("syrup"), () => T("Put something in the small bottles."), () => T("Two bottles on the shelf bring in a fifth more than one does."), () => Shelf("syrup"), Phase.Counter, Phase.Desk);
+            Add("bitters", 75, month >= 6 && Shelf("syrup") && !Shelf("bitters"), () => T("Put something in the square bottles."), () => T("It’s for stomachs, and for people who don’t drink."), () => Shelf("bitters"), Phase.Counter, Phase.Desk);
+            Add("ward", 70, month >= 9 && S.GoodName is >= 40 and < WardAt && big.Pace is Pace.Behind or Pace.Close, () => T("Get a better name. You want sixty."), () => T("If you’re sixty dollars short, or less, on Christmas Eve, a ward that thinks well of you will find it."), () => S.GoodName >= WardAt, Phase.Counter);
+            Add("leave", 65, month is >= 5 and <= 11 && S.Debt > 0 && S.Cash >= S.Debt, () => T("You’ve got it. Leave it where it is, till he comes."), () => T("Once he’s paid he’ll think about the rent."), () => S.Month == LastMonth, Phase.Counter);
+            Add("ask", 60, month <= 3, () => T("Ask somebody something. The first question of a morning is free."), () => T("What they tell you can go in the paper, and they think better of you."), () => S.Month == month && S.Asked >= 1, Phase.Counter);
+        }
+        if (Year <= 1886)
+        {
+            Add("printed", 68, month > 1 && ad == null && LastBook is { Month: > 1 }, () => T("Print something."), () => T("You didn’t, last time, and only whoever was passing came in."), () => Printed(), Phase.Desk, Phase.Counter);
+            Add("words", 62, ad is { Quote: null } && Lines("quote").Any(q => Uses(q.Id) == 0 && !Past(q)), () => T("Put somebody’s own words in the notice."), () => T("It’s believed a third more, the first time."), () => Printed(a => a.Quote != null), Phase.Desk, Phase.Counter);
+            Add("stale", 58, ad != null && Uses(ad.Headline) >= 2 && Lines("headline").Any(h => Uses(h.Id) == 0 && Season(h.Audience == "" ? "everyone" : h.Audience) >= 0.75), () => T("Use a headline that you haven’t used."), () => T("Each time that one is printed again, a fifth fewer stop to read it."), () => Printed(a => Uses(a.Headline) == 1), Phase.Desk, Phase.Counter);
+            Add("ease", 55, month > 1 && strong == null && S.Remedies.Where(r => r.Made && !r.Powder).All(r => r.Sum(d => d.Cough) < 3 && r.Sum(d => d.Stomach) < 3), () => T("Put two or three pours of horehound in something."), () => T("It does ease a cough. They’ll come back for it, and it’s a thing that you could say in print."), () => S.Remedies.Any(r => r.Made && r.Sum(d => d.Cough) >= 3), Phase.Counter, Phase.Desk);
+            Add("bigger", 52, ad is { Size: <= 1 } && S.Cash >= 2200 && big.Pace is Pace.Close or Pace.Behind, () => T("Take half the page."), () => F($"It brings about {Count((int)Math.Round((Sizes[2].Reach - Sizes[1].Reach) * 0.7))} more than a column does. It pays by the third month."), () => Printed(a => a.Size == 2), Phase.Desk, Phase.Counter);
+            var season = InSeason;
+            Add("season", 50, month > 1 && ad?.Audience != season && Lines("headline").Any(h => h.Audience == season && Uses(h.Id) == 0) && !(season == "mothers" && S.Remedies.Any(r => r.Id == "syrup" && r.Opiate >= 1)), () => F($"Talk to the {Whom(season)}. It’s their time of year."), () => season == "workers" ? T("A tenth more of them will read it, till October.") : season == "mothers" ? T("A third more of them will read it, till September.") : T("A quarter more of them will read it, till March."), () => Printed(a => a.Audience == season), Phase.Desk, Phase.Counter);
+        }
+        if (Year == 1886)
+        {
+            Add("what", 96, Goal == null, () => T("Decide what the money’s for."), () => T("Mr. Tuttle’s first in, and he’ll ask. Whatever you tell him is what the year is for."), () => Goal != null, Phase.Counter);
+            if (S.Doors.Values.Where(d => d.Remedy != null && d.Dead > 0 && d.Opiate >= 1).OrderByDescending(d => d.Dead).FirstOrDefault() is { } bad)
+            {
+                var (id, dead, was) = (bad.Id, bad.Dead, bad.Opiate);
+                Add("behind", 88, true, () => F($"Send something weaker to {C.DoorBy[id].Name}, or nothing."), () => F($"{Cap(Count(dead))} dead behind that door, so far."), () => D(id).Remedy is not { } r || Remedy(r)!.Pours.GetValueOrDefault("laudanum") < was, Phase.Round, Phase.Counter);
+            }
+            Add("doors86", 79, month == First86, () => T("Say yes to somebody else’s shop."), () => F($"The still can make {Count(Capacity)} dozen a month. Your own counter wants about {Count(CounterWants)}."), () => Doors.Any(), Phase.Counter);
+            if (BestDoor() is { } b) Add("door", 78, true, () => F($"Send the {Short(b.Bottle)} to {b.Door.Name}."), () => F($"It would clear {Cents(b.Worth)} a month, and {Count(D(b.Door.Id).Dozens)} dozen is within what the still can make."), () => D(b.Door.Id).Remedy != null, Phase.Round, Phase.Counter);
+            else if (Served < S.Reach && Doors.FirstOrDefault(d => D(d.Id) is { Remedy: null, Shut: false } && d.Needs is "mild" or "clean" or "spirit" or "dry" && S.Remedies.All(r => r.Powder || !Suits(d.Needs, r))) is { } wants)
+                Add("mix", 66, true, () => F($"Mix something that {wants.Name} would take."), () => T("Nothing on the shelf suits them. They’ve said what would."), () => S.Remedies.Any(r => !r.Powder && Suits(wants.Needs, r)), Phase.Round, Phase.Counter);
+            if (LastBook is { Turned: > 5 } turned)
+            {
+                Add("still", 74, !S.Bought.Contains("copper") && S.Cash >= 4500, () => T("Buy the second copper."), () => F($"{Cap(Count(turned.Turned))} people were sent away, because there was none left."), () => S.Bought.Contains("copper"), Phase.Round);
+                var made = Capacity;
+                Add("hands", 72, S.Bought.Contains("copper"), () => T("Get somebody to mind the still, or send less out."), () => F($"{Cap(Count(turned.Turned))} people were sent away from your own counter, and it’s the counter that pays best."), () => Capacity > made || Committed <= Capacity - CounterWants, Phase.Round);
+            }
+            Add("owed", 70, S.Debt > 0 && S.Cash > 3000, () => T("Pay Mr. Tuttle what he lent you."), () => T("Nothing can be put by while there’s anything owing."), () => S.Debt <= 0, Phase.Round);
+            if (LooksLeft > 0 && Doors.Where(d => D(d.Id) is { Looks: 0, Editions: > 0 }).OrderByDescending(d => D(d.Id).Dead).FirstOrDefault(d => CanLook(d.Id)) is { } see)
+                Add("look", 64, true, () => F($"Go and look behind {see.Name}."), () => T("It costs nothing. Whoever never sees you will listen to the next man who calls."), () => D(see.Id).Looks > 0, Phase.Round);
+            var (rent, by) = (S.Rent * Step, S.PutBy);
+            Add("putby", 60, Goal != null && !GoalDone && S.Debt == 0 && S.Cash > rent + 4500 && month >= 16, () => F($"Put {Cents(Math.Min(GoalCost - by, (S.Cash - rent - 2500) / 500 * 500))} by, for {GoalName}."), () => T("It can’t be spent once it’s put by. The rent is still covered."), () => S.PutBy > by, Phase.Round);
+            Add("glass", 45, Buys.Any(x => x.Id == "glass" && x.Cost <= S.Cash) && LastBook != null && LastBook.Bottles + LastBook.Round >= 300 && Repays("glass") != null, () => T("Buy glass by the gross."), () => F($"Two cents on every bottle. At this rate it’s paid for itself in {Count(Repays("glass") ?? 1)} months."), () => S.Bought.Contains("glass"), Phase.Round);
+        }
+        if (Year == 1887) Hints87(Add, month);
+        // when there's nothing pressing, how the year is going
+        Add("steady", 5, month > 1, () => big.Pace switch { Pace.Good => T("Go on as you are."), Pace.Done => T("Go on as you are. It’s paid for."), Pace.Close => T("A little more than last month would do it."), Pace.None => T("Go on as you are."), _ => T("Something will have to be different this month.") },
+            () => big.Pace switch { Pace.Done => T("What you take now is your own."), Pace.Good or Pace.None => F($"At this rate there’d be {Whole(big.Heading)} by then."), _ => F($"At this rate there’d be {Whole(big.Heading)} by then, and it wants {Cents(big.Cost)}.") }, null, Phase.Counter);
+        return l.OrderByDescending(h => h.Rank).ToList();
+    }
+
+    private delegate void Adds(string id, int rank, bool when, Func<string> say, Func<string> why, Func<bool>? met, params Phase[] on);
+
+    private void Hints87(Adds add, int month)
+    {
+        var order = Order();
+        bool Powders(Hole h) => C.AnswerBy.TryGetValue(h.Answer, out var a) && a.Sends == "powder";
+        bool Holed(string word) => Order().Any(h => h.Word == word);
+        add("rest", 100, S.Rest.Length == 0, () => T("Put an answer in the last hole."), () => T("Whoever uses none of your words goes there, and the post can’t leave without it."), () => S.Rest.Length > 0, Phase.Post, Phase.Counter);
+        add("weigh", 90, S.Flags.Contains("white") && Grains == 0, () => T("Weigh out the powder. Four grains will do it."), () => T("Four stops most headaches. Past five, it begins to stop hearts."), () => Grains > 0, Phase.Post, Phase.Counter);
+        add("stairs", 88, S.Words.Contains("STAIRS") && !Holed("STAIRS") && order.Any(Powders), () => F($"Give {T("STAIRS")} a hole, and don’t send it powders."), () => T("Two in three of the weak hearts stop on the stairs, and say so."), () => Holed("STAIRS"), Phase.Post, Phase.Counter);
+        add("blue", 87, S.Words.Contains("BLUE") && S.Flags.Contains("blue") && !Holed("BLUE"), () => F($"Give {T("BLUE")} a hole, and tell them to stop."), () => T("It’s the powder that does it. They write again because they can’t leave it off."), () => Holed("BLUE"), Phase.Post, Phase.Counter);
+        add("sack", 86, month == First87, () => T("Read a few of them, before you print an answer."), () => T("There’s a sack behind these people. You’ve oil for six evenings, and one letter is an evening."), () => S.Opened.Count >= 2, Phase.Counter);
+        add("read", 85, S.Phase == Phase.Post && S.Lamp > 0 && S.Sack.Any(id => CanOpen(id) && !IsOpen(id)) && S.Words.Count < 9, () => T("Read some of them."), () => T("Every letter that you open gives you words to sort the others by."), null, Phase.Post);
+        if (LastSort is { } last && last.Holes.Sum(h => h.Dead) is > 0 and var dead)
+            add("back", 84, true, () => T("Open what the postmasters sent back."), () => F($"{Cap(Count(dead))} of them, last quarter. They say what they were sent, and what they’d asked."), null, Phase.Post, Phase.Counter);
+        var stairs = order.FindIndex(h => h.Word == "STAIRS");
+        add("order", 82, stairs > 0 && order.Take(stairs).Any(Powders), () => F($"Look for {T("STAIRS")} first."), () => T("A letter goes in the first hole that it has the word for. Half of the weak hearts say HEAD as well."), () => Order().TakeWhile(h => h.Word != "STAIRS").All(h => !Powders(h)), Phase.Post, Phase.Counter);
+        add("strong", 80, Grains >= 6, () => T("Weigh out less."), () => F($"It stops {Count((int)Math.Round(HeartStops(Grains) * 100))} weak hearts in a hundred, at this. At four grains it’s fewer than one."), () => Grains < 6, Phase.Post, Phase.Counter);
+        var size = Pays87();
+        add("notice87", 70, month < Last87, () => size < 0 ? T("Print nothing this quarter, or as little as you can.") : F($"Take {T(Papers[size].Name).ToLowerInvariant()}, for {Cents(Papers[size].Cents)}."), () => size < 0 ? Pays(0) ? T("There’s the rent to come out of the till first.") : T("It wouldn’t come back to you in quarters.") : F($"It’s about {(int)(Papers[size].Reach * 0.85 / 50) * 50:#,0} letters, with a quarter in each. They come next time."), () => S.Books.Any(b => b.Month == month) && (size < 0 ? !S.Ads.Any(a => a.Month == month && a.Size > 0) : S.Ads.Any(a => a.Month == month && a.Size == size)), Phase.Desk, Phase.Counter);
+        var holes = S.Holes;
+        add("hole", 56, Buys.Any(b => b.Id.StartsWith("hole", StringComparison.Ordinal) && b.Cost * 3 <= S.Cash) && S.Words.Count > S.Holes + 2, () => T("Buy another pigeonhole."), () => T("You’ve more words than places to put them."), () => S.Holes > holes, Phase.Post, Phase.Counter);
+        var (rent, by) = (S.Rent * Step, S.PutBy);
+        add("putby87", 54, Goal != null && !GoalDone && S.Debt == 0 && S.Cash > rent + 9000, () => F($"Put {Cents(Math.Min(GoalCost - by, (S.Cash - rent - 6500) / 1000 * 1000))} by, for {GoalName}."), () => T("It can’t be spent once it’s put by. The rent is still covered."), () => S.PutBy > by, Phase.Post, Phase.Counter);
+        add("lamp", 50, Buys.Any(b => b.Id == "lamp" && b.Cost * 4 <= S.Cash), () => T("Buy the second lamp."), () => T("It’s two more evenings, every quarter."), () => S.Bought.Contains("lamp"), Phase.Post, Phase.Counter);
+    }
+
+    private List<Hint> _thisMonth = new();
+    /// <summary>What was put up this morning: one to three things that would be sensible, and why. Those that have been done are Met.</summary>
+    public IReadOnlyList<Hint> ThisMonth { get { Tick(); return _thisMonth; } }
+    private readonly Dictionary<string, List<int>> _told = new();
+
+    /// <summary>Nobody's told the same thing three times running, unless it can't wait; and how the year is going is only for filling up.</summary>
+    private List<Hint> UpNext()
+    {
+        bool Rested(Hint h)
+        {
+            if (h.Rank >= 95 || h.Id == "steady" || !_told.TryGetValue(h.Id, out var m)) return true;
+            bool Up(int back) => m.Contains(S.Month - back * Step);
+            return !(Up(1) && Up(2) || Up(2) && Up(3));
+        }
+        var all = Hints().Where(h => h.On.Contains(Phase.Counter) && Rested(h)).ToList();
+        var up = all.Where(h => h.Id != "steady").Take(3).ToList();
+        if (up.Count < 2) up.AddRange(all.Where(h => h.Id == "steady"));
+        return up;
+    }
+
+    /// <summary>Fixes the month's list, first thing.</summary>
+    private void PutUp()
+    {
+        _thisMonth = UpNext();
+        foreach (var h in _thisMonth) { if (!_told.TryGetValue(h.Id, out var l)) _told[h.Id] = l = new(); l.Add(S.Month); }
+    }
+
+    /// <summary>The one line that belongs on the screen that's up: something of this month's that hasn't been done, or whatever's most sensible here; null if there's nothing.</summary>
+    public Hint? HintHere()
+    {
+        if (S.Phase is not (Phase.Mix or Phase.Counter or Phase.Desk or Phase.Round or Phase.Post)) return null;
+        return ThisMonth.FirstOrDefault(h => !h.Met && h.Id != "steady" && h.On.Contains(S.Phase)) ?? Hints().FirstOrDefault(h => h.Id != "steady" && h.On.Contains(S.Phase) && !h.Is());
+    }
+
+    /// <summary>What an envelope clears: by the rack, if there's anything in it; and if there isn't, by the drops.</summary>
+    private double Envelope => S.Rest.Length > 0 ? Each(Mailed, "everyone") : Clears(C.AnswerBy["a_drops"]);
+    private bool Pays(int size) => Papers[size].Reach * 0.85 * Envelope > Papers[size].Cents * 1.15;
+    /// <summary>The largest notice that would earn its price back, and leave the rent in the till; or -1.</summary>
+    private int Pays87()
+    {
+        for (var i = Papers.Length - 1; i >= 0; i--) if (S.Cash >= Papers[i].Cents + S.Rent * 1.5 && Pays(i)) return i;
+        return -1;
+    }
+}

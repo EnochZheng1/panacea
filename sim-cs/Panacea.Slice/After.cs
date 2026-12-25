@@ -44,7 +44,6 @@ public sealed partial class Game
 
     private bool ToTheYears()
     {
-        Log("year");
         foreach (var c in C.Cast.Where(c => c.Year == 1888)) S.People[c.Id] = new Person { Id = c.Id, Limit = 9 };
         S.News.Clear();
         _papers = S.Ads.LastOrDefault(a => a.Month >= First87) is { } ad ? new[] { 40, 200, 600, 1100 }[ad.Size] : 0;
@@ -55,17 +54,21 @@ public sealed partial class Game
         _size = 1500 + Served * 700 + Letters * 5.0;
         _grow = 1.05 + (sends ? Math.Min(0.07, Grains * 0.010) : 0) + Math.Min(0.05, Drops.Habit * 0.012) + (S.Flags.Contains("list_sell") ? 0.02 : 0) + (S.Flags.Contains("goal_works") && S.Flags.Contains("goal_done") ? 0.02 : 0);
         _per = (!sends || day < 8 ? 0 : day < 14 ? 0.00012 : day < 24 ? 0.0006 : 0.0014) + Drops.Opiate * 0.0003;
+        _worth88 = NameWorth;
         S.Phase = Phase.Years;
         Ahead();
         return true;
     }
+
+    /// <summary>What the country did for trade, or to it, year by year.</summary>
+    private static double Trade(int year) => year switch { 1893 => 0.80, 1894 => 0.84, 1895 => 0.97, 1899 or 1900 => 1.04, 1905 => 0.96, _ => 1.0 };
 
     /// <summary>Fills in the ledger as far as the next year that has something in it to decide.</summary>
     private void Ahead()
     {
         for (var y = Year; y <= 1905; y++)
         {
-            _size *= _grow * (y switch { 1893 => 0.80, 1894 => 0.84, 1895 => 0.97, 1899 or 1900 => 1.04, 1905 => 0.96, _ => 1.0 });
+            _size *= _grow * Trade(y);
             var back = _rng.Round(_size * _per);
             _far += back;
             var boxes = (long)_size;

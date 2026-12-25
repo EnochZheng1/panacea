@@ -1,5 +1,7 @@
 {
   "feet": [300, 866],
+  "eyes": [{"at": [280, 388], "w": 21, "h": 12}, {"at": [322, 388], "w": 21, "h": 12}],
+  "mouth": {"at": [301, 423], "w": 26},
   "pieces": [
     {"id": "shadow", "items": "0"},
     {"id": "legs", "items": "1,2", "pivot": [300, 850]},
@@ -13,10 +15,14 @@
     {"id": "pupils", "items": "31,34", "parent": "head"},
     {"id": "brows", "items": "35", "parent": "head"},
     {"id": "mouth", "items": "37", "parent": "head"},
+    {"id": "mouth_sad", "parent": "head", "draw": [
+      {"class": "ln", "d": "M286,428 C293,420 309,420 316,427.5", "stroke-width": 2.6},
+      {"class": "ln", "d": "M295,433.5 C299,432 303,432 307,433.5", "stroke-width": 1.4}
+    ]},
     {"id": "face", "items": "36,38", "parent": "head"},
-    {"id": "lining", "parent": "hat", "draw": [{"tag": "path", "class": "p", "d": "M247,352 L288,354 L289,343 C274,345 259,348 247,352 Z"}]},
+    {"id": "lining", "parent": "hat", "draw": [
+      {"tag": "path", "class": "p", "d": "M247,352 L288,354 L289,343 C274,345 259,348 247,352 Z"}
+    ]},
     {"id": "hat", "items": "39-41", "pivot": [300, 350], "parent": "head"}
-  ],
-  "eyes": [{"at": [280, 388], "w": 21, "h": 12}, {"at": [322, 388], "w": 21, "h": 12}],
-  "mouth": {"at": [301, 423], "w": 26}
+  ]
 }

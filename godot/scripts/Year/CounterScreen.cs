@@ -158,7 +158,7 @@ public partial class CounterScreen : Control
 			c.Over(0, 0.22f, f => { frame.Position = new Vector2(34 - 420 * (1 - f), 214); frame.RotationDegrees = -4 * (1 - f); });
 			who = null;
 		}
-		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null);
+		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null, keep: Out != null);
 		_words.AddChild(talk);
 		// their name is up before they've quite got there, but they aren't to walk behind it
 		var up = Math.Max(0, there - 0.24f);

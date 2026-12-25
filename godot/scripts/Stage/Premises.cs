@@ -114,6 +114,9 @@ public partial class Premises : StageSet
 		wall.AddChild(Flip("shop_door", 976, 129, 136));
 		for (var i = 0; i < 2; i++) wall.AddChild(Flip("shop_shelf", 444, 126 + i * 74, 492));
 		Plane(Depth.Counter).AddChild(Flip("till", 1132, 440, 128, 1, 3));
+		// he has them in a row
+		for (var i = 0; i < 6; i++) wall.AddChild(Cutout.Stand("wc_bottle_bitters_plain", 58, new Vector2(358 + i % 3 * 33, 133 + i / 3 * 74), 0.9f, 1));
+		for (var i = 0; i < 7; i++) Plane(Depth.Counter).AddChild(Cutout.Stand("wc_bottle_bitters_plain", 88, new Vector2(952 + i * 47, 560 + i % 2 * 4), 1, 2.5f));
 	}
 
 	private static readonly Dictionary<string, string[]> People = new()

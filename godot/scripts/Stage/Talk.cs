@@ -27,6 +27,7 @@ public partial class Talk : Control
 	private readonly List<Control> _feet = new();
 	private readonly float _left, _top, _foot;
 	private readonly float[] _wide;
+	private readonly bool _keep;
 	private Cues? _say;
 	private float _fold = 1;
 	private Vector2 _mouth = new(float.NaN, 0);
@@ -45,10 +46,11 @@ public partial class Talk : Control
 	/// <param name="text">What they say, and what's told of them.</param>
 	/// <param name="who">Whose mouth it comes out of.</param>
 	/// <param name="notes">What stands at the foot of it from the start: a line, or a row of tickets.</param>
+	/// <param name="keep">Whether to go down in type before going any wider: there's something to be seen beside it.</param>
 	/// <param name="wide">Whether to be the wide slip in any case.</param>
-	public Talk(string name, string stage, string text, Puppet? who, IEnumerable<Control>? notes = null, bool wide = false, float left = Left, float top = Hang, float foot = Foot, float[]? widths = null)
+	public Talk(string name, string stage, string text, Puppet? who, IEnumerable<Control>? notes = null, bool wide = false, float left = Left, float top = Hang, float foot = Foot, float[]? widths = null, bool keep = false)
 	{
-		Who = who; Name_ = name; _left = left; _top = top; _foot = foot;
+		Who = who; Name_ = name; _keep = keep; _left = left; _top = top; _foot = foot;
 		_wide = widths ?? (wide ? new[] { Wide } : new[] { Narrow, Wide });
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsPreset(LayoutPreset.FullRect);
@@ -96,7 +98,7 @@ public partial class Talk : Control
 			var found = false;
 			var inner = w - Pad * 2;
 			var rest = Pad * 2 - 6 + _heads.Sum(l => Tall(l, inner, 0) + 5) + _feet.Sum(c => Tall(c, inner) + 5);
-			foreach (var s in w == _wide[^1] ? sizes.Concat(new[] { 22, 21, 20, 19, 18, 17 }) : sizes)
+			foreach (var s in w == _wide[^1] ? sizes.Concat(new[] { 22, 21, 20, 19, 18, 17 }) : _keep ? sizes.Concat(new[] { 20, 19 }) : sizes)
 			{
 				body = Tall(_text, inner, s);
 				TypeSize = s;

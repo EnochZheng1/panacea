@@ -33,9 +33,6 @@ internal sealed partial class DeskCrowd : Control
 		_post = post;
 		ClipContents = true;
 		MouseFilter = MouseFilterEnum.Ignore;
-		// (whoever may be wanted is fetched while the first headline's being chosen)
-		foreach (var cut in Who.Values.SelectMany(w => w).Distinct())
-			if ($"res://assets/art/rigs/{cut}.png" is var path && ResourceLoader.Exists(path) && !ResourceLoader.HasCached(path)) ResourceLoader.LoadThreadedRequest(path);
 	}
 
 	public override void _Draw()
@@ -54,6 +51,34 @@ internal sealed partial class DeskCrowd : Control
 		return (new Vector2(x, Size.Y - (back ? 7 : 2)), tall, back ? 0.62f : 1);
 	}
 
+	// whoever hasn't been in yet is sent for, and comes on when they're here: nothing stops while they're fetched
+	private readonly List<string> _sent = new();
+	private readonly List<Resource> _here = new();
+	private (string Audience, int About, float Near)? _then;
+
+	private bool Fetching(string[] who)
+	{
+		foreach (var cut in who)
+			if ($"res://assets/art/rigs/{cut}.png" is var path && !_sent.Contains(path) && ResourceLoader.Exists(path) && !ResourceLoader.HasCached(path) && ResourceLoader.LoadThreadedRequest(path) == Error.Ok) _sent.Add(path);
+		return _sent.Count > 0;
+	}
+
+	private void Fetched(bool all)
+	{
+		for (var i = _sent.Count - 1; i >= 0; i--)
+		{
+			if (!all && ResourceLoader.LoadThreadedGetStatus(_sent[i]) == ResourceLoader.ThreadLoadStatus.InProgress) continue;
+			if (ResourceLoader.LoadThreadedGet(_sent[i]) is { } r) _here.Add(r);
+			_sent.RemoveAt(i);
+		}
+		if (_sent.Count > 0 || all || _then is not { } t) return;
+		_then = null;
+		Set(t.Audience, t.About, t.Near, false);
+		_here.Clear();
+	}
+
+	public override void _ExitTree() => Fetched(true);
+
 	/// <summary><paramref name="near"/>, from 0 to 1, is how well they believe it.</summary>
 	public void Set(string audience, int about, float near, bool now)
 	{
@@ -69,6 +94,8 @@ internal sealed partial class DeskCrowd : Control
 			_on.Clear();
 			_for = audience;
 		}
+		_then = null;
+		if (n > 0 && !now && Fetching(who)) { _then = (audience, about, near); return; }
 		while (_on.Count > n) { var last = _on[^1]; _on.RemoveAt(_on.Count - 1); Off(last, 0, now); }
 		var was = _on.Count;
 		for (var i = was; i < n; i++)
@@ -102,6 +129,7 @@ internal sealed partial class DeskCrowd : Control
 	/// <summary>They're small, and far off: the tremble of the line is as much smaller.</summary>
 	public override void _Process(double delta)
 	{
+		if (_sent.Count > 0) Fetched(false);
 		foreach (var p in GetChildren().OfType<Puppet>()) ((ShaderMaterial)p.Material).SetShaderParameter("amount", 0.3f * 1000 / Math.Max(1, p.Tall));
 	}
 

@@ -372,7 +372,7 @@ public partial class YearMain : Control
 		Strip.Held = true;
 		if (!G.Press(copy)) { Strip.Held = false; return; }
 		Save();
-		Set(new PressRoom(G.PaperDate, Show));
+		Set(new PressRoom(this, copy, Show));
 	}
 
 	public void Again()

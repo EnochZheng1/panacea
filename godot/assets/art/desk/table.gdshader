@@ -10,7 +10,7 @@ uniform vec3 paper : source_color = vec3(0.937, 0.925, 0.894);
 uniform sampler2D wob : repeat_enable, filter_linear;
 void fragment() {
 	vec2 p = UV * size;
-	float f = 1.0 + flicker * 0.09 * (texture(wob, vec2(floor(TIME * 8.0) * 0.137, 0.5)).r - 0.5) * 2.0;
+	float f = 1.0 + flicker * 0.05 * sin(TIME * 1.35) + flicker * 0.14 * (texture(wob, vec2(floor(TIME * 8.0) * 0.137, 0.5)).r - 0.5) * 2.0;
 	float l = 1.0 - smoothstep(0.05, 1.0, length((p - lamp) / (reach * f)));
 	float w = texture(wob, p / 900.0).r - 0.5;
 	float x = abs(fract(dot(p, vec2(-0.42, 0.907)) / 5.2 + w * 1.5) - 0.5) * 2.0;

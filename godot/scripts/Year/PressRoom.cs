@@ -45,7 +45,7 @@ public partial class PressRoom : Control
 	private int _tries;
 	// the lamp, on its cord; and how far down the platen is, and the bar, and how fast everything's going
 	private float _swing, _swingV, _platenAt, _barAt = Up, _turns, _speed = 40, _shake = 9, _handAway, _ran = 1;
-	private Cues? _run;
+	private float _gone;
 
 	private bool Quick => _itself || _copy == null || Motion.Now != Motion.Level.All;
 
@@ -180,7 +180,8 @@ public partial class PressRoom : Control
 	private void Grab(float? y)
 	{
 		if (_main.HasCard || Cues.Held) return;
-		if (_now != Doing.Waiting) { End(); return; }
+		// (whoever's tapping at it to make it go is still tapping when it has gone: that isn't somebody who has seen enough)
+		if (_now != Doing.Waiting) { if (_gone > 0.4f) End(); return; }
 		_held = true; _grabbed = 0; _drag = 0; _dragFrom = y ?? 0; _idle = 0;
 		if (!_creaked) { _creaked = true; Sfx.Play("lever", 0, 0.03f, 0.9f); }
 	}
@@ -223,6 +224,7 @@ public partial class PressRoom : Control
 		}
 		// the lamp's a weight on a string
 		_swingV += (-26 * _swing - 1.5f * _swingV) * dt; _swing += _swingV * dt;
+		if (_now == Doing.Going && !_itself) _gone += dt; else _gone = 1;
 		_shake += dt;
 		_turns += _speed * dt;
 		Pose();
@@ -268,7 +270,7 @@ public partial class PressRoom : Control
 		_held = false;
 		_say.Visible = false;
 		var quick = Quick;
-		var c = _run = Cues.On(this);
+		var c = Cues.On(this);
 		var from = _barAt;
 		var bar = _copy != null;
 		var lead = quick ? 0.1f : 0;
@@ -336,7 +338,26 @@ public partial class PressRoom : Control
 		if (_now == Doing.Over) return;
 		_now = Doing.Over;
 		_count.N = 4000;
+		if (Motion.S(1) > 0) _main.AddChild(new PressShield());
 		Callable.From(_done).CallDeferred();
+	}
+}
+
+/// <summary>
+/// Stands between a hand that's still pulling and the page that has just landed: for as long as it's kept up, and a moment after, a press doesn't
+/// reach it. (The menu and the list are to be had all the same.)
+/// </summary>
+internal sealed partial class PressShield : Node
+{
+	private const double Least = 0.6, After = 0.35, Most = 2;
+	private double _t, _last = -1;
+	public override void _Process(double delta) { _t += delta; if (_t > Most || _t > Least && _t - _last > After) QueueFree(); }
+	public override void _Input(InputEvent e)
+	{
+		var mine = e is InputEventKey { Keycode: Key.Space or Key.Enter or Key.KpEnter } || e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m && m.Position.Y > StripView.High;
+		if (!mine) return;
+		if (e.IsPressed()) _last = _t;
+		GetViewport().SetInputAsHandled();
 	}
 }
 

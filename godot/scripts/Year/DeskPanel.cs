@@ -39,6 +39,11 @@ internal sealed partial class DeskCrowd : Control
 	{
 		DrawRect(new Rect2(0, Size.Y - 8, Size.X, 8), new Color(Print.Ink, 0.12f));
 		DrawRect(new Rect2(0, Size.Y - 9, Size.X, 1.2f), new Color(Print.Ink, 0.5f));
+		if (_saying == null || !IsInstanceValid(_saying)) return;
+		// three short strokes, between the two of them
+		var at = _saying.Feet + new Vector2(_side * 15, -_saying.Tall * 0.93f);
+		var n = (int)(_t * 7) % 3;
+		for (var i = 0; i <= n; i++) { var way = Vector2.FromAngle(-MathF.PI / 2 + _side * (0.25f + 0.55f * i)); DrawLine(at + way * 3, at + way * 9, Print.Ink, 1.8f, true); }
 	}
 
 	/// <summary>Where the i-th of n stands, and how tall: every other one is a row behind, and farther off.</summary>
@@ -97,6 +102,7 @@ internal sealed partial class DeskCrowd : Control
 		_then = null;
 		if (n > 0 && !now && Fetching(who)) { _then = (audience, about, near); return; }
 		while (_on.Count > n) { var last = _on[^1]; _on.RemoveAt(_on.Count - 1); Off(last, 0, now); }
+		if (_saying != null && !_on.Contains(_saying) || _heard != null && !_on.Contains(_heard)) _saying = _heard = null;
 		var was = _on.Count;
 		for (var i = was; i < n; i++)
 		{
@@ -126,12 +132,68 @@ internal sealed partial class DeskCrowd : Control
 		p.Walk(new Vector2(Size.X + 50 + 24 * i, p.Feet.Y), p.Tall, 0.3f + 0.03f * i, p.QueueFree);
 	}
 
-	/// <summary>They're small, and far off: the tremble of the line is as much smaller.</summary>
+	/// <summary>They're small, and far off: the tremble of the line is as much smaller. And nobody stands about for long doing nothing.</summary>
 	public override void _Process(double delta)
 	{
 		if (_sent.Count > 0) Fetched(false);
-		foreach (var p in GetChildren().OfType<Puppet>()) ((ShaderMaterial)p.Material).SetShaderParameter("amount", 0.3f * 1000 / Math.Max(1, p.Tall));
+		foreach (var p in GetChildren().OfType<Puppet>()) ((ShaderMaterial)p.Material).SetShaderParameter("amount", 0.55f * 1000 / Math.Max(1, p.Tall));
+		if (Motion.Now == Motion.Level.None) return;
+		var dt = (float)Math.Min(delta, 0.05);
+		_t += dt;
+		// they're never quite upright: the weight goes from one foot to the other; and whoever's whispering leans over to do it
+		for (var k = 0; k < _on.Count; k++)
+		{
+			var p = _on[k];
+			var lean = p.Walking ? 0 : p == _saying ? _side * 6.5f + 1.2f * MathF.Sin((float)_t * 6) : p == _heard ? _side * -4.5f : 2.1f * MathF.Sin((float)_t * (0.9f + 0.17f * k) + k * 2.1f);
+			p.PivotOffset = new Vector2(p.Size.X / 2, p.Size.Y);
+			p.RotationDegrees = Mathf.Lerp(p.RotationDegrees, lean, 1 - MathF.Exp(-dt * 9));
+		}
+		if (_saying != null) QueueRedraw();
+		_says -= dt; _word -= dt;
+		if (_saying != null && _word < 0 && IsInstanceValid(_saying))
+		{
+			if (_says < 0) { _saying.Talking = false; _saying = _heard = null; QueueRedraw(); }
+			else { _saying.Say(0.3f + 0.6f * (float)_rng.NextDouble()); _word = _rng.NextDouble() < 0.15 ? 0.32f : 0.12f; }
+		}
+		_next -= dt;
+		if (_next > 0) return;
+		_next = 0.5f + 0.9f * (float)_rng.NextDouble();
+		if (_on.Count == 0 || _on.Any(p => p.Walking)) return;
+		var i = _rng.Next(_on.Count);
+		var one = _on[i];
+		var by = _on.Where(p => p != one).OrderBy(p => Math.Abs(p.Feet.X - one.Feet.X)).FirstOrDefault();
+		switch (_rng.Next(8))
+		{
+			// one of them has something to say about it to whoever's beside him: more, the better they believe it
+			case 0 or 1 or 2 when by != null && _saying == null:
+				one.Left = by.Feet.X < one.Feet.X; by.Left = !one.Left;
+				one.Look(new Vector2(one.Left ? -1 : 1, 0)); by.Look(new Vector2(by.Left ? -1 : 1, 0));
+				_saying = one; _heard = by; _side = one.Left ? -1 : 1; one.Talking = true; _says = 1.1f + (float)_rng.NextDouble(); _word = 0;
+				by.React(_near > 0.45f ? _rng.Next(3) == 0 ? Mood.Laugh : Mood.Thanks : Mood.Refuse);
+				break;
+			// two of them change places
+			case 6 or 7 when by != null && _saying == null:
+			{
+				var j = _on.IndexOf(by);
+				(_on[i], _on[j]) = (_on[j], _on[i]);
+				foreach (var k in new[] { i, j }) { var (feet, tall, tone) = Place(k, _on.Count); var p = _on[k]; p.Walk(feet, tall, 0.8f, () => { p.Tone = tone; p.Left = k % 3 == 1; }); }
+				break;
+			}
+			// or has a look at the page; or gets off the one foot, on to the other; or comes a step nearer to see
+			case 3: foreach (var p in _on) p.Look(new Vector2(-1, -0.6f)); one.React(Mood.Shock); break;
+			default:
+			{
+				var (feet, tall, _) = Place(i, _on.Count);
+				var to = feet + new Vector2(-9 + 18 * (float)_rng.NextDouble(), 0);
+				one.Walk(to, tall, 0.45f, () => one.Left = _rng.Next(2) == 0);
+				break;
+			}
+		}
 	}
+	private float _next = 0.2f, _says, _word;
+	private double _t;
+	private Puppet? _saying, _heard;
+	private int _side = 1;
 
 	/// <summary>It's so, and one of them takes his hat off to it; it's been read before, and they shake their heads.</summary>
 	public void React(Mood mood, int howMany)
@@ -139,6 +201,100 @@ internal sealed partial class DeskCrowd : Control
 		if (Motion.S(1) <= 0) return;
 		foreach (var p in _on.OrderBy(_ => _rng.Next()).Take(howMany)) p.React(mood);
 	}
+}
+
+/// <summary>
+/// Whoever's going by, outside, with nothing in the paper to stop for: the street, the weather, and people with somewhere to be. One in
+/// three of them slows down, and looks up to where the notice would be, and goes on. (A long way off there are only the poles.)
+/// </summary>
+internal sealed partial class DeskStreet : Control
+{
+	private static readonly string[] Town = { "wc_lady", "wc_clerk_b", "wc_widow_c", "wc_longshoreman_b", "wc_shopgirl", "wc_oldman_b" }, Country = { "wc_longshoreman", "wc_mother_b", "wc_driver", "wc_widow_c" };
+	private readonly string[] _who;
+	private readonly bool _post;
+	private readonly Control _far = new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore }, _near = new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
+	private readonly Random _rng = new();
+	private readonly List<string> _sent = new();
+	private readonly List<Resource> _here = new();
+	private float _next;
+	private int _went;
+	private string? _cut;
+
+	public DeskStreet(bool post, Weather sky, Vector2 size)
+	{
+		_post = post; _who = post ? Country : Town;
+		Size = size;
+		ClipContents = true;
+		MouseFilter = MouseFilterEnum.Ignore;
+		if (!post) AddChild(Cutout.Pic("street_far", -150, -132, 700, 0.34f, 0, 0));
+		AddChild(_far); AddChild(_near);
+		var falls = Cutout.Sheet("weather", 0, 0, size.X, size.Y);
+		falls.Visible = sky.Falls || sky.Sky == Sky.Fog;
+		falls.Tell("kind", sky.Snowing ? 1 : sky.Sky == Sky.Rain ? 2 : sky.Sky == Sky.Fog ? 3 : 0);
+		falls.Tell("much", sky.Much * 0.8f); falls.Tell("wind", sky.Wind);
+		if (!Motion.Boils) falls.Tell("fps", 0.0001f);
+		AddChild(falls);
+	}
+
+	public override void _Draw()
+	{
+		var y = Size.Y - 9;
+		DrawRect(new Rect2(0, y, Size.X, 9), new Color(Print.Ink, 0.12f));
+		DrawRect(new Rect2(0, y, Size.X, 1.4f), new Color(Print.Ink, 0.6f));
+		if (!_post) return;
+		var ink = new Color(Print.Ink, 0.34f);
+		for (var i = 0; i < 4; i++)
+		{
+			var x = 40 + i * 118f;
+			DrawRect(new Rect2(x, 8, 4, y - 8), ink); DrawRect(new Rect2(x - 15, 18, 34, 3), ink); DrawRect(new Rect2(x - 11, 28, 26, 3), ink);
+			for (var k = 0; k < 2; k++) DrawPolyline(Enumerable.Range(0, 9).Select(n => new Vector2(x + 2 + n * 14.75f, 18 + k * 10 + 9 * MathF.Sin(n / 8f * MathF.PI))).ToArray(), ink, 1, true);
+		}
+	}
+
+	public override void _Process(double delta)
+	{
+		if (!Visible || Motion.Now == Motion.Level.None) return;
+		foreach (var p in _far.GetChildren().Concat(_near.GetChildren()).OfType<Puppet>()) ((ShaderMaterial)p.Material).SetShaderParameter("amount", 0.6f * 1000 / Math.Max(1, p.Tall));
+		for (var i = _sent.Count - 1; i >= 0; i--)
+		{
+			if (ResourceLoader.LoadThreadedGetStatus(_sent[i]) == ResourceLoader.ThreadLoadStatus.InProgress) continue;
+			if (ResourceLoader.LoadThreadedGet(_sent[i]) is { } r) _here.Add(r);
+			_sent.RemoveAt(i);
+		}
+		_next -= (float)Math.Min(delta, 0.05);
+		if (_next > 0 || _sent.Count > 0) return;
+		// (each of them is sent for before he's wanted)
+		if (_cut is { } cut) { Pass(cut); _here.Clear(); _next = 0.35f + 0.8f * (float)_rng.NextDouble(); }
+		_cut = _far.GetChildCount() + _near.GetChildCount() > 5 ? null : _who[_went++ * 5 % _who.Length];
+		if (_cut == null) { _next = 0.4f; return; }
+		if ($"res://assets/art/rigs/{_cut}.png" is var path && ResourceLoader.Exists(path) && !ResourceLoader.HasCached(path) && ResourceLoader.LoadThreadedRequest(path) == Error.Ok) _sent.Add(path);
+	}
+
+	private void Pass(string cut)
+	{
+		var left = _rng.Next(2) == 0;
+		var far = _rng.Next(5) < 2;
+		var tall = far ? 84 + 8 * (float)_rng.NextDouble() : 112 + 10 * (float)_rng.NextDouble();
+		var y = Size.Y - (far ? 9 : 2);
+		// (the first of them are half way along already)
+		var from = _went < 4 ? Size.X * (0.12f + 0.25f * _went) : left ? Size.X + 50 : -50;
+		var p = new Puppet(cut, tall, new Vector2(from, y), far ? 0.55f : 1, left);
+		(far ? _far : _near).AddChild(p);
+		var slow = 3.4f + 2 * (float)_rng.NextDouble();
+		var to = new Vector2(left ? -54 : Size.X + 54, y);
+		void On() => p.Walk(to, tall, slow * Math.Abs(to.X - p.Feet.X) / (Size.X + 100), p.QueueFree);
+		if (_rng.Next(3) != 0) { On(); return; }
+		var stop = new Vector2(Size.X * (0.3f + 0.4f * (float)_rng.NextDouble()), y);
+		p.Walk(stop, tall, slow * Math.Abs(stop.X - from) / (Size.X + 100) + 0.2f, () =>
+		{
+			p.Look(new Vector2(-0.6f, -1));
+			var wait = Cues.On(p);
+			wait.Idle = true;
+			wait.At(1.2f, On).Go();
+		});
+	}
+
+	public override void _ExitTree() { foreach (var p in _sent) ResourceLoader.LoadThreadedGet(p); _sent.Clear(); }
 }
 
 /// <summary>
@@ -158,16 +314,20 @@ internal sealed partial class DeskPanel : Control
 	private float _roll = 1, _rollFrom, _rollTo;
 	private const float Split = 210, RuleA = 137;
 
-	public DeskPanel(Rect2 at, bool post)
+	private readonly DeskStreet _street;
+
+	public DeskPanel(Rect2 at, bool post, Weather sky)
 	{
 		_post = post;
 		Position = at.Position; Size = at.Size;
-		MouseFilter = MouseFilterEnum.Ignore;
+		MouseFilter = MouseFilterEnum.Pass;
+		MouseExited += () => Pointed?.Invoke("");
 		LargePrint.NoFit(this);
 		AddChild(_crowd = new DeskCrowd(post) { Position = new Vector2(6, 5), Size = new Vector2(Split - 10, 86) });
+		AddChild(_street = new DeskStreet(post, sky, new Vector2(at.Size.X - 4, at.Size.Y - 86)) { Position = new Vector2(2, 84) });
 		_people = Kit.Wood("", 20, HorizontalAlignment.Center, wrap: false); _back = Kit.Italic("", 18, HorizontalAlignment.Center, wrap: false);
 		_sum = Kit.Roman("", 19, wrap: false); _belief = Kit.Roman("", 18, HorizontalAlignment.Right, wrap: false); _believed = Kit.Wood(T("BELIEVED"), 15, wrap: false);
-		_empty = Kit.Italic("", 20);
+		_empty = Kit.Italic("", 20, HorizontalAlignment.Center);
 		_empty.VerticalAlignment = VerticalAlignment.Center;
 		_why.Position = new Vector2(Split + 10, 48); _why.Size = new Vector2(at.Size.X - Split - 20, 86);
 		foreach (var l in new Control[] { _people, _back, _sum, _belief, _believed, _empty }) { l.MouseFilter = MouseFilterEnum.Ignore; AddChild(l); }
@@ -176,11 +336,25 @@ internal sealed partial class DeskPanel : Control
 
 	private float W => Size.X;
 
+	/// <summary>What there is to say about whatever's under the hand, for the line that notes go on.</summary>
+	public event Action<string>? Pointed;
+	private string _pointed = "";
+	public override void _GuiInput(InputEvent e)
+	{
+		if (e is not InputEventMouseMotion m) return;
+		var says = "";
+		if (_why.Visible && new Rect2(_why.Position, _why.Size).HasPoint(m.Position)) says = _why.At(m.Position - _why.Position);
+		foreach (var t in new[] { _does, _net }) if (t is Tickets && new Rect2(t.Position, t.Size).Grow(2).HasPoint(m.Position)) says = t._GetTooltip(m.Position - t.Position);
+		if (says == _pointed) return;
+		_pointed = says;
+		Pointed?.Invoke(says);
+	}
+
 	public override void _Draw()
 	{
 		DrawRect(new Rect2(Vector2.Zero, Size), Print.Paper);
 		DrawRect(new Rect2(Vector2.Zero, Size).Grow(-1), Kit.White, false, 2);
-		if (_empty.Visible) { DrawRect(new Rect2(Split, 12, 1.2f, Size.Y - 24), Print.Ink); return; }
+		if (_empty.Visible) { DrawRect(new Rect2(2, 82, W - 4, 2), Print.Ink); return; }
 		DrawRect(new Rect2(Split, 9, 1.2f, RuleA - 16), Print.Ink);
 		DrawRect(new Rect2(10, RuleA, W - 20, 1.6f), Print.Ink);
 		// how well it's believed
@@ -214,7 +388,8 @@ internal sealed partial class DeskPanel : Control
 	public void Set(Desk d, string says, bool now)
 	{
 		var one = says.Length > 0;
-		_empty.Visible = one;
+		_empty.Visible = _street.Visible = one;
+		_crowd.Visible = _back.Visible = !one;
 		foreach (var l in new Control[] { _sum, _belief, _believed, _why }) l.Visible = !one;
 		if (d.About != _count || d.Crowd != _word)
 		{
@@ -225,7 +400,7 @@ internal sealed partial class DeskPanel : Control
 			_count = d.About;
 			// (it's fitted to the words that it'll end with)
 			_people.Text = _word;
-			Fit(_people, 6, 91, Split - 10, 25, LargePrint.Wood(20), 12);
+			Fit(_people, 6, one ? 6 : 91, one ? W - 12 : Split - 10, 25, LargePrint.Wood(20), 12);
 			_people.Text = Counted(_word, (int)_rollFrom);
 		}
 		_back.Text = d.BackWords;
@@ -236,7 +411,9 @@ internal sealed partial class DeskPanel : Control
 		if (one)
 		{
 			_empty.Text = says;
-			Fit(_empty, Split + 12, 10, W - Split - 24, Size.Y - 20, LargePrint.Pick(20, 21, 22), 15);
+			// (on one line, if it goes)
+			var line = DeskArt.Fit(says, Print.FellIt, W - 24, LargePrint.Pick(19, 20, 21), 12);
+			Fit(_empty, 12, 30, W - 24, 50, line >= 16 ? line : LargePrint.Pick(19, 20, 21), 14);
 			_barTo = _bar = 0;
 			QueueRedraw();
 			return;
@@ -252,6 +429,7 @@ internal sealed partial class DeskPanel : Control
 		var clears = d.Brings - d.Costs;
 		var net = new Tickets(new[] { new Chip("coin", Game.Signed(clears), clears < 0 ? ChipLook.Hurts : ChipLook.Certain, clears < 0 ? T("It costs more than it brings in this month. But some of them come back.") : T("What’s left, when it’s paid for."), null) }, 130);
 		net.Position = new Vector2(W - 12 - net.Wide, RuleA + 8);
+		net.MouseFilter = MouseFilterEnum.Ignore;
 		AddChild(_net = net);
 		_sum.Text = d.Sum;
 		Fit(_sum, 12, RuleA + 8, W - 34 - net.Wide, 26, LargePrint.Pick(20, 21, 22), 14);
@@ -259,7 +437,7 @@ internal sealed partial class DeskPanel : Control
 		var does = new List<Chip>();
 		if (d.Whole || !d.AllSo) does.Add(new Chip(d.AllSo ? "tick" : "", d.AllSo ? T("ALL SO") : T("NOT SO"), d.AllSo ? ChipLook.Certain : ChipLook.Hurts, d.AllSo ? T("There’s nothing in it that isn’t so.") : d.So, null));
 		if (!_post) does.AddRange(d.Does);
-		AddChild(_does = new Tickets(does, W - 24, 1) { Position = new Vector2(12, RuleA + 40) });
+		AddChild(_does = new Tickets(does, W - 24, 1) { Position = new Vector2(12, RuleA + 40), MouseFilter = MouseFilterEnum.Ignore });
 		QueueRedraw();
 	}
 
@@ -280,7 +458,7 @@ internal sealed partial class DeskReasons : Control
 	private readonly List<Label> _said = new();
 	private static readonly System.Text.RegularExpressions.Regex Figure = new(@"[+−-]?\d+");
 
-	public DeskReasons() => MouseFilter = MouseFilterEnum.Pass;
+	public DeskReasons() => MouseFilter = MouseFilterEnum.Ignore;
 
 	private static int By(Chip c) => Figure.Match(c.Text) is { Success: true } m && int.TryParse(m.Value.TrimStart('+', '−', '-'), out var n) ? n : 0;
 
@@ -310,11 +488,12 @@ internal sealed partial class DeskReasons : Control
 	}
 	private int _shown; private float _high = 17;
 
-	public override string _GetTooltip(Vector2 at)
+	/// <summary>What there is to say about the one that's there.</summary>
+	public string At(Vector2 at)
 	{
 		var i = (int)(at.Y / _high);
 		if (i < _shown) return _all[i].Note;
-		return i == _shown && _shown < _all.Count ? string.Join("\n", _all.Skip(_shown).Select(c => F($"{c.Text}: {c.Note}"))) : "";
+		return i == _shown && _shown < _all.Count ? string.Join(Space, _all.Skip(_shown).Select(c => F($"{c.Text}: {c.Note}"))) : "";
 	}
 }
 

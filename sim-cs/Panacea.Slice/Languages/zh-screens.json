@@ -626,7 +626,7 @@
   "Sugar Syrup": "浓糖水",
   "Covers whatever else is in the bottle.": "瓶子里还有别的什么，都盖得住。",
   "Horehound": "苦薄荷",
-  "A garden herb. It does ease a cough, a little.": "园子里的草。咳嗽真能松快些，一点点。",
+  "A garden herb. It does ease a cough, a little.": "园子里的草。真能止一点咳。",
   "Bitter Root": "苦根",
   "Settles a stomach, and tastes as if it must.": "养胃。苦成这样，不管用说不过去。",
   "Laudanum": "鸦片酊",
@@ -719,6 +719,8 @@
   "six more white beds": "另外六张白床",
   "the house after that": "再过去那一栋",
   "Put by for {0}": "存起来，置办{0}",
+  "F1 puts these notes away, and brings them back.": "按F1收起这些提示，再按一次又出来。",
+  "There is more here than fits. ▲ and ▼ move it a line; Page Up and Page Down a page; Home and End go to the top and the foot.": "下面还有。▲▼翻一行，Page Up、Page Down翻一页，Home到顶，End到底。",
   "REGULAR": "标准",
   "LARGE": "大",
   "LARGER": "特大"

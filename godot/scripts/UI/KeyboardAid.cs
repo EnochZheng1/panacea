@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using static Panacea.Slice.Lang;
 
 namespace Panacea.UI;
 
@@ -75,7 +76,7 @@ public partial class KeyboardAid : CanvasLayer
 		_note = Print.Label("", Print.Fell, 15, wrap: false);
 		_note.MouseFilter = Control.MouseFilterEnum.Ignore;
 		v.AddChild(_note);
-		_foot = Print.Label("F1 puts these notes away, and brings them back.", Print.FellIt, 12, HorizontalAlignment.Right, new Color(Print.Ink, 0.85f), wrap: false);
+		_foot = Print.Label(T("F1 puts these notes away, and brings them back."), Print.FellIt, 12, HorizontalAlignment.Right, new Color(Print.Ink, 0.85f), wrap: false);
 		_foot.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
 		_foot.MouseFilter = Control.MouseFilterEnum.Ignore;
 		v.AddChild(_foot);
@@ -157,7 +158,7 @@ public partial class KeyboardAid : CanvasLayer
 
 	// ---------- the scrolls ----------
 
-	private const string ScrollNote = "There is more here than fits. ▲ and ▼ move it a line; Page Up and Page Down a page; Home and End go to the top and the foot.";
+	private static string ScrollNote => T("There is more here than fits. ▲ and ▼ move it a line; Page Up and Page Down a page; Home and End go to the top and the foot.");
 
 	/// <summary>Keeps a scroll from becoming a stop of its own (one that is walked some other way).</summary>
 	public static void NeverAStop(ScrollContainer sc) => sc.SetMeta("key_never", true);
@@ -375,6 +376,9 @@ public partial class KeyboardAid : CanvasLayer
 	{
 		if (text != _set) { _set = text; _note.Text = text; }
 		_foot.Visible = foot;
+		// (the language may have been changed since the note was first set)
+		var says = T("F1 puts these notes away, and brings them back.");
+		if (foot && _foot.Text != says) { _foot.Text = says; _foot.AddThemeFontOverride("font", Print.FellIt); }
 		_slip.Size = _slip.GetCombinedMinimumSize();
 	}
 

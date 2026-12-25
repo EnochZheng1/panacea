@@ -28,6 +28,9 @@ public static class Keys
             foreach (var f in Directory.GetFiles(Path.Combine(root, dir), "*.cs").OrderBy(f => f, StringComparer.Ordinal))
                 foreach (var (line, text) in InCode(File.ReadAllText(f)))
                     if (seen.Add(text)) all.Add(("code", $"{Path.GetFileName(f)}:{line}", text));
+        // the notes for whoever plays from the keyboard
+        foreach (var (line, text) in InCode(File.ReadAllText(Path.Combine(root, "godot/scripts/UI/KeyboardAid.cs"))))
+            if (seen.Add(text)) all.Add(("code", $"KeyboardAid.cs:{line}", text));
         // the names of the sizes of type, which the older half of the game has as well
         foreach (var n in new[] { "REGULAR", "LARGE", "LARGER" }) if (seen.Add(n)) all.Add(("code", "LargePrint.cs", n));
         return all;

@@ -222,7 +222,7 @@ internal sealed partial class DeskPanel : Control
 		_why.Set(d.Why);
 		// whether it's worth it
 		var clears = d.Brings - d.Costs;
-		var net = new Tickets(new[] { new Chip("coin", Game.Signed(clears), clears < 0 ? ChipLook.Hurts : ChipLook.Certain, clears < 0 ? T("It costs more than it brings in this month. But some of them come back.") : T("What’s left of it by the end of the month."), null) }, 130);
+		var net = new Tickets(new[] { new Chip("coin", Game.Signed(clears), clears < 0 ? ChipLook.Hurts : ChipLook.Certain, clears < 0 ? T("It costs more than it brings in this month. But some of them come back.") : T("What’s left, when it’s paid for."), null) }, 130);
 		net.Position = new Vector2(W - 12 - net.Wide, RuleA + 8);
 		AddChild(_net = net);
 		_sum.Text = d.Sum;

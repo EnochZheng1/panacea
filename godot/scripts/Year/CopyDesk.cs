@@ -287,7 +287,7 @@ public partial class CopyDesk : Control
 		for (var i = 0; i < _sizes.Count; i++) _sizes[i].Set(G.SizeOfIt(i, _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote), i == _copy.Size, some, !G.CanAfford(i));
 		// the panel
 		var none = G.DeskFor(_copy.Remedy, null, null, null, _copy.Size);
-		var means = Post ? T("With nothing in the papers, nobody writes who hasn’t before. It costs nothing.") : none.Says + Space + T("No talk, and nothing to pay.");
+		var means = Post ? T("With nothing in the papers, hardly anybody writes who hasn’t written before. It costs nothing.") : none.Says + Space + T("No talk, and nothing to pay.");
 		if (_asked) _panel.Set(none with { BackWords = "" }, means + "\n" + T("Press it again, if that’s what you mean."), now);
 		else if (!some) _panel.Set(none with { BackWords = "" }, Post ? T("Nobody has heard of you out there. That’s what a headline’s for.") : none.Says, now);
 		else _panel.Set(d, "", now);

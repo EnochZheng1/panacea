@@ -39,6 +39,7 @@ public partial class CounterScreen : Control
 		AddChild(_words);
 		AddChild(_bench);
 		AddChild(_over);
+		if (Shop is { } room) AddChild(new Pointing(G, room));
 		_prompter = new Prompter { Away = () => _main.HasCard, Digit = Press, Cards = () => _bench.GetChildren().OfType<Button>() };
 		AddChild(_prompter);
 		if (G.S.At == 0 && G.CanMix) Morning(); else Serve();
@@ -263,6 +264,7 @@ public partial class CounterScreen : Control
 		// (they're what there is to look at: it's read over their heads)
 		var ward = Shop != null && s.Id == "t4" && id == "beg";
 		if (G.LeftQueue is { } left) notes.Add(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
+		if (price > 0) _slip?.Sold();
 		// what did happen, till the next of them
 		if (chips.Count > 0) notes.Add(new Tickets(chips, 452, 2));
 		var say = Math.Min(0.25f, price > 0 ? 0.25f : 0.1f);

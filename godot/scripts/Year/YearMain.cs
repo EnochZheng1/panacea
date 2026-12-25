@@ -112,7 +112,8 @@ public partial class YearMain : Control
 		}
 		if (int.TryParse(Arg("--driver", ""), out var port))
 		{
-			Engine.MaxFps = 20;
+			// (with nothing to draw, a player that only reads can go as fast as it likes)
+			Engine.MaxFps = DisplayServer.GetName() == "headless" ? 0 : 20;
 			Driver.Start(this, port, StateOf);
 		}
 		if (_dev && _g != null) { _title = false; Show(); } else if (_dev) ShowOpening(); else ShowTitle();

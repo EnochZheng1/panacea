@@ -199,18 +199,25 @@ public partial class Driver : Node
 	private static JsonObject Ok() => new() { ["ok"] = true };
 	private static Vector2 P(JsonArray a) => new(a[0]!.GetValue<float>(), a[1]!.GetValue<float>());
 
+	/// <summary>With nothing drawn there's no window to speak of, and what's sent goes to the page itself, in the page's own points.</summary>
+	private static void Send(InputEvent e)
+	{
+		if (DisplayServer.GetName() == "headless") ((SceneTree)Engine.GetMainLoop()).Root.PushInput(e, true);
+		else Input.ParseInputEvent(e);
+	}
+
 	private static void Move(Vector2 at)
 	{
 		Input.WarpMouse(at);
-		Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = new Vector2(1, 1) });
+		Send(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = new Vector2(1, 1) });
 	}
 
 	private static void Click(Vector2 at, MouseButton b, (bool Shift, bool Ctrl, bool Alt, bool Meta) mods = default)
 	{
 		Move(at);
 		var held = Hold(mods.Shift, mods.Ctrl, mods.Alt, mods.Meta);
-		Input.ParseInputEvent(With(new InputEventMouseButton { ButtonIndex = b, Pressed = true, Position = at, GlobalPosition = at }, mods.Shift, mods.Ctrl, mods.Alt, mods.Meta));
-		Input.ParseInputEvent(With(new InputEventMouseButton { ButtonIndex = b, Pressed = false, Position = at, GlobalPosition = at }, mods.Shift, mods.Ctrl, mods.Alt, mods.Meta));
+		Send(With(new InputEventMouseButton { ButtonIndex = b, Pressed = true, Position = at, GlobalPosition = at }, mods.Shift, mods.Ctrl, mods.Alt, mods.Meta));
+		Send(With(new InputEventMouseButton { ButtonIndex = b, Pressed = false, Position = at, GlobalPosition = at }, mods.Shift, mods.Ctrl, mods.Alt, mods.Meta));
 		Release(held);
 	}
 

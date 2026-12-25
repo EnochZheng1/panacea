@@ -645,7 +645,7 @@ public partial class Shop : StageSet
 			else c.Over(at + 0.62f, 0.14f, f => coin.Position = b.Lerp(new Vector2(300, 600), f), Ease.In);
 			c.At(at + (toUs ? 0.42f : 0.78f), coin.QueueFree);
 		}
-		if (toUs) c.At(t + 0.34f + (n - 1) * 0.07f, () => { Ring(Game.Money(sum) is var m && sum < 100 ? $"{sum}c" : Game.Money(sum)); rung?.Invoke(); });
+		if (toUs) c.At(t + 0.34f + (n - 1) * 0.07f, () => { Ring(Game.Cents(sum)); rung?.Invoke(); });
 	}
 
 	/// <summary>The till: its drawer comes out, and the flag goes up, with a sum on it or without.</summary>

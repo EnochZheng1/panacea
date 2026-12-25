@@ -65,6 +65,8 @@ public partial class PersonSlip : Control
 			l.AddThemeFontSizeOverride("font_size", px);
 		}
 		TooltipText = c.Had;
+		// (a heart that lands has the slip written again: they've still just had one)
+		Just();
 		QueueRedraw();
 	}
 
@@ -95,7 +97,14 @@ public partial class PersonSlip : Control
 	public bool Theirs(Told t) => t.Stat is Stat.Trust && t.Who == Card.Who || t.Stat is Stat.Body or Stat.Habit && (t.Who == Card.Who || t.Who == Card.Body);
 
 	/// <summary>They've just been sold one: what the Book had to say of that is out of date.</summary>
-	public void Sold() { if (_needs.Text.Length == 0) return; _needs.Text = T("Has just had one of yours."); _needs.AddThemeFontSizeOverride("font_size", 19); }
+	public void Sold() { _justHad = true; Just(); }
+	private bool _justHad;
+	private void Just()
+	{
+		if (!_justHad || _needs.Text.Length == 0) return;
+		_needs.Text = T("Has just had one of yours.");
+		_needs.AddThemeFontSizeOverride("font_size", 19);
+	}
 
 	/// <summary>Where a heart, or a box, goes to on the page.</summary>
 	public Vector2 Of(Stat stat) => GlobalPosition + (stat == Stat.Trust ? new Vector2(94 + 23 * Math.Min(4, _heartsTo) + 9, 40) : new Vector2(120, 64));

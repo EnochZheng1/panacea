@@ -37,7 +37,12 @@ public partial class Envelope : Button
 		if (_look.Contains("label")) Pasted(g); else Address(g);
 		var black = l.Hand == "black" ? 14f : 0;
 		// a long town is written smaller, clear of the postmark
-		AddChild(Kit.At(Kit.Italic(l.Place, Wide(l.Place) > 16 ? 14 : 17, color: new Color(Print.Ink, 0.86f), wrap: false), 12 + black, 6 + black, 180));
+		var place = Kit.Italic(l.Place, 17, color: new Color(Print.Ink, 0.86f), wrap: false);
+		var hand = place.GetThemeFont("font"); var high = LargePrint.Size(17);
+		while (high > 12 && hand.GetStringSize(l.Place, HorizontalAlignment.Left, -1, high).X > 172 - black) high--;
+		LargePrint.NoFit(place);
+		place.AddThemeFontSizeOverride("font_size", high);
+		AddChild(Kit.At(place, 12 + black, 6 + black, 180));
 		// under the stamp, or by itself in the corner
 		if (l.Corner.Length > 0) AddChild(Kit.At(Kit.Italic(l.Corner, Wide(l.Corner) < 5 ? 26 : 18, HorizontalAlignment.Right, wrap: false), 132, Wide(l.Corner) < 5 ? 122 : 134, 146));
 		foreach (var c in GetChildren().OfType<Control>()) c.MouseFilter = MouseFilterEnum.Ignore;

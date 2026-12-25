@@ -13,10 +13,13 @@ namespace Year1885;
 /// </summary>
 public partial class CardsFit : Control
 {
+	private readonly YearMain _main;
+	public CardsFit(YearMain main) => _main = main;
+
 	public override void _Ready()
 	{
 		LargePrint.NoFit(this);
-		int n = 0, bad = 0, folded = 0, steps = 0;
+		int n = 0, bad = 0, folded = 0, steps = 0, strips = 0, months = 0, spilt = 0;
 		var small = new SortedDictionary<string, int>();
 		var shapes = new SortedDictionary<string, int>();
 		var seen = new HashSet<string>();
@@ -40,6 +43,9 @@ public partial class CardsFit : Control
 				Players.Play(kind, "fits" + seed, g =>
 				{
 					steps++;
+					_main.Lay(g);
+					if (g.S.Phase is not (Phase.Closed or Phase.Expose or Phase.Reader)) { _main.Strip.Set(g.StripNow()); if (_main.Strip.Tight is { } t && seen.Add(t)) { strips++; GD.Print("HUD strip " + t); } }
+					if (g.S.Phase == Phase.Paper && g.SlipNow() != null) { months++; var m = new MonthCard(_main, "ON TO SEPTEMBER AND OCTOBER", () => { }); if (m.Spills is { } over) { spilt++; GD.Print($"HUD slip {g.S.Month} {over}"); } m.Free(); }
 					if (g.Scene is not { } s) return;
 					var options = g.Options();
 					shapes[$"{options.Count(o => o.Remedy != null)} to sell, {options.Count(o => o.Remedy == null)} more"] = shapes.GetValueOrDefault($"{options.Count(o => o.Remedy != null)} to sell, {options.Count(o => o.Remedy == null)} more") + 1;
@@ -50,6 +56,7 @@ public partial class CardsFit : Control
 					}
 				}, to: 1906);
 		GD.Print($"HUD {n} cards from {steps} steps: {bad} hadn’t room, {folded} put a ticket away");
+		GD.Print($"HUD {strips} strips too tight; {spilt} slips of {months} that spilt");
 		foreach (var (k, v) in small) GD.Print($"HUD   {k}: {v}");
 		foreach (var (k, v) in shapes) GD.Print($"HUD   {k}: {v}");
 		GetTree().Quit();

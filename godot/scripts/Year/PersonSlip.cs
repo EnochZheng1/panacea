@@ -32,7 +32,8 @@ public partial class PersonSlip : Control
 		// the pointer finds the note, and nothing else stops at it
 		MouseFilter = MouseFilterEnum.Stop;
 		LargePrint.NoFit(this);
-		Size = CustomMinimumSize = new Vector2(wide, card.Known ? At.Size.Y : 58);
+		// (whoever doesn't buy has only the two lines, and so has a stranger)
+		Size = CustomMinimumSize = new Vector2(wide, card.Known && (card.Is.Length > 0 || card.Needs.Length > 0) ? At.Size.Y : 58);
 		_low = !card.Known;
 		Label Line(FontFile font, int size, float x, float top, float w) { var l = Print.Label("", font, size, wrap: false); l.MouseFilter = MouseFilterEnum.Ignore; l.Position = new Vector2(x, top); l.Size = new Vector2(w, 24); l.ClipText = true; AddChild(l); return l; }
 		_what = Line(Print.Rye, 17, 12, 4, wide - 20);
@@ -64,6 +65,8 @@ public partial class PersonSlip : Control
 			l.AddThemeFontSizeOverride("font_size", px);
 		}
 		TooltipText = c.Had;
+		// (a heart that lands has the slip written again: they've still just had one)
+		Just();
 		QueueRedraw();
 	}
 
@@ -92,6 +95,16 @@ public partial class PersonSlip : Control
 		Show(c);
 	}
 	public bool Theirs(Told t) => t.Stat is Stat.Trust && t.Who == Card.Who || t.Stat is Stat.Body or Stat.Habit && (t.Who == Card.Who || t.Who == Card.Body);
+
+	/// <summary>They've just been sold one: what the Book had to say of that is out of date.</summary>
+	public void Sold() { _justHad = true; Just(); }
+	private bool _justHad;
+	private void Just()
+	{
+		if (!_justHad || _needs.Text.Length == 0) return;
+		_needs.Text = T("Has just had one of yours.");
+		_needs.AddThemeFontSizeOverride("font_size", 19);
+	}
 
 	/// <summary>Where a heart, or a box, goes to on the page.</summary>
 	public Vector2 Of(Stat stat) => GlobalPosition + (stat == Stat.Trust ? new Vector2(94 + 23 * Math.Min(4, _heartsTo) + 9, 40) : new Vector2(120, 64));
@@ -147,5 +160,36 @@ public partial class PersonSlip : Control
 		DrawLine(at + new Vector2(9.4f, 6), at + new Vector2(22, 6), Print.Ink, 2.4f, true);
 		DrawLine(at + new Vector2(17, 6), at + new Vector2(17, 11), Print.Ink, 2.2f, true);
 		DrawLine(at + new Vector2(21, 6), at + new Vector2(21, 12), Print.Ink, 2.2f, true);
+	}
+}
+
+/// <summary>Whoever's pointed at in the queue has their slip over them, for as long as they're pointed at.</summary>
+public partial class Pointing : Control
+{
+	private readonly Game _g;
+	private readonly Shop _shop;
+	private PersonSlip? _slip;
+	private string _who = "";
+	private double _t;
+
+	public Pointing(Game g, Shop shop) { (_g, _shop) = (g, shop); MouseFilter = MouseFilterEnum.Ignore; SetAnchorsPreset(LayoutPreset.FullRect); }
+
+	public override void _Process(double delta)
+	{
+		var at = GetGlobalMousePosition();
+		var on = _shop.Queue.Where(q => IsInstanceValid(q.P) && !q.P.Walking && Math.Abs(at.X - q.P.Feet.X) < 46 && at.Y < q.P.Feet.Y && at.Y > q.P.Feet.Y - q.P.Tall).MinBy(q => Math.Abs(at.X - q.P.Feet.X));
+		var who = on?.Who ?? "";
+		if (who != _who) { _who = who; _t = 0; _slip?.QueueFree(); _slip = null; return; }
+		if (on == null || _slip != null) return;
+		// (nobody's asked who they are by a pointer that's only going past)
+		if ((_t += delta) < 0.12) return;
+		var card = _g.CardOf(who);
+		_slip = new PersonSlip(card, PersonSlip.Narrow) { MouseFilter = MouseFilterEnum.Ignore };
+		_slip.Position = new Vector2(Math.Clamp(on.P.Feet.X - PersonSlip.Narrow / 2, 446, 1272 - PersonSlip.Narrow), Math.Max(62, Math.Min(118, on.P.Feet.Y - on.P.Tall - _slip.Size.Y - 6)));
+		AddChild(_slip);
+		var c = Cues.On(_slip);
+		c.Idle = true;
+		_slip.Drop(c, 0);
+		c.Go();
 	}
 }

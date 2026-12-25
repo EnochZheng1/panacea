@@ -23,6 +23,8 @@ public partial class YearMain : Control
 	private Control _over = null!;
 	private bool _dev;
 	private string _seed = "";
+	/// <summary>Puts a game on the table that nobody's playing, for a test to look at.</summary>
+	public void Lay(Game g) => _g = g;
 	private int _saved = -1;
 
 	public Game G => _g!;
@@ -87,7 +89,8 @@ public partial class YearMain : Control
 		AddChild(Strip = new StripView(this) { Visible = false });
 		_over = new Control { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(_over);
-		if (args.Contains("--try-cards")) { _screen.AddChild(new CardsFit()); return; }
+		if (args.Contains("--try-scenery")) { _screen.AddChild(new SceneryShow()); return; }
+		if (args.Contains("--try-cards")) { _screen.AddChild(new CardsFit(this)); return; }
 		if (Arg("--puppets", "") is { Length: > 0 } cast) { _screen.AddChild(new PuppetShow(cast)); return; }
 		_seed = Arg("--year-seed", "");
 		if (Arg("--year-play", "") is { Length: > 0 } kind)
@@ -231,6 +234,8 @@ public partial class YearMain : Control
 		{
 			("BackRoom", "CounterScreen") or ("CounterScreen", "BackRoom") or ("CounterScreen", "CopyDesk") or ("CopyDesk", "BackRoom") or ("BackRoom", "CopyDesk") => Scenery.Change.Flats,
 			("FrontPage", "CounterScreen") => Scenery.Change.Fold,
+			// the shutters go up on the day
+			("FrontPage", "EveningScreen") => Scenery.Change.Shutter,
 			_ => Scenery.Change.Cut,
 		};
 		Scenery.To(_screen, c, how);
@@ -284,8 +289,17 @@ public partial class YearMain : Control
 			if (a.Done && !_ticked.Contains(a.Id) && a.Group.Length > 0) Strip.Announce(a.Title, false, T("ticked, on the list"), after);
 			else if (a.Lost && !_missed.Contains(a.Id)) Strip.Announce(a.Title, true, T("struck off the list"), after);
 		foreach (var h in _g.ThisMonth)
-			if (h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(h.Say.TrimEnd('.', '。'), false, T("that’s done"), after);
+			if (h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(First(h.Say), false, T("that’s done"), after);
 		Known();
+	}
+
+	/// <summary>The first thing that's said in it, without its stop.</summary>
+	private static string First(string say)
+	{
+		var end = say.IndexOfAny(new[] { '.', '。' });
+		// (the stop after Mr. isn't one)
+		while (end > 0 && end < say.Length - 1 && say[end] == '.' && end > 1 && (say[..end].EndsWith("Mr") || say[..end].EndsWith("Mrs") || say[..end].EndsWith("Dr"))) end = say.IndexOf('.', end + 1);
+		return end > 0 ? say[..end] : say;
 	}
 
 	/// <summary>Shows whatever the game is waiting for.</summary>
@@ -321,6 +335,18 @@ public partial class YearMain : Control
 		_hang = false;
 	}
 	private bool _night;
+
+	/// <summary>The shop, at night, with one lamp lit, and an evening to spend; and then whatever comes after it.</summary>
+	public void ShowEvening(Action then)
+	{
+		_night = true;
+		Quiet();
+		Strip.Held = false;
+		Strips(true);
+		Set(new EveningScreen(this, () => { _night = false; then(); }));
+		Strip.Set(G.StripNow());
+		Sound("evening");
+	}
 
 	/// <summary>Where we are, and what's playing there, as things now stand: from Show, and after anything that changes money, harm, deaths or doors.</summary>
 	public void Sound()
@@ -413,8 +439,8 @@ public partial class YearMain : Control
 		if (!G.Press(copy)) { Strip.Held = false; return; }
 		Save();
 		Quiet();
-		Set(new PressRoom(G.PaperDate, Show));
-		Sound("press", 0.3f);
+		// (it sees to its own noise: nothing runs till the bar's been pulled)
+		Set(new PressRoom(this, copy, Show));
 	}
 
 	public void Again()

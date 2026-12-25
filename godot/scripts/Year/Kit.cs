@@ -13,10 +13,34 @@ public static class Kit
 {
 	public static readonly Color White = new("fffdf6");
 
+	/// <summary>A picture by its name; <c>stage:</c> before it, and it's a piece of the scenery.</summary>
+	public static Texture2D Art(string cut) => cut.StartsWith("stage:", StringComparison.Ordinal) ? Cutout.Art(cut[6..]) : Print.Cut(cut) ?? Print.Cut("wc_clerk")!;
+
+	private static readonly Dictionary<(string, int), Texture2D> Reduced = new();
+	/// <summary>
+	/// The same, reduced for a picture no taller than this, as a printer would have it done: a woodcut that's only shrunk on the page is all specks.
+	/// </summary>
+	public static Texture2D Small(string cut, float high)
+	{
+		var tex = Art(cut);
+		// (a bottle with the shop's own name on it is set, and not cut)
+		if (high > 320 || tex.GetHeight() < high * 2 || tex is not CompressedTexture2D) return tex;
+		// (twice over, for a window that's larger than the page)
+		var px = (int)MathF.Ceiling(high / 10) * 20;
+		if (Reduced.TryGetValue((cut, px), out var made)) return made;
+		if (tex.GetImage() is not { } img) return tex;
+		if (img.IsCompressed()) img.Decompress();
+		img.Convert(Image.Format.Rgba8);
+		img.FixAlphaEdges();
+		img.Resize(Math.Max(1, (int)MathF.Round(px * tex.GetWidth() / (float)tex.GetHeight())), px, Image.Interpolation.Lanczos);
+		img.GenerateMipmaps();
+		return Reduced[(cut, px)] = ImageTexture.CreateFromImage(img);
+	}
+
 	/// <summary>A figure or a bottle at a height, standing on its feet at a point.</summary>
 	public static TextureRect Figure(string cut, float height, Vector2 feet, float ink = 1f, bool flip = false)
 	{
-		var tex = Print.Cut(cut) ?? Print.Cut("wc_clerk")!;
+		var tex = Small(cut, height);
 		var w = height * tex.GetWidth() / tex.GetHeight();
 		return new TextureRect
 		{
@@ -36,7 +60,7 @@ public static class Kit
 	/// <summary>A picture that takes its place in a column.</summary>
 	public static TextureRect Picture(string cut, float height) => new()
 	{
-		Texture = Print.Cut(cut) ?? Print.Cut("wc_clerk")!,
+		Texture = Small(cut, height),
 		ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 		StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
 		CustomMinimumSize = new Vector2(0, height),
@@ -93,6 +117,15 @@ public static class Kit
 	public static Label Roman(string text, int size, HorizontalAlignment align = HorizontalAlignment.Left, Color? color = null, bool wrap = true) => Print.Label(text, Print.Fell, size, align, color, wrap);
 	public static Label Italic(string text, int size, HorizontalAlignment align = HorizontalAlignment.Left, Color? color = null, bool wrap = true) => Print.Label(text, Print.FellIt, size, align, color, wrap);
 
+	/// <summary>How many lines something will be broken into, in so much room: a label that isn't on the page yet couldn't say.</summary>
+	public static int Lines(string text, Font font, int px, float w)
+	{
+		if (text.Length == 0) return 0;
+		using var p = new TextParagraph { Width = w, BreakFlags = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive };
+		p.AddString(text, font, px);
+		return Math.Max(1, p.GetLineCount());
+	}
+
 	/// <summary>Mrs. Ellsworth, with Thomas on his feet, or where he's been put, or without him.</summary>
 	public static string Ellsworth(Game g) => !g.P("thomas").Alive ? "wc_seamstress_b" : g.S.Flags.Contains("thomas_wait") ? "wc_mother" : "wc_mother_walk";
 
@@ -123,7 +156,7 @@ public static class Kit
 		b.Pressed += pressed;
 		if (chips != null)
 		{
-			if (Tickets.Notes(chips) is { Length: > 0 } says) KeyboardAid.Note(b, says);
+			if (Tickets.Notes(chips) is { Length: > 0 } says) { KeyboardAid.Note(b, says); b.SetMeta("key_head", true); }
 			// two taps on a glass, once, over whatever somebody mightn't wake from
 			if (chips.Any(c => c.Look == ChipLook.Hurts && c.Icon == "figure"))
 			{
@@ -202,7 +235,8 @@ public partial class CardFace : Control
 	private Tickets? _more;
 	private readonly bool _upright;
 	private readonly float _w, _h;
-	private readonly int _size;
+	private readonly int _size, _rows;
+	private readonly IReadOnlyList<Chip> _chips;
 	private float _rule;
 
 	/// <summary>Whether everything on it went in. For the test of every card there is.</summary>
@@ -213,13 +247,13 @@ public partial class CardFace : Control
 
 	public CardFace(string title, string note, string? cut, float w, float h, int titleSize, IReadOnlyList<Chip> chips, int rows)
 	{
-		(_w, _h, _size) = (w, h, titleSize);
+		(_w, _h, _size, _chips, _rows) = (w, h, titleSize, chips, rows);
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsPreset(LayoutPreset.FullRect);
 		// what's to the right of the title may be taken up (by the card's number): whoever puts something there says so with this
 		OffsetRight = -12;
 		LargePrint.NoFit(this);
-		if (cut != null) AddChild(_pic = Kit.Picture(cut, 10));
+		if (cut != null) AddChild(_pic = Kit.Picture(cut, 98));
 		AddChild(_title = Kit.Wood(title, titleSize));
 		AddChild(_note = Kit.Italic(note, 19));
 		foreach (var l in GetChildren().OfType<Label>()) l.MouseFilter = MouseFilterEnum.Ignore;
@@ -272,7 +306,16 @@ public partial class CardFace : Control
 	{
 		var px = _size;
 		float W(int p) => _title.GetThemeFont("font").GetStringSize(_title.Text, HorizontalAlignment.Left, -1, p).X;
-		while (px > 15 && W(px) + _tickets.Wide + 31 > _w) px--;
+		// (clear of whatever's in the corner)
+		var right = _w + Math.Min(-11, OffsetRight);
+		while (px > 15 && W(px) + _tickets.Wide + 20 > right) px--;
+		if (W(px) + _tickets.Wide + 17 > right)
+		{
+			// they're packed again, for what room there is
+			px = Math.Min(_size, 17);
+			RemoveChild(_tickets); _tickets.QueueFree();
+			AddChild(_tickets = new Tickets(_chips, right - 24 - W(px), _rows));
+		}
 		TitleSize = px;
 		_title.AutowrapMode = TextServer.AutowrapMode.Off;
 		_title.AddThemeFontSizeOverride("font_size", px);
@@ -280,11 +323,11 @@ public partial class CardFace : Control
 		NoteSize = LargePrint.Pick(18, 18, 19);
 		_b = Tall(_note, _w - 24, NoteSize);
 		while (_b + foot + 12 > _h && NoteSize > 16) _b = Tall(_note, _w - 24, --NoteSize);
-		Fits = _b + foot + 8 <= _h && W(px) + _tickets.Wide + 28 <= _w;
+		Fits = _b + foot + 8 <= _h && W(px) + _tickets.Wide + 17 <= right;
 		var y = Math.Max(4, (_h - foot - _b - (_b > 0 ? 1 : 0)) / 2);
 		_title.Position = new Vector2(12, y + (foot - 26) / 2); _title.Size = new Vector2(_w - 24 - _tickets.Wide, 26);
 		_title.VerticalAlignment = VerticalAlignment.Center;
-		_tickets.Position = new Vector2(_w - 11 - _tickets.Wide, y);
+		_tickets.Position = new Vector2(right - _tickets.Wide, y);
 		_note.Position = new Vector2(12, y + foot); _note.Size = new Vector2(_w - 24, _b);
 		QueueRedraw();
 	}
@@ -303,17 +346,26 @@ public partial class CardFace : Control
 	private bool Try(float room)
 	{
 		var (_, tw, nw) = Sides;
-		var most = LargePrint.Pick(19, 20, 21);
+		// a roomy card is set in larger type
+		var roomy = !_upright && _h >= 150;
+		var most = LargePrint.Pick(19, 20, 21) + (roomy ? 3 : 0);
 		var least = LargePrint.Pick(16, 17, 17);
-		for (var t = Math.Max(_size, LargePrint.Wood(15)); t >= 15; t--)
+		for (var t = Math.Max(_size, LargePrint.Wood(15)) + (roomy ? 4 : 0); t >= 15; t--)
 			for (var n = most; n >= least; n--)
 			{
 				// (the words don't get smaller than they need for the sake of a larger title)
-				if (t > 16 && n < most - 2) break;
+				if (t > 16 && n < Math.Min(most, 21) - 2) break;
 				_a = Tall(_title, tw, t); _b = Tall(_note, nw, n);
 				(TitleSize, NoteSize) = (t, n);
 				if (_a + _b + (_b > 0 ? 1 : 0) <= room && !Broken(_title, tw, t) && !Broken(_note, nw, n)) return true;
 			}
+		// (as a last resort: it's better small than cut off)
+		for (var n = least - 1; n >= 14; n--)
+		{
+			_a = Tall(_title, tw, 15); _b = Tall(_note, nw, n);
+			(TitleSize, NoteSize) = (15, n);
+			if (_a + _b <= room + 1) return true;
+		}
 		return false;
 	}
 

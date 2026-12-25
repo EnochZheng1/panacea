@@ -813,6 +813,7 @@
  },
  "v_cars3": {
   "crowd": 0.5,
+  "cut": "wc_foreman",
   "hour": 4
  },
  "v_store1": {

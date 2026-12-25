@@ -21,7 +21,11 @@ public partial class ReckoningScreen : Control
 	{
 		_main = main;
 		MouseFilter = MouseFilterEnum.Ignore;
-		if (G.S.Phase == Phase.Closed) Last(); else Article();
+		if (G.S.Phase == Phase.Closed) { Last(); return; }
+		Article();
+		// what the year was for, and what came of it, before anybody else has his say
+		var on = GetChildren().OfType<Button>().LastOrDefault();
+		AddChild(new TallyCard(G, 1885, T("MR. PELL HAS WRITTEN IT UP ☞"), () => { if (on != null) YearMain.Start(on); if (_knell) Sfx.After(0.3f, "knell"); }));
 	}
 
 	private Control Sheet(float height)
@@ -74,8 +78,10 @@ public partial class ReckoningScreen : Control
 		var on = Kit.Lever(T("WHAT BECAME OF EVERYONE ☞"), 480, 56, Fates, 21);
 		AddChild(Kit.At(on, 760, 730, 480, 56));
 		YearMain.Start(on);
-		if (a.Names.Count + a.Nameless > 0) Sfx.After(0.8f, "knell");
+		_knell = a.Names.Count + a.Nameless > 0;
 	}
+
+	private bool _knell;
 
 	private void Fates()
 	{

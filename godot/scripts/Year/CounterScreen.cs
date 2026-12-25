@@ -34,17 +34,26 @@ public partial class CounterScreen : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		Rehearsal.Begin(main);
 		_set = Out is { } door ? Premises.For(main, door) : Year1885.Shop.For(main);
+		_set.User = this;
 		Shop?.Dress(G);
 		Shop?.Hang(Board);
 		AddChild(_words);
 		AddChild(_bench);
 		AddChild(_over);
+		if (Shop is { } room) AddChild(new Pointing(G, room));
 		_prompter = new Prompter { Away = () => _main.HasCard, Digit = Press, Cards = () => _bench.GetChildren().OfType<Button>() };
 		AddChild(_prompter);
 		if (G.S.At == 0 && G.CanMix) Morning(); else Serve();
+		// (come in from the street)
+		if (Out != null) Ready += () => Scenery.Opens(_over, new Vector2(640, 380), seconds: 0.26f); else Scenery.Shut = null;
 	}
 
-	public override void _EnterTree() => Told.Flew += Took;
+	public override void _EnterTree()
+	{
+		Told.Flew += Took;
+		// (whoever had it before has only just let go of it)
+		if (IsInstanceValid(_set)) { _set.Visible = true; _set.ProcessMode = ProcessModeEnum.Inherit; }
+	}
 	private void Took(Told t, Vector2 from)
 	{
 		if (_slip is not { } slip || !IsInstanceValid(slip) || !slip.Theirs(t)) return;
@@ -57,7 +66,7 @@ public partial class CounterScreen : Control
 		Cues.On(this).Over(0, 0.35f, f => flier.Fly(from, to, f), Ease.Both).At(0.35f, () => { flier.QueueFree(); if (IsInstanceValid(slip)) slip.Take(t, G); }).Go();
 	}
 
-	public override void _ExitTree() { Told.Flew -= Took; if (IsInstanceValid(_set)) _set.Rest(); }
+	public override void _ExitTree() { Told.Flew -= Took; if (IsInstanceValid(_set)) _set.Rest(this); }
 
 	/// <summary>The door the proprietor has gone round to; null in his own shop.</summary>
 	private DoorDef? Out => G.S.Visiting != null && G.C.SceneBy[G.S.Visiting].Door is { } d ? G.C.DoorBy[d] : null;
@@ -132,6 +141,7 @@ public partial class CounterScreen : Control
 		// the door itself is as good
 		var bolt = new Bolt(Unbolt) { Position = new Vector2(976, 129), Size = new Vector2(136, 341) };
 		_words.AddChild(bolt);
+		if (G.OnTheSpike != null) _words.AddChild(new SpikeSlip(_main));
 		_prompter.Next = open;
 		YearMain.Start(open);
 	}
@@ -182,6 +192,7 @@ public partial class CounterScreen : Control
 		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null, keep: Out != null, because: G.Because(s));
 		_words.AddChild(talk);
 		if (!Bare && !Guest.Nobody(cut)) { _slip = new PersonSlip(G.CardOf(s.Who)); _words.AddChild(_slip); _slip.Drop(c, Math.Max(0, there - 0.3f)); }
+		if (!Bare && G.S.Visiting == null && G.OnTheSpike is { Taken: true } o) _words.AddChild(new SpikeLine(o));
 		// their name is up before they've quite got there, but they aren't to walk behind it
 		var up = Math.Max(0, there - 0.24f);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(up, () => { talk.Visible = true; talk.Unfold(); }); }
@@ -263,6 +274,7 @@ public partial class CounterScreen : Control
 		// (they're what there is to look at: it's read over their heads)
 		var ward = Shop != null && s.Id == "t4" && id == "beg";
 		if (G.LeftQueue is { } left) notes.Add(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
+		if (price > 0) _slip?.Sold();
 		// what did happen, till the next of them
 		if (chips.Count > 0) notes.Add(new Tickets(chips, 452, 2));
 		var say = Math.Min(0.25f, price > 0 ? 0.25f : 0.1f);
@@ -277,6 +289,7 @@ public partial class CounterScreen : Control
 		if (price > 0 && Shop != null) Shop.Sell(c, 0, id[5..], price, Rung);
 		else if (cash != 0 && Shop != null) Shop.Coins(c, 0.15f, cash, cash > 0, Rung);
 		else till.Clear();
+		if (_set is Premises behind) behind.Answered(c, s.Id, id);
 		if (Shop is { } shop)
 		{
 			if (id == "chair") shop.GivenTheChair();
@@ -302,7 +315,7 @@ public partial class CounterScreen : Control
 			}
 		}
 		var more = G.Scene != null;
-		var on = Kit.Lever(more ? T("NEXT ☞") : G.S.Phase == Phase.Round && _out ? T("BACK TO THE MAP ☞") : G.S.Phase == Phase.Years ? T("WRITE UP THE YEAR ☞") : G.S.Phase == Phase.Closed ? T("THAT’S ALL ☞") : T("SHUT THE DOOR ☞"), 408, 84, () => { if (_gone) return; Cues.FinishAll(); if (more) Serve(); else { _gone = true; _main.Show(); } }, 28);
+		var on = Kit.Lever(more ? T("NEXT ☞") : G.S.Phase == Phase.Round && _out ? T("BACK TO THE MAP ☞") : G.S.Phase == Phase.Years ? T("WRITE UP THE YEAR ☞") : G.S.Phase == Phase.Closed ? T("THAT’S ALL ☞") : T("SHUT THE DOOR ☞"), 408, 84, () => { if (_gone) return; Cues.FinishAll(); if (more) Serve(); else { _gone = true; Leave(); } }, 28);
 		_bench.AddChild(Kit.At(on, 846, 634, 408, 84));
 		var deal = Cues.On(on);
 		Cards.Deal(deal, 0.12f, new[] { on });
@@ -311,6 +324,13 @@ public partial class CounterScreen : Control
 		YearMain.Start(on);
 	}
 	private bool _gone;
+
+	/// <summary>That's all here. From behind somebody else's door it's out into the street, and up, to the map.</summary>
+	private void Leave()
+	{
+		if (_out && G.S.Phase == Phase.Round && Motion.Now == Motion.Level.All) Scenery.Shut = new Vector2(640, 400);
+		_main.Show();
+	}
 
 	/// <summary>The number of a card, on a slug in its corner.</summary>
 	private sealed partial class Numeral : Prop

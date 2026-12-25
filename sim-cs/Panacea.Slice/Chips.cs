@@ -47,7 +47,7 @@ public sealed partial class Game
     }
 
     /// <summary>What a choice does, in the words of its tickets, for whoever has it read out.</summary>
-    public string Spoken(IEnumerable<Effect> effects) => string.Join(T("; "), Chips(effects).Select(c => c.Icon switch { "rosette" => F($"good name {c.Text}"), "speech" => F($"talk {c.Text}"), "heart" => F($"trust {c.Text}"), _ => c.Text }));
+    public string Spoken(IEnumerable<Effect> effects) => string.Join(T("; "), Chips(effects).Select(c => (c.Text.Length > 0 && c.Text[0] is '+' or '−' ? c.Icon : "") switch { "rosette" => F($"good name {c.Text}"), "speech" => F($"talk {c.Text}"), "heart" => F($"trust {c.Text}"), _ => c.Text }));
 
     public Chip ChipOf(Effect e)
     {
@@ -70,7 +70,7 @@ public sealed partial class Game
                 if (e.Why == "rent") return Of("note", T("he’ll think about the rent"), T("Whoever owes him nothing by the autumn finds that the house has gone up."));
                 return Of("coin", F($"{Signed(-(long)a)} a month"), F($"Rent and wages. They’d be {Cents(S.Rent + (long)a)} a month."));
             case Stat.Name:
-                return Of("rosette", e.Why switch { "each" => Year == 1885 ? F($"{Points(a)} every month") : F($"{Points(a)} each edition"), _ => Points(a) is "+0" or "−0" ? T("can’t go higher") : Points(a) }, e.Why == "cap" || Points(a) is "+0" ? Capped : e.Why == "verdict" ? T("When they’ve sat.") : e.Why == "order" ? T("They’d have sent twice.") : F($"The shop’s name is {S.GoodName:0} now, of a hundred."));
+                return Of("rosette", e.Why switch { "each" => Year == 1885 ? F($"{Points(a)} every month") : F($"{Points(a)} each edition"), _ => Points(a) is "+0" or "−0" ? T("good name won’t rise") : Points(a) }, e.Why == "cap" || Points(a) is "+0" ? Capped : e.Why == "verdict" ? T("When they’ve sat.") : e.Why == "order" ? T("They’d have sent twice.") : F($"The shop’s name is {S.GoodName:0} now, of a hundred."));
             case Stat.Talk: return Of("speech", Points(a) is "+0" or "−0" ? a < 0 ? "−1" : "+1" : Points(a), e.Why == "verdict" ? T("When they’ve sat.") : F($"The talk against you is {S.Talk:0} now, of a hundred."));
             case Stat.Trust: return Of("heart", To(e.Who, Halves(a)), T("What they think of you, in hearts. There are five."));
             case Stat.Ward: return Of("coin", F($"{Signed((long)a)}, from the ward"));

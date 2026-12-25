@@ -12,235 +12,335 @@ namespace Year1885;
 public sealed record DeskDraft(int Month, string Remedy, string? Head, string? Claim, string? Quote, int Size, int Tab);
 
 /// <summary>
-/// The copy desk. Next edition's page lies on the left with a hole in it, beside last month's
-/// deaths; the lines that may be printed are on the right. Lift them into the frame.
+/// The copy desk. Next edition's page is on the left, locked up in its iron, with a hole in it, beside last month's deaths; the lines that may
+/// be printed are in the case on the right, each with about how many it would bring. Lift one, and it goes over and drops into the frame; and
+/// under the case are the ones who'd read it, and what it all comes to.
 /// </summary>
 public partial class CopyDesk : Control
 {
-	private readonly YearMain _main;
-	private readonly Control _page = new() { MouseFilter = MouseFilterEnum.Ignore };
-	private readonly Control _case = new() { MouseFilter = MouseFilterEnum.Ignore };
-	private string _remedy = "panacea";
-	private string? _head, _claim, _quote;
-	private int _size, _tab, _scroll;
+	private const float X = 834, W = 428, PageX = 32, PageY = 80;
 	private static readonly string[] Kinds = { "headline", "claim", "quote" };
+	private readonly YearMain _main;
+	private readonly Control _form = new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
+	private readonly Control _side = new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
+	private readonly Control _air = new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
+	private readonly DeskPage _page;
+	private readonly DeskPencil _pencil = new();
+	private readonly TextureRect[] _quoins = new TextureRect[4];
+	private readonly DeskCase _case;
+	private readonly DeskPanel _panel;
+	private readonly List<(string Id, DeskTab Tab)> _bottles = new();
+	private readonly DeskTab[] _tabs = new DeskTab[3];
+	private readonly List<DeskSize> _sizes = new();
+	private readonly Label _says, _why;
+	private readonly Button _go;
+	private readonly Button _none;
+	private readonly string _noneWas;
+	private DeskCopy _copy;
+	private int _tab;
+	private bool _asked;
+	private ulong _pickedAt;
+	private string _pickedId = "";
+	private float _jolt = 9, _lock = 9;
 	private Game G => _main.G;
 	private bool Post => G.Year == 1887;
-	/// <summary>The papers that the notice goes to when it is for people who will never see the shop: the top one of the pile.</summary>
-	private static readonly string[] Country = { N("THE LOUP CITY LANTERN"), N("THE ALTOONA PLAIN TALKER"), N("THE CHILLICOTHE WEEKLY EAGLE"), N("THE PAINTED POST TIMES") };
-
-	/// <summary>And what else is in it.</summary>
-	private static readonly string[] Local =
-	{
-		N("STRAYED.—A red cow, from the schoolhouse. She knows the way."),
-		N("FOUND.—A gentleman’s teeth, on the bandstand. They may be had by describing them."),
-		N("LOST.—Between the church and the hotel, a Sunday hat. No questions."),
-		N("NOTICE.—I am not dead, as stated. E. Pickering."),
-	};
 
 	public CopyDesk(YearMain main)
 	{
 		_main = main;
 		MouseFilter = MouseFilterEnum.Ignore;
-		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		AddChild(_page);
-		AddChild(_case);
-		if (Post) _remedy = G.Mailed.Id;
-		_size = Enumerable.Range(0, G.SizesNow.Length).LastOrDefault(i => i < 2 && G.CanAfford(i));
+		LargePrint.NoFit(this);
+		var size = Enumerable.Range(0, G.SizesNow.Length).LastOrDefault(i => i < 2 && G.CanAfford(i));
+		_copy = new DeskCopy(Post ? G.Mailed.Id : "panacea", null, null, null, size);
 		// what was in the frame is still there after a visit to the back room
 		if (main.Desk is { } d && d.Month == G.S.Month)
 		{
-			(_remedy, _head, _claim, _quote, _tab) = (Post ? _remedy : d.Remedy, d.Head, d.Claim, d.Quote, d.Tab);
-			if (G.CanAfford(d.Size)) _size = d.Size;
 			// unless what it speaks of has stopped since
 			string? Still(string? id, string kind) => G.Lines(kind).Any(l => l.Id == id) ? id : null;
-			(_head, _claim, _quote) = (Still(_head, "headline"), Still(_claim, "claim"), Still(_quote, "quote"));
+			_copy = new DeskCopy(Post ? _copy.Remedy : d.Remedy, Still(d.Head, "headline"), Still(d.Claim, "claim"), Still(d.Quote, "quote"), G.CanAfford(d.Size) ? d.Size : size);
+			_tab = d.Tab;
 		}
-		Page();
-		Case(null);
-	}
 
-	private Copy? Draft => _head == null || _claim == null ? null : new Copy(_remedy, _head, _claim, _quote, _size);
+		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
+		AddChild(DeskArt.Table(new Vector2(824, 236), new Vector2(330, 420)));
 
-	private static Control Grey(int lines)
-	{
-		var v = Kit.Column(7);
-		for (var i = 0; i < lines; i++)
-			v.AddChild(new ColorRect { Color = new Color(Print.Ink, 0.17f), CustomMinimumSize = new Vector2(0, 5), MouseFilter = MouseFilterEnum.Ignore });
-		return v;
-	}
+		// ---------- the page, in its iron ----------
+		AddChild(_form);
+		_page = new DeskPage(G, 800 - PageY + 6, 640) { Position = new Vector2(PageX, PageY) };
+		_form.AddChild(_page);
+		_page.AddChild(_pencil);
+		_form.AddChild(DeskArt.Pic("chase_side", PageX - 22, PageY - 2, 24, 1.6f));
+		_form.AddChild(DeskArt.Pic("chase_side", PageX + DeskPage.W - 2, PageY - 2, 24, 1.6f));
+		_form.AddChild(DeskArt.Pic("chase_top", PageX - 20, PageY - 22, 800, 1.6f));
+		for (var i = 0; i < 2; i++)
+			for (var k = 0; k < 2; k++)
+				_form.AddChild(_quoins[i * 2 + k] = DeskArt.Pic(k == 0 ? "quoin_a" : "quoin_b", PageX + DeskPage.W - 16, 214 + i * 330, 16, 1.2f));
+		// pointing at a place in the notice pulls out the drawer that fills it
+		for (var i = 0; i < 3; i++) { var n = i; var hand = new Spot(() => _page.Notice!.At(Kinds[n])); hand.Hit += () => Drawer(n, false); _page.AddChild(hand); }
 
-	private void Page()
-	{
-		Kit.Clear(_page);
-		// (its foot runs off the bottom of the page)
-		_page.Position = new Vector2(0, 48);
-		_page.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 22, 16, 800, 790));
-		_page.AddChild(Kit.At(Kit.Wood(Post ? T(Country[(G.S.Month - Game.First87) / 3]) : T("THE BOWERY GAZETTE"), Post ? 34 : 44, HorizontalAlignment.Center), 40, 22, 764));
-		_page.AddChild(Kit.At(Print.Rule(), 48, 82, 748));
-		var left = Kit.Column(9);
-		// a country paper has its own dead, and nobody here has heard of them
-		left.AddChild(Kit.Wood(Post ? T("HOGS AND CORN.") : T("DEATHS."), 19, HorizontalAlignment.Center));
-		// the dead of the last edition, in the column beside the notice
-		var dead = G.S.Deaths.Where(d => !Post && d.Month == G.S.Month - G.Step).Take(5).ToList();
-		foreach (var d in dead) left.AddChild(Kit.Roman(d.Name + Dot, 17));
-		left.AddChild(Grey(dead.Count == 0 ? 10 : Math.Max(3, 9 - dead.Count * 2)));
-		left.AddChild(Kit.Wood(T("PERSONAL."), 19, HorizontalAlignment.Center));
-		left.AddChild(Grey(30));
-		var clip = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 48, 98, 186, 694);
-		clip.AddChild(Kit.At(left, 0, 0, 186));
-		_page.AddChild(clip);
-		var right = Kit.Column(9);
-		right.AddChild(Kit.Wood(Post ? T("AT THE GRANGE.") : T("CORONER’S COURT."), 17, HorizontalAlignment.Center));
-		right.AddChild(Grey(9));
-		var fe = Post ? T(Local[(G.S.Month - Game.First87) / 3]) : G.Monthly("feeney");
-		right.AddChild(Kit.Slip(Kit.Roman(fe, 17, HorizontalAlignment.Center), 3, 9));
-		right.AddChild(Grey(34));
-		var clip2 = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 612, 98, 186, 694);
-		clip2.AddChild(Kit.At(right, 0, 0, 186));
-		_page.AddChild(clip2);
-		_page.AddChild(Kit.At(new Notice(G, _remedy, _head, _claim, _quote, 352, (_quote != null ? 250 : 300) - (_size == 0 ? 130 : _size == 1 ? 50 : 0), _size == 0 ? 0.84f : _size == 1 ? 0.96f : 1.1f), 247, 98, 352));
-	}
-
-	private void Case(string? focus)
-	{
-		var keep = _scroll;
-		Kit.Clear(_case);
-		const float X = 848, W = 410;
-		Control? grab = null;
-		Button Tab(string text, bool on, float x, float y, float w, Action pressed, string key, int size = 15)
-		{
-			var b = Print.Button(text, size, solid: false, sound: key.StartsWith("size") ? "quoin" : "slip");
-			b.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Paper : Print.Ink, Print.Paper, 2, 4));
-			b.AddThemeStyleboxOverride("hover", Print.Box(on ? Print.Paper : new Color("3a3434"), Print.Paper, 3, 4));
-			b.AddThemeColorOverride("font_color", on ? Print.Ink : Print.Paper);
-			b.AddThemeColorOverride("font_hover_color", on ? Print.Ink : Print.Paper);
-			b.AddThemeColorOverride("font_focus_color", on ? Print.Ink : Print.Paper);
-			b.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.72f));
-			b.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.45f), 1, 4));
-			var ring = Print.Box(new Color(0, 0, 0, 0), Print.Paper, 2, 0);
-			ring.ExpandMarginLeft = ring.ExpandMarginRight = ring.ExpandMarginTop = ring.ExpandMarginBottom = 4;
-			b.AddThemeStyleboxOverride("focus", ring);
-			b.Pressed += pressed;
-			_case.AddChild(Kit.At(b, x, y, w, 36));
-			if (focus == key) grab = b;
-			return b;
-		}
+		// ---------- the case ----------
+		AddChild(_side);
 		var made = Post ? new List<Remedy> { G.Mailed } : G.S.Remedies.Where(r => r.Made && !r.Powder).ToList();
-		var rw = (W - 8 * (made.Count - 1)) / made.Count;
+		if (made.Count > 0 && made.All(r => r.Id != _copy.Remedy)) _copy = _copy with { Remedy = made[0].Id };
+		var bw = (W - 8 * (made.Count - 1)) / Math.Max(1, made.Count);
+		string Called(Remedy r) => Post ? F($"THE {G.Short(r).ToUpperInvariant()}, BY POST") : F($"THE {G.Short(r).ToUpperInvariant()}");
+		var bt = made.Count == 0 ? 14 : DeskTab.Common(made.Select(Called), bw, false);
 		for (var i = 0; i < made.Count; i++)
 		{
 			var id = made[i].Id;
-			Tab(Post ? F($"THE {G.Short(made[i]).ToUpperInvariant()}, BY POST") : F($"THE {G.Short(made[i]).ToUpperInvariant()}"), id == _remedy, X + i * (rw + 8), 63, rw, () => { _remedy = id; Refresh("remedy" + id); }, "remedy" + id);
+			var b = new DeskTab(Called(made[i]), bt, false);
+			b.Pressed += () => { if (_copy.Remedy == id) return; Sfx.Play("slip"); _copy = _copy with { Remedy = id }; Settle(); };
+			_side.AddChild(Kit.At(b, X + i * (bw + 8), 62, bw, 26));
+			_bottles.Add((id, b));
 		}
 		string[] names = { T("A HEADLINE"), T("A PROMISE"), T("THEIR WORDS") };
 		for (var i = 0; i < 3; i++)
 		{
 			var t = i;
-			Tab(names[i], i == _tab, X + i * 139, 104, 132, () => { _tab = t; _scroll = 0; Refresh("tab" + t); }, "tab" + t, 14);
+			var b = _tabs[i] = new DeskTab(names[i], DeskTab.Common(names, 138, true), true);
+			b.Pressed += () => Drawer(t, true);
+			_side.AddChild(Kit.At(b, X + i * 145, 92, 138, 29));
 		}
-
-		// the lines, as slugs of type
-		// newest first, and whatever has been printed already at the foot
-		int Used(LineDef l) => G.S.Ads.Count(a => a.Headline == l.Id || a.Claim == l.Id || a.Quote == l.Id);
-		var lines = G.Lines(Kinds[_tab]).Reverse().OrderBy(Used).ToList();
-		var list = Kit.Column(7);
-		list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		if (lines.Count == 0) list.AddChild(Kit.Italic(T("Nobody has said anything yet that you could print. They will."), 19, color: Print.Paper));
-		foreach (var l in lines)
-		{
-			var id = l.Id;
-			var on = id == _head || id == _claim || id == _quote;
-			var used = Used(l);
-			var text = _tab == 2 ? $"“{G.LineText(l)}”" : _tab == 1 ? G.LineText(l).ToUpperInvariant() : G.LineText(l);
-			var b = Print.Button(text, 15, solid: on, sound: on && l.Kind == "quote" ? "slug_out" : "slug");
-			b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-			b.Alignment = HorizontalAlignment.Left;
-			b.CustomMinimumSize = new Vector2(W - 26, 0);
-			b.TooltipText = (_tab == 2 ? l.Signed + Dot + Space : "") + (used == 0 ? T("Not printed yet.") : used == 1 ? T("Printed once already.") : F($"Printed {Game.Count(used)} times already.")) + (on && l.Kind == "quote" ? T(" Press to lift it out.") : "");
-			if (used > 0) b.Text += $"  ({used})";
-			if (on) { b.AddThemeStyleboxOverride("normal", Print.Box(Print.Ink, Print.Paper, 2, 7)); }
-			b.Pressed += () =>
-			{
-				if (l.Kind == "headline") _head = id;
-				else if (l.Kind == "claim") _claim = id;
-				else _quote = on ? null : id;
-				Refresh("line" + id);
-			};
-			list.AddChild(b);
-			if (focus == "line" + id) grab = b;
-		}
-		var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-		sc.AddChild(list);
-		Print.InkScrollbar(sc, Print.Paper);
-		sc.GetVScrollBar().CustomMinimumSize = new Vector2(12, 0);
-		_case.AddChild(Kit.At(sc, X, 146, W, Post ? 228 : 270));
-		sc.Size = new Vector2(W, Post ? 228 : 270);
-		Callable.From(() => { if (IsInstanceValid(sc)) sc.ScrollVertical = keep; }).CallDeferred();
-		sc.GetVScrollBar().ValueChanged += x => _scroll = (int)x;
-
+		var rows = Post ? 2 : 1;
+		var high = Post ? 46f : 62f;
+		const float panelY = 426;
+		var sizeY = panelY - 6 - rows * high - (rows - 1) * 5;
+		_side.AddChild(_case = new DeskCase(new Rect2(X, 125, W, sizeY - 6 - 125), Post));
+		_case.Picked += Pick;
+		_case.Over = () => _tabs[_tab];
+		_case.Below = () => _sizes[_copy.Size];
+		float[] ws = Post ? new[] { 211f, 211f, 211f, 211f } : new[] { 126f, 128f, 162f };
+		var sx = X;
 		for (var i = 0; i < G.SizesNow.Length; i++)
 		{
 			var n = i;
-			var (name, cents, _) = G.SizesNow[i];
-			var b = Post ? Tab($"{T(name).ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + i % 2 * 208, 382 + i / 2 * 42, 202, () => { _size = n; Refresh("size" + n); }, "size" + n, 11)
-				: Tab($"{T(name).ToUpperInvariant()} {Game.Money(cents)}", i == _size, X + (i == 0 ? 0 : i == 1 ? 124 : 252), 426, i == 0 ? 118 : i == 1 ? 122 : 158, () => { _size = n; Refresh("size" + n); }, "size" + n, 13);
-			b.Disabled = !G.CanAfford(n);
+			var b = new DeskSize(i, T(G.SizesNow[i].Name).ToUpperInvariant(), Post);
+			b.Pressed += () => { if (_copy.Size == n) return; Sfx.Play("quoin"); _lock = 0; _copy = _copy with { Size = n }; Settle(); };
+			_side.AddChild(Post ? Kit.At(b, X + i % 2 * 217, sizeY + i / 2 * (high + 5), ws[i], high) : Kit.At(b, sx, sizeY, ws[i], high));
+			sx += ws[i] + 6;
+			_sizes.Add(b);
 		}
+		_side.AddChild(_panel = new DeskPanel(new Rect2(X, panelY, W, 210), Post));
+		_says = Kit.Italic("", 18, color: Print.Paper);
+		_side.AddChild(_says);
 
-		// who will read it, and what the proprietor knows
-		var draft = Draft;
-		var box = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, X, 470, W, 100);
-		box.AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		_case.AddChild(box);
-		var says = Kit.Column(6);
-		var poor = G.S.Cash < G.SizesNow[0].Cents;
-		if (draft != null)
-		{
-			var read = G.Read(draft);
-			var readers = G.SizesNow[_size].Reach * read.Belief * G.Season(read.Audience);
-			string[] crowd = read.Audience switch
-			{
-				"mothers" => new[] { "wc_mother", "wc_mother_b", "wc_mother_c" },
-				"workers" => new[] { "wc_longshoreman", "wc_longshoreman_c", "wc_longshoreman_b" },
-				"nerves" => new[] { "wc_clerk_b", "wc_widow_b", "wc_clerk_c" },
-				"cough" => new[] { "wc_oldman", "wc_seamstress", "wc_oldman_c" },
-				_ => new[] { "wc_lady", "wc_clerk_b", "wc_widow_c", "wc_longshoreman_b" },
-			};
-			var n = Math.Clamp((int)Math.Round(readers / (Post ? 250 : 5)), 1, 12);
-			for (var i = 0; i < n; i++) box.AddChild(Kit.Figure(crowd[i % crowd.Length], 86 - i % 3 * 5, new Vector2(W * (i + 0.5f) / Math.Max(n, 5), 97)));
-			// about how many it will bring, to the nearest that anybody could guess
-			var step = readers < 20 ? 1 : readers < 200 ? 5 : 50;
-			var guess = Math.Max(1, (int)Math.Round(readers / step) * step);
-			var tag = Kit.Slip(Kit.Wood(Post ? F($"ABOUT {guess:#,0} LETTERS") : guess == 1 ? T("ABOUT ONE PERSON") : F($"ABOUT {guess:#,0} PEOPLE"), 14, HorizontalAlignment.Center, wrap: false), 2, 3, Kit.White);
-			box.AddChild(Kit.At(tag, W - 196, 70, 190));
-			// (there is room for two of the three; the crowd in the box says who it is for)
-			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says, 18, color: Print.Paper));
-			if (read.Truth.Length > 0) says.AddChild(Kit.Wood(read.Truth, 18, color: Print.Paper));
-		}
-		else if (!poor) says.AddChild(Kit.Italic(_head == null ? T("Lift a headline into the frame. It says whom the notice is for.") : T("Now a promise. It is the part they believe."), 19, color: Print.Paper));
-		if (poor) says.AddChild(Kit.Italic(Post ? T("There isn’t twenty dollars in the till. They’ll print it, and wait for the money.") : T("There isn’t two dollars in the till. The Gazette will print it, and wait for the money."), 18, color: Print.Paper));
-		_case.AddChild(Kit.At(says, X, 576, W));
-
-		var go = Kit.Lever(T("SEND TO PRESS ☞"), W, 58, () => _main.Press(Draft), 25, sound: null);
-		go.Disabled = draft == null || !G.CanPrint(draft);
-		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
-		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
-		_case.AddChild(Kit.At(go, X, 684, W, 58));
-		var none = Tab(G.Year == 1885 ? T("PRINT NOTHING THIS MONTH") : T("PRINT NOTHING"), false, X, 750, G.Year == 1885 ? 262 : 160, () => _main.Press(null), "none", 13);
-		_ = none;
-		void Off() => _main.Desk = new(G.S.Month, _remedy, _head, _claim, _quote, _size, _tab);
-		if (Post) Tab(T("BACK TO THE TABLE"), false, X + 168, 750, 242, () => { Off(); if (G.ToRound()) _main.Show(); }, "map", 13);
-		else Tab(T("BACK ROOM"), false, G.Year == 1885 ? X + 270 : X + 168, 750, G.Year == 1885 ? 140 : 122, () => { Off(); _main.ShowBackRoom(_remedy); }, "back", 13);
-		if (G.Year == 1886) Tab(T("THE MAP"), false, X + 298, 750, 112, () => { Off(); if (G.ToRound()) _main.Show(); }, "map", 13);
-		YearMain.Start(grab ?? list.GetChildren().OfType<Button>().FirstOrDefault() ?? (Control)go);
+		// ---------- the lever ----------
+		_go = Kit.Lever(T("SEND TO PRESS ☞"), W, 52, () => { if (_copy.Whole is { } c && G.CanPrint(c)) Send(c); }, 25);
+		_go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.78f));
+		_side.AddChild(Kit.At(_go, X, 694, W, 52));
+		_why = Kit.Italic("", 18, HorizontalAlignment.Center, Print.Paper);
+		_why.MouseFilter = MouseFilterEnum.Ignore;
+		_go.AddChild(_why);
+		_noneWas = G.Year == 1885 ? T("PRINT NOTHING THIS MONTH") : T("PRINT NOTHING");
+		var wide = G.Year == 1885 ? 270 : 170;
+		_none = Small(_noneWas, X, wide, Nothing);
+		void Off() => _main.Desk = new(G.S.Month, _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size, _tab);
+		if (Post) Small(T("BACK TO THE TABLE"), X + wide + 8, W - wide - 8, () => { Off(); if (G.ToRound()) _main.Show(); });
+		else Small(T("BACK ROOM"), X + wide + 8, G.Year == 1885 ? W - wide - 8 : 126, () => { Off(); _main.ShowBackRoom(_copy.Remedy); });
+		if (G.Year == 1886) Small(T("THE MAP"), X + wide + 142, W - wide - 142, () => { Off(); if (G.ToRound()) _main.Show(); });
+		AddChild(_air);
 	}
 
-	private void Refresh(string focus)
+	private Button Small(string text, float x, float w, Action pressed)
 	{
-		// once a headline is in, the promise is what's wanted next, and then somebody's words for it
-		Page();
-		Case(focus);
-		SoundCues.Puff(G, _claim, _size);
+		var b = Print.Button(text, 13, solid: false, sound: "slip");
+		Dark(b, false);
+		var ring = Print.Box(new Color(0, 0, 0, 0), Print.Paper, 2, 0);
+		ring.ExpandMarginLeft = ring.ExpandMarginRight = ring.ExpandMarginTop = ring.ExpandMarginBottom = 4;
+		b.AddThemeStyleboxOverride("focus", ring);
+		b.Pressed += pressed;
+		_side.AddChild(Kit.At(b, x, 754, w, 34));
+		return b;
+	}
+
+	private static void Dark(Button b, bool on)
+	{
+		b.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Paper : Print.Ink, Print.Paper, 2, 2));
+		b.AddThemeStyleboxOverride("hover", Print.Box(on ? Kit.White : new Color("3a3434"), Print.Paper, 3, 2));
+		b.AddThemeStyleboxOverride("pressed", Print.Box(Print.Paper, Print.Paper, 3, 2));
+		foreach (var c in new[] { "font_color", "font_hover_color", "font_focus_color" }) b.AddThemeColorOverride(c, on ? Print.Ink : Print.Paper);
+	}
+
+	public override void _Ready()
+	{
+		Settle(true);
+		Drawer(_tab, false);
+		foreach (var b in _side.GetChildren().OfType<Button>().Where(b => b.Text.Length > 0 && b != _go)) b.AddThemeFontSizeOverride("font_size", DeskArt.Fit(b.Text, Print.Rye, b.Size.X - 16, LargePrint.Wood(14), 11));
+		YearMain.Start(_case.All.FirstOrDefault() ?? (Control)_none);
+		if (Motion.S(1) <= 0) return;
+		// the page is slid on to the stone, and the case pulled up beside it. (Everything can be pressed from the start)
+		Cues.On(this).Over(0, 0.26f, f => { _form.Position = new Vector2(-70 * (1 - f), 0); _side.Position = new Vector2(46 * (1 - f), 0); }).Go();
+	}
+
+	// ---------- what's done at it ----------
+
+	/// <summary>Pulls out one of the three drawers.</summary>
+	private void Drawer(int t, bool heard)
+	{
+		if (heard && _tab != t) Sfx.Play("slip");
+		_tab = t;
+		Case();
+		Marks();
+	}
+
+	private void Case()
+	{
+		_case.Set(Kinds[_tab], G.Slugs(Kinds[_tab], _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size));
+		foreach (var t in _tabs) t.FocusNeighborBottom = _case.All.Count > 0 ? _case.All[0].GetPath() : _sizes[_copy.Size].GetPath();
+		foreach (var b in _sizes.Take(Post ? 2 : 3)) b.FocusNeighborTop = _case.All.Count > 0 ? _case.All[^1].GetPath() : _tabs[_tab].GetPath();
+	}
+
+	private void Pick(DeskSlug b)
+	{
+		var (kind, id) = (b.S.Kind, b.S.Id);
+		// (the second of two quick presses isn't a change of mind)
+		if (_pickedId == id && Time.GetTicksMsec() - _pickedAt < 380 && Motion.S(1) > 0) return;
+		(_pickedId, _pickedAt) = (id, Time.GetTicksMsec());
+		var out_ = _copy.Of(kind) == id;
+		var from = b.Words.GetCenter();
+		var (face, type) = (kind == "quote" ? Print.FellIt : Print.Rye, kind == "quote" ? 18 : 15);
+		var title = b.Title;
+		var notice = _page.Notice!;
+		var page = _page.GlobalPosition;
+		if (out_)
+		{
+			var was = page + notice.At(kind).GetCenter();
+			var at = notice.TypeOf(kind);
+			_copy = _copy.With(kind, null);
+			Settle();
+			Sfx.Play("slug_out");
+			if (Motion.S(1) <= 0) return;
+			var back = new DeskFlier(title, face, at, type);
+			_air.AddChild(back);
+			Cues.On(back).Over(0, 0.17f, f => back.Fly(was, from, f), Ease.Both).At(0.17f, back.QueueFree).Go();
+			return;
+		}
+		_copy = _copy.With(kind, id);
+		notice.Hole(kind);
+		// the rules have it already; the page and the crowd have it when it's home
+		Settle(false, kind);
+		void Home()
+		{
+			if (_copy.Of(kind) != id) return;
+			notice.Home(kind);
+			_jolt = 0;
+			Sfx.Play("slug", 0, 0.03f, title.Length < 18 ? 1.1f : title.Length > 32 ? 0.9f : 1);
+			Told(kind);
+		}
+		if (Motion.S(1) <= 0) { Home(); return; }
+		var flier = new DeskFlier(title, face, type, notice.TypeOf(kind));
+		_air.AddChild(flier);
+		Vector2 To() => page + notice.At(kind).GetCenter();
+		Cues.On(flier).Over(0, 0.2f, f => flier.Fly(from, To(), f), Ease.Both).At(0.2f, () => { flier.QueueFree(); Home(); }).Go();
+	}
+
+	/// <summary>What they make of what has just gone in.</summary>
+	private void Told(string kind)
+	{
+		var d = Now;
+		var slug = _case.All.FirstOrDefault(s => s.S.In);
+		if (slug != null && slug.S.Kind == kind && slug.S.Used >= 2) _panel.React(Mood.Refuse, 3);
+		else if (d.Whole && d.AllSo) _panel.React(Mood.Thanks, 1);
+		else if (kind == "claim" && slug is { Amiss: { Length: > 0 } }) _panel.React(Mood.Glad, 2);
+	}
+
+	private Desk Now => G.DeskFor(_copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size);
+
+	/// <summary>Off it goes, with or without a notice in it; and the page is seen to go.</summary>
+	private void Send(Copy? c)
+	{
+		if (Motion.Now == Motion.Level.All && G.S.Phase == Phase.Desk) PressRoom.Carry(_form, _side);
+		_main.Press(c);
+	}
+
+	/// <summary>Printing nothing: it says what that means, and then it's done if it's asked for again.</summary>
+	private void Nothing()
+	{
+		if (_asked) { Send(null); return; }
+		_asked = true;
+		Said(false);
+	}
+
+	/// <summary>Everything as it stands now. <paramref name="coming"/> is a line that's still on its way.</summary>
+	private void Settle(bool now = false, string? coming = null)
+	{
+		_asked = false;
+		_page.Set(_copy, now);
+		foreach (var (id, b) in _bottles) b.Set(id == _copy.Remedy);
+		Marks();
+		Case();
+		_ = coming;
+		Said(now);
+	}
+
+	private void Marks()
+	{
+		var want = _copy.Head == null ? 0 : _copy.Claim == null ? 1 : -1;
+		for (var i = 0; i < 3; i++) _tabs[i].Set(i == _tab, _copy.Of(Kinds[i]) != null, i == want && i != _tab);
+	}
+
+	private void Said(bool now)
+	{
+		var d = Now;
+		var poor = G.S.Cash < G.SizesNow[0].Cents;
+		var some = _copy.Head != null || _copy.Claim != null;
+		for (var i = 0; i < _sizes.Count; i++) _sizes[i].Set(G.SizeOfIt(i, _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote), i == _copy.Size, some, !G.CanAfford(i));
+		// the panel
+		var none = G.DeskFor(_copy.Remedy, null, null, null, _copy.Size);
+		var means = Post ? T("With nothing in the papers, hardly anybody writes who hasn’t written before. It costs nothing.") : none.Says + Space + T("No talk, and nothing to pay.");
+		if (_asked) _panel.Set(none with { BackWords = "" }, means + "\n" + T("Press it again, if that’s what you mean."), now);
+		else if (!some) _panel.Set(none with { BackWords = "" }, Post ? T("Nobody has heard of you out there. That’s what a headline’s for.") : none.Says, now);
+		else _panel.Set(d, "", now);
+		_none.Text = _asked ? T("PRINT NOTHING ☞") : _noneWas;
+		Dark(_none, _asked);
+
+		// under it: what the proprietor knows about them, or what's wanted next
+		var hint = G.HintHere();
+		var line = poor ? Post ? T("There isn’t twenty dollars in the till. They’ll print it, and wait for the money.") : T("There isn’t two dollars in the till. The Gazette will print it, and wait for the money.")
+			: d.Whole ? d.Says
+			: _copy.Head == null ? !some && hint != null && Panacea.UI.Settings.Suggestions ? $"☞ {hint.Say}{Space}{hint.Why}" : T("Lift a headline into the frame. It says whom the notice is for.")
+			: T("Now a promise. It is the part they believe.");
+		_says.Text = line;
+		DeskArt.Fit(_says, W - 4, 48, LargePrint.Pick(18, 19, 20), 15);
+		_says.Position = new Vector2(X + 2, _panel.Position.Y + _panel.Size.Y + 5);
+
+		// the lever says why it's shut
+		var shut = _copy.Whole == null || !G.CanPrint(_copy.Whole);
+		// (and comes up under the hand when it isn't any more)
+		if (_go.Disabled && !shut && !now && Motion.S(1) > 0) { _go.PivotOffset = _go.Size / 2; Cues.On(_go).Over(0, 0.22f, f => _go.Scale = new Vector2(1, 0.55f + 0.45f * f), Ease.Back).Go(); }
+		_go.Disabled = shut;
+		_why.Visible = shut;
+		_why.Text = d.Shut ?? "";
+		_go.AddThemeFontSizeOverride("font_size", shut ? 17 : 25);
+		var box = Print.Box(Print.Ink, new Color(Print.Paper, 0.7f), 2, 2);
+		box.ContentMarginBottom = 24;
+		_go.AddThemeStyleboxOverride("disabled", box);
+		if (shut) { DeskArt.Fit(_why, W - 20, 24, LargePrint.Pick(18, 19, 20), 14); _why.Position = new Vector2(10, 24); _why.Size = new Vector2(W - 20, 24); }
+
+		// and what it is, in pencil, on the proof
+		string Of(string kind) => _copy.Of(kind) is { } id && G.Slugs(kind, _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size).FirstOrDefault(s => s.Id == id) is { } s ? s.Chips.FirstOrDefault(c => c.Of?.Kind == Stat.Truth && c.Of.Amount <= 0)?.Note ?? "" : "";
+		var amiss = new[] { "claim", "headline", "quote" }.Select(Of).FirstOrDefault(s => s.Length > 0) ?? "";
+		_pencil.Set(amiss, d.Whole && d.AllSo, _page.Notice!.Will, now);
+		SoundCues.Puff(G, _copy.Claim, _copy.Size);
+	}
+
+	public override void _Process(double delta)
+	{
+		if (Motion.Now != Motion.Level.All) return;
+		var dt = (float)delta;
+		// the page answers by a point, when something drops into it
+		if (_jolt < 0.2f) { _jolt += dt; _page.Position = new Vector2(PageX, PageY + (_jolt < 0.05f ? 1.6f : _jolt < 0.09f ? -0.8f : 0)); }
+		// the wedges are driven past each other, and the page is tight again
+		if (_lock < 1) { _lock += dt; var f = Math.Min(1, _lock / 0.24f); var k = 9 * MathF.Sin(f * MathF.PI); for (var i = 0; i < 4; i++) _quoins[i].Position = new Vector2(_quoins[i].Position.X, 214 + i / 2 * 330 + (i % 2 == 0 ? k : -k)); }
+	}
+
+	/// <summary>A place in the notice that can be pointed at.</summary>
+	private sealed partial class Spot : Control
+	{
+		private readonly Func<Rect2> _at;
+		public event Action? Hit;
+		public Spot(Func<Rect2> at) { _at = at; MouseFilter = MouseFilterEnum.Stop; }
+		public override void _Process(double delta) { var r = _at(); (Position, Size) = (r.Position, r.Size); }
+		public override void _GuiInput(InputEvent e) { if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }) { AcceptEvent(); Hit?.Invoke(); } }
 	}
 }

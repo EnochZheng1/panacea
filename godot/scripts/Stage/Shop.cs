@@ -645,7 +645,7 @@ public partial class Shop : StageSet
 			else c.Over(at + 0.62f, 0.14f, f => coin.Position = b.Lerp(new Vector2(300, 600), f), Ease.In);
 			c.At(at + (toUs ? 0.42f : 0.78f), coin.QueueFree);
 		}
-		if (toUs) c.At(t + 0.34f + (n - 1) * 0.07f, () => { Ring(Game.Money(sum) is var m && sum < 100 ? $"{sum}c" : Game.Money(sum)); rung?.Invoke(); });
+		if (toUs) c.At(t + 0.34f + (n - 1) * 0.07f, () => { Ring(Game.Cents(sum)); rung?.Invoke(); });
 	}
 
 	/// <summary>The till: its drawer comes out, and the flag goes up, with a sum on it or without.</summary>
@@ -740,14 +740,15 @@ public partial class Shop : StageSet
 	}
 
 	/// <summary>Mr. Bradford's clock, which is wrong. The pendulum doesn't know.</summary>
-	private sealed partial class Clock : Control
+	internal sealed partial class Clock : Control
 	{
 		private readonly Pendulum _p = new();
-		public Clock()
+		public Clock(Vector2? at = null)
 		{
+			var p = at ?? new Vector2(1138, 112);
 			MouseFilter = MouseFilterEnum.Ignore;
-			AddChild(Cutout.Pic("shop_clock", 1138, 112, 54, 1, 1, 0.1f));
-			_p.Position = new Vector2(1165, 145);
+			AddChild(Cutout.Pic("shop_clock", p.X, p.Y, 54, 1, 1, 0.1f));
+			_p.Position = p + new Vector2(27, 33);
 			AddChild(_p);
 		}
 		public float Swing { set => _p.At = 9 * MathF.Sin(value * 3.1f); }

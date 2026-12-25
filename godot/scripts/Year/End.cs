@@ -21,9 +21,6 @@ public partial class EndScreen : Control
 	private Control? _left;
 	private Game G => _main.G;
 
-	/// <summary>Somebody's playing it from a list, and knows it as it was in the first beta.</summary>
-	private static bool Scripted => Motion.Now == Motion.Level.None && OS.GetCmdlineUserArgs().Contains("--driver");
-
 	public EndScreen(YearMain main)
 	{
 		_main = main;
@@ -35,8 +32,6 @@ public partial class EndScreen : Control
 		The();
 	}
 
-	/// <summary>(Whatever was up before this, and had the shop, has put it away as it went.)</summary>
-	public override void _Ready() { if (_shop is { } s && IsInstanceValid(s)) { s.Visible = true; s.ProcessMode = ProcessModeEnum.Inherit; } }
 	public override void _ExitTree() { Gone(); }
 
 	/// <summary>The shop isn't what's to be seen any more.</summary>
@@ -46,7 +41,7 @@ public partial class EndScreen : Control
 		_left = null;
 		if (_glass != null && IsInstanceValid(_glass)) _glass.QueueFree();
 		_glass = null;
-		if (_shop != null && IsInstanceValid(_shop)) _shop.Rest();
+		if (_shop != null && IsInstanceValid(_shop)) _shop.Rest(this);
 		_shop = null;
 	}
 
@@ -59,6 +54,7 @@ public partial class EndScreen : Control
 		Kit.Clear(_page);
 		var end = G.TheEnd();
 		var shop = _shop = Shop.For(_main);
+		shop.User = this;
 		EndCrowd.Clear(shop);
 		shop.Dress(G);
 		shop.Evening(G);
@@ -282,7 +278,8 @@ public partial class EndScreen : Control
 
 	private void Curtain()
 	{
-		if (Scripted) { _main.Leave(); return; }
+		// (a script that knows the first beta has the title next)
+		if (Rehearsal.Scripted) { _main.Leave(); return; }
 		foreach (var b in _page.GetChildren().OfType<Button>()) { b.FocusMode = FocusModeEnum.None; b.MouseFilter = MouseFilterEnum.Ignore; b.Disabled = false; }
 		var drop = new EndCurtain();
 		AddChild(drop);

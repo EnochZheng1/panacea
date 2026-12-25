@@ -71,6 +71,14 @@ public static class Heard
 		return Task.Run(() => { var s = Voice.Make(text, by.Who, by.How, by.By); return new Timing(s.At, s.Mouth, s.Seconds, s); });
 	}
 
+	/// <summary>Words that are somebody's though there are no marks round them: all of it's said.</summary>
+	public static Task<Timing>? Aloud(VoiceDef who, string text, VoiceState how = default)
+	{
+		if (Motion.Now == Motion.Level.None || text.Length == 0) return null;
+		// (the voice only says what's between the marks)
+		return Task.Run(() => { var s = Voice.Make("“" + text + "”", who, how); return new Timing(s.At[1..^1], s.Mouth, s.Seconds, s); });
+	}
+
 	/// <summary>What somebody's feet sound like.</summary>
 	public static string Feet(string cut) => cut.Contains("boy") || cut.Contains("girl") && !cut.Contains("shop") ? "steps_boy" : cut.Contains("lady") || cut.Contains("mother") || cut.Contains("seamstress") || cut.Contains("widow") || cut.Contains("shopgirl") || cut.Contains("lucia") || cut.Contains("filomena") ? "steps_shoes" : "steps_boots";
 

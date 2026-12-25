@@ -26,7 +26,7 @@ public partial class MagazineScreen : Control
 	private static readonly Rect2 Open = new(24, 12, 1232, 700), Closed = new(388, 12, 504, 700);
 	private static bool Still => Motion.Now == Motion.Level.None;
 	/// <summary>Whoever plays it from a list knows it as it was in the first beta: the strokes are at the foot of the names.</summary>
-	private static bool Scripted => Still && OS.GetCmdlineUserArgs().Contains("--driver");
+	private static bool Scripted => Rehearsal.Scripted;
 
 	public MagazineScreen(YearMain main)
 	{

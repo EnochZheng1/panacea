@@ -103,14 +103,12 @@ public partial class LabelScreen : Control
 		head.AddChild(Kit.Italic(T("From the first of January it’ll have to say what’s in it. The law says what you must put. It doesn’t say how large."), 19, color: Print.Paper));
 		_side.AddChild(Kit.At(head, X, 62, W));
 		var sizes = new (string Id, string Name)[] { ("small", T("AS SMALL AS THEY ALLOW")), ("plain", T("SO THAT IT CAN BE READ")), ("large", T("AS LARGE AS THE NAME")) };
-		// (as wide as the words are, each of them, and what's over is shared out)
-		var wide = sizes.Select(s => 14 + Math.Max(Print.Rye.GetStringSize(s.Name, HorizontalAlignment.Left, -1, LargePrint.Wood(13)).X, Print.Rye.GetStringSize(Game.LabelReads(s.Id), HorizontalAlignment.Left, -1, LargePrint.Wood(13)).X)).ToArray();
-		var over = (W - 16 - wide.Sum()) / 3;
-		for (var (i, x) = (0, X); i < 3; x += wide[i++] + over + 8)
+		for (var i = 0; i < 3; i++)
 		{
 			var id = sizes[i].Id;
 			var b = Slug(sizes[i].Name + "\n" + Game.LabelReads(id), id == _size, 13, () => { if (_over) return; _size = id; Draw("size" + id); Lamp(false); }, "quoin");
-			_side.AddChild(Kit.At(b, x, 152, wide[i] + over, 52));
+			// (as wide as their words are, in the largest type)
+			_side.AddChild(Kit.At(b, X + new[] { 0, 232, 452 }[i], 152, new[] { 228, 216, 204 }[i], 52));
 			if (focus == "size" + id) grab = b;
 		}
 		var y = 212f;

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- (lab.csx and not .cs, or it would be built into the game along with everything else under godot/) -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Optimize>true</Optimize><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="lab.csx" />
+    <Compile Include="../../../scripts/UI/VoiceSynth.cs;../../../scripts/UI/VoiceCast.cs;../../../scripts/UI/Pinyin.cs" />
+    <ProjectReference Include="../../../../sim-cs/Panacea.Slice/Panacea.Slice.csproj" />
+  </ItemGroup>
+</Project>

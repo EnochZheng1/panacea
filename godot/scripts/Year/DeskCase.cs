@@ -16,7 +16,7 @@ internal abstract partial class DeskButton : Button
 		FocusMode = FocusModeEnum.All;
 		MouseDefaultCursorShape = CursorShape.PointingHand;
 		foreach (var s in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" }) AddThemeStyleboxOverride(s, new StyleBoxEmpty());
-		MouseEntered += () => { if (!Disabled) Sfx.Play("tick", -14f, 0.15f); };
+		MouseEntered += () => { if (!Disabled) Sfx.Play("tick", 0, 0.15f); };
 	}
 
 	/// <summary>How far it has come up under the hand, and how far it's pushed down.</summary>

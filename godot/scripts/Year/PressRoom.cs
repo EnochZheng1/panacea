@@ -121,6 +121,8 @@ public partial class PressRoom : Control
 	{
 		if (_copy is { } c) _set.GetNode<DeskPage>("page").Set(new DeskCopy(c.Remedy, c.Headline, c.Claim, c.Quote, c.Size), true);
 		if (Motion.S(1) <= 0) { End(); return; }
+		// the music goes; and the press doesn't run till the platen has come down
+		_main.Sound("slip", 0.3f);
 		Pose();
 		var (page, side) = _carried;
 		_carried = (null, null);
@@ -280,7 +282,7 @@ public partial class PressRoom : Control
 			_shake = 0; _swingV += 2.3f; _speed = 560; _ran = 1;
 			_line.Blow(1);
 			if (Motion.Now == Motion.Level.All) _dust.Burst(new Vector2(374, 566), 16);
-			Sfx.Loop("press_loop", -5f, 0.12f);
+			_main.Sound("press", 0.08f);
 		});
 		if (bar) c.Over(hit + 0.02f, 0.16f, f => _handAway = f, Ease.In).At(hit + 0.2f, () => _hand.Visible = false).Over(hit + 0.1f, 0.2f, f => _barAt = Mathf.Lerp(Down, -14, f), Ease.Both);
 		c.Over(hit + 0.05f, 0.12f, f => _platenAt = 1 - f);
@@ -334,11 +336,8 @@ public partial class PressRoom : Control
 		if (_now == Doing.Over) return;
 		_now = Doing.Over;
 		_count.N = 4000;
-		Sfx.StopLoop("press_loop", 0.4f);
 		Callable.From(_done).CallDeferred();
 	}
-
-	public override void _ExitTree() => Sfx.StopLoop("press_loop", 0.2f);
 }
 
 /// <summary>A sheet off the press, in the air.</summary>

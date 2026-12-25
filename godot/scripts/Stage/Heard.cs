@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Panacea.Slice;
 using Panacea.UI;
@@ -9,9 +10,9 @@ namespace Year1885;
 
 /// <summary>
 /// A line, as it will be said: when each of its characters is printed, in seconds, and how far the mouth is open, a hundred times a
-/// second. The voice makes them (Voice.Make, and then this is a Spoken); this is what stands in for one until there is one, and has nobody's voice: it only keeps time.
+/// second. The voice makes them (<see cref="Voice.Make"/>, and then there's a <see cref="Line"/>); without one it has nobody's voice, and only keeps time.
 /// </summary>
-public sealed record Timing(float[] At, byte[] Mouth, float Seconds)
+public sealed record Timing(float[] At, byte[] Mouth, float Seconds, Spoken? Line = null)
 {
 	public static bool Quotes(char c) => c is '“' or '「' or '『';
 	public static bool Unquotes(char c) => c is '”' or '」' or '』';
@@ -48,39 +49,34 @@ public sealed record Timing(float[] At, byte[] Mouth, float Seconds)
 	}
 }
 
-/// <summary>
-/// What the stage asks of the sound, in one place. The names are the sound list's. Where that needs a voice (a cough, somebody's feet by
-/// how deep they talk), it's what is done until SoundCues and Voice are here; then each of these is one line.
-/// </summary>
+/// <summary>Whose voice a line is said in, how they are, and who else speaks in it: as it was before the choice was made, since that's how they'll say what they think of it.</summary>
+public sealed record Speaker(VoiceDef Who, VoiceState How, Func<int, VoiceDef?>? By);
+
+/// <summary>What the stage asks of the sound, in one place. The names are the sound list's.</summary>
 public static class Heard
 {
-	/// <summary>Seconds into the line that's being said, by the sound card; less than nothing when it's to go by the clock. (Voice.Now)</summary>
-	public static float Now => -1;
-	/// <summary>Begins to say it. (Voice.Begin)</summary>
-	public static void Begin(Timing line) { }
-	/// <summary>It's been skipped, or there's nobody there to say it any more. (Voice.Stop)</summary>
-	public static void Stop() { }
+	/// <summary>Seconds into the line that's being said, by the sound card; less than nothing when it's to go by the clock.</summary>
+	public static float Now => Voice.Now;
+	/// <summary>Begins to say it.</summary>
+	public static void Begin(Timing line) { if (line.Line is { } said) Voice.Begin(said); }
+	/// <summary>It's been skipped, or there's nobody there to say it any more.</summary>
+	public static void Stop() => Voice.Stop();
 
-	/// <summary>What somebody's feet sound like. (SoundCues.Feet)</summary>
+	/// <summary>Who says it: a scene's own words, or what's said to one of its choices.</summary>
+	public static Speaker By(Game g, SceneDef s, string? choice = null) => new(SoundCues.Voice(g, s), SoundCues.State(g, s), SoundCues.Others(s, choice));
+	/// <summary>Has a line worked out, while they walk up to say it. None is, if nothing's to move.</summary>
+	public static Task<Timing>? Make(Speaker by, string text)
+	{
+		if (Motion.Now == Motion.Level.None || text.Length == 0) return null;
+		return Task.Run(() => { var s = Voice.Make(text, by.Who, by.How, by.By); return new Timing(s.At, s.Mouth, s.Seconds, s); });
+	}
+
+	/// <summary>What somebody's feet sound like.</summary>
 	public static string Feet(string cut) => cut.Contains("boy") || cut.Contains("girl") && !cut.Contains("shop") ? "steps_boy" : cut.Contains("lady") || cut.Contains("mother") || cut.Contains("seamstress") || cut.Contains("widow") || cut.Contains("shopgirl") || cut.Contains("lucia") || cut.Contains("filomena") ? "steps_shoes" : "steps_boots";
 
-	/// <summary>A noise in somebody's own voice. (Voice.Utter)</summary>
-	public static void Utter(string noise, Guest who, float db = 0) { }
+	/// <summary>A noise in somebody's own voice: only the people who last do it of their own accord.</summary>
+	public static void Utter(string noise, Guest who, float db = 0) { if (!Cues.Held) Voice.Utter(noise, VoiceCast.Of(who.Who, null, who.Cut), db: db); }
 
-	/// <summary>The scenes in which somebody coughs before they've said a word, when, and for how long. (SoundCues.Scenes)</summary>
-	private static readonly Dictionary<string, (float At, float Long)> Coughs = new()
-	{
-		["k1"] = (0.2f, 2.24f), ["k1b"] = (0.2f, 0.5f), ["k2s"] = (0.1f, 1.8f), ["k4"] = (1.5f, 0.5f), ["k_same2"] = (0.9f, 0.5f), ["k86_sick"] = (0.9f, 2f), ["k87_sick"] = (0.5f, 0.5f),
-		["m1"] = (1f, 2f), ["m2w"] = (0.9f, 0.6f), ["m86_back"] = (1f, 2f), ["z05_kraus"] = (0.9f, 0.5f), ["s_captain"] = (1.9f, 0.5f), ["d86_kehoe"] = (0.8f, 0.5f),
-	};
-
-	/// <summary>Puts a scene's own noises in the list; <paramref name="coughs"/> is the body's part of it. What's returned is when they may begin to talk. (SoundCues.Arrive)</summary>
-	public static float Arrive(Cues c, float door, float there, SceneDef s, bool again, Action<float, float> coughs)
-	{
-		if (!Coughs.TryGetValue(s.Id, out var k)) return there + 0.05f;
-		// up to .85 is on the way, and after it's from when they got here
-		var at = again ? k.At * 0.4f : k.At <= 0.85f ? door + k.At / 0.85f * (there - door) : there + k.At - 0.85f;
-		coughs(at, k.Long);
-		return Math.Max(there + 0.05f, at + k.Long);
-	}
+	/// <summary>Puts a scene's own noises in the list; <paramref name="coughs"/> is the body's part of it. What's returned is when they may begin to talk.</summary>
+	public static float Arrive(Cues c, float door, float there, Game g, SceneDef s, bool again, Action<float, float> coughs) => SoundCues.Arrive(c, door, there, g, s, again, coughs);
 }

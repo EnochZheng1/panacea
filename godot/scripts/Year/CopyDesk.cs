@@ -169,7 +169,7 @@ public partial class CopyDesk : Control
 		YearMain.Start(_case.All.FirstOrDefault() ?? (Control)_none);
 		if (Motion.S(1) <= 0) return;
 		// the page is slid on to the stone, and the case pulled up beside it. (Everything can be pressed from the start)
-		Cues.On(this).Sound(0, "slide").Over(0, 0.26f, f => { _form.Position = new Vector2(-70 * (1 - f), 0); _side.Position = new Vector2(46 * (1 - f), 0); }).Go();
+		Cues.On(this).Over(0, 0.26f, f => { _form.Position = new Vector2(-70 * (1 - f), 0); _side.Position = new Vector2(46 * (1 - f), 0); }).Go();
 	}
 
 	// ---------- what's done at it ----------
@@ -321,6 +321,7 @@ public partial class CopyDesk : Control
 		string Of(string kind) => _copy.Of(kind) is { } id && G.Slugs(kind, _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size).FirstOrDefault(s => s.Id == id) is { } s ? s.Chips.FirstOrDefault(c => c.Of?.Kind == Stat.Truth && c.Of.Amount <= 0)?.Note ?? "" : "";
 		var amiss = new[] { "claim", "headline", "quote" }.Select(Of).FirstOrDefault(s => s.Length > 0) ?? "";
 		_pencil.Set(amiss, d.Whole && d.AllSo, _page.Notice!.Will, now);
+		SoundCues.Puff(G, _copy.Claim, _copy.Size);
 	}
 
 	public override void _Process(double delta)

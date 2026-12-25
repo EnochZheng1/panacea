@@ -89,10 +89,11 @@ public partial class FrontPage : Control
 		tl.OffsetTop = 738; tl.OffsetLeft = 24; tl.OffsetRight = -1080;
 		AddChild(tl);
 		AddChild(Kit.At(till, 206, Long(pt) > 636 && p.Till.Count > 2 ? 716 : p.Till.Count > 2 || Long(pt) > 636 ? 722 : 732, 638));
-		var on = Kit.Lever(g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞", 400, 58, () => { Sfx.Play("page"); main.Door = null; g.Turn(); main.Show(); }, g.Step > 1 ? 18 : 21);
+		var on = Kit.Lever(g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞", 400, 58, () => { main.Door = null; g.Turn(); main.Show(); Sfx.Play("leaf"); }, g.Step > 1 ? 18 : 21);
 		AddChild(Kit.At(on, 856, 730, 400, 58));
 		YearMain.Start(on);
-		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.5f, "knell", -8f);
+		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.9f, "knell");
+		Sfx.Play("paper_lands");
 	}
 
 	/// <summary>Keeps a column on the sheet: the picture gives way first, and then the last of the small news.</summary>

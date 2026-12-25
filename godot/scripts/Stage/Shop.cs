@@ -40,7 +40,7 @@ public partial class Shop : StageSet
 	private readonly List<Guest> _queue = new();
 	private Puppet? _death;
 	// the counter
-	private readonly Control _stills = Layer(), _things = Layer(), _moving = Layer();
+	private readonly Control _pots = Layer(), _stills = Layer(), _things = Layer(), _moving = Layer();
 	private readonly Puffs _steam = new(), _steam2 = new(0.9f);
 	private readonly TextureRect _till, _drawer, _catBody, _catHead, _catUp, _catTail;
 	private readonly Flag _flag = new() { Visible = false };
@@ -112,6 +112,8 @@ public partial class Shop : StageSet
 		_lampPic.PivotOffset = new Vector2(40, 0);
 
 		var room = Plane(Depth.Room);
+		room.AddChild(_pots);
+		room.AddChild(_steam2); _steam2.Visible = false;
 		room.AddChild(_stove = Cutout.Pic("shop_stove", 1164, 40, 120, 1, 2, 0.1f));
 		room.AddChild(_fire = new Fire(new Rect2(1205, 393, 38, 24), 5));
 		room.AddChild(_flowers = Cutout.Pic("flowers", 1200, 270, 46, 1, 2, 0.1f));
@@ -124,7 +126,6 @@ public partial class Shop : StageSet
 
 		var counter = Plane(Depth.Counter);
 		counter.AddChild(_stills);
-		_stills.AddChild(_steam2); _steam2.Visible = false;
 		_stills.AddChild(Cutout.Pic("still", -52, 356, 214, 1, 3.5f, 0.1f));
 		_steam.Position = new Vector2(24, 366);
 		_stills.AddChild(_steam);
@@ -201,15 +202,10 @@ public partial class Shop : StageSet
 		_dressed = now;
 		var pots = g.S.Bought.Contains("copper3") ? 3 : g.S.Bought.Contains("copper") || g.Capacity > Game.OneCopper ? 2 : 1;
 		_steam2.Visible = pots > 1;
-		foreach (var c in _stills.GetChildren().Where(c => c.HasMeta("extra"))) c.QueueFree();
-		for (var i = 1; i < pots; i++)
-		{
-			var pot = Cutout.Pic("still", -52 + 50 * i, 356 - 56 * i, 214 - 16 * i, 0.86f - 0.12f * i, 3, 0.1f);
-			pot.SetMeta("extra", true);
-			_stills.AddChild(pot);
-			_stills.MoveChild(pot, 0);
-			_steam2.Position = new Vector2(76, 306);
-		}
+		// (they stand behind whoever's at the counter)
+		Kit.Clear(_pots);
+		for (var i = pots - 1; i > 0; i--) _pots.AddChild(Cutout.Pic("still", -60 + 44 * i, 356 - 44 * i, 200 - 14 * i, 0.8f - 0.14f * i, 2.5f, 0.1f));
+		_steam2.Position = new Vector2(48, 318);
 		Stock(g);
 	}
 
@@ -281,16 +277,19 @@ public partial class Shop : StageSet
 	private void DoorOpens(bool bell = true)
 	{
 		_way = 1;
-		Sfx.Play("door_open");
-		if (_sky.Snowing) Sfx.Play("door_gust");
+		Sfx.Play("door_open", at: 1160);
+		if (_sky.Snowing) Sfx.Play("door_gust", at: 1160);
+		// as much of the street as gets in with them
+		Sfx.Lift(9, 0.12f);
 		// the first of the morning is let ring; after that it's only the bell
-		if (bell) { _rang = 0; Sfx.Play("door_bell", _bells++ == 0 ? 0 : -4); _ear = 0; }
+		if (bell) { _rang = 0; Sfx.Play("door_bell", _bells++ == 0 ? 0 : -4, at: 1160); _ear = 0; }
 		if (Street is { } && _sky.Snowing) _bits.Throw(12, new Vector2(1090, 300), new Vector2(930, 420), 120);
 	}
 	private void DoorShuts(float hard = 1)
 	{
 		_way = 0; _slam = hard;
-		Sfx.Play("door_shut", hard > 1.5f ? 4 : 0, pitch: hard > 1.5f ? 0.85f : 1);
+		Sfx.Play("door_shut", hard > 1.5f ? 4 : 0, pitch: hard > 1.5f ? 0.85f : 1, at: 1160);
+		Sfx.Lift(0, 0.25f);
 		_slammed = 0; _shaken = 0;
 		if (hard > 1.5f) Knock(3);
 	}
@@ -368,6 +367,8 @@ public partial class Shop : StageSet
 		var (feet, tall) = Guest.At(Guest.OnFoot(cut));
 		var front = Plane(Depth.Front);
 		var morning = one == null && _queue.Count == 0 && gone == null;
+		// the first thing in the day: the rest of them have still to come in
+		var first = morning && g.S.At == 0 && g.S.Visiting == null;
 		var t = 0.05f;
 		float there;
 		// from a save, or from the counter's own side of an afternoon: they're standing there
@@ -391,7 +392,8 @@ public partial class Shop : StageSet
 			if (how.Enter == "peek") c.Over(0.14f, 0.3f, f => { one.P.PivotOffset = new Vector2(one.P.Size.X / 2, one.P.Size.Y); one.P.RotationDegrees = -19 * f; }, Ease.Back);
 			else c.Walk(0.14f, one.P, Sill - Street.DoorAt + new Vector2(0, 8), Guest.Out(cut) * 1.1f, 0.34f);
 			_held = true;
-			Line(c, 0.3f, waiting, false);
+			_unbolted = false;
+			Line(c, 0.5f, waiting, first);
 			return 0.5f;
 		}
 		else if (how.Enter is "mine" or "back_lane")
@@ -401,7 +403,7 @@ public partial class Shop : StageSet
 			c.Walk(t, one.P, stop, tall, seconds);
 			there = t + seconds;
 		}
-		else if (_queue.Count >= 0 && one.P.IsInsideTree() && one.P.GetParent() == _queueOn)
+		else if (one.P.IsInsideTree() && one.P.GetParent() == _queueOn)
 		{
 			// out of the queue, and up
 			c.At(t, () => { Put(one.P, front, one.P.Feet, one.P.Tall); one.P.Tone = 1; one.P.Halo = 4.5f; });
@@ -431,7 +433,9 @@ public partial class Shop : StageSet
 			if (morning) { Line(c, go + 0.2f, waiting, true); Settle(c, there, one); return there; }
 		}
 		Settle(c, there, one);
-		Line(c, 0.3f, waiting, false);
+		_unbolted = false;
+		if (first && waiting.Count > 0) { c.At(0.24f, () => DoorOpens()); c.At(0.6f + waiting.Count * 0.24f, () => DoorShuts()); }
+		Line(c, 0.3f, waiting, first);
 		return there;
 	}
 

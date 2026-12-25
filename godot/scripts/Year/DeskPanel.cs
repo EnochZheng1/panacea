@@ -313,7 +313,7 @@ internal sealed partial class DeskPencil : Control
 		_l.Position = new Vector2(30, 6); _l.Size = new Vector2(W - 44, tall);
 		_wide = Math.Min(W - 44, DeskArt.Wide(says, Print.FellIt, _l.GetThemeFontSize("font_size")));
 		RotationDegrees = says.Length == 0 ? 0 : -1.8f;
-		if (!same) { _f = now || Motion.S(1) <= 0 ? 1 : 0; _takes = Math.Clamp(says.Length * 0.016f, 0.22f, 0.8f); if (_f < 1 && (says.Length > 0 || tick)) Sfx.Play("pencil", -4); }
+		if (!same) { _f = now || Motion.S(1) <= 0 ? 1 : 0; _takes = Math.Clamp(says.Length * 0.016f, 0.22f, 0.8f); if (_f < 1 && (says.Length > 0 || tick)) Sfx.Play("pencil"); }
 		Write();
 	}
 	private float _wide;

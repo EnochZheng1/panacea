@@ -347,16 +347,16 @@ public partial class Puppet : Control
 		if (Tremor > 0) { root += new Vector3(Tremor * MathF.Sin(t * 47) / _k * 0.5f, 0, 0); Want("head", Tremor * 0.4f * MathF.Sin(t * 39)); }
 		for (var i = _hops.Count - 1; i >= 0; i--)
 		{
-			var h = _hops[i];
-			h.Went = Math.Min(h.Takes, h.Went + dt);
-			var f = h.Went / h.Takes;
-			h.Piece.Want += new Vector3(h.By.X * f, h.By.Y * f - 26 * MathF.Sin(f * MathF.PI), 9 * MathF.Sin(f * MathF.PI * 2));
+			var jump = _hops[i];
+			jump.Went = Math.Min(jump.Takes, jump.Went + dt);
+			var f = jump.Went / jump.Takes;
+			jump.Piece.Want += new Vector3(jump.By.X * f, jump.By.Y * f - 26 * MathF.Sin(f * MathF.PI), 9 * MathF.Sin(f * MathF.PI * 2));
 			if (f < 1) continue;
 			// (where it comes down is where it is from now on)
-			h.Piece.At += h.By; h.Piece.Pivot += h.By;
-			h.Piece.Now -= new Vector3(h.By.X, h.By.Y, 0);
+			jump.Piece.At += jump.By; jump.Piece.Pivot += jump.By;
+			jump.Piece.Now -= new Vector3(jump.By.X, jump.By.Y, 0);
 			_hops.RemoveAt(i);
-			h.Then?.Invoke();
+			jump.Then?.Invoke();
 		}
 		root += Reaction(t);
 

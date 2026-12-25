@@ -35,6 +35,8 @@ public partial class EndScreen : Control
 		The();
 	}
 
+	/// <summary>(Whatever was up before this, and had the shop, has put it away as it went.)</summary>
+	public override void _Ready() { if (_shop is { } s && IsInstanceValid(s)) { s.Visible = true; s.ProcessMode = ProcessModeEnum.Inherit; } }
 	public override void _ExitTree() { Gone(); }
 
 	/// <summary>The shop isn't what's to be seen any more.</summary>
@@ -445,12 +447,12 @@ public static class EndCrowd
 			var p = Cutout.Stand(all[i], Guest.Back(all[i]) * 1.02f + i % 4 * 5, new Vector2(x, 508 + i % 2 * 8), 0.52f + i % 3 * 0.05f, 2, 0.35f, i % 2 == 0);
 			on.AddChild(p);
 			if (i % 2 == 0) on.MoveChild(p, 0);
-			if (k == 0 || Motion.Now == Motion.Level.None) continue;
-			// the last to be served goes over to them
-			var home = p.Position;
-			p.Position = home - new Vector2(220, 0); p.Modulate = Colors.Transparent;
+			if (k == 0 && g.S.At > 0 || Motion.Now == Motion.Level.None) continue;
+			// in at the door, with the first of them; or it's the last to be served, who goes over there from the counter
+			var home = p.Position; var way = k == 0 ? new Vector2(p.Position.X - 960, 0) : new Vector2(220, 0);
+			p.Position = home - way; p.Modulate = Colors.Transparent;
 			var c = Cues.On(p); c.Idle = true;
-			c.Over(0.35f, 0.7f, f => { p.Position = home - new Vector2(220 * (1 - f), 5 * Math.Abs(MathF.Sin(f * 12))); p.Modulate = new Color(1, 1, 1, Math.Min(1, f * 4)); }).Go();
+			c.Over(k == 0 ? 0.5f + i * 0.16f : 0.35f, 0.7f, f => { p.Position = home - way * (1 - f) - new Vector2(0, 5 * Math.Abs(MathF.Sin(f * 12))); p.Modulate = new Color(1, 1, 1, Math.Min(1, f * 4)); }).Go();
 		}
 		shop.Street!.OnTheStep(Anybody.Reverse().Take(druggist ? 2 : Math.Clamp(9 - g.S.At, 3, 7)), 7);
 	}

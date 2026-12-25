@@ -206,7 +206,7 @@ public partial class YearsStreet : Control
 		_gas.Visible = !k.Arc; _arc.Visible = k.Arc;
 		_wires.Set(k.Arms, k.Deep);
 		_trunk.Scale = Vector2.One * k.Tree;
-		_leaves.Position = new Vector2(180, Walk + 2 - (190 - 104 + 100) * k.Tree - 100 + 18 * k.Tree);
+		_leaves.Position = new Vector2(180, Walk + 2 - 90 * k.Tree - 100);
 	}
 
 	/// <summary>How far into the year it is: 0 is January, and it's left in the summer.</summary>

@@ -119,6 +119,8 @@ public partial class MagazineScreen : Control
 		_main = main;
 		MouseFilter = MouseFilterEnum.Ignore;
 		Notices();
+		// (it lands, and then there's nothing to be heard at all)
+		Sfx.Play("paper_lands", 3);
 	}
 
 	private Control Sheet()

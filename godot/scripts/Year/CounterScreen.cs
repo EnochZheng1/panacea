@@ -122,6 +122,7 @@ public partial class CounterScreen : Control
 		// the door itself is as good
 		var bolt = new Bolt(Unbolt) { Position = new Vector2(976, 129), Size = new Vector2(136, 341) };
 		_words.AddChild(bolt);
+		if (G.OnTheSpike != null) _words.AddChild(new SpikeSlip(_main));
 		_prompter.Next = open;
 		YearMain.Start(open);
 	}

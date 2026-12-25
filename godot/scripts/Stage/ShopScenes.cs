@@ -116,6 +116,17 @@ public partial class Shop
 		if (lamp) LampLit(true);
 	}
 
+	/// <summary>After the shutters are up: nobody in it, the blind down, and the one lamp.</summary>
+	public void Night()
+	{
+		Empty();
+		_blind.Down = 1; _blind.Visible = true; _flag.Visible = false;
+		foreach (var s in _shades) s.QueueFree();
+		_shades.Clear();
+		Hour(_g!, Staging.Of("") with { Hour = 21.7f, Weather = null }, now: true);
+		Street!.OnTheStep(Array.Empty<string>());
+	}
+
 	/// <summary>What's painted on the glass, as it stands: from in here it's the wrong way round. With nothing said, the window's bare.</summary>
 	public void Letter(string name, string? under = null)
 	{

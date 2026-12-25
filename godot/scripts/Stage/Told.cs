@@ -31,6 +31,8 @@ public readonly record struct Told(Stat Stat, string Who, double Amount)
 public static partial class Rehearsal
 {
 	private static bool _done;
+	/// <summary>A script's playing it, by the words on the buttons, and nothing moves.</summary>
+	public static bool Scripted => Motion.Now == Motion.Level.None && OS.GetCmdlineUserArgs().Contains("--driver");
 	/// <summary>Reads <c>--motion all|less|none</c>; with <c>--driver</c> and without it, nothing moves. <c>--act "1:Enter;2.5:press NEXT"</c> has somebody play it, for the film.</summary>
 	public static void Begin(Node on)
 	{

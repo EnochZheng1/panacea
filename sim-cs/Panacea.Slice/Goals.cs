@@ -225,7 +225,7 @@ public sealed partial class Game
         // the last of it can be put by until the last day is over
         var late = S.Phase == Phase.Closed;
         var pace = late ? Pace.Lost : Course("goal", GoalCost, to, GoalCost);
-        var line = S.Debt > 0 ? F($"Mr. Tuttle comes first. You owe him {Cents(S.Debt)}.") : F($"There’s {Cents(S.PutBy)} put by, and {Cents(Math.Min(spare, GoalCost - S.PutBy))} in the till that could be.");
+        var line = S.Debt > 0 ? F($"Mr. Tuttle comes first. You owe him {Cents(S.Debt)}.") : S.PutBy == 0 ? spare == 0 ? T("There’s nothing put by.") : F($"There’s nothing put by, and {Cents(Math.Min(spare, GoalCost))} in the till that could be.") : F($"There’s {Cents(S.PutBy)} put by, and {Cents(Math.Min(spare, GoalCost - S.PutBy))} in the till that could be.");
         var find = Math.Max(0, GoalCost - S.PutBy - spare);
         return new(late ? name : Wants(name, find), title, eve, GoalCost, S.PutBy, Math.Min(spare, GoalCost - S.PutBy), Math.Clamp(GoalCost - (long)MonthsLeft * Earns, 0, GoalCost), to, pace, WordOf(pace), line,
             BarNote(find), late ? T("NOT THIS YEAR") : "", "goal");
@@ -320,7 +320,7 @@ public sealed partial class Game
                 var lost = FirstSix.FirstOrDefault(w => !P(w).Alive);
                 return
                 [
-                    Reach("crowd", Trades, T("Two hundred bottles in one month"), F($"The best so far is {Count((int)Most(b => b.Bottles))}."), Most(b => b.Bottles), 200),
+                    Reach("crowd", Trades, T("Two hundred bottles in one month"), Most(b => b.Bottles) < 1 ? T("There’s been no month yet.") : F($"The best so far is {Count((int)Most(b => b.Bottles))}."), Most(b => b.Bottles), 200),
                     Hold("own", Trades, T("The deed to the house, or a hundred dollars over"), S.Debt > 0 && !S.Flags.Contains("buying") ? T("He’d sell it, once he’s paid: $240.") : F($"There’s {Cents(S.Cash)}."), "", true, S.Flags.Contains("owns") ? 100 : S.Debt > 0 ? 0 : S.Cash / 100.0, 100),
                     Truth("true", 6),
                     Hold("none", Plainly, T("Nobody dies of it"), T("Nobody has."), F($"{Cap(Count(dead))} {(dead == 1 ? T("has") : T("have"))}, so far."), dead == 0, 1, 1),
@@ -336,10 +336,10 @@ public sealed partial class Game
                 int looked = went.Count(d => d.Looks > 0), free = new[] { S.Bought.Contains("milk"), S.Bought.Contains("doctor"), S.Flags.Contains("lucia_learns"), S.Flags.Contains("goal_ward") && S.Flags.Contains("goal_done") }.Count(b => b);
                 return
                 [
-                    Reach("dozens", Trades, T("Forty dozen a month by the barrow"), F($"The most so far is {Count((int)Most(b => b.Round / 24.0))} dozen."), Most(b => b.Round / 24.0), 40),
-                    Reach("doors", Trades, T("Five doors"), F($"{Cap(Count(went.Count))} so far."), went.Count, 5),
+                    Reach("dozens", Trades, T("Forty dozen a month by the barrow"), Most(b => b.Round / 24.0) < 1 ? T("None yet.") : F($"The most so far is {Count((int)Most(b => b.Round / 24.0))} dozen."), Most(b => b.Round / 24.0), 40),
+                    Reach("doors", Trades, T("Five doors"), went.Count == 0 ? T("None yet.") : F($"{Cap(Count(went.Count))} so far."), went.Count, 5),
                     Truth("true86", 4),
-                    Hold("behind", Plainly, T("Three doors looked behind, and nobody dead behind any"), F($"{Cap(Count(looked))} looked behind."), worst == null ? "" : F($"{C.DoorBy[worst.Id].Name}: {worst.Dead}."), worst == null, looked, 3),
+                    Hold("behind", Plainly, T("Three doors looked behind, and nobody dead behind any"), looked == 0 ? T("None looked behind yet.") : F($"{Cap(Count(looked))} looked behind."), worst == null ? "" : F($"{C.DoorBy[worst.Id].Name}: {worst.Dead}."), worst == null, looked, 3),
                     Reach("trust", Folk, T("Three people who’d trust you with the key"), key.Count == 0 ? T("Nobody would, yet.") : F($"{string.Join(T(", "), key.Select(Plain))}, so far."), key.Count, 3),
                     Reach("free", Folk, T("Two things that don’t pay"), T("The milk, the doctor, the school, the beds."), free, 2),
                 ];
@@ -353,9 +353,9 @@ public sealed partial class Game
                     Reach("letters", Trades, T("Eight hundred letters in a quarter"), F($"The most so far is {Count((int)letters)}."), letters, 800),
                     Hold("till", Trades, T("Five hundred dollars in the till"), F($"There’s {Cents(S.Cash)}."), "", true, S.Cash / 100.0, 500),
                     Truth("true87", 3),
-                    Hold("returned", Plainly, T("Fewer than ten sent back"), F($"{Cap(Count(Back))} sent back so far."), F($"{Cap(Count(Back))} sent back so far."), Back < 10, 1, 1),
-                    Reach("hand", Folk, T("Ten letters answered by hand"), F($"{Cap(Count(hand))} so far. An evening each."), hand, 10),
-                    Reach("eased", Folk, T("Three hundred people the better for it"), F($"About {Count(S.Eased)}, going by what they had."), S.Eased, 300),
+                    Hold("returned", Plainly, T("Fewer than ten sent back"), Back == 0 ? T("None sent back yet.") : F($"{Cap(Count(Back))} sent back so far."), F($"{Cap(Count(Back))} sent back so far."), Back < 10, 1, 1),
+                    Reach("hand", Folk, T("Ten letters answered by hand"), hand == 0 ? T("None yet. It’s an evening to read one, and an evening to answer it.") : F($"{Cap(Count(hand))} so far. It’s an evening to read one, and an evening to answer it."), hand, 10),
+                    Reach("eased", Folk, T("Three hundred people the better for it"), S.Eased == 0 ? T("Nobody yet.") : F($"About {Count(S.Eased)}, going by what they had."), S.Eased, 300),
                 ];
             }
             default:
@@ -372,7 +372,7 @@ public sealed partial class Game
                     Hold("stopped", Plainly, T("Five years with nothing sent back"), clean == 0 ? T("Some came back this year.") : F($"{Cap(Count(clean))} so far, up to now."), "", true, clean, 5),
                     Hold("label", Plainly, T("A label that could be read out loud"), T("There’s no label yet that says what’s in it."), "", Last == null || said, said ? 1 : 0, 1),
                     Hold("counter", Folk, T("Still a counter to stand behind"), T("There’s one yet."), T("It went to the carpenter."), !S.Flags.Contains("no_counter"), 1, 1),
-                    Hold("came", Folk, T("Five of the first six, still coming in"), F($"{Cap(Count(here))} of them do."), "", true, here, 5),
+                    Hold("came", Folk, T("Five of the first six, still coming in"), here == 0 ? T("None of them do.") : F($"{Cap(Count(here))} of them do."), "", true, here, 5),
                 ];
             }
         }

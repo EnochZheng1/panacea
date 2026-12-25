@@ -39,6 +39,9 @@ public sealed partial class Game
     public List<Chip> Chips(IEnumerable<Effect> effects, int most = 0)
     {
         var all = effects.Select((e, i) => (e, i)).OrderBy(x => Place(x.e.Kind)).ThenBy(x => x.i).Select(x => ChipOf(x.e)).Where(c => c.Text.Length > 0).ToList();
+        // five hearts are all that there are: it's only said if there's nothing else to say
+        bool Full(Chip c) => c.Of is { Kind: Stat.Trust, Amount: > 0 } e && S.People.TryGetValue(e.Who, out var p) && p.Trust >= 5 * HeartIs;
+        if (all.Any(c => !Full(c))) all.RemoveAll(Full);
         if (most == 0 || all.Count <= most) return all;
         // what can best be spared goes into the last one; what matters most is never in the small print
         var over = all.Select((c, i) => (c, i)).OrderBy(x => Matters(x.c)).ThenByDescending(x => x.i).Take(all.Count - most + 1).Select(x => x.c).ToHashSet();

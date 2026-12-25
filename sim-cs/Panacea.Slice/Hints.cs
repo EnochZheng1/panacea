@@ -139,7 +139,7 @@ public sealed partial class Game
         add("order", 82, stairs > 0 && order.Take(stairs).Any(Powders), () => F($"Look for {T("STAIRS")} first."), () => T("A letter goes in the first hole that it has the word for. Half of the weak hearts say HEAD as well."), () => Order().TakeWhile(h => h.Word != "STAIRS").All(h => !Powders(h)), Phase.Post, Phase.Counter);
         add("strong", 80, Grains >= 6, () => T("Weigh out less."), () => F($"It stops {Count((int)Math.Round(HeartStops(Grains) * 100))} weak hearts in a hundred, at this. At four grains it’s fewer than one."), () => Grains < 6, Phase.Post, Phase.Counter);
         var size = Pays87();
-        add("notice87", 70, month < Last87, () => size < 0 ? T("Print nothing this quarter, or as little as you can.") : F($"Take {T(Papers[size].Name).ToLowerInvariant()}, for {Cents(Papers[size].Cents)}."), () => size < 0 ? Pays(0) ? T("There’s the rent to come out of the till first.") : T("It wouldn’t come back to you in quarters.") : F($"It’s about {(int)(Papers[size].Reach * 0.85 / 50) * 50:#,0} letters, with a quarter in each. They come next time."), () => S.Books.Any(b => b.Month == month) && (size < 0 ? !S.Ads.Any(a => a.Month == month && a.Size > 0) : S.Ads.Any(a => a.Month == month && a.Size == size)), Phase.Desk, Phase.Counter);
+        add("notice87", 70, month < Last87, () => size < 0 ? T("Print nothing this quarter, or as little as you can.") : F($"Take a notice in {T(Papers[size].Name).ToLowerInvariant()}, for {Cents(Papers[size].Cents)}."), () => size < 0 ? Pays(0) ? T("There’s the rent to come out of the till first.") : T("It wouldn’t come back to you in quarters.") : F($"It’s about {(int)(Papers[size].Reach * 0.85 / 50) * 50:#,0} letters, with a quarter in each. They come next time."), () => S.Books.Any(b => b.Month == month) && (size < 0 ? !S.Ads.Any(a => a.Month == month && a.Size > 0) : S.Ads.Any(a => a.Month == month && a.Size == size)), Phase.Desk, Phase.Counter);
         var holes = S.Holes;
         add("hole", 56, Buys.Any(b => b.Id.StartsWith("hole", StringComparison.Ordinal) && b.Cost * 3 <= S.Cash) && S.Words.Count > S.Holes + 2, () => T("Buy another pigeonhole."), () => T("You’ve more words than places to put them."), () => S.Holes > holes, Phase.Post, Phase.Counter);
         var (rent, by) = (S.Rent * Step, S.PutBy);
@@ -184,13 +184,9 @@ public sealed partial class Game
         return ThisMonth.FirstOrDefault(h => !h.Met && h.Id != "steady" && h.On.Contains(S.Phase)) ?? Hints().FirstOrDefault(h => h.Id != "steady" && h.On.Contains(S.Phase) && !h.Is());
     }
 
-    /// <summary>What an envelope clears: by the rack, if there's anything in it; and if there isn't, by the drops.</summary>
-    private double Envelope => S.Rest.Length > 0 ? Each(Mailed, "everyone") : Clears(C.AnswerBy["a_drops"]);
-    private bool Pays(int size) => Papers[size].Reach * 0.85 * Envelope > Papers[size].Cents * 1.15;
-    /// <summary>The largest notice that would earn its price back, and leave the rent in the till; or -1.</summary>
-    private int Pays87()
-    {
-        for (var i = Papers.Length - 1; i >= 0; i--) if (S.Cash >= Papers[i].Cents + S.Rent * 1.5 && Pays(i)) return i;
-        return -1;
-    }
+    /// <summary>What a notice of this size would clear, with the best headline that there is, going by the rack as it stands; or by the drops, if there's nothing on it yet.</summary>
+    private double Best87(int size) => Lines("headline").Select(h => Weigh(Mailed, h, null, null) is var w ? Crowd(size, w.Belief, w.Audience) * (S.Rest.Length > 0 ? Each(Mailed, w.Audience) : Clears(C.AnswerBy["a_drops"])) : 0).DefaultIfEmpty(0).Max() - Papers[size].Cents;
+    private bool Pays(int size) => Best87(size) > 0;
+    /// <summary>The notice that would clear the most, and leave the rent in the till; or -1.</summary>
+    private int Pays87() => Enumerable.Range(0, Papers.Length).Where(i => S.Cash >= Papers[i].Cents + S.Rent * 1.5 && Pays(i)).Select(i => (i, Best: Best87(i))).OrderByDescending(x => x.Best).Select(x => x.i).DefaultIfEmpty(-1).First();
 }

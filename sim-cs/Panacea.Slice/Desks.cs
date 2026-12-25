@@ -110,6 +110,8 @@ public sealed partial class Game
         var r = OnDesk(remedy);
         if (r == null) return [];
         LineDef? L(string? id) => id == null ? null : C.LineBy[id];
+        // (by post it isn't how many there are, but what's cleared on them: some are sent back their own quarter)
+        var post = Year == 1887;
         var l = new List<(Slug Slug, double N)>();
         foreach (var line in Lines(kind))
         {
@@ -129,7 +131,7 @@ public sealed partial class Game
             if (kind == "claim" && line.Bold > 0) chips.Add(new("speech", new string('!', line.Bold), ChipLook.Certain, T("The larger it is, the more believe it, and the more is said.")));
             if (kind == "quote" && h != null && line.Audience == audience) chips.Add(new("", T("their own sort"), ChipLook.Certain, T("Whoever said it is one of the people that it’s to.")));
             chips.Add(used == 0 ? new("", T("new"), ChipLook.Certain, T("Not printed yet.")) : new("", used == 1 ? T("printed once") : used == 2 ? T("printed twice") : F($"printed {Count(used)} times"), ChipLook.Likely, kind == "headline" ? T("Each time, a fifth fewer stop to read it.") : kind == "claim" ? T("Each time, a tenth fewer believe it.") : T("Each time, it does less than half as much.")));
-            l.Add((new(line.Id, kind, LineText(line), Guess(n), Year == 1887 ? F($"{Guess(n):#,0} letters") : F($"{Guess(n)} people"), used, line.Id == headline || line.Id == claim || line.Id == quote, chips, line.Signed), n));
+            l.Add((new(line.Id, kind, LineText(line), Guess(n), Year == 1887 ? F($"{Guess(n):#,0} letters") : F($"{Guess(n)} people"), used, line.Id == headline || line.Id == claim || line.Id == quote, chips, line.Signed), post ? n * Each(r, audience) : n));
         }
         return l.OrderByDescending(x => x.N).ThenBy(x => x.Slug.Used).Select(x => x.Slug).ToList();
     }

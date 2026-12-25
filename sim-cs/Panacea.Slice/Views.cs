@@ -63,12 +63,14 @@ public sealed partial class Game
             Add("till", "coin", S.Cash >= 10000 ? Cents(S.Cash) : Money(S.Cash), Way(S.Cash, last?.CashEnd ?? StartCash), T("the till"), TillNote(), S.Cash, Shortish ? T("short") : null);
             Add("name", "rosette", $"{S.GoodName:0}", Way(S.GoodName, last?.NameEnd ?? 0), T("good name"), NameNote(), S.GoodName);
             Add("talk", "speech", $"{S.Talk:0}", Way(S.Talk, last?.TalkEnd ?? 0), T("talk"), TalkNote(), S.Talk, S.Talk >= DisbelievedAt ? T("not believed") : S.Talk >= JuryAt ? T("the jury") : S.Talk >= CoronerAt ? T("the coroner") : null);
-            if (Year == 1886) Add("still", "still", $"{Committed}/{Capacity}", 0, T("the still"), F($"{Cap(Count(Committed))} dozen a month {(Committed == 1 ? "is" : "are")} promised to other shops, of the {Count(Capacity)} that the still can make. What’s over is for your own counter, which wants about {Count(CounterWants)}."), Committed, Committed > Capacity - CounterWants && Committed > 0 ? T("overdrawn") : null);
+            if (Year == 1886) Add("still", "still", $"{Committed}/{Capacity}", 0, T("the still"), F($"{Cap(Count(Committed))} dozen a month {(Committed == 1 ? "is" : "are")} promised to other shops, of the {Count(Capacity)} that the still can make. What’s over is for your own counter, which wants about {Count(CounterWants)}."), Committed, Committed > Capacity - CounterWants && Committed > 0 ? T("none over") : null);
             if (Year < 1887) Add("regulars", "heads", Regulars.ToString("#,0", Inv), Way(Regulars, last?.RegularsEnd ?? 0), T("regulars"), RegularsNote(), Regulars);
             else
             {
                 Add("letters", "envelope", Letters.ToString("#,0", Inv), Way(Letters, last is { Month: >= First87 } l ? l.Letters : null), T("letters"), F($"In the sack this quarter: {Letters:#,0}.") + (S.Known > 0 ? Space + F($"{S.Known:#,0} of them had written before.") : "") + Space + T("A notice brings the rest, a quarter late."), Letters);
-                Add("oil", "lamp", $"{S.Lamp}", 0, T("oil"), S.Lamp == 0 ? T("There’s no more oil this quarter. Whatever’s sealed goes the way that the rack sends it.") : F($"There’s oil for {Count(S.Lamp)} more evening{(S.Lamp == 1 ? "" : "s")}. One to read a letter, one to answer it."), S.Lamp, S.Lamp == 0 && S.Phase == Phase.Post ? T("out") : null);
+                // (the oil for the quarter is there from the first morning, whoever's in the shop)
+                var oil = S.Phase == Phase.Counter ? S.Lamp + Oil : S.Lamp;
+                Add("oil", "lamp", $"{oil}", 0, T("oil"), oil == 0 ? T("There’s no more oil this quarter. Whatever’s sealed goes the way that the rack sends it.") : F($"There’s oil for {Count(oil)} more evening{(oil == 1 ? "" : "s")}. One to read a letter, one to answer it."), oil, oil == 0 && S.Phase == Phase.Post ? T("out") : null);
             }
         }
         else
@@ -83,7 +85,7 @@ public sealed partial class Game
         }
         var six = Ambitions();
         var done = six.Count(a => a.Done);
-        Add("list", "list", F($"{done} of {six.Count}"), 0, T("the list"), F($"What the year is for, and six other things that it might be. {Cap(Count(done))} done."), done);
+        Add("list", "list", F($"{done} of {six.Count}"), 0, T("the list"), F($"What the year is for, and six other things that it might be. {(done == 0 ? T("None") : Cap(Count(done)))} done."), done);
         return new(date, under, Big(), cells);
     }
 
@@ -207,7 +209,7 @@ public sealed partial class Game
         var total = b.Bottles == 1 ? T("One bottle") : F($"{Cap(Count(b.Bottles))} bottles");
         var year = S.Books.Take(book).Where(x => YearOf(x.Month) == YearOf(b.Month)).ToList();
         var best = year.Count >= 2 && year.All(x => x.Bottles < b.Bottles);
-        var against = same == null ? "" : best ? F($"the best yet: {Count(b.Bottles - year.Max(x => x.Bottles))} more than there’s ever been") : b.Bottles == same.Bottles ? F($"the same as {Months(same.Month)}") : b.Bottles > same.Bottles ? F($"{Count(b.Bottles - same.Bottles)} more than {Months(same.Month)}") : F($"{Count(same.Bottles - b.Bottles)} fewer than {Months(same.Month)}");
+        var against = same == null ? "" : best ? F($"the best yet: {Count(b.Bottles - year.Max(x => x.Bottles))} more than there’s been this year") : b.Bottles == same.Bottles ? F($"the same as {Months(same.Month)}") : b.Bottles > same.Bottles ? F($"{Count(b.Bottles - same.Bottles)} more than {Months(same.Month)}") : F($"{Count(same.Bottles - b.Bottles)} fewer than {Months(same.Month)}");
 
         List<TillLine> till = new(), after = new();
         void Line(List<TillLine> to, string id, string what, int cents) { if (cents != 0) to.Add(new(id, what, cents, Signed(cents))); }
@@ -228,8 +230,11 @@ public sealed partial class Game
         var changes = S.Changes.Where(c => c.Month > (was?.Month ?? 0) && c.Month <= b.Month).ToList();
         void Move(Stat stat, string name, double from, double to, Func<Change, bool>? of = null)
         {
+            // what the New Year did was done before the door was opened: it isn't the month's
+            var opened = changes.Where(c => c.Stat == stat && of == null && (c.Why == T("A new year") || c.Why == T("He has the shop"))).ToList();
+            from += opened.Sum(c => c.Amount);
             int a = (int)Math.Round(from, MidpointRounding.AwayFromZero), z = (int)Math.Round(to, MidpointRounding.AwayFromZero);
-            var why = changes.Where(of ?? (c => c.Stat == stat)).GroupBy(c => c.Why).Select(g => (Why: g.Key, By: g.Sum(c => c.Amount))).OrderByDescending(g => Math.Abs(g.By)).ThenBy(g => g.Why, StringComparer.Ordinal).ToList();
+            var why = changes.Except(opened).Where(of ?? (c => c.Stat == stat)).GroupBy(c => c.Why).Select(g => (Why: g.Key, By: g.Sum(c => c.Amount))).OrderByDescending(g => Math.Abs(g.By)).ThenBy(g => g.Why, StringComparer.Ordinal).ToList();
             // every one of them, the largest first; whoever prints it cuts it to what there's room for
             var reasons = why.Select(g => (g.Why, By: (int)Math.Round(g.By, MidpointRounding.AwayFromZero))).Where(g => g.By != 0).ToList();
             var rest = z - a - reasons.Sum(g => g.By);

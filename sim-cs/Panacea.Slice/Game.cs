@@ -325,6 +325,7 @@ public sealed partial class Game
         if (!_midScene) { Enter(s); }
         _why = F($"{NameOf(s)}: {label}");
         _card = label;
+        _doing = s.Who;
         if (id.StartsWith("sell:", StringComparison.Ordinal))
         {
             var r = Remedy(id[5..])!;
@@ -406,7 +407,7 @@ public sealed partial class Game
     }
 
     /// <summary>The card that has been pressed, in its own words, while what it does is being done.</summary>
-    private string _card = "";
+    private string _card = "", _doing = "";
 
     /// <summary>What a scene comes of, if it comes of something that was done: "January: “Give her the chair by the stove.”" Null, if it doesn't.</summary>
     public string? Because(SceneDef s)
@@ -414,7 +415,11 @@ public sealed partial class Game
         foreach (var or in s.When.Split('|').Where(or => Conditions.Holds(or, Value)))
             foreach (var term in or.Split('&').Select(t => t.Trim()).Where(t => t.StartsWith("f.", StringComparison.Ordinal)))
                 if (Conditions.Names(term).First()[2..] is var flag && Remembered.Contains(flag) && S.Since.TryGetValue(flag, out var was))
-                    return F($"{(YearOf(was.Month) > 1887 ? $"{YearOf(was.Month)}" : YearOf(was.Month) == Year ? T(MonthNames[Of(was.Month)]) : F($"{T(MonthNames[Of(was.Month)])}, {YearOf(was.Month):0000}"))}: {Quoted(was.Card)}");
+                {
+                    var when = YearOf(was.Month) > 1887 ? $"{YearOf(was.Month)}" : YearOf(was.Month) == Year ? T(MonthNames[Of(was.Month)]) : F($"{T(MonthNames[Of(was.Month)])}, {YearOf(was.Month):0000}");
+                    // if it was somebody else that it was done for, it's said who
+                    return was.Who.Length > 0 && was.Who != s.Who && was.Who != "stranger" ? F($"{when}, {Plain(was.Who)}: {Quoted(was.Card)}") : F($"{when}: {Quoted(was.Card)}");
+                }
         return null;
     }
 
@@ -574,7 +579,7 @@ public sealed partial class Game
             case "habit": Habit(w[1], P(w[1]).Habit + N(2), _why); break;
             case "harm": Harm(w[1], P(w[1]).Harm + (int)N(2), _why); break;
             case "bottles": P(w[1]).Bottles += (int)N(2); if (P(w[1]).LastOpiate >= 1) P(w[1]).Strong += (int)N(2); break;
-            case "flag": if (S.Flags.Add(w[1]) && _card.Length > 0) S.Since[w[1]] = (S.Month, _card); break;
+            case "flag": if (S.Flags.Add(w[1]) && _card.Length > 0) S.Since[w[1]] = (S.Month, _card, _doing); break;
             case "unflag": S.Flags.Remove(w[1]); break;
             case "talk": Talk(Math.Clamp(S.Talk + N(1), 0, 100), _why); break;
             case "name": Name(Math.Clamp(S.GoodName + N(1), 0, BestName), _why); break;

@@ -449,7 +449,7 @@ public sealed partial class Game
         l.Add(new(Stat.Till, "", worth, def.Late ? Sure.Likely : Sure.Certain, def.Late ? "late" : "month", 1, F($"{PriceAt(def, remedy)}c a bottle, and {CostOf(r)}c to fill.")));
         l.Add(new(Stat.Still, "", -(d.Left ? Math.Max(3, def.Dozens - 3) : d.Dozens), Sure.Certain, "takes"));
         if (ExpectedAt(def, r) is > 0 and var x) l.Add(new(Stat.Risk, door, x, Sure.Chance, "edition", x));
-        if (def.Good > 0) l.Add(new(Stat.Name, "", Math.Min(def.Good, Math.Max(0, BestName - S.GoodName)), Sure.Certain, "each", 1, BestName - S.GoodName < def.Good ? Capped : ""));
+        if (def.Good > 0) { var up = Math.Min(def.Good, Math.Max(0, BestName - S.GoodName)); l.Add(new(Stat.Name, "", up, Sure.Certain, up < 0.5 ? "cap" : "each", 1, up < def.Good ? Capped : "")); }
         if (Word(door, remedy) != null) l.Add(new(Stat.Name, "", -Math.Min(6, S.GoodName), Sure.Certain, "word", 1, Word(door, remedy)!));
         if (Pleases(def, r) is { Length: > 0 } p) l.Add(new(Stat.Order, door, p switch { "more" => 1, "less" => -1, "full" => 0, _ => -2 }, Sure.Likely, p));
         return l;

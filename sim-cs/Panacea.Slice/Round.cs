@@ -130,7 +130,7 @@ public sealed partial class Game
         {
             // Mr. Tuttle can't make it himself, and lets it back to the only man who can
             Owe(-S.Debt, T("He has the shop"));
-            if (S.Cash > 1500) S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("What was in the till"), 1500 - S.Cash, true));
+            if (S.Cash > 1500) S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("Mr. Tuttle took what was in the till"), 1500 - S.Cash, true));
             Till(Math.Min(S.Cash, 1500) - S.Cash, T("He has the shop"));
             Costs(700, T("He has the shop"));
         }
@@ -264,6 +264,7 @@ public sealed partial class Game
         if (S.Phase is not (Phase.Round or Phase.Post) || b == null || S.Cash < b.Cost) return false;
         Log("buy", id);
         _why = _card = b.Label;
+        _doing = "";
         Till(-b.Cost, _why);
         _other -= b.Cost;
         S.Petty.Add(new Petty(S.Month, "", b.Label, -b.Cost));

@@ -232,7 +232,6 @@ public partial class CardFace : Control
 	private readonly Label _title, _note;
 	private readonly Control? _pic;
 	private Tickets _tickets;
-	private Tickets? _more;
 	private readonly bool _upright;
 	private readonly float _w, _h;
 	private readonly int _size, _rows;
@@ -258,11 +257,11 @@ public partial class CardFace : Control
 		AddChild(_note = Kit.Italic(note, 19));
 		foreach (var l in GetChildren().OfType<Label>()) l.MouseFilter = MouseFilterEnum.Ignore;
 		_upright = cut != null && h >= 160;
-		// (on an upright card there's a third row only if what's over it has left the room)
-		_tickets = new Tickets(chips, w - (_upright ? 18 : h < 92 ? 36 + Print.Rye.GetStringSize(title, HorizontalAlignment.Left, -1, 16).X : 24), _upright ? Math.Min(2, rows) : rows);
-		_more = _upright && rows > 2 && _tickets.Folded > 0 ? new Tickets(chips, w - 18, rows) : null;
+		_tickets = new Tickets(chips, Low ? w - 36 - Print.Rye.GetStringSize(title, HorizontalAlignment.Left, -1, 16).X : Across, _upright ? Math.Min(2, rows) : rows);
 		AddChild(_tickets);
 	}
+	/// <summary>How far the tickets have to go, along the foot of it.</summary>
+	private float Across => _w - (_upright ? 18 : 24);
 
 	public override void _Ready() => Set();
 
@@ -276,19 +275,29 @@ public partial class CardFace : Control
 		return l.GetLineCount() * (l.GetLineHeight() - 3) + 3;
 	}
 
+	/// <summary>
+	/// All of the tickets are to be read, if there's any way of it: in one row more than was asked for, if the words leave that much room, or, on a card
+	/// that hasn't the height for it, with what's said of it beside its name. Only if there's no way are the least of them put away.
+	/// </summary>
 	private void Set()
 	{
-		// an upright card has a rule over its tickets, always in the one place, unless there are three rows of them
-		if (_more is { } more)
-		{
-			if (Try(_h - 98 - 9)) { RemoveChild(_tickets); _tickets.QueueFree(); AddChild(_tickets = more); } else more.Free();
-			_more = null;
-		}
 		if (Low) { Along(); return; }
+		var asked = _upright ? Math.Min(2, _rows) : _rows;
+		var ways = new List<Way> { new(_tickets, false) };
+		if (_tickets.Folded > 0 && !(_upright && _rows < 3))
+		{
+			var more = new Tickets(_chips, Across, asked + 1);
+			ways.Add(new(more, false));
+			if (!_upright) ways.Add(new(more, true));
+		}
+		var on = ways.OrderBy(w => w.Tickets.Folded).FirstOrDefault(w => Room(w, true)) ?? ways[0];
+		if (_tickets != on.Tickets) { RemoveChild(_tickets); _tickets.QueueFree(); AddChild(_tickets = on.Tickets); }
+		else if (ways.Count > 1) ways[1].Tickets.Free();
+		Fits = Room(on, false);
+		if (on.Beside) { Beside(); return; }
 		var three = _upright && _tickets.Rows > 2;
 		var foot = _tickets.Rows == 0 ? 0 : _tickets.Size.Y;
-		var room = three ? _h - 98 - 9 : _upright ? _h - 68 - 9 : _h - 8 - (foot > 0 ? foot + 14 : 8);
-		Fits = Try(room);
+		var room = Left(_tickets);
 		var (left, tw, nw) = Sides;
 		var y = _upright || _h < 120 ? 7f : 7 + Math.Max(0, (room - _a - _b) / 2.4f);
 		_title.Position = new Vector2(left, y); _title.Size = new Vector2(tw, _a);
@@ -296,6 +305,35 @@ public partial class CardFace : Control
 		if (_pic != null) { var high = three ? 90 : _upright ? 98 : Math.Min(98, _h - 18); _pic.Position = new Vector2(6, _upright ? three ? 6 : 10 : (_h - high) / 2); _pic.CustomMinimumSize = Vector2.Zero; _pic.Size = new Vector2(62, high); }
 		_rule = _upright && foot > 0 ? _h - (three ? 98 : 68) : 0;
 		_tickets.Position = _upright ? new Vector2(9, _rule + 8) : new Vector2(left, Math.Min(_h - foot - 8, y + _a + _b + 9));
+		QueueRedraw();
+	}
+
+	/// <summary>What the tickets leave for the words. (An upright card has a rule over them, always in the one place, unless there are three rows.)</summary>
+	private float Left(Tickets t) => _upright ? _h - (t.Rows > 2 ? 98 : 68) - 9 : _h - 8 - (t.Rows > 0 ? t.Size.Y + 14 : 8);
+
+	private sealed record Way(Tickets Tickets, bool Beside);
+	private bool Room(Way w, bool well) => w.Beside ? _pic == null && _note.Text.Length > 0 && w.Tickets.Size.Y + 38 <= _h && Line() : Try(Left(w.Tickets), well);
+
+	/// <summary>Whether its name and what's said of it go on the one line.</summary>
+	private bool Line()
+	{
+		float W(Label l, int px) => l.GetThemeFont("font").GetStringSize(l.Text, HorizontalAlignment.Left, -1, px).X;
+		for (var t = Math.Max(_size, LargePrint.Wood(15)); t >= 17; t--)
+			for (var n = LargePrint.Pick(19, 20, 21); n >= LargePrint.Pick(17, 18, 19); n--)
+			{
+				(TitleSize, NoteSize) = (t, n);
+				if (W(_title, t) + 14 + W(_note, n) <= Sides.Title) { _a = W(_title, t); _b = W(_note, n); return true; }
+			}
+		return false;
+	}
+
+	private void Beside()
+	{
+		foreach (var (l, px) in new[] { (_title, TitleSize), (_note, NoteSize) }) { l.AutowrapMode = TextServer.AutowrapMode.Off; l.AddThemeFontSizeOverride("font_size", px); l.VerticalAlignment = VerticalAlignment.Bottom; }
+		var y = (_h - _tickets.Size.Y - 28) / 2 - 2;
+		_title.Position = new Vector2(12, y); _title.Size = new Vector2(_a + 2, 26);
+		_note.Position = new Vector2(12 + _a + 14, y); _note.Size = new Vector2(_b + 2, 26);
+		_tickets.Position = new Vector2(12, y + 30);
 		QueueRedraw();
 	}
 
@@ -343,7 +381,7 @@ public partial class CardFace : Control
 	private float _a, _b;
 
 	/// <summary>Sets the words in the largest type that goes into so much room.</summary>
-	private bool Try(float room)
+	private bool Try(float room, bool well = false)
 	{
 		var (_, tw, nw) = Sides;
 		// a roomy card is set in larger type
@@ -359,6 +397,7 @@ public partial class CardFace : Control
 				(TitleSize, NoteSize) = (t, n);
 				if (_a + _b + (_b > 0 ? 1 : 0) <= room && !Broken(_title, tw, t) && !Broken(_note, nw, n)) return true;
 			}
+		if (well) return false;
 		// (as a last resort: it's better small than cut off)
 		for (var n = least - 1; n >= 14; n--)
 		{
@@ -383,7 +422,8 @@ public static class CardLay
 {
 	public const float Top = 572, Tall = 206, Gap = 12, Left = 26, Right = 1254;
 
-	public static List<(Option Card, Rect2 At)> Of(List<Option> options)
+	/// <param name="chips">What each of them has on it, if it's known: a row where there's more to say than goes on one line has more of the height.</param>
+	public static List<(Option Card, Rect2 At)> Of(List<Option> options, Func<Option, IReadOnlyList<Chip>>? chips = null)
 	{
 		var all = new List<(Option, Rect2)>();
 		// one thing to be done takes the middle of the bench, under what was said
@@ -392,19 +432,21 @@ public static class CardLay
 		var rest = options.Where(o => o.Remedy == null).ToList();
 		// (three bottles, and three other things: everybody moves up a little)
 		var many = sells.Count == 3 && rest.Count > 2;
-		var tall = many ? Tall + 20 : Tall;
 		var sw = sells.Count == 0 ? 0 : sells.Count == 1 ? 300f : sells.Count == 2 ? 252f : many ? 196 : 226f;
-		var x = Left;
-		foreach (var o in sells) { all.Add((o, new Rect2(x, Top, sw, tall))); x += sw + Gap; }
-		if (rest.Count == 0) return all;
+		var x = Left + sells.Count * (sw + Gap);
 		var w = Right - x;
 		var cols = rest.Count <= 1 ? 1 : sells.Count == 0 && rest.Count is 3 or 5 or 6 ? 3 : sells.Count == 0 || rest.Count > 2 ? 2 : 1;
 		var rows = (int)Math.Ceiling(rest.Count / (double)cols);
 		var cw = (w - Gap * (cols - 1)) / cols;
+		// which row has a card that can't say all of it on one line, if it's only one of them
+		var deep = rows != 2 || chips == null || many ? new List<int>() : Enumerable.Range(0, 2).Where(r => rest.Skip(r * cols).Take(cols).Any(o => !Tickets.Go(chips(o), cw - 24, 1))).ToList();
+		var tall = many || deep.Count == 1 ? Tall + 20 : Tall;
+		for (var i = 0; i < sells.Count; i++) all.Add((sells[i], new Rect2(Left + i * (sw + Gap), Top, sw, tall)));
+		if (rest.Count == 0) return all;
 		var ch = (tall - Gap * (rows - 1)) / rows;
 		// (of three in two rows, the two that are side by side have the more to say)
-		var first = many && rest.Count == 3 ? ch + 18 : ch;
-		for (var i = 0; i < rest.Count; i++) all.Add((rest[i], new Rect2(x + i % cols * (cw + Gap), Top + (i / cols == 0 ? 0 : first + Gap + (i / cols - 1) * (ch + Gap)), cw, i / cols == 0 ? first : first > ch ? ch - 18 : ch)));
+		var first = many && rest.Count == 3 ? ch + 18 : deep.Count != 1 ? ch : deep[0] == 0 ? ch + 15 : ch - 15;
+		for (var i = 0; i < rest.Count; i++) all.Add((rest[i], new Rect2(x + i % cols * (cw + Gap), Top + (i / cols == 0 ? 0 : first + Gap + (i / cols - 1) * (ch + Gap)), cw, i / cols == 0 ? first : 2 * ch - first)));
 		return all;
 	}
 

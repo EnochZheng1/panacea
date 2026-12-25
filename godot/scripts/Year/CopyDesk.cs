@@ -39,7 +39,6 @@ public partial class CopyDesk : Control
 	private DeskCopy _copy;
 	private int _tab;
 	private bool _asked;
-	private string _keyed = "";
 	private ulong _pickedAt;
 	private string _pickedId = "";
 	private float _jolt = 9, _lock = 9;
@@ -126,7 +125,7 @@ public partial class CopyDesk : Control
 		_side.AddChild(_says);
 
 		// ---------- the lever ----------
-		_go = Kit.Lever(T("SEND TO PRESS ☞"), W, 52, () => { if (_copy.Whole is { } c && G.CanPrint(c)) _main.Press(c); }, 25);
+		_go = Kit.Lever(T("SEND TO PRESS ☞"), W, 52, () => { if (_copy.Whole is { } c && G.CanPrint(c)) Send(c); }, 25);
 		_go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.78f));
 		_side.AddChild(Kit.At(_go, X, 694, W, 52));
 		_why = Kit.Italic("", 18, HorizontalAlignment.Center, Print.Paper);
@@ -247,10 +246,17 @@ public partial class CopyDesk : Control
 
 	private Desk Now => G.DeskFor(_copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size);
 
+	/// <summary>Off it goes, with or without a notice in it; and the page is seen to go.</summary>
+	private void Send(Copy? c)
+	{
+		if (Motion.Now == Motion.Level.All && G.S.Phase == Phase.Desk) PressRoom.Carry(_form, _side);
+		_main.Press(c);
+	}
+
 	/// <summary>Printing nothing: it says what that means, and then it's done if it's asked for again.</summary>
 	private void Nothing()
 	{
-		if (_asked) { _main.Press(null); return; }
+		if (_asked) { Send(null); return; }
 		_asked = true;
 		Said(false);
 	}
@@ -315,12 +321,7 @@ public partial class CopyDesk : Control
 		string Of(string kind) => _copy.Of(kind) is { } id && G.Slugs(kind, _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size).FirstOrDefault(s => s.Id == id) is { } s ? s.Chips.FirstOrDefault(c => c.Of?.Kind == Stat.Truth && c.Of.Amount <= 0)?.Note ?? "" : "";
 		var amiss = new[] { "claim", "headline", "quote" }.Select(Of).FirstOrDefault(s => s.Length > 0) ?? "";
 		_pencil.Set(amiss, d.Whole && d.AllSo, _page.Notice!.Will, now);
-		var bold = _copy.Size == 2 || G.Lines("claim").Any(l => l.Id == _copy.Claim && l.Bold >= 2);
-		_keyed = bold ? "puff" : "";
 	}
-
-	/// <summary>Whether what's in the frame is loud enough for the cornet: a bold promise, or half the page.</summary>
-	public bool Puffed => _keyed.Length > 0;
 
 	public override void _Process(double delta)
 	{

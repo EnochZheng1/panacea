@@ -122,13 +122,43 @@ public partial class PressRoom : Control
 		if (_copy is { } c) _set.GetNode<DeskPage>("page").Set(new DeskCopy(c.Remedy, c.Headline, c.Claim, c.Quote, c.Size), true);
 		if (Motion.S(1) <= 0) { End(); return; }
 		Pose();
-		if (Motion.Now == Motion.Level.All)
+		var (page, side) = _carried;
+		_carried = (null, null);
+		if (Motion.Now != Motion.Level.All) { page?.QueueFree(); side?.QueueFree(); return; }
+		// the page comes over from the desk in its iron, is laid down on the bed, and the bed's run in under the platen
+		var way = Cues.On(this);
+		var home = _bed.Position;
+		var (lay, run) = Quick ? (0.15f, 0f) : (0.2f, 0.16f);
+		var out_ = Quick ? 0 : 170;
+		_bed.Position = home - new Vector2(out_, 0);
+		if (side != null)
 		{
-			// the page is run in under it
-			_bed.Position -= new Vector2(180, 0);
-			var home = _bed.Position + new Vector2(180, 0);
-			Cues.On(this).Sound(0, "slide").Over(0, _itself || _copy == null ? 0.12f : 0.22f, f => _bed.Position = home - new Vector2(180 * (1 - f), 0)).Go();
+			_room.AddChild(side);
+			way.Over(0, 0.16f, f => side.Position = new Vector2(500 * f, 0), Ease.In).At(0.16f, side.QueueFree);
 		}
+		if (page != null)
+		{
+			_room.AddChild(page);
+			page.PivotOffset = new Vector2(412, 430);
+			var to = new Vector2(Pivot.X - out_, 568) - page.PivotOffset;
+			way.Over(0, lay, f => { page.Position = to * f - new Vector2(0, 90 * MathF.Sin(f * MathF.PI)); page.Scale = new Vector2(1 - 0.44f * f, 1 - 0.975f * f); }, Ease.Both).At(lay, page.QueueFree);
+			way.Sound(lay, "slug", 2, 0.6f);
+		}
+		if (run > 0) way.Sound(lay, "slide").Over(lay, run, f => _bed.Position = home - new Vector2(out_ * (1 - f), 0));
+		way.Go();
+	}
+
+	private static (Control? Page, Control? Side) _carried;
+	/// <summary>The page off the desk, and the case it was set from, to be seen going: they're only pictures of themselves from here on.</summary>
+	public static void Carry(Control page, Control side)
+	{
+		void Quiet(Node n)
+		{
+			if (n is Control k) { k.MouseFilter = MouseFilterEnum.Ignore; k.FocusMode = FocusModeEnum.None; }
+			foreach (var x in n.GetChildren()) Quiet(x);
+		}
+		foreach (var c in new[] { page, side }) { Quiet(c); c.ProcessMode = ProcessModeEnum.Disabled; c.GetParent()?.RemoveChild(c); }
+		_carried = (page, side);
 	}
 
 	// ---------- the hand on it ----------
@@ -150,7 +180,7 @@ public partial class PressRoom : Control
 		if (_main.HasCard || Cues.Held) return;
 		if (_now != Doing.Waiting) { End(); return; }
 		_held = true; _grabbed = 0; _drag = 0; _dragFrom = y ?? 0; _idle = 0;
-		if (!_creaked) { _creaked = true; Sfx.Play("press_pull"); }
+		if (!_creaked) { _creaked = true; Sfx.Play("lever", 0, 0.03f, 0.9f); }
 	}
 
 	private void Let()

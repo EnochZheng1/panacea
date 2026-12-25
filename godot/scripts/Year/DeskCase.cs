@@ -121,7 +121,7 @@ internal sealed partial class DeskSlug : DeskButton
 		High = MathF.Ceiling(_line + y + _row + 6);
 		Size = CustomMinimumSize = new Vector2(_w, High);
 		SetMeta("card", string.Join(" | ", new[] { Title + (s.Used > 0 ? $"  ({s.Used})" : ""), s.AboutWords, string.Join("; ", s.Chips.Where(c => c.Text.Length > 0).Select(c => c.Icon == "speech" ? F($"talk {c.Text}") : c.Text)), s.Kind == "quote" ? s.Note : "" }.Where(x => x.Length > 0)));
-		var notes = (s.Kind == "quote" ? s.Note + Dot + "\n" : "") + Tickets.Notes(s.Chips.Where(c => c.Text != T("new"))) + (s.In ? "\n" + T("It’s in the frame. Press to lift it out.") : "");
+		var notes = (s.Kind == "quote" ? s.Note + Dot + "\n" : "") + Tickets.Notes(s.Chips.Where(c => c.Text != T("new")).Select(c => c.Icon == "speech" ? c with { Text = T("talk") } : c)) + (s.In ? "\n" + T("It’s in the frame. Press to lift it out.") : "");
 		TooltipText = notes.Trim();
 		QueueRedraw();
 	}

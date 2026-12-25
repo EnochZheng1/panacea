@@ -346,6 +346,6 @@ public partial class Shop
 			}
 			c.At(t + 2.4f + i * 0.62f, () => counted(-owed / 5f));
 		}
-		for (var i = 0; i < 9; i++) c.Sound(t + 5.2f + i * 0.42f, "clock_stroke", -2, at: 1165);
+		for (var i = 0; i < 9; i++) c.Sound(t + 4.4f + i * 0.78f, "clock_stroke", -2, at: 1165);
 	}
 }

@@ -185,7 +185,7 @@ public partial class Opening : Control
 		c.Sound(0.1f, "match");
 		c.Over(0.1f, 0.34f, f => board.Down = f, Ease.Drop);
 		c.Sound(0.33f, "board");
-		c.At(0.35f, () => { board.Swing(); _set.Knock(4); });
+		c.At(0.35f, () => { if (Motion.Now == Motion.Level.All) { board.Swing(); _set.Knock(4); } });
 		// it's lit, it gutters, and it's lit
 		c.At(0.46f, () => Lamp(0.7f)).At(0.52f, () => Lamp(0.15f)).At(0.6f, () => Lamp(1));
 		c.Sound(1.04f, "flats");
@@ -229,7 +229,7 @@ public partial class Opening : Control
 	/// <summary>Back to the title: its flats slide in over the shop.</summary>
 	private void Away(Action back)
 	{
-		if (Motion.S(1) <= 0) { back(); return; }
+		if (Motion.Now != Motion.Level.All) { back(); return; }
 		var page = GetParent();
 		var under = Off();
 		_words.Visible = _band.Visible = false;

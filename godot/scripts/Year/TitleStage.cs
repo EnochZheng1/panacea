@@ -66,6 +66,7 @@ public partial class TitleStage : Control
 	private readonly Weather _sky;
 	private readonly bool _cold;
 	private readonly string[] _pool;
+	private string? _last;
 	private Cues? _rise;
 	private double _t;
 	private float _hang, _hangTo = 1, _hangV;
@@ -147,8 +148,8 @@ public partial class TitleStage : Control
 			_queue.AddChild(p);
 		}
 		foreach (var one in _people) _queue.AddChild(one.Breath);
-		// (five of them for one evening: every one is a sheet of pictures)
-		_pool = new[] { "wc_clerk_b", "wc_clerk_c", "wc_mother_b", "wc_oldman_b", "wc_lady", "wc_lady_c", "wc_policeman", "wc_postman", "wc_seamstress_c", "wc_widow_c", "wc_newcomer", "wc_boy", "wc_carpenter", "wc_driver" }.OrderBy(_ => _rng.Randi()).Take(5).ToArray();
+		// (five of them for one evening, since every one is a sheet of pictures; and nobody who could be taken for somebody who used to stand here)
+		_pool = new[] { "wc_lady", "wc_lady_c", "wc_policeman", "wc_postman", "wc_newcomer", "wc_boy", "wc_carpenter", "wc_driver", "wc_oldman_b" }.OrderBy(_ => _rng.Randi()).Take(5).ToArray();
 		_doctor = new Puppet(of?.Year >= 1893 ? "wc_proprietor_old" : "wc_proprietor", 440, new Vector2(646, Floor + 4)) { Halo = 4.5f };
 		_queue.AddChild(_doctor);
 		_queue.AddChild(_hisBreath);
@@ -252,7 +253,7 @@ public partial class TitleStage : Control
 	public void Up() => _rise?.Finish();
 
 	/// <summary>The flats slide in, for whoever has come back.</summary>
-	public void Return() { _on = true; if (Motion.S(1) <= 0) return; var c = Cues.On(this); c.Idle = true; _going = true; c.Over(0, 0.36f, f => Apart(1 - f)).At(0.36f, () => _going = false).Go(); Apart(1); }
+	public void Return() { _on = true; if (Motion.Now != Motion.Level.All) return; var c = Cues.On(this); c.Idle = true; _going = true; c.Over(0, 0.36f, f => Apart(1 - f)).At(0.36f, () => _going = false).Go(); Apart(1); }
 
 	/// <summary>
 	/// He bows, and the flats part: the street goes off to the left and the hoarding to the right, and the next page is there behind them. It
@@ -260,7 +261,8 @@ public partial class TitleStage : Control
 	/// </summary>
 	public static void Part(TitleStage stage, YearMain main, Action next)
 	{
-		if (Motion.S(1) <= 0) { next(); return; }
+		// (nor does anything the size of the page go anywhere, for whoever has asked for less of it)
+		if (Motion.Now != Motion.Level.All) { next(); return; }
 		stage._rise?.Finish();
 		var over = Layer();
 		foreach (var part in new[] { stage, stage.Front }) { part.GetParent()?.RemoveChild(part); over.AddChild(part); }
@@ -288,7 +290,7 @@ public partial class TitleStage : Control
 		_bills.Position = new Vector2(560 * f, 0);
 		_pelmet.Position = new Vector2(0, -240 * f);
 		_apron.Position = new Vector2(0, 130 * f);
-		_wings.Modulate = new Color(1, 1, 1, f > 0.55f ? 0 : 1);
+		if (_wings.GetChildOrNull<Control>(0) is { } l && _wings.GetChildOrNull<Control>(1) is { } r) { l.Position = new Vector2(-26 - 100 * f, l.Position.Y); r.Position = new Vector2(1214 + 100 * f, r.Position.Y); }
 		_wash.Position = new Vector2(-30 - 1330 * f, Top - 6);
 	}
 
@@ -334,13 +336,14 @@ public partial class TitleStage : Control
 
 	private void Pass(bool near, float? standing = null, bool? left = null)
 	{
-		var free = _pool.Where(c => _passing.All(p => p.P.Cut != c)).ToList();
+		var free = _pool.Where(c => c != _last && _passing.All(p => p.P.Cut != c)).ToList();
+		_last = free[(int)(_rng.Randi() % (uint)free.Count)];
 		var toLeft = left ?? _rng.Randf() < 0.5f;
 		// (whoever goes by in front of them is as large as life, and is in nobody's way for long)
 		var tall = near ? _rng.RandfRange(326, 346) : _rng.RandfRange(98, 112);
 		var y = near ? 712f : _rng.RandfRange(648, 658);
 		var from = toLeft ? 880f : -80f; var to = toLeft ? -80f : 880f;
-		var p = new Puppet(free[(int)(_rng.Randi() % (uint)free.Count)], tall, new Vector2(standing is { } s ? 840 * s : from, y), near ? 1 : 0.55f, toLeft) { Halo = near ? 4.5f : 1.6f };
+		var p = new Puppet(_last, tall, new Vector2(standing is { } s ? 840 * s : from, y), near ? 1 : 0.55f, toLeft) { Halo = near ? 4.5f : 1.6f };
 		(near ? _near : _far).AddChild(p);
 		var one = new Passer { P = p, Near = near };
 		_passing.Add(one);
@@ -398,14 +401,14 @@ public partial class TitleStage : Control
 			if (_cold)
 			{
 				o.NextBreath -= dt * Math.Max(0.35f, o.Body.Life);
-				o.Breath.Position = p.Mouth + new Vector2(p.Left ? -7 : 7, 2);
+				o.Breath.Position = p.Mouth + new Vector2(p.Left ? -26 : 26, 6);
 				if (o.NextBreath < 0) { o.NextBreath = _rng.RandfRange(2.6f, 3.8f); o.Breath.One(2.4f); }
 			}
 			if (!o.Coughs || !_on) continue;
 			o.NextCough -= dt;
 			if (o.NextCough < 0) { o.NextCough = _rng.RandfRange(9, 19); Cough(o, -5); if (_people.FirstOrDefault(n => n != o && Math.Abs(n.P.Feet.X - p.Feet.X) < 100) is { } next) Turn(next, new Vector2(Math.Sign(p.Feet.X - next.P.Feet.X), 0)); }
 		}
-		if (_cold) { _hisBreath.Position = _doctor.Mouth + new Vector2(10, 2); _hisNext -= dt; if (_hisNext < 0) { _hisNext = _rng.RandfRange(2.4f, 3.4f); _hisBreath.One(3.4f); } }
+		if (_cold) { _hisBreath.Position = _doctor.Mouth + new Vector2(46, 8); _hisNext -= dt; if (_hisNext < 0) { _hisNext = _rng.RandfRange(2.4f, 3.4f); _hisBreath.One(3.4f); } }
 		if (_t > _nextGlance && !watched && _people.Count > 0)
 		{
 			_nextGlance = _t + _rng.RandfRange(0.7f, 1.9f);

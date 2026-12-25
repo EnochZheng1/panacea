@@ -106,8 +106,8 @@ public class SliceTests
     {
         var seen = new HashSet<string>();
         for (var i = 0; i < 160; i++)
-            foreach (var kind in new[] { Players.Fickle, Players.Reformer, "kind", "greedy", "honest", "mild" })
-                if (kind == Players.Fickle || i < 12 || kind == Players.Reformer && i < 60) Players.Play(kind, $"r{i}", g => { if (g.Scene is { } s) seen.Add(s.Id); });
+            foreach (var kind in new[] { Players.Fickle, Players.Reformer, "kind", "greedy", "honest", "mild", Players.Turncoat, Players.Dull })
+                if (kind == Players.Fickle || i < 12 || kind is Players.Reformer or Players.Turncoat && i < 60 || kind == Players.Dull && i < 140) Players.Play(kind, $"r{i}", g => { if (g.Scene is { } s) seen.Add(s.Id); });
         Assert.Equal([], C.Scenes.Where(s => s.Year == 1885).Select(s => s.Id).Where(id => id != "statement" && !seen.Contains(id)));
     }
 

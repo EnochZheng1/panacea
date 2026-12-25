@@ -48,6 +48,7 @@ public sealed partial class Game
         bool Pressed() => S.Books.Any(b => b.Month == month);
         string Whom(string a) => a switch { "cough" => T("coughs"), "mothers" => T("mothers"), _ => T("men who work out of doors") };
         var strong = Strongest;
+        var owes = S.Debt;
 
         if (Year <= 1886)
         {
@@ -74,6 +75,7 @@ public sealed partial class Game
             Add("bitters", 75, month >= 6 && Shelf("syrup") && !Shelf("bitters"), () => T("Put something in the square bottles."), () => T("It’s for stomachs, and for people who don’t drink."), () => Shelf("bitters"), Phase.Counter, Phase.Desk);
             Add("ward", 70, month >= 9 && S.GoodName is >= 40 and < WardAt && big.Kind == "note" && big.Pace is Pace.Behind or Pace.Close, () => T("Get a better name. You want sixty."), () => T("If you’re sixty dollars short, or less, on Christmas Eve, a ward that thinks well of you will find it."), () => S.GoodName >= WardAt, Phase.Counter);
             Add("leave", 65, month is >= 5 and <= 11 && S.Debt > 0 && S.Cash >= S.Debt, () => T("You’ve got it. What’s over is yours."), () => T("There’s a hundred dollars to begin the new year on. There’s the deed, if you’d sooner."), () => Pressed() && S.Cash > S.Debt, Phase.Counter);
+            Add("early", 64, month is 3 or 7 && Early1(S.Debt) && S.Cash >= 3000, () => T("Give Mr. Tuttle something on account, if it can be spared."), () => T("He takes a tenth off whatever he has before the autumn. You’d want enough left for the page."), () => S.Debt < owes, Phase.Counter);
             Add("ask", 60, month <= 3, () => T("Ask somebody something. The first question of a morning is free."), () => T("What they tell you can go in the paper, and they think better of you."), () => S.Month == month && S.Asked >= 1, Phase.Counter);
         }
         if (Year <= 1886)

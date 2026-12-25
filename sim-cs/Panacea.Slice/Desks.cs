@@ -87,9 +87,9 @@ public sealed partial class Game
         // (and those who are in the shop already)
         var (bottles, expected) = (month.Bottles + _handed.Count, month.Deaths);
         var audience = r.Id == "syrup" ? "mothers" : "everyone";
-        double relief = Math.Min(0.26, Relief(audience, r) * 0.055), habit = Math.Min(0.26, r.Habit * 0.055);
+        double relief = Helped(r, audience), habit = Hooked(r);
         var again = r.Made ? (int)Math.Round(100 * Math.Max(0.1, Keeps(r, audience) - 0.12)) : 0;
-        var why = !r.Made ? "" : habit > 0.08 && habit >= relief ? T("They can’t leave it off.") : relief * 100 >= 16 ? T("It does something for them.") : T("It doesn’t do much, and they notice.");
+        var why = !r.Made ? "" : habit > 0.08 && habit >= relief ? T("They can’t leave it off.") : relief * 100 >= (Hard ? 5 : 16) ? r.Narcotic || !Hard ? T("It does something for them.") : T("It does something for them. Some of them are well of it, and don’t need any more.") : T("It doesn’t do much, and they notice.");
         return new(bodies, good, cost, r.Price, r.Price - cost, !r.Made ? "" : F($"It costs {Cents(cost)} to fill, and sells for {Cents(r.Price)}. You clear {Cents(r.Price - cost)}."), expected, r.Made ? RiskOf(bottles, expected) : "", expected >= RiskyAt,
             again, r.Made ? F($"Of ten who try it, about {Count((int)Math.Round(again / 10.0))} come back.") : "", why);
     }

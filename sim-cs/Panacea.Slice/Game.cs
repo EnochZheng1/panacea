@@ -191,11 +191,20 @@ public sealed partial class Game
 
     private string Fill(string text, Remedy? r)
     {
-        var t = text.Replace("{dr}", Doctor).Replace("{DR}", Doctor.ToUpperInvariant()).Replace("{putby}", Money(S.PutBy)).Replace("{debt}", Money(S.Debt)).Replace("{cash}", Money(S.Cash)).Replace("{rent}", Money(S.Rent)).Replace("{newrent}", Money(S.Rent + 750));
+        var t = text.Replace("{dr}", Doctor).Replace("{DR}", Doctor.ToUpperInvariant()).Replace("{putby}", Money(S.PutBy)).Replace("{debt}", Money(S.Debt)).Replace("{cash}", Money(S.Cash)).Replace("{early}", Rules > 1 ? Space + T("Whatever I’ve had by the autumn, I take a tenth off. It’s a weakness.") : "").Replace("{rent}", Money(S.Rent)).Replace("{newrent}", Money(S.Rent + 750));
+        if (t.Contains('{', StringComparison.Ordinal)) t = Owing(t);
         if (r != null) t = t.Replace("{remedy}", r.Name);
         if (S.Month >= First87) t = Later(t);
         return t.Replace("{panacea}", S.Remedies[0].Name);
     }
+
+    /// <summary>What can't be said until it's known whether he has been paid.</summary>
+    private string Owing(string t) => t
+        .Replace("{whose}", S.Debt > 0 ? T("It comes out of Mr. Tuttle’s money.") : T("It comes out of your own, now."))
+        .Replace("{ring}", S.Debt > 0 ? Space + T("She has seen the calendar by the stove, with a ring round the twenty-fourth. “We know you’ve your own.”") : Space + T("“We heard you’d paid yours,” she says. “It was in the paper.”"))
+        .Replace("{due}", S.Debt > 0 ? T("Mr. Tuttle’s is due in a month.") : T("Nobody’s is due but theirs."))
+        .Replace("{havent}", S.Cash >= 4000 ? T("You have.") : T("You very nearly haven’t."))
+        .Replace("{paper}", S.Debt > 0 ? F($"He unfolds the paper on your counter, and turns it round so that you can read it. It says {Money(S.Debt)}. In the till there is {Money(S.Cash)}.") : T("He puts his hand in his coat for the paper, and it isn’t there. It hasn’t been there for some time. He pats the place."));
 
     public static string Money(int cents) => cents < 0 ? "−" + Money(-cents) : cents % 100 == 0 ? $"${(cents / 100).ToString("#,0", CultureInfo.InvariantCulture)}" : $"${(cents / 100).ToString("#,0", CultureInfo.InvariantCulture)}.{cents % 100:00}";
 
@@ -227,8 +236,14 @@ public sealed partial class Game
         return list;
     }
 
-    /// <summary>What would be left to pay, to have done with Mr. Tuttle.</summary>
-    private int PayOff => S.Debt;
+    /// <summary>What Mr. Tuttle takes off for having a thing early: a tenth of whatever he's had before the autumn. It's a weakness.</summary>
+    public const int EarlyTo = 9;
+    private bool Early1(double debt) => Rules > 1 && Year == 1885 && S.Month <= EarlyTo && !S.Flags.Contains("buying") && debt > 0;
+    /// <summary>What comes off the note besides, for paying so much of it.</summary>
+    private int Off(int cents, int debt) => !Early1(debt) || cents <= 0 ? 0 : cents >= PayOffOf(debt) ? debt - cents : Math.Min(debt - cents, cents / 10);
+    /// <summary>What it would take, to have done with him.</summary>
+    private int PayOff => PayOffOf(S.Debt);
+    private int PayOffOf(int debt) => Early1(debt) ? (debt * 10 + 10) / 11 : debt;
 
     /// <summary>Why something can't be paid for: null, if it can, or if it isn't only the money. "Seventy dollars. You’ve $65.33."</summary>
     private string? Short(ChoiceDef c)
@@ -477,7 +492,7 @@ public sealed partial class Game
         switch (head)
         {
             // whether the till covers the note: asked on Christmas Eve
-            case "f" when tail == "canpay": return B(S.Cash >= S.Debt);
+            case "f" when tail == "canpay": return B(S.Cash >= PayOff);
             case "f": return B(S.Flags.Contains(tail));
             // somebody's words, printed over a bottle with opium in it
             case "misused": return S.Ads.Count(a => a.Quote == tail && a.Opiate >= 1);
@@ -549,8 +564,8 @@ public sealed partial class Game
         switch (w[0])
         {
             case "cash": Till((int)N(1), _why); _other += (int)N(1); break;
-            case "pay": Repay(Math.Min((int)N(1), S.Debt)); break;
-            case "payall": Repay(S.Debt); break;
+            case "pay": Repay(Math.Min((int)N(1), PayOff)); break;
+            case "payall": Repay(PayOff); break;
             case "debt": Owe((int)N(1), _why); break;
             // the till goes first, and the ward makes up the rest
             case "forgive": Repay(Math.Min(S.Cash, S.Debt)); Owe(-S.Debt, T("The ward")); break;
@@ -595,7 +610,9 @@ public sealed partial class Game
     private void Repay(int cents)
     {
         Till(-cents, F($"{Plain("tuttle")}, on account"));
+        var off = Off(cents, S.Debt);
         Owe(-cents, T("Paid back"));
+        if (off > 0) Owe(-off, T("A tenth off, for having it early"));
         _paid += cents;
         if (cents != 0) S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("Paid back"), -cents, true));
     }

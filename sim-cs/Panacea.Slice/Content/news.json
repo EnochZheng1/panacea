@@ -351,7 +351,7 @@
     "head": "NINE PANS IN ONE COURT",
     "deck": "And No New Crape.",
     "body": "There is a court off Mulberry street where nobody has lost a child since they began to boil the milk. Somebody paid for the coal. The other courts would like to know who it was, and whether he has any more.",
-    "cut": "stage:stove"
+    "cut": "wc_ricci"
   },
   {
     "id": "steps",
@@ -382,7 +382,7 @@
     "head": "WHAT IS IN HIS WINDOW?",
     "deck": "It Isn’t Bottles.",
     "body": "Dr. {dr} has taken the bottles out of his window, and put in nineteen cards, crooked, which say BOIL THE MILK. The grocers have complained. The undertaker, who is a fair man, says that he has noticed it.",
-    "cut": "stage:window"
+    "cut": "wc_lady_b"
   },
   {
     "id": "number",
@@ -674,7 +674,7 @@
     "head": "THE BUILDING CHANGES HANDS",
     "deck": "It Has Not Changed Its Drains.",
     "body": "The house in Mulberry street where Dr. {dr} keeps shop has been bought by Mr. Amos Tuttle, who says that he did it out of affection. The upper floors have been told what affection comes to, by the month.",
-    "cut": "wc_oldman_b"
+    "cut": "stage:door"
   },
   {
     "id": "owns",
@@ -803,5 +803,37 @@
     "deck": "All of Them, and All on Saturday.",
     "body": "Eleven men from the Fulton street dock called at Dr. {dr}’s, one after another, to have a foot looked at. One of them had nothing the matter with his. He had it looked at all the same, and says that he’d never had that done.",
     "cut": "wc_longshoreman_b"
+  },
+  {
+    "id": "note_shown",
+    "head": "NOTHING WAS OWED",
+    "deck": "He Called All the Same.",
+    "body": "Mr. Amos Tuttle went the length of Mulberry street on Christmas Eve, as he does, and could be heard at each door. He was in Dr. {dr}’s for a minute and a half. There was nothing there of his to take away. He was given a peppermint.",
+    "weight": 44,
+    "cut": "wc_oldman"
+  },
+  {
+    "id": "crowd_mothers_plain",
+    "head": "THE MOTHERS COME",
+    "deck": "They Have Read Something.",
+    "body": "There was a line outside Dr. {dr}’s on Monday, of women with shawls, and it could be heard from Canal street. Each of them had the Gazette, folded to the same place, and an infant, who hadn’t read it: “{headline}”",
+    "weight": 30,
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "crowd_mothers_3_plain",
+    "head": "A LOUD AFTERNOON",
+    "deck": "The Peddlers Noticed It.",
+    "body": "A peddler of tin pans says that he couldn’t hear himself in Mulberry street on Wednesday, between two and four, and has taken his pans to Baxter. Some hundreds of infants live there. Dr. {dr} had a notice in. They’d had the bottle, and were wide awake, and thought very well of it.",
+    "weight": 30,
+    "cut": "wc_mother_c"
+  },
+  {
+    "id": "crowd_nerves_3_plain",
+    "head": "NOT A CALM WARD",
+    "deck": "It Has Been Remarked On.",
+    "body": "A gentleman knocked down by a dray in Canal street on Monday had a good deal to say to the driver. He’d a bottle of Dr. {dr}’s in each pocket. Neither was broken. There’s nothing in them, it seems, that would have made him like it.",
+    "weight": 30,
+    "cut": "wc_clerk_c"
   }
 ]

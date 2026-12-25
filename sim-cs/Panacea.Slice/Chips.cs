@@ -123,6 +123,7 @@ public sealed partial class Game
                 return e.Why switch { "takes" => Of("still", F($"{n} dozen"), F($"A month, of the {Capacity} that the still can make.")), "over" => Of("still", F($"{n} dozen over"), T("A month, for your own counter, or somebody else’s.")), _ => Of("still", a < 0 ? F($"{n} dozen less") : F($"{n} dozen more"), T("A month, out of the still.")) };
             case Stat.Reach: return Of("door", F($"{n} more doors"), T("That can be got round to."));
             case Stat.Walkins: return e.Why == "bills" ? Of("heads", n == 1 ? T("one more caller") : F($"{n} more callers"), T("Next month. What’s said of the shop comes off it."))
+                : e.Why == "late" ? Of("heads", F($"{n} fewer callers"), T("It’s a third night. You’d not be down in time to open."))
                 : e.Why == "haviland" ? Of("heads", a < 0 ? F($"{n} fewer a month") : F($"{n} more a month"), a < 0 ? T("They were hers to send.") : T("Miss Haviland would send them, for as long as there’s nothing in it.")) : Of("heads", F($"{n} more a month"), T("In at the door, without a notice."));
             case Stat.BottleCost: return e.Why == "wash" ? Of("bottle", F($"{Cents(n)} less a bottle"), T("To fill, next month.")) : Of("bottle", F($"{Cents(n)} less a bottle"), T("To fill."));
             case Stat.DoorPrice: return Of("door", a < 0 ? F($"{Cents(n)} less a bottle") : F($"{Cents(n)} more a bottle"), T("From every door."));

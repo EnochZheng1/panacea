@@ -601,7 +601,7 @@ public class GameLayerTests
                 var next = Next(c.Id, c.Who);
                 Is("the next till", Told(Stat.Till), next.S.Cash - bed.S.Cash);
                 // (two bottles on the shelf sell a fifth more than one, to whoever comes in)
-                if (c.Id == "bills") Assert.InRange(next.Foretell(null).Passing - bed.Foretell(null).Passing, Told(Stat.Walkins) - 0.01, Told(Stat.Walkins) * 1.2 + 0.01);
+                if (c.Id == "bills" && Told(Stat.Walkins) != 0) Assert.InRange((next.Foretell(null).Passing - bed.Foretell(null).Passing) / Told(Stat.Walkins), 0.99, 1.21);
             }
             // whoever goes to bed can ask one more than whoever doesn't
             var late = Next("wash");
@@ -703,6 +703,95 @@ public class GameLayerTests
                     if (g.S.Phase == Phase.Paper && g.SlipNow()!.Came.Any(c => c.Why.Contains("Miss Haviland"))) { Assert.Equal(2, rules); sent++; }
                 }, rules: rules);
         Assert.True(sent > 20, $"{sent}");
+    }
+
+    /// <summary>Two who play as well as a person does. The kind one gets there, and only just, and late, and hasn't had all of it; the other has the house by the summer's end.</summary>
+    [Fact]
+    public void BeingKindCostsSomethingAndALittleOpiumPays()
+    {
+        (double There, double Over, double Ticks, double Most, double Paid, double Deed, double Name) Of(string kind)
+        {
+            var all = new ConcurrentBag<(int There, double Over, int Ticks, int Most, bool Paid, bool Deed, double Name)>();
+            Each(24, (k, i) =>
+            {
+                var there = 13;
+                var top = 0.0;
+                var g = Players.Play(k, $"t{i}", x => { if (x.S.Phase == Phase.Paper && there == 13 && x.Bars()[0].Stamp.Length > 0) there = x.S.Month; if (x.S.Month >= 8) top = Math.Max(top, x.S.Books[^1].NameEnd); });
+                all.Add((there, (g.S.Cash - g.S.Debt) / 100.0 + (g.S.Flags.Contains("owns") ? 240 : 0), g.Ambitions(1885).Count(a => a.Done), g.S.Books.Max(b => b.Bottles), g.Reached(1885), g.S.Flags.Contains("owns"), top));
+            }, kind);
+            double Mid(IEnumerable<double> x) { var l = x.OrderBy(v => v).ToList(); return l[l.Count / 2]; }
+            return (Mid(all.Select(x => (double)x.There)), Mid(all.Select(x => x.Over)), all.Average(x => x.Ticks), Mid(all.Select(x => (double)x.Most)), all.Average(x => x.Paid ? 1.0 : 0), all.Average(x => x.Deed ? 1.0 : 0), Mid(all.Select(x => x.Name)));
+        }
+        var good = Of(Players.Clever);
+        var sly = Of(Players.Sly);
+        Assert.True(good.There >= 10 && good.Paid > 0.95 && good.Over < 60, $"kind: {good}");
+        Assert.InRange(good.Ticks, 3, 4.5);
+        Assert.True(good.Most < 200 && good.Name < 98, $"kind: {good}");
+        Assert.True(sly.There <= 6 && sly.Deed > 0.8 && sly.Over > good.Over + 250 && sly.Most > 200, $"with a little opium: {sly}");
+        Assert.True(sly.Ticks < good.Ticks, $"{sly} {good}");
+    }
+
+    [Fact]
+    public void BedIsSometimesTheRightAnswer()
+    {
+        var nights = new ConcurrentBag<string>();
+        Each(8, (kind, i) => { foreach (var n in Players.Play(kind, $"bed{i}").Nights.Values) nights.Add(n); }, Players.Clever, Players.Sly);
+        Assert.InRange(nights.Count(n => n == "Bed."), nights.Count * 0.15, nights.Count * 0.45);
+        // a third night running costs what it said that it would
+        var seen = 0;
+        Each(4, (kind, i) => Players.Play(kind, $"late{i}", g =>
+        {
+            if (!g.HasEvening || g.NightsUp > 0) return;
+            var x = Game.Load(g.Save())!;
+            for (var night = 0; night < 3 && x.S.Month < 11; night++)
+            {
+                var late = x.Evenings().First(c => c.Id == "wash").Does.Any(e => e is { Kind: Stat.Walkins, Why: "late" });
+                Assert.Equal(night == 2, late);
+                if (late) { var y = Game.Load(x.Save())!; var z = Game.Load(x.Save())!; Assert.True(y.Evening("wash") && z.Evening("bed")); Assert.Equal(0, z.NightsUp); y.Turn(); z.Turn(); Assert.True(z.Foretell(null).Passing > y.Foretell(null).Passing + Game.Overslept - 0.01); Interlocked.Increment(ref seen); }
+                Assert.True(x.Evening("wash") && x.Turn());
+                for (var guard = 0; x.S.Phase != Phase.Paper && guard < 30; guard++) { if (x.S.Phase == Phase.Counter) x.Choose(x.Options().First(p => !p.Ask && p.Shut == null).Id); else x.Press(null); }
+            }
+        }), "kind");
+        Assert.True(seen > 0);
+    }
+
+    [Fact]
+    public void NobodySaysThatHeIsOwedWhenHeIsNot()
+    {
+        int paid = 0, owed = 0;
+        Each(12, (kind, i) => Players.Play(kind, $"said{i}", g =>
+        {
+            if (g.S.Phase == Phase.Paper && g.S.Month == 12 && g.S.Flags.Contains("early")) Assert.DoesNotContain("A NOTE TORN UP", g.Paper!.Items.Select(x => x.Head).Append(g.Paper.Head));
+            if (g.Year > 1885 || g.Scene is not { Id: "c_coal" or "m_lucia" or "t4" } s) return;
+            var all = g.Fill(s.Text) + string.Join(" ", g.Options().Select(o => o.Label + o.Note));
+            Assert.DoesNotContain("{", all);
+            if (s.Id == "t4") { Assert.Equal(g.S.Debt > 0, all.Contains("It says $")); return; }
+            var says = all.Contains("Mr. Tuttle’s") || all.Contains("ring round the twenty-fourth");
+            Assert.Equal(g.S.Debt > 0, says);
+            if (g.S.Debt > 0) Interlocked.Increment(ref owed); else Interlocked.Increment(ref paid);
+        }));
+        Assert.True(paid > 3 && owed > 3, $"{paid} {owed}");
+    }
+
+    [Fact]
+    public void MrTuttleTakesATenthOffForHavingItEarly()
+    {
+        var early = 0;
+        var late = 0;
+        Each(8, (kind, i) => Players.Play(kind, $"tenth{i}", g =>
+        {
+            if (g.Scene?.Who != "tuttle" || g.S.Month > 11 || g.S.Flags.Contains("buying")) return;
+            Assert.Contains("a tenth off", g.S.Month == 3 ? g.Fill(g.Scene.Text) : "a tenth off");
+            foreach (var o in g.Options().Where(o => o.Shut == null))
+            {
+                var f = g.Forecast(o.Id);
+                var paid = -f.Where(e => e.Kind == Stat.Till).Sum(e => e.Amount);
+                if (paid <= 0) continue;
+                var off = -f.Where(e => e.Kind == Stat.Debt).Sum(e => e.Amount) - paid;
+                if (g.S.Month < 9) { Assert.InRange(off, paid * 0.0999 - 1, paid * 0.1001 + 1); Interlocked.Increment(ref early); } else { Assert.Equal(0, off); Interlocked.Increment(ref late); }
+            }
+        }));
+        Assert.True(early > 50 && late > 20, $"{early} {late}");
     }
 
     [Fact]

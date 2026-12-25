@@ -56,8 +56,25 @@ public sealed partial class Game
     private Remedy Tried(string id, IReadOnlyDictionary<string, int> pours) =>
         new() { Id = id, Name = Remedy(id)?.Name ?? "", Price = Remedy(id)?.Price ?? 50, Pours = new(pours.Where(p => p.Value > 0).ToDictionary(p => p.Key, p => p.Value), StringComparer.Ordinal) };
 
-    /// <summary>What the pours in the glass would do: to people, to the till, and to whether anybody comes back for it.</summary>
-    public Bench BenchFor(string remedy, IReadOnlyDictionary<string, int> pours)
+    /// <summary>The notice that a month like this one would have in it: whatever's in the frame; or else, of this size, the best that there is to print of what's on the shelf.</summary>
+    private Copy? Usual(Remedy? instead)
+    {
+        var made = S.Remedies.Select(r => instead != null && r.Id == instead.Id ? instead : r).Where(r => r.Made && !r.Powder).ToList();
+        if (made.Count == 0 || Year > 1886) return null;
+        var on = made.FirstOrDefault(r => r.Id == S.Ads.LastOrDefault()?.Remedy) ?? instead ?? made[0];
+        List<LineDef> heads = Lines("headline").ToList(), claims = Lines("claim").ToList();
+        if (heads.Count == 0 || claims.Count == 0) return null;
+        // (the words first, and then the promise: nobody tries every one of them with every other)
+        var head = heads.MaxBy(h => Weigh(on, h, null, null) is var w ? w.Belief * Season(w.Audience) : 0)!;
+        var claim = claims.MaxBy(k => Weigh(on, head, k, null).Belief)!;
+        return new(on.Id, head.Id, claim.Id, null, LastSize);
+    }
+
+    /// <summary>The size of the last notice, or a column, or whatever there's the money for: what the desk has out to begin with.</summary>
+    public int LastSize => Math.Min(S.Ads.LastOrDefault(a => YearOf(a.Month) == Year)?.Size ?? 1, Enumerable.Range(0, SizesNow.Length).Last(CanAfford));
+
+    /// <summary>What the pours in the glass would do: to people, to the till, and to whether anybody comes back for it. The bottles are all of those that the month will sell, by the look of it: with a notice, if one's given, or else with such a one as there usually is.</summary>
+    public Bench BenchFor(string remedy, IReadOnlyDictionary<string, int> pours, Copy? notice = null)
     {
         var r = Tried(remedy, pours);
         var (man, frail, infant) = Does(r);
@@ -66,7 +83,9 @@ public sealed partial class Game
         var strong = r.Has("laudanum") || r.Has("coca");
         var good = Troubled.Select(t => new GoodFor(t.Id, T(t.Name), Math.Clamp(Eases(t.Id, r) / t.Full, 0, 1), t.Mark / t.Full, !strong && Eases(t.Id, r) >= t.Mark, strong ? T("With opium or coca in it, it’s never the right one.") : T(t.Least))).ToList();
         var cost = r.Made ? CostOf(r) : 0;
-        var (bottles, expected) = Foretell(null, r).By.GetValueOrDefault(r.Id);
+        var month = Foretell(notice ?? Usual(r), r);
+        // (and those who are in the shop already)
+        var (bottles, expected) = (month.Bottles + _handed.Count, month.Deaths);
         var audience = r.Id == "syrup" ? "mothers" : "everyone";
         double relief = Math.Min(0.26, Relief(audience, r) * 0.055), habit = Math.Min(0.26, r.Habit * 0.055);
         var again = r.Made ? (int)Math.Round(100 * Math.Max(0.1, Keeps(r, audience) - 0.12)) : 0;

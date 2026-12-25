@@ -293,6 +293,8 @@
   },
   {
     "id": "e_summer",
+    "ails": "Thomas: he can’t keep it down",
+    "state": "poorly, in this heat",
     "who": "ellsworth",
     "when": "thomas.alive & month>=6 & month<=7 & !f.summer",
     "do": ["flag summer"],

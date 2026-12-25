@@ -57,6 +57,9 @@ public sealed class SceneDef
     public required string Text { get; init; }
     /// <summary>A line of plain description above the words.</summary>
     public string Stage { get; init; } = "";
+    /// <summary>What's the matter with them this once, for the card, if it isn't what it usually is; and how they are. Whatever it is, there's no bottle that's the right one for it.</summary>
+    public string Ails { get; init; } = "";
+    public string State { get; init; } = "";
     public List<string> Do { get; init; } = new();
     /// <summary>Offer the shelf: a choice for each remedy.</summary>
     public bool Sell { get; init; }
@@ -128,7 +131,7 @@ public sealed class Content
     private static readonly Dictionary<string, Content> Loaded = new();
 
     /// <summary>The properties of the content that are read by the player, and so are translated. Everything else is for the rules.</summary>
-    private static readonly HashSet<string> ToBeRead = new() { "aside", "asked", "asks", "body", "corner", "deck", "head", "is", "label", "name", "note", "notice", "outside", "place", "prints", "reply", "sellReply", "signed", "stage", "street", "text", "to" };
+    private static readonly HashSet<string> ToBeRead = new() { "ails", "aside", "asked", "asks", "body", "corner", "deck", "head", "is", "label", "name", "note", "notice", "outside", "place", "prints", "reply", "sellReply", "signed", "stage", "state", "street", "text", "to" };
 
     /// <summary>Goes over everything in a piece of the content that is there to be read, and puts what "put" gives back in its place.</summary>
     private static void Each(JsonNode? node, bool copy, string where, Func<string, string, string> put)

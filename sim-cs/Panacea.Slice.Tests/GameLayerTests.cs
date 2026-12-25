@@ -23,18 +23,30 @@ public class GameLayerTests
         {
             if (g.Scene is not { } s) return;
             var save = g.Save();
-            foreach (var o in g.Options())
+            foreach (var o in g.Options().Where(o => o.Shut == null))
             {
                 Interlocked.Increment(ref n);
-                var told = g.Foresee(o.Id).All.ToList();
+                var p1 = g.Foresee(o.Id);
+                var told = p1.All;
                 foreach (var c in g.Chips(told)) if (c.Text.Contains('{') || !Chip.Icons.Contains(c.Icon)) wrong.Add($"{s.Id}/{o.Id}: the ticket {c.Icon} {c.Text}");
-                if (g.Chips(g.Forecast(o.Id)).Count == 0) wrong.Add($"{s.Id}/{o.Id} says nothing");
+                var card = g.Chips(p1.Does);
+                if (card.Count == 0) wrong.Add($"{s.Id}/{o.Id} says nothing");
+                // nothing's said twice, and "nothing changes" is never said of something that does
+                foreach (var twice in card.Concat(o.Ask ? [] : g.Chips(told)).GroupBy(c => (c.Icon, c.Text, c.Of!.Kind)).Where(x => x.Count() > (o.Ask ? 1 : 2))) wrong.Add($"{s.Id}/{o.Id} says twice: {twice.Key.Text}");
+                if (p1.Does.Any(e => e.Kind == Stat.Nothing) && (p1.Does.Count > 1 || p1.Enters.Count > 0)) wrong.Add($"{s.Id}/{o.Id} says that nothing changes, and it does");
+                if (!o.Ask && !p1.Does.SequenceEqual(told)) wrong.Add($"{s.Id}/{o.Id}: the card isn't all of it");
                 // what comes later, or at the month's end, isn't counted here
                 double Told(Stat stat, string who = "") => told.Where(e => e.Kind == stat && (who == "" || e.Who == who) && e.Why is not ("verdict" or "each" or "rent" or "lost" or "owns")).Sum(e => e.Amount);
                 var then = Game.Load(save)!;
                 var (cash, debt, rent, talk, name) = (then.S.Cash, then.S.Debt, then.S.Rent, then.S.Talk, then.S.GoodName);
                 var people = then.S.People.ToDictionary(p => p.Key, p => (p.Value.Trust, p.Value.Harm, p.Value.Habit));
+                var (lines, news, flags, words) = (then.S.Lines.Count, then.S.News.Count, then.S.Flags.ToHashSet(), then.S.Words.Count);
                 Assert.True(then.Choose(o.Id));
+                // a line to print, a thing for the paper, and whatever will be remembered
+                void Says(Stat stat, bool said, bool was) { if (said != was) wrong.Add($"{kind} {s.Id}/{o.Id} {stat}: said {said}, was {was}"); }
+                Says(Stat.Line, told.Any(e => e.Kind == Stat.Line), then.S.Lines.Count > lines);
+                Says(Stat.News, told.Any(e => e.Kind == Stat.News), then.S.News.Count > news);
+                Says(Stat.Later, told.Any(e => e.Kind == Stat.Later), then.S.Flags.Any(f => !flags.Contains(f) && g.Remembered.Contains(f)));
                 void Is(string what, double said, double was) { if (Math.Abs(said - was) > 1e-6) wrong.Add($"{kind} {s.Id}/{o.Id} {what}: said {said}, was {was}"); }
                 Is("till", Told(Stat.Till), then.S.Cash - cash);
                 Is("debt", Told(Stat.Debt), then.S.Debt - debt);
@@ -236,7 +248,7 @@ public class GameLayerTests
             }, to: 1887);
         });
         None(wrong, n);
-        foreach (var id in new[] { "ailing", "last", "dead", "poor", "first", "talk", "syrup", "bitters", "ward", "printed", "leave", "words", "ask", "stale", "ease", "bigger", "season", "steady", "what", "behind", "doors86", "door", "mix", "rest", "weigh", "stairs", "blue", "sack", "back", "strong", "notice87", "hole", "putby87", "putby", "still", "owed", "look", "glass", "read", "lamp" })
+        foreach (var id in new[] { "ailing", "last", "dead", "poor", "first", "talk", "syrup", "bitters", "printed", "leave", "words", "ask", "stale", "ease", "bigger", "season", "steady", "what", "behind", "doors86", "door", "mix", "rest", "weigh", "stairs", "blue", "sack", "back", "strong", "notice87", "hole", "putby87", "putby", "still", "owed", "look", "glass", "read", "lamp" })
             Assert.True(seen.ContainsKey(id), $"nobody was ever told: {id}");
         foreach (var id in new[] { "first", "ask", "words", "season", "syrup", "what", "rest" }) Assert.True(met.ContainsKey(id), $"nobody ever did it: {id}");
     }
@@ -323,10 +335,117 @@ public class GameLayerTests
         {
             var b = x.Big();
             // (the first two books are too soon to tell by)
-            if (x.Year == 1885 && x.S.Books.Count < Game.TellingFrom && x.S.Debt > 0) Assert.Equal(Pace.None, b.Pace);
+            if (x.Year == 1885 && x.S.Books.Count < Game.TellingFrom) Assert.Equal(Pace.None, b.Pace);
             foreach (var said in new[] { b.Short, b.Line, b.Note, x.S.Phase == Phase.Paper ? x.SlipNow()!.GoalLine : "" }.Concat(x.ThisMonth.Select(h => h.Say + h.Why))) Assert.DoesNotContain("−", said);
             if (x.S.Phase == Phase.Paper) Assert.NotEqual("", x.SlipNow()!.GoalLine);
         }, to: 1887));
+    }
+
+    [Fact]
+    public void ThereIsAlwaysANextThingUntilChristmas()
+    {
+        var kinds = new ConcurrentDictionary<string, bool>();
+        Each(12, (kind, i) =>
+        {
+            var word = new Dictionary<string, (Pace Pace, double At)>();
+            Players.Play(kind, $"next{i}", g =>
+            {
+                if (g.S.Phase is Phase.Reckoning or Phase.Closed) return;
+                var bars = g.Bars();
+                var b = bars[^1];
+                Assert.Equal(b, g.Big());
+                kinds[b.Kind] = true;
+                if (b.Pace == Pace.Lost) return;
+                // the last of them is never done with; and the others have their stamps on
+                Assert.True(b.Pace != Pace.Done && b.Stamp.Length == 0 || g.S.Month == 12 && bars.Count == 1, $"{kind}{i} {g.S.Month} {b.Short} {b.Stamp}");
+                Assert.All(bars.SkipLast(1), x => Assert.NotEqual("", x.Stamp));
+                Assert.DoesNotContain("−", b.Short + b.Line + b.Note);
+                // and the word isn't changed for a dollar and a half
+                var r = (double)b.Heading / b.Cost;
+                var key = b.Kind + b.Cost;
+                if (word.TryGetValue(key, out var was) && g.S.Month < 12 && was.Pace != b.Pace && was.Pace != Pace.None) Assert.True(Math.Abs(was.At - r) > 0.0001 || g.S.Phase == Phase.Paper, $"{key} {was} {r}");
+                word[key] = (b.Pace, r);
+            });
+        });
+        foreach (var k in new[] { "note", "over", "wish", "deed" }) Assert.True(kinds.ContainsKey(k), k);
+    }
+
+    [Fact]
+    public void AChoiceThatThereIsNotTheMoneyForSaysSo()
+    {
+        var seen = new ConcurrentDictionary<string, string>();
+        Each(12, (kind, i) => Players.Play(kind, $"shut{i}", g =>
+        {
+            var o = g.Options();
+            if (o.Count == 0) return;
+            Assert.Contains(o, x => x.Shut == null);
+            foreach (var x in o.Where(x => x.Shut != null))
+            {
+                seen[g.Scene!.Id + "/" + x.Id] = x.Shut!;
+                Assert.False(g.Choose(x.Id));
+                Assert.Matches(@"^(.+ dollars?|\$[0-9.,]+)\. You’ve (nothing|\$[0-9.,]+)\.$", x.Shut);
+                Assert.NotEmpty(g.Forecast(x.Id));
+            }
+            // and what isn't shut can be paid for
+            foreach (var x in o.Where(x => x.Shut == null && x.Remedy == null && g.Year < 1888)) Assert.True(o.Count(y => y.Shut == null) == 1 || g.Forecast(x.Id).All(e => e.Kind != Stat.Till || e.Amount >= 0) || g.S.Cash + g.Forecast(x.Id).Where(e => e.Kind == Stat.Till).Sum(e => e.Amount) >= 0, $"{g.Scene!.Id}/{x.Id}");
+        }, to: 1887));
+        Assert.True(seen.Count > 12 && seen.Values.Any(v => v.StartsWith("Seventy dollars. You’ve $", StringComparison.Ordinal)), string.Join("\n", seen));
+        Assert.Contains(seen.Keys, k => k.StartsWith("t4/", StringComparison.Ordinal));
+        Assert.DoesNotContain(new Game("t", "Merriweather", rules: 1).Options(), o => o.Shut != null);
+    }
+
+    [Fact]
+    public void TheCardKnowsThatTheyHaveJustHadOne()
+    {
+        var n = 0;
+        Each(4, (kind, i) =>
+        {
+            var said = new Dictionary<string, (string Who, int Boxes)>();
+            var sales = 0;
+            var month = 0;
+            Dictionary<string, double>? will = null;
+            Players.Play(kind, $"just{i}", g =>
+            {
+                if (g.S.Month != month || g.S.Phase == Phase.Paper) { said.Clear(); month = g.S.Month; }
+                if (g.S.Sales.Count > sales)
+                {
+                    sales = g.S.Sales.Count;
+                    var s = g.S.Sales[^1];
+                    if (s.Person != "stranger" && g.S.Phase != Phase.Paper) said[s.Person] = (g.C.Cast.FirstOrDefault(c => c.For == s.Person)?.Id ?? s.Person, Math.Clamp((int)will![s.Remedy], 0, 4));
+                }
+                will = g.Scene == null || g.Scene.Who == "stranger" ? null : g.Options().Where(o => o.Remedy != null).ToDictionary(o => o.Remedy!, o => g.P(g.BodyOf(g.Scene.Who)).Harm + (g.Forecast(o.Id).FirstOrDefault(e => e is { Kind: Stat.Body } && e.Why is not "")?.Amount ?? 0));
+                foreach (var (body, (who, boxes)) in said)
+                {
+                    Interlocked.Increment(ref n);
+                    var c = g.CardOf(who);
+                    Assert.Equal("Has just had one of yours.", c.Needs);
+                    Assert.True(c.Boxes == boxes, $"{kind}{i} {g.S.Month} {body}: {c.Boxes}, and the ticket said {boxes}");
+                    Assert.DoesNotContain("never", c.Had + c.Needs);
+                }
+            }, to: 1886);
+        });
+        Assert.True(n > 500, $"{n}");
+        // and what's the matter this once
+        Players.Play("kind", "foot", g => { if (g.Scene?.Id == "k3") Assert.Equal(("A foot, under a hogshead", "on the one foot"), (g.CardOf("kraus").What, g.CardOf("kraus").BodyWord)); });
+        Players.Play("honest", "milk", g => { if (g.Scene?.Id == "e_summer") { Assert.Contains("can’t keep it down", g.CardOf("ellsworth").What); Assert.DoesNotContain(g.Options().SelectMany(o => g.Forecast(o.Id)), e => e.Kind == Stat.Fit); } });
+    }
+
+    [Fact]
+    public void TheBackRoomCountsWhatTheMonthWillSell()
+    {
+        double said = 0, sold = 0;
+        var gate = new object();
+        Each(10, (kind, i) => Players.Play(kind, $"count{i}", g =>
+        {
+            if (g.S.Phase != Phase.Desk || g.Year > 1885) return;
+            var b = g.BenchFor("panacea", g.S.Remedies[0].Pours);
+            if (!b.Risk.Contains("bottles this month, all told")) throw new InvalidOperationException(b.Risk);
+            var a = g.Foretell(null);
+            lock (gate) said += (double)b.Expected * 0 + int.Parse(Digits(b.Risk));
+        }), "kind", "honest", "mild", "greedy");
+        Each(10, (kind, i) => { var g = Players.Play(kind, $"count{i}"); lock (gate) sold += g.S.Books.Sum(b => b.Bottles); }, "kind", "honest", "mild", "greedy");
+        Assert.InRange(said / sold, 0.85, 1.15);
+        static string Digits(string risk) { var w = risk[6..risk.IndexOf(" bottles", StringComparison.Ordinal)]; for (var n = 0; n < 1000; n++) if (Game.Count(n) == w) return $"{n}"; throw new InvalidOperationException(risk); }
     }
 
     [Fact]
@@ -380,7 +499,7 @@ public class GameLayerTests
             Assert.Equal(m.Net, m.Till.Sum(t => t.Cents));
             // and what's been moved about is the rest of what's in the till
             Assert.Equal(b.CashEnd - (g.S.Books.Count > 1 ? g.S.Books[^2].CashEnd : Game.StartCash), m.Net + m.After.Sum(t => t.Cents));
-            foreach (var x in m.Moved.Where(x => x.Reasons.Count > 0)) Assert.True(x.To - x.From == x.Reasons.Sum(r => r.By) && x.Reasons.Count <= 4, $"{kind}{i} {g.S.Month} {x.Stat}: {x.From} to {x.To}, {string.Join("; ", x.Reasons.Select(r => r.Figure + " " + r.Why))}");
+            foreach (var x in m.Moved.Where(x => x.Reasons.Count > 0)) Assert.True(x.To - x.From == x.Reasons.Sum(r => r.By) && x.Reasons.All(r => r.Why != "and other things"), $"{kind}{i} {g.S.Month} {x.Stat}: {x.From} to {x.To}, {string.Join("; ", x.Reasons.Select(r => r.Figure + " " + r.Why))}");
         }, to: 1887));
         Assert.True(n > 500);
     }
@@ -513,7 +632,7 @@ public class GameLayerTests
             Assert.True(took.TakeOrder(true));
             Assert.False(took.TakeOrder(true));
             Assert.True(took.OnTheSpike!.Taken);
-            void Through(Game x) { for (var guard = 0; x.S.Phase != Phase.Paper && guard < 30; guard++) { if (x.S.Phase == Phase.Counter) x.Choose(x.Options().First(p => !p.Ask).Id); else x.Press(null); } }
+            void Through(Game x) { for (var guard = 0; x.S.Phase != Phase.Paper && guard < 30; guard++) { if (x.S.Phase == Phase.Counter) x.Choose(x.Options().First(p => !p.Ask && p.Shut == null).Id); else x.Press(null); } }
             Through(left); Through(took);
             Assert.Equal(left.S.Cash, took.S.Cash);
             if (took.Evenings().Any(c => c.Id == "order"))

@@ -123,7 +123,7 @@ public class SliceTests
             if (g.S.Phase == Phase.Counter)
             {
                 if (g.Scene!.Id == "e_warn") warned = true;
-                var o = g.Options();
+                var o = g.Options().Where(x => x.Shut == null).ToList();
                 g.Choose(g.Scene.Who == "ellsworth" ? (o.FirstOrDefault(x => x.Remedy != null) ?? o.First(x => !x.Ask)).Id : o.First(x => !x.Ask && x.Remedy == null || g.Scene.Choices.Count == 0).Id);
             }
             else if (g.S.Phase == Phase.Desk) g.Press(null);

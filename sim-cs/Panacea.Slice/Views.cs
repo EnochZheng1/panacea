@@ -19,12 +19,12 @@ public sealed record TillLine(string Id, string What, int Cents, string Figure);
 public sealed record MonthBar(int Month, string Name, int Net);
 /// <summary>A reason that something moved, and by how much.</summary>
 public sealed record Reason(string Why, int By, string Figure);
-/// <summary>A figure that moved in the month: from, to, and the largest three reasons, which come to the difference.</summary>
+/// <summary>A figure that moved in the month: from, to, and every reason, the largest first, which come to the difference.</summary>
 public sealed record Moved(Stat Stat, string Name, int From, int To, string Figure, List<Reason> Reasons);
 
 /// <summary>What a month came to, for the slip that comes down over the paper.</summary>
 public sealed record MonthSlip(string Head, List<Came> Came, int Total, string TotalWords, string Against, List<TillLine> Till, int Net, string Better, List<TillLine> After, List<MonthBar> Bars,
-    List<Moved> Moved, BigGoal Was, BigGoal Now, string GoalLine, List<Ambition> List, Hint? Advice, string Next);
+    List<Moved> Moved, BigGoal Was, BigGoal Now, BigGoal? Filled, string GoalLine, List<Ambition> List, Hint? Advice, string Next);
 
 public sealed partial class Game
 {
@@ -95,7 +95,7 @@ public sealed partial class Game
     private string NameNote() => F($"What the ward says for you: {S.GoodName:0} of 100. A true answer or a kindness brings it up. A death takes six off it, and fourteen off the most it can ever be, which is {BestName:0}. Every five of it brings in one more person a month.")
         + (Year == 1885 ? Space + T("At sixty the ward will find what you’re short on Christmas Eve, up to sixty dollars.") : "");
     private string TalkNote() => F($"What the ward says against you: {S.Talk:0} of 100. A death is five, or nine if they were known here. Large promises are two. It dies down by a tenth a month. At {CoronerAt}, any death brings the coroner.") + Space
-        + (Year == 1886 ? F($"At {WeissAt}, Mr. Weiss begins to send for less.") + Space : "") + F($"At {JuryAt}, a jury finds against you if you say nothing. At {DisbelievedAt}, a quarter of those who’d have believed a notice don’t.") + (Year == 1887 ? Space + T("Forty states away, nobody has heard any of it.") : "");
+        + (Year == 1886 ? F($"At {WeissAt}, Mr. Weiss begins to send for less.") + Space : "") + F($"If there’s a jury, and you say nothing, they’ll find against you at {JuryAt}; and at any figure, if there were two pours of opium in it. At {DisbelievedAt}, a quarter of those who’d have believed a notice don’t.") + (Year == 1887 ? Space + T("Forty states away, nobody has heard any of it.") : "");
     private string RegularsNote() => F($"People who come back for it: {Regulars:#,0}. Of those who come once, between one in four and three in four come again. A bottle that does something brings them back, and so does one that they can’t leave off. Talk keeps them away, and so does a cure that was promised and didn’t come.");
 
     /// <summary>The second leaf of the list: what every figure on the strip is, and what it does.</summary>
@@ -146,21 +146,33 @@ public sealed partial class Game
         int half = Math.Clamp(p.Trust, 0, 10);
         var buys = def.Complaint != "none" && Year < 1888;
         string needs = "", had = "";
+        // a bottle that they've just had has been handed over, and hasn't done what it's going to
+        var sold = _sold.TryGetValue(body, out var h);
+        var harm = sold ? Math.Max(0, b.Harm + (h!.Opiate > 0 ? Steps(body, h.Opiate) : -1)) : b.Harm;
         if (buys)
         {
+            int bottles = b.Bottles + (sold ? 1 : 0), strong = b.Strong + (sold && h!.Opiate >= 1 ? 1 : 0);
             var since = S.Month - b.LastSold;
-            needs = b.LastRemedy == "feeney" ? T("Had Feeney’s, the last time.")
+            needs = sold ? T("Has just had one of yours.")
+                : b.LastRemedy == "feeney" ? T("Had Feeney’s, the last time.")
+                : who == "ellsworth" && body == who && b.Bottles == 0 && P("thomas").Bottles > 0 ? P("thomas").Bottles == 1 ? T("Thomas had one of yours.") : F($"Thomas had {Count(P("thomas").Bottles)} of yours.")
                 : b.Bottles == 0 ? T("Has never had one of yours.")
                 : b.Weaker ? T("The last was weaker, and it was noticed.")
                 : b.Habit >= HookedAt ? T("Can’t do without it.")
                 : b.Habit >= WantsAt ? since <= 1 ? T("Wants it. It’s been a month.") : F($"Wants it. It’s been {Count(since)} months.")
                 : T("Can take it or leave it.");
-            if (b.Bottles > 0) had = F($"{Cap(Count(b.Bottles))} of yours.") + Space + (b.Strong == 0 ? b.Bottles == 1 ? T("Nothing in it.") : b.Bottles == 2 ? T("Nothing in either.") : T("Nothing in any of them.")
-                : b.Strong >= b.Bottles ? b.Bottles == 1 ? T("It had opium in.") : b.Bottles == 2 ? T("Both had opium in.") : T("All of them had opium in.") : F($"{Cap(Count(b.Strong))} had opium in."));
+            if (bottles > 0) had = F($"{Cap(Count(bottles))} of yours.") + Space + (strong == 0 ? bottles == 1 ? T("Nothing in it.") : bottles == 2 ? T("Nothing in either.") : T("Nothing in any of them.")
+                : strong >= bottles ? bottles == 1 ? T("It had opium in.") : bottles == 2 ? T("Both had opium in.") : T("All of them had opium in.") : F($"{Cap(Count(strong))} had opium in."));
         }
-        return new(who, body, Troubles(who), p.Trust, half / HeartIs, half % HeartIs == 1, TrustWord(p.Trust), p.Trust >= KeyAt, !buys ? "" : body == who ? T("is") : T("he is"), buys ? Math.Clamp(b.Harm, 0, 4) : 0,
-            !buys ? "" : b.Harm switch { 0 => T("well enough"), 1 => T("heavy-eyed"), 2 => T("hard to wake"), _ => T("one from the last") }, needs, had, true);
+        // a scene may say what's the matter this once, and how they are with it
+        var here = Scene is { } s && s.Who == who ? s : null;
+        var what = here is { Ails.Length: > 0 } ? here.Ails : Troubles(who);
+        var word = here is { State.Length: > 0 } && harm < 2 ? here.State : harm switch { 0 => Well(who, body), 1 => T("heavy-eyed"), 2 => T("hard to wake"), 3 => T("one from the last"), _ => T("past the last") };
+        return new(who, body, what, p.Trust, half / HeartIs, half % HeartIs == 1, TrustWord(p.Trust), p.Trust >= KeyAt, !buys ? "" : sold && harm != b.Harm ? T("will be") : body == who ? T("is") : T("he is"), buys ? Math.Clamp(harm, 0, 4) : 0, buys ? word : "", needs, had, true);
     }
+
+    /// <summary>How somebody is whom no bottle has done anything to: which isn't always well.</summary>
+    private string Well(string who, string body) => who == "marino" && !S.Flags.Contains("country") ? T("no better") : who == "ellsworth" && body == who && !P("thomas").Alive ? T("as you’d think") : T("well enough");
 
     /// <summary>What has moved between somebody and the shop, the last of it first.</summary>
     public List<Change> Between(string who) => S.Changes.Where(c => c.Stat == Stat.Trust && c.Who == who).Reverse().ToList();
@@ -218,11 +230,12 @@ public sealed partial class Game
         {
             int a = (int)Math.Round(from, MidpointRounding.AwayFromZero), z = (int)Math.Round(to, MidpointRounding.AwayFromZero);
             var why = changes.Where(of ?? (c => c.Stat == stat)).GroupBy(c => c.Why).Select(g => (Why: g.Key, By: g.Sum(c => c.Amount))).OrderByDescending(g => Math.Abs(g.By)).ThenBy(g => g.Why, StringComparer.Ordinal).ToList();
-            var reasons = why.Take(3).Select(g => (g.Why, By: (int)Math.Round(g.By, MidpointRounding.AwayFromZero))).Where(g => g.By != 0).ToList();
+            // every one of them, the largest first; whoever prints it cuts it to what there's room for
+            var reasons = why.Select(g => (g.Why, By: (int)Math.Round(g.By, MidpointRounding.AwayFromZero))).Where(g => g.By != 0).ToList();
             var rest = z - a - reasons.Sum(g => g.By);
-            // a point that's only there from the rounding goes with the largest
-            if (rest != 0 && why.Count <= 3 && reasons.Count > 0) { reasons[0] = (reasons[0].Why, reasons[0].By + rest); rest = 0; }
-            if (rest != 0) reasons.Add((T("and other things"), rest));
+            // a point that's only there from the rounding goes with the largest that it won't undo
+            for (var i = 0; rest != 0 && i < reasons.Count; i++) if (reasons[i].By + rest != 0) { reasons[i] = (reasons[i].Why, reasons[i].By + rest); rest = 0; }
+            if (rest != 0 && why.Count > 0) reasons.Add((why[0].Why, rest));
             if (a == z && reasons.Count == 0) return;
             string Said(int by) => stat == Stat.Trust ? Halves(by) : Points(by);
             moved.Add(new(stat, name, a, z, Said(z - a), reasons.Select(g => new Reason(g.Why, g.By, Said(g.By))).ToList()));
@@ -235,13 +248,28 @@ public sealed partial class Game
         if (b.DeadEnd > (was?.DeadEnd ?? 0)) moved.Add(new(Stat.Death, T("The dead"), was?.DeadEnd ?? 0, b.DeadEnd, Points(b.DeadEnd - (was?.DeadEnd ?? 0)), []));
 
         var now = b.Goal!;
-        var start = same?.Goal ?? now with { Done = 0, Have = b.Month <= LastMonth ? Math.Min(StartCash, now.Cost) : 0, Heading = 0 };
-        var by = now.Cost == 0 || now.Pace is Pace.Done or Pace.Lost ? now.Line : book == S.Books.Count - 1 && Shut ? SumBy(now.ToFind) : F($"{Money((int)now.ToFind)} to find.");
+        var start = same?.Goal is { } g0 && g0.Kind == now.Kind && g0.Cost == now.Cost ? g0 : Before(now, same);
+        // the bar that was filled this month has its stamp put on it before the next one's begun
+        var filled = same != null && same.Goal!.Kind != now.Kind || same == null && now.Kind == "over" ? b.Filled : null;
+        var by = now.Cost == 0 || now.Pace is Pace.Done or Pace.Lost ? now.Line : book == S.Books.Count - 1 && Shut ? SumBy(now.ToFind, now.Kind != "over") : F($"{Near(now.ToFind)} to find.");
         var ticks = Ambitions(YearOf(b.Month)).Where(a => S.Ticked.TryGetValue(a.Id, out var t) && t > (was?.Month ?? 0) && t <= b.Month || a.Lost && S.Missed.TryGetValue(a.Id, out var m) && m > (was?.Month ?? 0) && m <= b.Month).Take(3).ToList();
         var last = b.Month is LastMonth or Last86 or Last87;
         return new(F($"What {Months(b.Month)} came to"), came, b.Bottles, total, against, till, b.Net, b.Net >= 0 ? T("the better by") : T("the worse by"), after,
             S.Books.Where(x => YearOf(x.Month) == YearOf(b.Month) && x.Month <= b.Month).Select(x => new MonthBar(x.Month, T(MonthShort[Of(x.Month)]), x.Net)).ToList(),
-            moved, start, now, by, ticks, last || b.Month != S.Month ? null : Tomorrow(), last ? "" : Months(b.Month + (b.Month < LastMonth ? 1 : b.Month < Last86 ? 2 : 3)));
+            moved, start, now, filled, by, ticks, last || b.Month != S.Month ? null : Tomorrow(), last ? "" : Months(b.Month + (b.Month < LastMonth ? 1 : b.Month < Last86 ? 2 : 3)));
+    }
+
+    /// <summary>The same bar as it would have stood when the book before this was shut.</summary>
+    private static BigGoal Before(BigGoal now, MonthBook? was)
+    {
+        int cash = was?.CashEnd ?? StartCash, debt = was?.DebtEnd ?? StartDebt;
+        return now.Kind switch
+        {
+            "note" => now with { Done = Math.Min(now.Done, Math.Max(0, now.Cost - debt)), Have = Math.Clamp(cash, 0, Math.Min(debt, now.Cost)) },
+            "goal" => now with { Done = Math.Min(now.Done, was?.PutByEnd ?? 0), Have = Math.Clamp(cash - debt, 0, now.Cost) },
+            "name" or "label" => now,
+            _ => now with { Done = 0, Have = Math.Clamp(cash - Math.Max(0, debt), 0, now.Cost) },
+        } with { Stamp = "" };
     }
 
     /// <summary>What will be put up first tomorrow morning, going by how things stand tonight.</summary>

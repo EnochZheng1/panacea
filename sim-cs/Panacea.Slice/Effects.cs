@@ -18,11 +18,12 @@ public enum Sure { Certain, Likely, Chance, Unknown }
 /// </summary>
 public sealed record Effect(Stat Kind, string Who, double Amount, Sure Certain = Sure.Certain, string Why = "", double Odds = 1, string Note = "");
 
-/// <summary>What an option will do; what whoever's here had come to say anyway; and what comes of having asked, which is told only once it has.</summary>
-public sealed record Prospect(List<Effect> Does, List<Effect> Enters, List<Effect> Thens)
-{
-    public IEnumerable<Effect> All => Enters.Concat(Does).Concat(Thens);
-}
+/// <summary>
+/// What an option will do, all of it, with whatever whoever's here had come to say anyway: it's what's printed on the card.
+/// Of that, Enters is what they had come with, whichever card's pressed; and Thens is what comes of having asked, which is
+/// told only once it has. All is everything that did happen: the card, with the question answered.
+/// </summary>
+public sealed record Prospect(List<Effect> Does, List<Effect> Enters, List<Effect> Thens, List<Effect> All);
 
 public sealed partial class Game
 {
@@ -192,18 +193,31 @@ public sealed partial class Game
         }
     }
 
-    /// <summary>What a jury will make of it, at the month's end: the bottle is on the table, and the ward is outside.</summary>
-    private IEnumerable<Effect> Verdicts(string say, Shadow h)
+    /// <summary>What a jury will make of it: the bottle is on the table, and the ward is outside. They sit the same afternoon; in the first beta, at the month's end.</summary>
+    private List<Effect> Verdicts(string say, Shadow h)
     {
-        if (say == "fee") return [new(Stat.Verdict, "", 0, Sure.Certain, "fee"), new(Stat.Talk, "", 2, Sure.Certain, "verdict")];
         var strong = S.Evidence;
         var lawyer = say != "truth" && S.Flags.Contains("lawyer");
-        // (what is said against the shop may go up a little before the jury sits)
-        var named = say == "truth" ? strong >= 3 : !lawyer && (strong >= 2 || h.Talk >= JuryAt - 3);
-        var sure = say == "truth" || lawyer || strong >= 2 || h.Talk >= JuryAt || h.Talk < JuryAt - 6 ? Sure.Certain : Sure.Likely;
-        return named
-            ? [new(Stat.Verdict, "", 1, sure, "named"), new(Stat.Talk, "", say == "truth" ? 10 : 18, sure, "verdict"), new(Stat.Name, "", -Math.Min(say == "truth" ? 2 : 8, h.Name), sure, "verdict")]
-            : [new(Stat.Verdict, "", -1, sure, "cleared"), new(Stat.Talk, "", -Math.Min(6, h.Talk), sure, "verdict")];
+        var named = say != "fee" && (say == "truth" ? strong >= 3 : !lawyer && (strong >= 2 || h.Talk >= JuryAt));
+        var flag = say == "fee" ? "paid_coroner" : named ? "named" : "cleared";
+        double talk = say == "fee" ? 2 : named ? say == "truth" ? 10 : 18 : -6, name = named ? say == "truth" ? -2 : -8 : 0;
+        // why they would: said on the ticket, since it isn't only the talk
+        var why = say == "fee" ? "" : named ? strong >= 2 ? F($"There were {Count((int)Math.Round(strong))} pours of opium in it.") : F($"There’s too much talk: it’s {h.Talk:0}, and at {JuryAt} they’d find against anybody.")
+            : lawyer ? T("He’ll be sitting next to it.") : say == "truth" ? T("There wasn’t so much in it as all that, and you said so.") : T("There wasn’t much in it, and there isn’t much talk.");
+        var l = new List<Effect> { new(Stat.Verdict, "", say == "fee" ? 0 : named ? 1 : -1, Sure.Certain, say == "fee" ? "fee" : named ? "named" : "cleared", 1, why) };
+        if (Rules > 1)
+        {
+            h.Talk = Math.Clamp(h.Talk + talk, 0, 100);
+            h.Name = Math.Max(0, h.Name + name);
+            l.Add(new(Stat.News, "", 1));
+            if (Remembered.Contains(flag) && !S.Flags.Contains(flag)) l.Add(new(Stat.Later, flag, 1));
+        }
+        else
+        {
+            l.Add(new(Stat.Talk, "", Math.Max(-h.Talk, talk), Sure.Certain, "verdict"));
+            if (name != 0 && h.Name > 0) l.Add(new(Stat.Name, "", -Math.Min(-name, h.Name), Sure.Certain, "verdict"));
+        }
+        return l;
     }
 
     /// <summary>How many steps down a bottle takes whoever drinks it.</summary>
@@ -233,9 +247,11 @@ public sealed partial class Game
     public Prospect Foresee(string id)
     {
         var s = Scene;
-        if (s == null || Options().All(o => o.Id != id)) return new([], [], []);
+        if (s == null || Options().All(o => o.Id != id)) return new([], [], [], []);
+        // what they bring, and what's done about it, are one thing by the time that it's done: they're added up together
+        var brings = _midScene ? [] : s.Do;
+        var enters = Tidied(Work(brings, Now()), false);
         var h = Now();
-        var enters = _midScene ? [] : Work(s.Do, h);
         var list = new List<Effect>();
         if (id.StartsWith("sell:", StringComparison.Ordinal))
         {
@@ -254,27 +270,30 @@ public sealed partial class Game
             var right = RightFor(body, r);
             if (right) list.Add(new(Stat.Fit, body, 1));
             var by = right ? Morning(RightToday + 1) : 0;
-            list.AddRange(Work(s.SellDo.Prepend(right ? $"name {by}" : "").Prepend(right ? $"trust {s.Who} 1" : ""), h));
-            return new(Tidied(list), Tidied(enters, false), []);
+            list.AddRange(Work(brings.Concat(right ? [$"trust {s.Who} 1", $"name {by}"] : []).Concat(s.SellDo), h));
+            var sold = Tidied(list);
+            return new(sold, enters, [], sold);
         }
         var o = s.Choices.First(x => x.Id == id);
+        var asks = new List<Effect>();
         if (o.Ask)
         {
             var last = CanAskFreely ? null : LastWaiting();
             list.Add(new(Stat.Asks, s.Who, 0, Sure.Certain, last == null ? "free" : "more"));
-            list.Add(new(Stat.Asks, s.Who, 1, Sure.Unknown, "says"));
+            asks.Add(new(Stat.Asks, s.Who, 1, Sure.Unknown, "says"));
             if (last != null)
             {
                 var b = BodyOf(last);
                 list.Add(new(Stat.Leaves, last, 1));
-                list.Add(new(Stat.Trust, last, -1));
+                list.Add(new(Stat.Trust, last, -1, Sure.Certain, "left"));
                 if (P(b).Habit >= 3 || C.CastBy[b].Complaint != "none") list.Add(new(Stat.Feeneys, b, 3));
             }
-            if (o.Then != null && PutAway(s, o) is { Count: > 0 } gone) list.Add(new(Stat.Shuts, "", gone.Count, Sure.Certain, "", 1, F($"Once you’ve asked, you can’t: {string.Join(T("; "), gone)}.")));
+            if (o.Then != null && PutAway(s, o) is { Count: > 0 } gone) asks.Add(new(Stat.Shuts, "", gone.Count, Sure.Certain, "", 1, F($"Once you’ve asked, you can’t: {string.Join(T("; "), gone)}.")));
         }
-        list.AddRange(Work(o.Do, h));
-        var thens = o.Then == null ? [] : Work(C.SceneBy[o.Then].Do, h);
-        return new(Tidied(list), Tidied(enters, false), Tidied(thens, false));
+        var does = Work(brings.Concat(o.Do), h);
+        if (o.Then == null) { var all = Tidied(list.Concat(does)); return new(all, enters, [], all); }
+        var next = C.SceneBy[o.Then].Do;
+        return new(Tidied(list.Concat(asks).Concat(does)), enters, Tidied(Work(next, h), false), Tidied(list.Where(e => e.Kind != Stat.Asks).Concat(Work(brings.Concat(o.Do).Concat(next), Now()))));
     }
 
     /// <summary>What can be done now, and can't once a question has been asked.</summary>
@@ -292,7 +311,7 @@ public sealed partial class Game
     private static List<Effect> Tidied(IEnumerable<Effect> all, bool own = true)
     {
         var l = all.GroupBy(e => (e.Kind, Who: e.Kind is Stat.Later or Stat.Kept or Stat.News or Stat.Line ? "" : e.Who, e.Certain, Why: e.Kind is Stat.Later or Stat.Kept or Stat.News or Stat.Line ? "" : e.Why))
-            .Select(g => g.Count() == 1 ? g.First() : g.First() with { Amount = g.Sum(x => x.Amount) }).ToList();
+            .Select(g => g.Count() == 1 || g.Key.Kind is Stat.Later or Stat.Kept or Stat.News or Stat.Line or Stat.Away or Stat.Feeneys or Stat.Stop or Stat.Habit ? g.First() : g.First() with { Amount = g.Sum(x => x.Amount) }).ToList();
         if (l.Any(e => e.Kind == Stat.Later)) l.RemoveAll(e => e.Kind == Stat.Kept);
         if (own && l.Count == 0) l.Add(new(Stat.Nothing, "", 0));
         return l;
@@ -365,7 +384,7 @@ public sealed partial class Game
         var when = Step switch { 1 => T("this month"), 2 => T("these two months"), _ => T("this quarter") };
         var odds = expected <= 0 ? T("nobody dies of one") : expected < 0.05 ? T("hardly any chance that somebody dies of one") : expected < 0.25 ? T("about one chance in six that somebody dies of one")
             : expected < 0.6 ? T("about two chances in five that somebody dies of one") : expected < 1 ? T("more likely than not, somebody dies of one") : expected < 2 ? T("somebody will die of one") : T("two or three will die of one");
-        return F($"About {Count(Math.Max(1, Guess(bottles)))} bottles {when}: {odds}.");
+        return F($"About {Count(Math.Max(1, Guess(bottles)))} bottles {when}, all told: {odds}.");
     }
     /// <summary>The same, in as few words as go on a ticket.</summary>
     public static string RiskShort(double expected) => expected <= 0 ? T("nobody dies") : expected < 0.05 ? T("hardly any") : expected < 0.25 ? T("about 1 in 6") : expected < 0.6 ? T("about 2 in 5") : expected < 1 ? T("more likely than not") : expected < 2 ? T("somebody will") : T("two or three will");

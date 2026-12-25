@@ -237,6 +237,7 @@ public sealed partial class Game
         {
             // what the till can't meet goes on Mr. Tuttle's note
             Owe((int)(-S.Cash * BorrowAt), T("Lent you"));
+            S.Noted += (int)(-S.Cash * BorrowAt);
             S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("Lent you"), -S.Cash, true));
             Till(-S.Cash, F($"{Plain("tuttle")} lent it"));
             S.Flags.Add("short");
@@ -254,7 +255,9 @@ public sealed partial class Game
         book.DebtEnd = S.Debt;
         book.PutByEnd = S.PutBy;
         book.PettyEnd = S.Petty.Count;
-        book.Goal = Big();
+        var bars = Bars();
+        book.Goal = bars[^1];
+        book.Filled = bars.Count > 1 ? bars[^2] : null;
         return true;
     }
 

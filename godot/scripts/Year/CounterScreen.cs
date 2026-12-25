@@ -158,7 +158,7 @@ public partial class CounterScreen : Control
 			c.Over(0, 0.22f, f => { frame.Position = new Vector2(34 - 420 * (1 - f), 214); frame.RotationDegrees = -4 * (1 - f); });
 			who = null;
 		}
-		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null, keep: Out != null);
+		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null, keep: Out != null, because: G.Because(s));
 		_words.AddChild(talk);
 		// their name is up before they've quite got there, but they aren't to walk behind it
 		var up = Math.Max(0, there - 0.24f);
@@ -254,12 +254,14 @@ public partial class CounterScreen : Control
 		_talk?.Fold();
 		var guest = Shop != null ? Shop.Caller : ((Premises)_set).Keeper;
 		var notes = new List<Control>();
+		// (they're what there is to look at: it's read over their heads)
+		var ward = Shop != null && s.Id == "t4" && id == "beg";
 		if (G.LeftQueue is { } left) notes.Add(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
 		var say = Math.Min(0.25f, price > 0 ? 0.25f : 0.1f);
-		var talk = _talk = new Talk(Guest.NameOf(G, s), "", G.Reply ?? "", guest?.P, notes);
+		var talk = _talk = new Talk(Guest.NameOf(G, s), "", G.Reply ?? "", ward ? null : guest?.P, notes, wide: ward, top: ward ? 64 : Talk.Hang, foot: ward ? 252 : Talk.Foot);
 		_words.AddChild(talk);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(say, () => { talk.Visible = true; talk.Unfold(); }); }
-		c.At(say, () => Shop?.Dim(talk.Broad));
+		c.At(say, () => Shop?.Dim(talk.Broad && !ward));
 		c.At(say + 0.12f, () => talk.Say());
 		// the till's figure goes when the till rings, so that it's the coins that do it; the rest of them after
 		var till = moved.Where(t => t.Stat == Stat.Till).ToList();
@@ -271,7 +273,7 @@ public partial class CounterScreen : Control
 		{
 			if (id == "chair") shop.GivenTheChair();
 			if (s.Id == "e_shoes" && id == "kneel") shop.ThreeSteps(c, 0.5f);
-			if (s.Id == "t4" && id == "beg") shop.TheWardPays(c, 0.7f, (int)Math.Abs(moved.Where(t => t.Stat == Stat.Debt).Sum(t => t.Amount)), by => Told.Send(new Told(Stat.Debt, "", by), new Vector2(480, 552)));
+			if (ward) shop.TheWardPays(c, 0.7f, (int)Math.Abs(moved.Where(t => t.Stat == Stat.Debt).Sum(t => t.Amount)), by => Told.Send(new Told(Stat.Debt, "", by), new Vector2(480, 552)));
 		}
 		var mood = Staging.Of(s.Id).React is { } r && Enum.TryParse<Mood>(r, true, out var told) ? told : Body.Feels(G, s.Who, id, trust, price > 0 ? 0 : cash);
 		if (guest != null) c.At(price > 0 ? 0.78f : 0.2f, () => { if (IsInstanceValid(guest.P)) guest.P.React(mood); });

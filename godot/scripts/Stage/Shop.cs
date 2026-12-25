@@ -147,6 +147,7 @@ public partial class Shop : StageSet
 	/// <summary>Another game, or none: nobody who was in it is.</summary>
 	private void Empty()
 	{
+		Shut = _night = false;
 		Kit.Clear(_queueOn); _queue.Clear(); _death = null;
 		if (Caller != null) { Caller.P.QueueFree(); Caller = null; }
 		Kit.Clear(Plane(Depth.Front));

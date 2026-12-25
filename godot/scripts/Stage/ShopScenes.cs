@@ -22,7 +22,8 @@ public partial class Shop
 	public void Dawn(IReadOnlyList<SceneDef> waiting)
 	{
 		var g = _g!;
-		if (Shut) { Hush(); return; }
+		if (Shut && !_night) { Hush(); return; }
+		_night = false;
 		Empty();
 		Shut = true;
 		_bells = 0;
@@ -83,6 +84,27 @@ public partial class Shop
 	}
 	private bool _unbolted;
 
+	// ---------- when it's shut ----------
+
+	/// <summary>
+	/// The evening: everybody has gone, the blind's down, it's dark in the street, and there's the one lamp, over the counter, with the shelf in
+	/// the dark. Whoever's screen it is lays its cards at 572, as for a caller. <c>Shop.For(main).Evening(main.G)</c>
+	/// </summary>
+	public void Evening(Game g)
+	{
+		if (_g != g || !_night) { Empty(); Dress(g); }
+		Shut = _night = true;
+		Hang(null);
+		_flag.Visible = false;
+		_blind.Down = 1; _blind.Visible = true; _bolt.Position = new Vector2(82, 214); _open = _way = 0;
+		Street!.Set(_sky); Street.Lies(_sky.Snowing ? 12 : 0); Street.Busy(5); Street.OnTheStep(Array.Empty<string>());
+		var cold = Weather.Season(MonthOf(g)) is 12 or 1 or 2 or 11 or 3;
+		Lamps(0.66f, new Vector4(944, 150, 470, 0.98f), new Vector4(1224, 398, 200, cold ? 0.6f : 0), new Vector4(20, 520, 150, 0.45f));
+		Paper = new Color("efe2c8");
+		Street.Dark(0.78f, true);
+	}
+	private bool _night;
+
 	// ---------- before there's a game ----------
 
 	/// <summary>
@@ -92,7 +114,7 @@ public partial class Shop
 	public void Vacant(string lettering = "", bool lamp = false)
 	{
 		Empty();
-		_g = null; _dressed = _month = "";
+		_g = null; _dressed = _month = ""; _night = false;
 		_sky = new Weather(Sky.Snow, 0.5f, 0.35f);
 		Street!.Set(_sky); Street.Lies(32); Street.Busy(9); Street.OnTheStep(Array.Empty<string>());
 		_calendar.Month = 1; _calendar.Ring = false; _flag.Visible = false; _clock.Visible = false; _muntins.Visible = true;
@@ -291,7 +313,7 @@ public partial class Shop
 	{
 		_held = true;
 		c.At(t, () => { DoorOpens(); Street!.ComeIn(); });
-		var x = new[] { 420f, 880, 800, 950, 540, 640, 720 };
+		var x = new[] { 404f, 562, 640, 878, 800, 720, 948 };
 		for (var i = 0; i < Ward.Length; i++)
 		{
 			var cut = Ward[i];
@@ -300,8 +322,8 @@ public partial class Shop
 			Street!.Doorway.AddChild(p);
 			_ward.Add(p);
 			var at = t + 0.3f + i * 0.26f;
-			var tall = Guest.At(cut).Tall * (i == 0 ? 0.96f : 0.8f - 0.02f * i);
-			var to = new Vector2(x[i], i == 0 ? 640 : 604 - i * 5);
+			var tall = Guest.At(cut).Tall * (i == 0 ? 0.86f : 0.66f);
+			var to = new Vector2(x[i], i == 0 ? 630 : 574 - i % 2 * 9);
 			c.At(at, () => { p.Visible = true; Put(p, Plane(Depth.Front), Sill + new Vector2(0, 10), Guest.Back(cut), 0); p.Tone = i == 0 ? 1 : 0.92f; if (cut == "wc_kraus") p.Hold("prop_hat_of_nickels", 62, true); });
 			c.Walk(at, p, to, tall, 0.9f, () => { p.Left = p.Feet.X > 300; });
 		}

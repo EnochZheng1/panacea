@@ -16,7 +16,7 @@ public partial class Settling : Node
 {
 	private const double More = 0.35, Most = 1.6;
 	private const float Faint = 0.35f;
-	private readonly YearMain _main;
+	private readonly YearMain? _main;
 	private readonly Control[] _levers;
 	private readonly HashSet<Key> _down = new();
 	private double _for, _been;
@@ -27,7 +27,7 @@ public partial class Settling : Node
 	public bool Done { get; private set; }
 
 	/// <param name="levers">What goes on from here, if it should look as if it can't be pressed yet.</param>
-	public Settling(YearMain main, double seconds = 0.6, params Control[] levers)
+	public Settling(YearMain? main, double seconds = 0.6, params Control[] levers)
 	{
 		_main = main;
 		_for = seconds;
@@ -48,7 +48,7 @@ public partial class Settling : Node
 
 	public override void _Input(InputEvent e)
 	{
-		if (Done && _down.Count == 0 || _main.HasCard) return;
+		if (Done && _down.Count == 0 || _main?.HasCard == true) return;
 		var press = false;
 		if (e is InputEventKey k && Runs.Contains(k.Keycode))
 		{

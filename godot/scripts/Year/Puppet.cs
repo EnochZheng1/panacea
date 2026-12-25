@@ -76,6 +76,8 @@ public partial class Puppet : Control
 	private float _shut;
 
 	public string Cut { get; private set; }
+	/// <summary>Almost everybody was drawn looking to the right of the page. These two weren't.</summary>
+	private bool DrawnLeft => Cut is "wc_lady" or "wc_lady_c";
 	/// <summary>Where the feet are, on the stage.</summary>
 	public Vector2 Feet { get; private set; }
 	public bool Walking => _there != null;
@@ -223,7 +225,7 @@ public partial class Puppet : Control
 		_takes = Motion.S(seconds);
 		// a step is a third of their own height, or thereabouts, and nobody goes anywhere in less than two
 		_paces = Math.Clamp(MathF.Round(to.DistanceTo(Feet) / (Math.Max(tall, _tall) * 0.34f)), 2, 14);
-		if (Math.Abs(to.X - Feet.X) > 4 && !_rig.Whole) Left = to.X < Feet.X;
+		if (Math.Abs(to.X - Feet.X) > 4 && !_rig.Whole) Left = to.X < Feet.X != DrawnLeft;
 		var before = _there; _there = null; before?.Invoke();
 		_there = then ?? (() => { });
 		if (_takes <= 0.01f) Arrive();

@@ -13,10 +13,34 @@ public static class Kit
 {
 	public static readonly Color White = new("fffdf6");
 
+	/// <summary>A picture by its name; <c>stage:</c> before it, and it's a piece of the scenery.</summary>
+	public static Texture2D Art(string cut) => cut.StartsWith("stage:", StringComparison.Ordinal) ? Cutout.Art(cut[6..]) : Print.Cut(cut) ?? Print.Cut("wc_clerk")!;
+
+	private static readonly Dictionary<(string, int), Texture2D> Reduced = new();
+	/// <summary>
+	/// The same, reduced for a picture no taller than this, as a printer would have it done: a woodcut that's only shrunk on the page is all specks.
+	/// </summary>
+	public static Texture2D Small(string cut, float high)
+	{
+		var tex = Art(cut);
+		// (a bottle with the shop's own name on it is set, and not cut)
+		if (high > 150 || tex.GetHeight() < high * 3 || tex is not CompressedTexture2D) return tex;
+		// (twice over, for a window that's larger than the page)
+		var px = (int)MathF.Ceiling(high / 10) * 20;
+		if (Reduced.TryGetValue((cut, px), out var made)) return made;
+		if (tex.GetImage() is not { } img) return tex;
+		if (img.IsCompressed()) img.Decompress();
+		img.Convert(Image.Format.Rgba8);
+		img.FixAlphaEdges();
+		img.Resize(Math.Max(1, (int)MathF.Round(px * tex.GetWidth() / (float)tex.GetHeight())), px, Image.Interpolation.Lanczos);
+		img.GenerateMipmaps();
+		return Reduced[(cut, px)] = ImageTexture.CreateFromImage(img);
+	}
+
 	/// <summary>A figure or a bottle at a height, standing on its feet at a point.</summary>
 	public static TextureRect Figure(string cut, float height, Vector2 feet, float ink = 1f, bool flip = false)
 	{
-		var tex = Print.Cut(cut) ?? Print.Cut("wc_clerk")!;
+		var tex = Small(cut, height);
 		var w = height * tex.GetWidth() / tex.GetHeight();
 		return new TextureRect
 		{
@@ -36,7 +60,7 @@ public static class Kit
 	/// <summary>A picture that takes its place in a column.</summary>
 	public static TextureRect Picture(string cut, float height) => new()
 	{
-		Texture = Print.Cut(cut) ?? Print.Cut("wc_clerk")!,
+		Texture = Small(cut, height),
 		ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 		StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
 		CustomMinimumSize = new Vector2(0, height),
@@ -217,7 +241,7 @@ public partial class CardFace : Control
 		// what's to the right of the title may be taken up (by the card's number): whoever puts something there says so with this
 		OffsetRight = -12;
 		LargePrint.NoFit(this);
-		if (cut != null) AddChild(_pic = Kit.Picture(cut, 10));
+		if (cut != null) AddChild(_pic = Kit.Picture(cut, 98));
 		AddChild(_title = Kit.Wood(title, titleSize));
 		AddChild(_note = Kit.Italic(note, 19));
 		foreach (var l in GetChildren().OfType<Label>()) l.MouseFilter = MouseFilterEnum.Ignore;

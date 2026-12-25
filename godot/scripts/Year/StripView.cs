@@ -191,6 +191,16 @@ public partial class StripView : Control
 	}
 	private int _flying;
 
+	/// <summary>A ticket of somebody else's making, flown to a figure; and then whatever it does there.</summary>
+	public void Send(Stat stat, Chip chip, Vector2 from, Action land)
+	{
+		if (!Visible || Of(stat) is not { } to || Motion.S(1) <= 0) { land(); return; }
+		var flier = new FlyingTicket(chip);
+		_air.AddChild(flier);
+		flier.Fly(from, to, 0);
+		Cues.On(this).Over(0, 0.35f, f => flier.Fly(from, to, f), Ease.Both).At(0.35f, () => { flier.QueueFree(); land(); }).Go();
+	}
+
 	/// <summary>Everything that a press has done on some other screen than the counter, seen to be done: from wherever it was pressed.</summary>
 	public void Catch(IEnumerable<Told> all, Vector2 from)
 	{

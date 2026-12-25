@@ -303,6 +303,16 @@ public partial class YearMain : Control
 	}
 	private bool _night;
 
+	/// <summary>The shop, at night, with one lamp lit, and an evening to spend; and then whatever comes after it.</summary>
+	public void ShowEvening(Action then)
+	{
+		_night = true;
+		Strip.Held = false;
+		Strips(true);
+		Set(new EveningScreen(this, () => { _night = false; then(); }));
+		Strip.Set(G.StripNow());
+	}
+
 	/// <summary>A year with somebody in it: the counter, for as long as they're at it.</summary>
 	public void Visit() => Set(new CounterScreen(this));
 

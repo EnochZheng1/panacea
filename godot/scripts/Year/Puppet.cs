@@ -48,6 +48,7 @@ public partial class Puppet : Control
 	}
 
 	private static readonly Dictionary<string, Rig> Rigs = new();
+	private static readonly List<string> Lately = new();
 	private static Shader? _boil;
 	private Rig _rig;
 	private readonly List<Piece> _p = new();
@@ -163,7 +164,7 @@ public partial class Puppet : Control
 
 	private static Rig Load(string cut)
 	{
-		if (Rigs.TryGetValue(cut, out var known)) return known;
+		if (Rigs.TryGetValue(cut, out var known)) { Lately.Remove(cut); Lately.Add(cut); return known; }
 		var rig = new Rig();
 		var path = $"res://assets/art/rigs/{cut}";
 		if (ResourceLoader.Exists(path + ".png") && FileAccess.FileExists(path + ".json"))
@@ -204,6 +205,9 @@ public partial class Puppet : Control
 			rig.Mouth = new Vector2(size.X / 2, size.Y * 0.2f);
 			rig.Pieces.Add(("whole", -1, Vector2.Zero, rig.Feet, new Rect2(Vector2.Zero, rig.Sheet.GetSize()), null, 1, ""));
 		}
+		// the sheets of whoever hasn't been in lately are let go of (one that's still on the stage keeps its own)
+		if (Rigs.Count >= 20) foreach (var old in Lately.GetRange(0, Lately.Count - 16)) { Rigs.Remove(old); Lately.Remove(old); }
+		Lately.Add(cut);
 		return Rigs[cut] = rig;
 	}
 
@@ -450,7 +454,9 @@ public partial class Puppet : Control
 		var a = (float)(_t - _moodAt);
 		var root = Vector3.Zero;
 		float Fade(float len) => a < len ? 1 : Math.Max(0, 1 - (a - len) / 0.3f);
-		void Arms(float up, float bend) { Want("arm_l", 0, 0, up); Want("arm_r", 0, 0, -up); Want("fore_l", 0, 0, bend); Want("fore_r", 0, 0, -bend); }
+		// (at the counter there's the slip on one side of them: the arm on that side doesn't go up behind it)
+		float Room(string arm) => TalksWith is { } hand && _by.ContainsKey(arm) && OnRight(arm) != hand ? 0.22f : 1;
+		void Arms(float up, float bend) { float l = Room("arm_l"), r = Room("arm_r"); Want("arm_l", 0, 0, up * l); Want("arm_r", 0, 0, -up * r); Want("fore_l", 0, 0, bend * l); Want("fore_r", 0, 0, -bend * r); }
 		var f = 0f;
 		switch (_mood)
 		{

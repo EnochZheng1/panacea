@@ -61,24 +61,42 @@ public partial class Tickets : Control
 	public static float Width(Chip c) => MathF.Ceiling(Print.Rye.GetStringSize(c.Text, HorizontalAlignment.Left, -1, Type).X) + (Pictured(c) ? 32 : 16);
 	private static bool Pictured(Chip c) => c.Icon.Length > 0;
 
-	/// <summary>Sets them in rows, a short one at the end of whichever row has room for it; and if that isn't room enough, puts the last of them away under one that says how many.</summary>
-	private static List<(Chip, Rect2)> Pack(IReadOnlyList<Chip> chips, float width, int rows, bool sorted = false)
+	/// <summary>
+	/// Sets them in rows, a short one at the end of whichever row has room for it; and if that isn't room enough, puts away under one that says how
+	/// many whatever matters least, and leaves the rest as they were.
+	/// </summary>
+	private static List<(Chip, Rect2)> Pack(IReadOnlyList<Chip> chips, float width, int rows)
 	{
 		if (Try(chips, width, rows) is { } all) return all;
-		// a fold that's there already is opened, and made again
+		// (nobody's hurt in the small print)
+		var order = chips.Select((c, i) => (Chip: c, At: i)).OrderBy(x => Least(x.Chip, chips)).ThenBy(x => x.At).ToList();
 		for (var keep = chips.Count - 1; keep > 0; keep--)
 		{
-			var over = chips.Skip(keep).ToList();
-			// (nobody's hurt in the small print)
-			if (!sorted && over.Any(c => c.Look == ChipLook.Hurts) && chips.Any(c => c.Look != ChipLook.Hurts) && chips.Take(keep).Any(c => c.Look != ChipLook.Hurts))
-				return Pack(chips.OrderBy(c => c.Look == ChipLook.Hurts ? 0 : c.Icon == "coin" ? 1 : 2).ToList(), width, rows, true);
+			var kept = order.Take(keep).OrderBy(x => x.Chip.Look == ChipLook.Hurts ? 0 : 1).ThenBy(x => x.At).Select(x => x.Chip).ToList();
+			// a fold that's there already is opened, and made again
+			var over = order.Skip(keep).OrderBy(x => x.At).Select(x => x.Chip).ToList();
 			var n = over.Sum(c => Away(c)?.Length ?? 1);
-			var fold = new Chip("", F($"and {Game.Count(n)} more"), ChipLook.Certain, string.Join(T("; "), over.Select(c => Away(c) is { } f ? c.Note : c.Text)));
+			var fold = new Chip("", F($"and {Game.Count(n)} more"), ChipLook.Certain, string.Join(T("; "), over.Select(c => Away(c) is { } ? c.Note : Named(c).Text)));
 			foreach (var one in new[] { fold, fold with { Text = "…" } })
-				if (Try(chips.Take(keep).Append(one).ToList(), width, rows) is { } set) return set;
+				if (Try(kept.Append(one).ToList(), width, rows) is { } set) return set;
 		}
-		return Try(chips.Take(1).ToList(), width, rows) ?? new();
+		return Try(order.Take(1).Select(x => x.Chip).ToList(), width, rows) ?? new();
 	}
+
+	/// <summary>How little it would matter if it had to be looked for: a hurt never is, and what will only come up again some day goes first.</summary>
+	private static int Least(Chip c, IReadOnlyList<Chip> among) => c switch
+	{
+		{ Look: ChipLook.Hurts } => 0,
+		{ Of.Kind: Stat.Later or Stat.Kept } => 5,
+		{ Of: { Kind: Stat.Name, Why: "cap" } } => 4,
+		{ Of.Kind: Stat.News or Stat.Line or Stat.Word } => 3,
+		// (to have paid so much is to owe so much less)
+		{ Of.Kind: Stat.Debt } when among.Any(o => o.Of?.Kind == Stat.Till) => 2,
+		_ => 1,
+	};
+
+	/// <summary>Whether they'd all go into so many rows, with nothing put away.</summary>
+	public static bool Go(IReadOnlyList<Chip> chips, float width, int rows) => Try(chips, width, rows) != null;
 
 	/// <summary>In so many rows, a short one at the end of whichever has room for it; or null, if they won't go.</summary>
 	private static List<(Chip, Rect2)>? Try(IReadOnlyList<Chip> some, float width, int rows)

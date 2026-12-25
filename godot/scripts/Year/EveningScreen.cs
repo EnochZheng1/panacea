@@ -35,6 +35,7 @@ public partial class EveningScreen : Control
 		AddChild(_bench);
 		_prompter = new Prompter { Away = () => main.HasCard, Digit = Press, Cards = () => _bench.GetChildren().OfType<Button>() };
 		AddChild(_prompter);
+		AddChild(new Settling(main, 0.45));
 		Say(T("The evening"), T("The boy’s gone home, and there’s oil in the one lamp. You’ve time for one thing."));
 		var cards = Deal();
 		var c = Cues.On(this);

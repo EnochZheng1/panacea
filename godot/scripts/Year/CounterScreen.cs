@@ -238,14 +238,14 @@ public partial class CounterScreen : Control
 			_bench.AddChild(Kit.At(b, x, y, w, h));
 			cards.Add(b);
 		}
-		foreach (var (o, at) in CardLay.Of(options)) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
+		foreach (var (o, at) in CardLay.Of(options, o => G.Chips(G.Forecast(o.Id)))) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
 		_alone = options.Count == 1 ? cards[0].GetRect() : null;
 		if (cards.OfType<Button>().FirstOrDefault(b => !b.Disabled) is { } first) YearMain.Start(first);
 		return cards;
 	}
 
 	/// <summary>Why a card can't be taken, though it's there. (The rules say it: it's here so that there's one place to ask.)</summary>
-	private static string? Shut(Option o) => null;
+	private static string? Shut(Option o) => o.Shut;
 	/// <summary>Where the card was, if it was the only one: what comes after it's put in the same place, so that a second press goes straight on.</summary>
 	private Rect2? _alone;
 

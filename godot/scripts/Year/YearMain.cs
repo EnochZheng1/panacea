@@ -313,7 +313,7 @@ public partial class YearMain : Control
 		Known();
 		LabelledCut.Remedy = G.S.Remedies[0].Name;
 		LabelledCut.PriceCents = 50;
-		Set(G.S.Phase switch
+		Control next = G.S.Phase switch
 		{
 			Phase.Mix => new BackRoom(this, "panacea", () => { G.Open(); Show(); }),
 			Phase.Counter => new CounterScreen(this),
@@ -328,7 +328,10 @@ public partial class YearMain : Control
 			_ when G.Year > 1887 => new EndScreen(this),
 			_ when G.Year == 1887 => new PostDecember(this),
 			_ => G.Year > 1885 ? new DecemberScreen(this) : new ReckoningScreen(this),
-		});
+		};
+		// (a page that only has something to say has come up by itself, and isn't to be gone past by whoever's still tapping)
+		if (!Strip.Visible && next is not CounterScreen) next.AddChild(new Settling(this));
+		Set(next);
 		Sound();
 		if (!Strip.Visible) return;
 		if (Strip.Held && !Strip.Fresh) return;
@@ -537,6 +540,11 @@ public partial class YearMain : Control
 		return row;
 	}
 
-	/// <summary>Gives the keyboard its place once the screen is laid out.</summary>
-	public static void Start(Control c) => Callable.From(() => { if (GodotObject.IsInstanceValid(c) && c.IsInsideTree()) c.GrabFocus(); }).CallDeferred();
+	/// <summary>Gives the keyboard its place once the screen is laid out; or, if it's still behind the shutters, as soon as it's out from behind them.</summary>
+	public static void Start(Control c) => Callable.From(() =>
+	{
+		if (!GodotObject.IsInstanceValid(c)) return;
+		if (c.IsInsideTree()) { c.GrabFocus(); return; }
+		c.Connect(Node.SignalName.TreeEntered, Callable.From(() => Start(c)), (uint)GodotObject.ConnectFlags.OneShot);
+	}).CallDeferred();
 }

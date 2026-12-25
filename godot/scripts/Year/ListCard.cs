@@ -76,7 +76,7 @@ public partial class ListCard : Control
 		v.AddChild(Kit.Wood(T("And the tickets, on the cards"), 19));
 		foreach (var (chip, says) in new[]
 		{
-			(new Chip("coin", "+50c", ChipLook.Certain, ""), T("What’s in a box is certain.")),
+			(new Chip("coin", Game.Signed(50), ChipLook.Certain, ""), T("What’s in a box is certain.")),
 			(new Chip("grave", T("about 1 in 6"), ChipLook.Likely, ""), T("What’s in a broken one is likely, or there’s a chance of it.")),
 			(new Chip("figure", T("hard to wake"), ChipLook.Hurts, ""), T("What’s in black hurts somebody.")),
 			(new Chip("query", T("she’ll say more"), ChipLook.Unknown, ""), T("You’ll know that one afterwards.")),

@@ -448,7 +448,7 @@ public static class CardLay
 		var rows = (int)Math.Ceiling(rest.Count / (double)cols);
 		var cw = (w - Gap * (cols - 1)) / cols;
 		// which row has a card that can't say all of it on one line, if it's only one of them
-		var deep = rows != 2 || chips == null || many ? new List<int>() : Enumerable.Range(0, 2).Where(r => rest.Skip(r * cols).Take(cols).Any(o => !Tickets.Go(chips(o), cw - 24, 1))).ToList();
+		var deep = rows != 2 || chips == null || many ? new List<int>() : Enumerable.Range(0, 2).Where(r => rest.Skip(r * cols).Take(cols).Any(o => o.Shut == null && !Tickets.Go(chips(o), cw - 24, 1))).ToList();
 		var tall = many || deep.Count == 1 ? Tall + 20 : Tall;
 		for (var i = 0; i < sells.Count; i++) all.Add((sells[i], new Rect2(Left + i * (sw + Gap), Top, sw, tall)));
 		if (rest.Count == 0) return all;

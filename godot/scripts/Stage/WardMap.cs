@@ -41,7 +41,7 @@ public partial class WardMap : Control
 		ClipContents = true; MouseFilter = MouseFilterEnum.Ignore;
 		var month = (g.S.Month - 1) % 12 + 1;
 		// (it's the end of the day's trade, and the end of the two months)
-		Dark = night ? 1 : month switch { 11 or 12 or 1 => 0.62f, 2 or 10 => 0.5f, 9 or 3 => 0.2f, _ => 0 };
+		Dark = night ? 1 : month switch { 11 or 12 or 1 => 0.62f, 2 => 0.42f, 10 => 0.3f, 9 or 3 => 0.16f, _ => 0 };
 		AddChild(_in);
 		var water = Cutout.Sheet("ward_water", 0, 0, Wide, High);
 		water.Tell("paper", Kit.White); water.Tell("going", Motion.Boils ? 1f : 0f);
@@ -525,7 +525,7 @@ public partial class WardMap : Control
 			if (_m._night) return;
 			foreach (var (door, r) in _m._at)
 			{
-				if (_m.Dark > 0.3f)
+				if (_m.Dark > 0.25f)
 				{
 					// a lamp on a bracket, at the end of the board
 					var at = new Vector2(r.End.X - 14, r.Position.Y);

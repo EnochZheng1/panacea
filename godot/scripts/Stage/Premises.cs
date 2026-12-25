@@ -178,6 +178,8 @@ public partial class Premises : StageSet
 		var p = new Puppet(cut, tall, feet, 1) { Halo = 4.5f, TalksWith = false };
 		Keeper = new Guest { Scene = s.Id, Who = s.Who, Cut = cut, P = p, Body = Body.Of(g, s.Who) };
 		Plane(Depth.Front).AddChild(p);
+		// (there from the first)
+		if (Motion.Now != Motion.Level.None) p._Process(0.02);
 	}
 
 	private double _t;

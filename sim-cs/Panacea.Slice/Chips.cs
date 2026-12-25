@@ -38,7 +38,7 @@ public sealed partial class Game
     /// <param name="most">Four on a card under 260 wide, and five on a wider one; nought for all of them.</param>
     public List<Chip> Chips(IEnumerable<Effect> effects, int most = 0)
     {
-        var all = effects.Where(e => e.Kind != Stat.Name || e.Amount != 0 || e.Why == "cap").Select((e, i) => (e, i)).OrderBy(x => Place(x.e.Kind)).ThenBy(x => x.i).Select(x => ChipOf(x.e)).Where(c => c.Text.Length > 0).ToList();
+        var all = effects.Select((e, i) => (e, i)).OrderBy(x => Place(x.e.Kind)).ThenBy(x => x.i).Select(x => ChipOf(x.e)).Where(c => c.Text.Length > 0).ToList();
         if (most == 0 || all.Count <= most) return all;
         var over = all.Skip(most - 1).ToList();
         // nobody's hurt in the small print
@@ -61,7 +61,8 @@ public sealed partial class Game
         switch (e.Kind)
         {
             case Stat.Till:
-                return Of("coin", e.Why switch { "month" or "late" => F($"{Signed((long)a)} a month"), "about" => F($"about {Cents((long)a)}"), _ => Signed((long)a) }, e.Why == "late" ? T("He pays in sixty days.") : a < 0 && e.Why.Length == 0 ? F($"Once. There’d be {Cents(S.Cash + (long)a)} in the till.") : "");
+                return Of("coin", e.Why switch { "month" or "late" => F($"{Signed((long)a)} a month"), "about" => F($"about {Cents((long)a)}"), _ => Signed((long)a) }, e.Why == "late" ? T("He pays in sixty days.") : a < 0 && e.Why.Length == 0 ? S.Cash + a < 0 ? T("Once. It’s more than there is in the till.") : F($"Once. There’d be {Cents(S.Cash + (long)a)} in the till.") : "");
+            case Stat.Debt when e.Why == "free": return Of("note", T("nothing owed"));
             case Stat.Debt: return Of("note", a < 0 ? F($"owe {Cents(n)} less") : F($"owe {Cents(n)} more"));
             case Stat.Costs:
                 if (e.Why == "lost") return Of("note", T("he takes the shop"), T("He lets it back to you, at $7 a month more. He’ll have whatever’s in the till over $15."), true);
@@ -69,7 +70,7 @@ public sealed partial class Game
                 if (e.Why == "rent") return Of("note", T("he’ll think about the rent"), T("Whoever owes him nothing by the autumn finds that the house has gone up."));
                 return Of("coin", F($"{Signed(-(long)a)} a month"), F($"Rent and wages. They’d be {Cents(S.Rent + (long)a)} a month."));
             case Stat.Name:
-                return Of("rosette", e.Why switch { "each" => Year == 1885 ? F($"{Points(a)} every month") : F($"{Points(a)} each edition"), _ => Points(a) }, e.Why == "cap" ? T("It can’t go any higher: somebody has died of it.") : e.Why == "verdict" ? T("When they’ve sat.") : e.Why == "order" ? T("They’d have sent twice.") : F($"The shop’s name is {S.GoodName:0} now, of a hundred."));
+                return Of("rosette", e.Why switch { "each" => Year == 1885 ? F($"{Points(a)} every month") : F($"{Points(a)} each edition"), _ => Points(a) }, e.Why == "cap" ? Capped : e.Why == "verdict" ? T("When they’ve sat.") : e.Why == "order" ? T("They’d have sent twice.") : F($"The shop’s name is {S.GoodName:0} now, of a hundred."));
             case Stat.Talk: return Of("speech", Points(a) is "+0" or "−0" ? a < 0 ? "−1" : "+1" : Points(a), e.Why == "verdict" ? T("When they’ve sat.") : F($"The talk against you is {S.Talk:0} now, of a hundred."));
             case Stat.Trust: return Of("heart", To(e.Who, Halves(a)), T("What they think of you, in hearts. There are five."));
             case Stat.Ward: return Of("coin", F($"{Signed((long)a)}, from the ward"));
@@ -77,7 +78,7 @@ public sealed partial class Game
             {
                 var (text, note) = e.Why switch
                 {
-                    "better" => (T("better"), T("A month without opium. It wears off.")),
+                    "better" => (T("better"), T("One step back up.")),
                     "well" => (T("well enough"), ""),
                     "eyed" => (T("heavy-eyed"), T("There’s a good way to go yet. It isn’t a long one.")),
                     "wake" => (T("hard to wake"), T("Two from the last.")),
@@ -143,7 +144,7 @@ public sealed partial class Game
             case Stat.Death: return Of("grave", T("somebody has died of it"), "", true);
             case Stat.Later: return Of("flag", T("will come up again"), T("Somebody will remember it."));
             case Stat.Kept: return Of("flag", T("it’ll be kept"), T("It’s a thing that could be told of you, at the end."));
-            default: return Of("", e.Why == "laid" ? T("goes with the rest") : T("nothing changes"));
+            default: return Of("", e.Why == "laid" ? T("goes with the rest") : e.Why == "burn" ? T("can’t be sold, or answered") : T("nothing changes"));
         }
     }
 }

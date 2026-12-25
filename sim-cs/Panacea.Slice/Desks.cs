@@ -252,7 +252,7 @@ public sealed partial class Game
         {
             "sell" => [new(Stat.Till, "", b.Cents), new(Stat.Kept, "list_sell", 1)],
             "write" => [new(Stat.Till, "", -ToWrite(b)), new(Stat.Kept, "list_write", 1)],
-            "burn" => [new(Stat.Nothing, "burn", 0, Sure.Certain, "burn", 1, T("They can’t be sold, then, or answered."))],
+            "burn" => [new(Stat.Nothing, "burn", 0, Sure.Certain, "burn")],
             _ => [new(Stat.Nothing, "keep", 0)],
         };
     }

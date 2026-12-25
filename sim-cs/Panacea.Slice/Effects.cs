@@ -77,6 +77,7 @@ public sealed partial class Game
         "plates" => [new(Stat.Readers, "", 50)],
         "reader" => [new(Stat.SentBack, "", -60, Sure.Likely, "hand")],
         "lost" => [new(Stat.Costs, "", 700, Sure.Certain, "lost")],
+        "free" when S.Debt <= 0 => [new(Stat.Debt, "", 0, Sure.Certain, "free")],
         "owns" => [new(Stat.Costs, "", -900, Sure.Certain, "owns")],
         "lawyer" => [new(Stat.Verdict, "", -1, Sure.Certain, "lawyer")],
         _ => [],
@@ -118,7 +119,8 @@ public sealed partial class Game
         Add(Stat.Debt, "", h.Debt - was.Debt, "", early ? F($"He charges nothing for waiting. Paid now or in December, it’s the same {Cents((int)(was.Debt - h.Debt))}.") : "");
         if (early && h.Debt <= 0 && !S.Flags.Contains("building")) l.Add(new(Stat.Costs, "", 0, Sure.Likely, "rent"));
         Add(Stat.Costs, "", h.Rent - was.Rent);
-        if (Math.Abs(h.Name - was.Name) > 1e-9 || cap) l.Add(new(Stat.Name, "", h.Name - was.Name, Sure.Certain, cap ? "cap" : ""));
+        // (a name that's as good as it can be isn't news, unless it's the dead that stop it)
+        if (Math.Abs(h.Name - was.Name) > 1e-9 || cap && h.Dead > 0 && Year < 1888) l.Add(new(Stat.Name, "", h.Name - was.Name, Sure.Certain, cap ? "cap" : ""));
         Add(Stat.Talk, "", h.Talk - was.Talk);
         foreach (var (who, now) in h.People)
         {
@@ -129,6 +131,9 @@ public sealed partial class Game
         }
         return l;
     }
+
+    /// <summary>Why a name can't go up.</summary>
+    private string Capped => BestName < 100 ? T("It can’t go any higher: somebody has died of it.") : T("It can’t go any higher.");
 
     private static string Bodily(double harm) => harm >= 3 ? "last" : harm >= 2 ? "wake" : harm >= 1 ? "eyed" : "well";
     /// <summary>Whether somebody has come to want it, or stopped: only said when it's so from now on.</summary>
@@ -289,7 +294,7 @@ public sealed partial class Game
         var l = all.GroupBy(e => (e.Kind, Who: e.Kind is Stat.Later or Stat.Kept or Stat.News or Stat.Line ? "" : e.Who, e.Certain, Why: e.Kind is Stat.Later or Stat.Kept or Stat.News or Stat.Line ? "" : e.Why))
             .Select(g => g.Count() == 1 ? g.First() : g.First() with { Amount = g.Sum(x => x.Amount) }).ToList();
         if (l.Any(e => e.Kind == Stat.Later)) l.RemoveAll(e => e.Kind == Stat.Kept);
-        if (own && l.All(e => e.Kind is Stat.Later or Stat.Kept or Stat.News)) l.Insert(0, new(Stat.Nothing, "", 0));
+        if (own && l.Count == 0) l.Add(new(Stat.Nothing, "", 0));
         return l;
     }
 
@@ -425,7 +430,7 @@ public sealed partial class Game
         l.Add(new(Stat.Till, "", worth, def.Late ? Sure.Likely : Sure.Certain, def.Late ? "late" : "month", 1, F($"{PriceAt(def, remedy)}c a bottle, and {CostOf(r)}c to fill.")));
         l.Add(new(Stat.Still, "", -(d.Left ? Math.Max(3, def.Dozens - 3) : d.Dozens), Sure.Certain, "takes"));
         if (ExpectedAt(def, r) is > 0 and var x) l.Add(new(Stat.Risk, door, x, Sure.Chance, "edition", x));
-        if (def.Good > 0) l.Add(new(Stat.Name, "", Math.Min(def.Good, Math.Max(0, BestName - S.GoodName)), Sure.Certain, "each", 1, BestName - S.GoodName < def.Good ? T("It can’t go any higher: somebody has died of it.") : ""));
+        if (def.Good > 0) l.Add(new(Stat.Name, "", Math.Min(def.Good, Math.Max(0, BestName - S.GoodName)), Sure.Certain, "each", 1, BestName - S.GoodName < def.Good ? Capped : ""));
         if (Word(door, remedy) != null) l.Add(new(Stat.Name, "", -Math.Min(6, S.GoodName), Sure.Certain, "word", 1, Word(door, remedy)!));
         if (Pleases(def, r) is { Length: > 0 } p) l.Add(new(Stat.Order, door, p switch { "more" => 1, "less" => -1, "full" => 0, _ => -2 }, Sure.Likely, p));
         return l;

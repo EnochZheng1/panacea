@@ -171,7 +171,7 @@ public static class SoundCues
 		zz_sell: .3 cork_in -6; .9 cork_in -8; 1.5 door_bell -8
 		zz_shut: .8 cloth
 		zz_holm: 1.0 crate -2; 1.4 token
-		zz_reader: 1.0 coins -6
+		zz_reader: 1.0 coins -6; 3.4 music:stop
 		""";
 
 	/// <summary>Who says which quotation, when it isn't whoever is on the page: scene, or scene/choice, then number:voice.</summary>
@@ -256,6 +256,8 @@ public static class SoundCues
 			var (who, what) = (w[1].Split(':')[0], w[1].Split(':')[1]);
 			// (a phrase of music isn't played either, if it's been skipped)
 			if (who == "sting") { c.At(at, () => { if (c.Playing) Music.Sting(what, db); }); continue; }
+			// (the record stops in the middle of a bar, when she turns the bottle round to read it, and that's all there is)
+			if (who == "music") { c.At(at, () => Music.Play(null, fade: 0.05f)); continue; }
 			if (who == "baby")
 			{
 				// the thing to notice about him is when he isn't there to be heard
@@ -407,7 +409,7 @@ public static class SoundCues
 			Phase.Post => ("post_night", g.Letter != null ? "lamp" : "post"),
 			Phase.Reckoning => ("post_night", "reckoning"),
 			Phase.Years => g.S.Visiting?.StartsWith("y88", StringComparison.Ordinal) == true ? ("blizzard", null) : ("post_night", "ledger"),
-			Phase.Expose => ("shop_1906", null),
+			Phase.Expose => (null, null),
 			Phase.Label => ("shop_1906", "label"),
 			Phase.Reader => ("shop_1906", "last"),
 			Phase.Closed when g.Year > 1887 => ("shop_night", "names"),
@@ -435,7 +437,8 @@ public static class SoundCues
 		{
 			if (!c.SceneBy.ContainsKey(id)) no.Add($"scene {id}");
 			foreach (var w in cues.Select(x => x.Split(' ', StringSplitOptions.RemoveEmptyEntries)))
-				if (w[1].Split(':') is ["sting", var phrase]) { if (!Music.Has("sting_" + phrase)) no.Add($"music sting_{phrase}"); }
+				if (w[1] == "music:stop") continue;
+				else if (w[1].Split(':') is ["sting", var phrase]) { if (!Music.Has("sting_" + phrase)) no.Add($"music sting_{phrase}"); }
 				else if (w[1].Split(':') is [var who, var what]) { if (!noises.Contains(what)) no.Add($"noise {what}"); if (who is not ("me" or "baby") && !VoiceCast.Knows(who)) no.Add($"voice {who}"); }
 				else if (!Sfx.Has(w[1])) no.Add($"sound {w[1]}");
 		}

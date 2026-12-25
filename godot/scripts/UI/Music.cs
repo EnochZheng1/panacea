@@ -92,7 +92,6 @@ public partial class Music : Node
 	public static void Play(string? piece, MusicMood mood = default, float fade = 1.6f, bool resume = true)
 	{
 		if (_i == null) return;
-		var t0 = Time.GetTicksUsec();
 		_i._mood = mood;
 		// a piano is only put out of tune between one piece and the next
 		if (piece != null && _i._deck?.Name == piece) { _i.Balance(1.8f); return; }
@@ -137,7 +136,6 @@ public partial class Music : Node
 		_i._deck = new Deck { Name = piece, Stems = stems.ToArray(), Piano = mood.Piano, Player = player, Sync = sync, Now = Enumerable.Repeat(Off, files.Count).ToArray(), Want = new float[files.Count], Length = length, Once = once, Goes = goes };
 		_i.Balance(fade);
 		player.Play(resume && !once && _i._left.TryGetValue(piece, out var from) && from < length - 2 ? from : 0);
-		GD.Print($"LOAD {piece} {(Time.GetTicksUsec() - t0) / 1000f:0.0} ms");
 	}
 
 	/// <summary>Brings one stem in, or sends it out (null): laudanum in the glass, a door on the round, another ten years.</summary>

@@ -163,14 +163,15 @@ def draw(rig, sheet, pose, how=None, size=(400, 600), view=None, ground=(214, 20
     k = min(size[0] / (x1 - x0), size[1] / (y1 - y0))
     out = Image.new('RGBA', size, ground + (255,))
     lids = how.get('lids', 0)
-    now = {'held': 'held' if how.get('held') else 'empty', 'ill': 'ill' if how.get('ill') else 'well'}
+    now = {'held': 'held' if how.get('held') else 'empty', 'ill': 'ill' if how.get('ill') else 'well', 'sad': 'sad' if how.get('mouth') == 'mouth_sad' else 'glad'}
+    kind = {'held': 'held', 'empty': 'held', 'ill': 'ill', 'well': 'ill', 'sad': 'sad', 'glad': 'sad'}
     mouth = how.get('mouth', 'mouth')
     if mouth not in by:
         mouth = 'mouth'
     for p in rig['pieces']:
         i, when = p['id'], p.get('when', 'held' if p['id'] == 'bottle' else None)
         lid = 'lids' if lids > 0.92 or 'half' not in by else 'half'
-        if i in ('lids', 'half', 'half_2') and (lids <= 0.08 or i[:4] != lid) or i in ('mouth', 'open1', 'open2', 'mouth_sad') and i != mouth or when and when != now['ill' if when in ('ill', 'well') else 'held']:
+        if i in ('lids', 'half', 'half_2') and (lids <= 0.08 or i[:4] != lid) or i in ('mouth', 'open1', 'open2', 'mouth_sad') and i != mouth or when and when != now[kind[when]]:
             continue
         x, y, w, h = p['uv']
         ay = p['at'][1]

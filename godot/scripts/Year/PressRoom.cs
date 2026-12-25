@@ -206,7 +206,7 @@ public partial class PressRoom : Control
 			{
 				_grabbed += dt;
 				// it gives a little, and then it's all weight
-				var by = _pull < 0.3f ? 5.2f : _pull < 0.86f ? 2.1f : 3.4f;
+				var by = _pull < 0.3f ? 5.6f : _pull < 0.86f ? 2.4f : 4f;
 				_pull = Math.Max(_pull + dt * by, Math.Min(1, _drag));
 				if (_pull >= 1) Go();
 			}
@@ -300,7 +300,7 @@ public partial class PressRoom : Control
 			c.Sound(t, "sheet", -3, 1 + n * 0.04f);
 			c.At(t, () => Off(n, 0.26f));
 		}
-		var last = hit + beats[^1] + (quick ? 0.06f : 0.12f);
+		var last = hit + beats[^1] + (quick ? 0.06f : 0.07f);
 		c.Over(hit, last - hit, f => _count.N = (int)(4000 * f * f), Ease.Even);
 		// and that one's yours
 		c.Over(last, 0.1f, f => _proof.Fly(new Vector2(1016, 468), new Vector2(0.49f, 0.49f), -5, new Vector2(820, 420), new Vector2(0.02f, 0.86f), -9, 20, f), Ease.In);

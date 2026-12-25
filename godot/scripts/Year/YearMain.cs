@@ -438,8 +438,8 @@ public partial class YearMain : Control
 		if (!G.Press(copy)) { Strip.Held = false; return; }
 		Save();
 		Quiet();
-		Set(new PressRoom(G.PaperDate, Show));
-		Sound("press", 0.3f);
+		// (it sees to its own noise: nothing runs till the bar's been pulled)
+		Set(new PressRoom(this, copy, Show));
 	}
 
 	public void Again()

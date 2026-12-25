@@ -10,22 +10,27 @@ namespace Year1885;
 
 /// <summary>
 /// What a choice will do, as a row of tickets: a thin box for what's certain, a dashed one for what's likely, paper on ink for what hurts
-/// somebody, and a question mark for what will only be known afterwards. Whatever there's no room for goes into one, with the rest of
-/// them in its note. The same row is on the reply afterwards, and one ticket by itself is what flies to the strip.
+/// somebody, and a question mark for what will only be known afterwards. If there isn't the room for all of them, they're a point smaller, and then
+/// whatever matters least is only its picture, with the words in its note; what hurts somebody always has its words. The same row is on the reply
+/// afterwards, and one ticket by itself is what flies to the strip.
 /// </summary>
 public partial class Tickets : Control
 {
 	/// <summary>How high one is, and how far it is from one row to the next.</summary>
 	public const float High = 26, Row = 30;
 	private const float Gap = 6;
-	/// <summary>The type on them. It's over the floor at every size of type, so they're the same at all three.</summary>
+	/// <summary>The type on them. It's over the floor at every size of type, so they're the same at all three, if there's room.</summary>
 	private const int Type = 15;
 
-	private readonly List<(Chip Chip, Rect2 At)> _set = new();
+	private readonly List<(Chip Chip, Rect2 At)> _set;
+	/// <summary>How large the type on them is, here.</summary>
+	public int Px { get; private set; } = Type;
 	/// <summary>How many rows they took.</summary>
 	public int Rows { get; }
-	/// <summary>How many of them had to be put away under another.</summary>
-	public int Folded { get; }
+	/// <summary>How many of them have only their picture to say it, or had to be put away under another.</summary>
+	public int Folded { get; private set; }
+	/// <summary>How far from as they should be: another row's better than two points off, and that's better than a picture with nothing said.</summary>
+	public int Worse => Folded * 10 + (Type - Px > 1 ? 1 : 0);
 	/// <summary>How wide the widest row is.</summary>
 	public float Wide { get; private set; }
 
@@ -35,39 +40,58 @@ public partial class Tickets : Control
 		MouseFilter = MouseFilterEnum.Pass;
 		LargePrint.NoFit(this);
 		_set = Spell(chips, width, Math.Max(1, rows));
-		Folded = Math.Max(0, chips.Count - _set.Count + (_set.Count < chips.Count ? 1 : 0));
 		Rows = _set.Count == 0 ? 0 : 1 + (int)Math.Round(_set.Max(s => s.At.Position.Y) / Row);
 		Wide = _set.Count == 0 ? 0 : _set.Max(s => s.At.End.X);
 		Size = CustomMinimumSize = new Vector2(width, Rows == 0 ? 0 : (Rows - 1) * Row + High);
 	}
 
 	/// <summary>
-	/// The strip's own word for a figure is said on its ticket (good name +3, talk +2, trust +1), so that nobody has to know the pictures; it's left
-	/// off again, the plainest picture first, only when there isn't the room.
+	/// The strip's own word for a figure is said on its ticket (good name +3, talk +2, trust +1), so that nobody has to know the pictures.
 	/// </summary>
 	public static Chip Named(Chip c) => c.Text.Length > 0 && c.Text[0] is '+' or '−' ? c.Icon switch
 	{
 		"rosette" => c with { Text = F($"good name {c.Text}") }, "speech" => c with { Text = F($"talk {c.Text}") }, "heart" => c with { Text = F($"trust {c.Text}") }, _ => c,
 	} : c;
 
-	private static List<(Chip, Rect2)> Spell(IReadOnlyList<Chip> chips, float width, int rows)
+	private List<(Chip, Rect2)> Spell(IReadOnlyList<Chip> chips, float width, int rows)
 	{
-		foreach (var bare in new[] { "", "heart", "heart speech", "heart speech rosette" })
-			if (Try(chips.Select(c => bare.Contains(c.Icon) && c.Icon.Length > 0 ? c : Named(c)).ToList(), width, rows) is { } set) return set;
-		return Pack(chips, width, rows);
+		var all = chips.Select(Named).ToList();
+		bool Goes(IReadOnlyList<Chip> some, out List<(Chip, Rect2)> set)
+		{
+			for (Px = Type; Px >= LargePrint.Wood(13); Px--) if (Try(some, width, rows, Px) is { } at) { set = at; return true; }
+			Px = LargePrint.Wood(13);
+			set = new();
+			return false;
+		}
+		if (Goes(all, out var set)) return set;
+		// the least of them are only their pictures, one after another
+		var least = all.Select((c, i) => (Chip: c, At: i)).Where(x => Pictured(x.Chip) && x.Chip.Look != ChipLook.Hurts).OrderByDescending(x => Least(x.Chip, chips)).ThenByDescending(x => x.At).ToList();
+		var some = all.ToList();
+		string Whole(Chip c) => c.Text + (c.Note.Length > 0 ? T(": ") + c.Note : "");
+		bool bare = false;
+		foreach (var (c, i) in least)
+		{
+			// (a figure's worth more than its name is, when its picture's beside it)
+			if (!bare && Least(c, chips) <= 1)
+			{
+				bare = true;
+				for (var k = 0; k < some.Count; k++) if (some[k].Text.Length > 0 && some[k].Text != chips[k].Text) { some[k] = chips[k] with { Note = Whole(some[k]) }; if (Goes(some, out set)) { Folded++; return set; } }
+			}
+			Folded++;
+			some[i] = c with { Text = "", Note = Whole(c) };
+			if (Goes(some, out set)) return set;
+		}
+		// and if it's as narrow as that, whatever's over goes into one
+		return Pack(some, width, rows);
 	}
 
 	/// <summary>How wide a ticket is.</summary>
-	public static float Width(Chip c) => MathF.Ceiling(Print.Rye.GetStringSize(c.Text, HorizontalAlignment.Left, -1, Type).X) + (Pictured(c) ? 32 : 16);
+	public static float Width(Chip c, int px = Type) => c.Text.Length == 0 ? 28 : MathF.Ceiling(Print.Rye.GetStringSize(c.Text, HorizontalAlignment.Left, -1, px).X) + (Pictured(c) ? 32 : 16);
 	private static bool Pictured(Chip c) => c.Icon.Length > 0;
 
-	/// <summary>
-	/// Sets them in rows, a short one at the end of whichever row has room for it; and if that isn't room enough, puts away under one that says how
-	/// many whatever matters least, and leaves the rest as they were.
-	/// </summary>
-	private static List<(Chip, Rect2)> Pack(IReadOnlyList<Chip> chips, float width, int rows)
+	/// <summary>Sets them in rows, and puts away under one that says how many whatever matters least, and leaves the rest as they were.</summary>
+	private List<(Chip, Rect2)> Pack(IReadOnlyList<Chip> chips, float width, int rows)
 	{
-		if (Try(chips, width, rows) is { } all) return all;
 		// (nobody's hurt in the small print)
 		var order = chips.Select((c, i) => (Chip: c, At: i)).OrderBy(x => Least(x.Chip, chips)).ThenBy(x => x.At).ToList();
 		for (var keep = chips.Count - 1; keep > 0; keep--)
@@ -76,11 +100,11 @@ public partial class Tickets : Control
 			// a fold that's there already is opened, and made again
 			var over = order.Skip(keep).OrderBy(x => x.At).Select(x => x.Chip).ToList();
 			var n = over.Sum(c => Away(c)?.Length ?? 1);
-			var fold = new Chip("", F($"and {Game.Count(n)} more"), ChipLook.Certain, string.Join(T("; "), over.Select(c => Away(c) is { } ? c.Note : Named(c).Text)));
-			foreach (var one in new[] { fold, fold with { Text = "…" } })
-				if (Try(kept.Append(one).ToList(), width, rows) is { } set) return set;
+			Folded = Math.Max(Folded, n);
+			var fold = new Chip("", F($"and {Game.Count(n)} more"), ChipLook.Certain, string.Join(T("; "), over.Select(c => Away(c) is { } || c.Text.Length == 0 ? c.Note : c.Text)));
+			if (Try(kept.Append(fold).ToList(), width, rows, Px) is { } set) return set;
 		}
-		return Try(order.Take(1).Select(x => x.Chip).ToList(), width, rows) ?? new();
+		return Try(order.Take(1).Select(x => x.Chip).ToList(), width, rows, Px) ?? new();
 	}
 
 	/// <summary>How little it would matter if it had to be looked for: a hurt never is, and what will only come up again some day goes first.</summary>
@@ -95,17 +119,17 @@ public partial class Tickets : Control
 		_ => 1,
 	};
 
-	/// <summary>Whether they'd all go into so many rows, with nothing put away.</summary>
-	public static bool Go(IReadOnlyList<Chip> chips, float width, int rows) => Try(chips, width, rows) != null;
+	/// <summary>Whether they'd all go into so many rows, with nothing put away, and no more than a point off.</summary>
+	public static bool Go(IReadOnlyList<Chip> chips, float width, int rows) => Try(chips.Select(Named).ToList(), width, rows, LargePrint.Wood(14)) != null;
 
 	/// <summary>In so many rows, a short one at the end of whichever has room for it; or null, if they won't go.</summary>
-	private static List<(Chip, Rect2)>? Try(IReadOnlyList<Chip> some, float width, int rows)
+	private static List<(Chip, Rect2)>? Try(IReadOnlyList<Chip> some, float width, int rows, int px)
 	{
 		var at = new float[rows];
 		var set = new List<(Chip, Rect2)>();
 		foreach (var c in some)
 		{
-			var w = Width(c);
+			var w = Width(c, px);
 			var r = Array.FindIndex(at, x => x == 0 || x + w <= width);
 			if (r < 0 || w > width && some.Count > 1) return null;
 			set.Add((c, new Rect2(at[r], r * Row, Math.Min(w, width), High)));
@@ -127,11 +151,11 @@ public partial class Tickets : Control
 
 	public override void _Draw()
 	{
-		foreach (var (c, r) in _set) Print1(this, c, r);
+		foreach (var (c, r) in _set) Print1(this, c, r, Px);
 	}
 
 	/// <summary>One ticket.</summary>
-	public static void Print1(CanvasItem on, Chip c, Rect2 r)
+	public static void Print1(CanvasItem on, Chip c, Rect2 r, int px = Type)
 	{
 		var hurts = c.Look == ChipLook.Hurts;
 		var (ink, paper) = hurts ? (Kit.White, Print.Ink) : (Print.Ink, Kit.White);
@@ -140,7 +164,7 @@ public partial class Tickets : Control
 		else if (!hurts) on.DrawRect(r.Grow(-0.5f), Print.Ink, false, 1.2f);
 		var x = r.Position.X + 8;
 		if (Pictured(c)) { Icon.Draw(on, c.Icon, r.Position + new Vector2(6, 5), 16, ink, paper); x = r.Position.X + 26; }
-		on.DrawString(Print.Rye, new Vector2(x, r.Position.Y + 18.6f), c.Text, HorizontalAlignment.Left, -1, Type, ink);
+		if (c.Text.Length > 0) on.DrawString(Print.Rye, new Vector2(x, r.Position.Y + 18.6f - (Type - px) * 0.4f), c.Text, HorizontalAlignment.Left, -1, px, ink);
 	}
 
 	private static void Dashes(CanvasItem on, Rect2 r, Color ink)

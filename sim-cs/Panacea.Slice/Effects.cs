@@ -6,7 +6,7 @@ namespace Panacea.Slice;
 public enum Stat
 {
     Till, Debt, Costs, Name, Talk, Trust, Body, Habit, Fit, Line, News, Door, Stop, Order, Still, Reach, Walkins, BottleCost, DoorPrice,
-    Risk, Regulars, Lamp, Word, Hole, Slot, Letters, Readers, Firm, Growth, SentBack, Goal, Away, Feeneys, Leaves, Asks, Shuts, Truth, Verdict, Death, Later, Kept, Nothing,
+    Risk, Regulars, Ward, Lamp, Word, Hole, Slot, Letters, Readers, Firm, Growth, SentBack, Goal, Away, Feeneys, Leaves, Asks, Shuts, Truth, Verdict, Death, Later, Kept, Nothing,
 }
 
 /// <summary>How sure it is: certain; likely; a chance, with its odds; or something that will only be known afterwards.</summary>
@@ -136,13 +136,20 @@ public sealed partial class Game
     private IEnumerable<Effect> One(string effect, Shadow h, ref bool cap)
     {
         var w = effect.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (w.Length == 0) return [];
         double N(int i) => double.Parse(w[i], Inv);
         switch (w[0])
         {
             case "cash": h.Cash += N(1); return [];
             case "pay": { var by = Math.Min(N(1), h.Debt); h.Cash -= by; h.Debt -= by; return []; }
             case "payall": h.Cash -= h.Debt; h.Debt = 0; return [];
-            case "forgive": h.Cash -= Math.Min(h.Cash, h.Debt); h.Debt = 0; return [];
+            case "forgive":
+            {
+                var short1 = h.Debt - Math.Min(h.Cash, h.Debt);
+                h.Cash -= Math.Min(h.Cash, h.Debt);
+                h.Debt = 0;
+                return [new(Stat.Ward, "", short1, Sure.Certain, "", 1, F($"The shop’s good name is {h.Name:0}. From sixty up, they’d find you as much as {Cents(WardGives)}."))];
+            }
             case "debt": h.Debt += N(1); return [];
             case "rent": h.Rent += N(1); return [];
             case "trust": { var p = In(h, w[1]); h.People[w[1]] = p with { Trust = p.Trust + N(2) }; return []; }
@@ -210,8 +217,7 @@ public sealed partial class Game
         // a child who's weak from it, or on milk that nobody boiled, doesn't get through July
         var july = body == "thomas" && S.Month == 7 && after >= 2 && !S.Flags.Contains("boiled");
         var (why, odds) = after >= 5 || after >= 4 && infant || july ? ("will", 1.0) : after >= 4 ? ("may", 0.5) : after < p.Harm ? ("better", 0) : after == p.Harm ? ("same", 0) : (Bodily(after), 0);
-        return new(Stat.Body, body, after - p.Harm, why == "may" ? Sure.Chance : Sure.Certain, why, odds, why == "same" && after >= 2 ? Named(after) : "");
-        static string Named(int harm) => harm >= 3 ? T("One from the last, as they were.") : T("Still hard to wake.");
+        return new(Stat.Body, body, after - p.Harm, why == "may" ? Sure.Chance : Sure.Certain, why, odds);
     }
 
     public List<Effect> Forecast(string id) => Foresee(id).Does;
@@ -233,11 +239,15 @@ public sealed partial class Game
             if (Year < 1888 || Rules > 1) list.Add(new(Stat.Till, "", r.Price, Sure.Certain, "sale", 1, clears < 0 ? F($"It costs you {Cents(-clears)} more than that to fill.") : F($"You clear {Cents(clears)} of it.")));
             if (body != "stranger" && Year < 1888)
             {
-                list.Add(Drinks(body, r));
+                // (it isn't worth a ticket that nothing's changed)
+                if (Drinks(body, r) is { Why: not "same" } will) list.Add(will);
                 var wants = r.Opiate > 0 ? p.Habit + r.Habit * 0.5 : Math.Max(0, p.Habit - 2) + r.Habit * 0.4;
                 if (Wants(p.Habit, wants) is { Length: > 0 } want) list.Add(new(Stat.Habit, body, wants - p.Habit, Sure.Certain, want));
             }
-            list.AddRange(Work(s.SellDo, h));
+            var right = RightFor(body, r);
+            if (right) list.Add(new(Stat.Fit, body, 1));
+            var by = right ? Morning(RightToday + 1) : 0;
+            list.AddRange(Work(s.SellDo.Prepend(right ? $"name {by}" : "").Prepend(right ? $"trust {s.Who} 1" : ""), h));
             return new(Tidied(list), Tidied(enters, false), []);
         }
         var o = s.Choices.First(x => x.Id == id);
@@ -284,7 +294,11 @@ public sealed partial class Game
     // ---------- a month like this one, on the average ----------
 
     /// <summary>What a month's (or an edition's) trade over the counter would come to: everything that the rules do, and no dice.</summary>
-    public sealed record Outlook(double Passing, double Readers, double Back, double Bottles, int Takes, int Fills, double Regulars, double Deaths, double Turned);
+    public sealed record Outlook(double Passing, double Readers, double Back, double Bottles, int Takes, int Fills, double Regulars, double Deaths, double Turned)
+    {
+        /// <summary>By remedy: how many bottles, and how many would die of one.</summary>
+        public Dictionary<string, (double Bottles, double Deaths)> By { get; } = new(StringComparer.Ordinal);
+    }
 
     /// <summary>The trade there'd be, with a notice or without one, and with whatever's on the shelf, or with one bottle changed for another.</summary>
     public Outlook Foretell(Copy? c, Remedy? instead = null)
@@ -302,6 +316,7 @@ public sealed partial class Game
         double stock = Year == 1885 ? 0 : Math.Max(0, Capacity * 12 * Step - Math.Min(Committed, Capacity) * 12 * Step - (Rules > 1 ? _handed.Count : _sold.Count));
         double passing = 0, back = 0, bottles = 0, takes = 0, fills = 0, deaths = 0, turned = 0, readers = Year == 1887 ? 0 : ad?.Readers ?? 0;
         var labelled = S.Flags.Contains("labelled");
+        var by = new Dictionary<string, (double Bottles, double Deaths)>(StringComparer.Ordinal);
         for (var i = 0; i < Step; i++)
         {
             // (the notice is read in the first of the months; and in 1887, a long way off)
@@ -320,10 +335,15 @@ public sealed partial class Game
                 fills += buyers * CostOf(r);
                 pool[r.Id] = (stay + fresh * Math.Max(0.1, keep - 0.12)) * (0.5 + 0.5 * room);
                 if (now != null && c!.Remedy == r.Id && c.Claim == "honest_label" && r.Opiate >= 1) labelled = true;
-                deaths += buyers * Per(r, Year > 1885 && r.Id == "syrup" ? "mothers" : audience, labelled && (now == null || c!.Claim != "safe_infant"));
+                var die = buyers * Per(r, Year > 1885 && r.Id == "syrup" ? "mothers" : audience, labelled && (now == null || c!.Claim != "safe_infant"));
+                deaths += die;
+                var so = by.GetValueOrDefault(r.Id);
+                by[r.Id] = (so.Bottles + buyers, so.Deaths + die);
             }
         }
-        return new(passing, readers, back, bottles, (int)Math.Round(takes), (int)Math.Round(fills), pool.Values.Sum(), deaths, turned);
+        var look = new Outlook(passing, readers, back, bottles, (int)Math.Round(takes), (int)Math.Round(fills), pool.Values.Sum(), deaths, turned);
+        foreach (var (id, x) in by) look.By[id] = x;
+        return look;
     }
 
     /// <summary>How many of the people nobody knows would die of this month's bottles, on the average.</summary>
@@ -332,6 +352,14 @@ public sealed partial class Game
     /// <summary>The odds that somebody dies of it, in the words that hundreds of months have borne out.</summary>
     public static string RiskWords(double expected) => expected <= 0 ? T("Nobody dies of it.") : expected < 0.05 ? T("Hardly any chance that somebody dies.") : expected < 0.25 ? T("About one chance in six that somebody dies.")
         : expected < 0.6 ? T("About two chances in five that somebody dies.") : expected < 1 ? T("More likely than not, somebody dies.") : expected < 2 ? T("Somebody will die of it.") : T("Two or three will die of it.");
+    /// <summary>The same, of so many bottles: "About thirty bottles this month: hardly any chance that somebody dies of one."</summary>
+    private string RiskOf(double bottles, double expected)
+    {
+        var when = Step switch { 1 => T("this month"), 2 => T("these two months"), _ => T("this quarter") };
+        var odds = expected <= 0 ? T("nobody dies of one") : expected < 0.05 ? T("hardly any chance that somebody dies of one") : expected < 0.25 ? T("about one chance in six that somebody dies of one")
+            : expected < 0.6 ? T("about two chances in five that somebody dies of one") : expected < 1 ? T("more likely than not, somebody dies of one") : expected < 2 ? T("somebody will die of one") : T("two or three will die of one");
+        return F($"About {Count(Math.Max(1, Guess(bottles)))} bottles {when}: {odds}.");
+    }
     /// <summary>The same, in as few words as go on a ticket.</summary>
     public static string RiskShort(double expected) => expected <= 0 ? T("nobody dies") : expected < 0.05 ? T("hardly any") : expected < 0.25 ? T("about 1 in 6") : expected < 0.6 ? T("about 2 in 5") : expected < 1 ? T("more likely than not") : expected < 2 ? T("somebody will") : T("two or three will");
     /// <summary>At this much, the odds are shown in black.</summary>

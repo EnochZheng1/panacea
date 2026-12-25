@@ -231,6 +231,7 @@ public sealed partial class Game
         if (S.Opened.Add(id))
         {
             _why = C.LetterBy[id].Place;
+            _card = "";
             S.Lamp--;
             foreach (var w in C.LetterBy[id].Words()) if (!S.Words.Contains(w)) S.Words.Add(w);
             foreach (var e in C.LetterBy[id].Do) Do(e);
@@ -254,6 +255,7 @@ public sealed partial class Game
         Taken = null;
         var had = _other;
         _why = F($"{l.Place}: {Fill(c.Label)}");
+        _card = Fill(c.Label);
         S.Mail[l.Id] = new Mail(l.Id, S.Month, "hand:" + c.Id, true, "");
         foreach (var e in c.Do) Do(e);
         if (_other != had) S.Petty.Add(new Petty(S.Month, l.Place, Fill(c.Label), _other - had));
@@ -437,6 +439,7 @@ public sealed partial class Game
             var a = C.AnswerBy[h.Answer];
             S.Mail[id] = new Mail(id, S.Month, a.Id, IsOpen(id), h.Word);
             _why = F($"{l.Place}: {a.Label}");
+            _card = "";
             foreach (var e in l.Got.TryGetValue(a.Sends, out var got) ? got : l.Got.GetValueOrDefault("any") ?? new()) Do(e);
         }
         var next = new Dictionary<string, double>();

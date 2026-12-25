@@ -8,11 +8,13 @@ public enum Pace { None, Good, Close, Behind, Done, Lost }
 /// <summary>
 /// The one thing that the year is for. The sums are in cents: Done is out of the way (black on the bar), Have is there
 /// towards it (lined), and Mark is where it ought to be by now; Black, Lined and MarkAt are the same as parts of one.
-/// Short is what goes in the strip, and Title on the list; Word is how it's going; Line, a sentence; Note, for pointing
-/// at; and Stamp, on the day, what's put across the bar.
+/// Short is what goes in the strip, with what's still to find, and Title on the list; Word is how it's going; Line, a
+/// sentence; Note, for pointing at; and Stamp, on the day, what's put across the bar.
 /// </summary>
 public sealed record BigGoal(string Short, string Title, string By, long Cost, long Done, long Have, long Mark, long Heading, Pace Pace, string Word, string Line, string Note, string Stamp)
 {
+    /// <summary>What isn't out of the way, and isn't there yet either.</summary>
+    public long ToFind => Math.Max(0, Cost - Done - Have);
     private double Part(long n) => Cost <= 0 ? Pace == Pace.Done ? 1 : 0 : Math.Clamp((double)n / Cost, 0, 1);
     public double Black => Part(Done);
     public double Lined => Math.Min(1 - Black, Part(Have));
@@ -78,7 +80,23 @@ public sealed partial class Game
     /// <summary>What he has had, that wasn't the price of the house.</summary>
     private int Paid85 => -S.Petty.Where(p => p.Own && p.Month <= LastMonth && p.Cents < 0 && p.Who == C.CastBy["tuttle"].Name).Sum(p => p.Cents);
 
-    private string BarNote(long heading, string by) => T("Black is paid. Lined is in the till. The mark is where it ought to be by now, at the rate the shop is earning.") + Space + (S.Books.Count == 0 ? T("There’s been no month yet to go by.") : F($"At this rate there’d be {Whole(heading)} by {by}."));
+    private string BarNote(long toFind) => (S.Books.Count < TellingFrom && Year == 1885 ? T("Black is paid. Lined is in the till. The mark is where it ought to be by now, if one month were like another.") : T("Black is paid. Lined is in the till. The mark is where it ought to be by now, at the rate the shop is earning.")) + Space + SumBy(toFind);
+
+    /// <summary>In 1885 it takes so many books before anybody could say how the year's going: before that it's noise.</summary>
+    public const int TellingFrom = 3;
+
+    /// <summary>What's to find, over the months that there are to find it in: the sum that anybody would do with a pencil.</summary>
+    private string SumBy(long toFind)
+    {
+        var n = MonthsLeft;
+        if (toFind <= 0) return Year == 1885 ? T("It’s all there. It’s only to be left there till he comes.") : T("It’s all there. It’s only to be put by.");
+        if (n == 0) return Year == 1885 ? F($"{Money((int)toFind)} to find, and nothing more to come in before he does.") : F($"{Money((int)toFind)} to find, and it’s the last night of the year.");
+        return n == 1 ? F($"{Money((int)toFind)} to find, and one month’s takings to find it in.") : F($"{Money((int)toFind)} to find, and {Count(n)} months’ takings to find it in: {Money((int)Math.Ceiling(toFind / (double)n))} a month.");
+    }
+
+    /// <summary>What goes in the strip: the thing, and what's still to find for it.</summary>
+    private static string Wants(string name, long toFind) => toFind > 0 ? F($"{name}: {Cents(toFind < 100 ? toFind : (toFind + 99) / 100 * 100)} to find") : F($"{name}: all there");
+
     /// <summary>A sum that nobody could be held to, in whole dollars.</summary>
     private static string Whole(long cents) => Cents(cents / 100 * 100);
 
@@ -89,7 +107,7 @@ public sealed partial class Game
     {
         var eve = T("Christmas Eve");
         if (S.Flags.Contains("lost"))
-            return new(T("He has the shop"), T("Mr. Tuttle has the shop"), eve, Math.Max(1, S.Debt), 0, Math.Min(S.Cash, S.Debt), 0, S.Cash, Pace.Lost, WordOf(Pace.Lost), T("He’ll let it back to you. It’ll be seven dollars a month more, and he’ll have what’s in the till over fifteen."), "", T("NOT PAID"));
+            return new(T("He has the shop"), T("Mr. Tuttle has the shop"), eve, Math.Max(1, S.Debt), 0, Math.Clamp(S.Cash, 0, S.Debt), 0, S.Cash, Pace.Lost, WordOf(Pace.Lost), T("He’ll let it back to you. It’ll be seven dollars a month more, and he’ll have what’s in the till over fifteen."), "", T("NOT PAID"));
         if (S.Debt <= 0 || S.Flags.Contains("free"))
         {
             var ward = S.Flags.Contains("ward_paid");
@@ -100,14 +118,17 @@ public sealed partial class Game
         long cost = buying ? Math.Max(24000, S.Debt) : S.Debt + Paid85, done = cost - S.Debt;
         long heading = S.Cash + (long)MonthsLeft * Earns;
         var coming = S.Month == LastMonth;
-        var pace = coming ? S.Cash >= S.Debt ? Pace.Good : Pace.Behind : S.Books.Count == 0 ? Pace.None : PaceOf(heading, S.Debt);
-        var mark = S.Books.Count == 0 ? done + StartCash : Math.Clamp(cost - (long)MonthsLeft * Earns, 0, cost);
+        var early = S.Books.Count < TellingFrom;
+        var pace = coming ? S.Cash >= S.Debt ? Pace.Good : Pace.Behind : early ? Pace.None : PaceOf(heading, S.Debt);
+        // before there's any telling, it's a straight line from January to Christmas
+        var mark = early ? cost * (LastMonth - 1 - MonthsLeft) / (LastMonth - 1) : Math.Clamp(cost - (long)MonthsLeft * Earns, 0, cost);
+        int have = Math.Clamp(S.Cash, 0, S.Debt), find = S.Debt - have;
+        var till = S.Cash > 0 ? F($"There’s {Cents(S.Cash)} in the till.") : T("There’s nothing in the till.");
         // what happens if it isn't there is said out loud, from the first morning
-        var say = buying ? F($"There’s {Cents(S.Cash)} in the till. The shop is the security.")
-            : done > 0 ? F($"He has had {Cents(done)}. There’s {Cents(S.Cash)} in the till. He takes the shop if it isn’t there.") : F($"There’s {Cents(S.Cash)} in the till. He takes the shop if it isn’t there.");
+        var say = buying ? till + Space + T("The shop is the security.") : (done > 0 ? F($"He has had {Cents(done)}.") + Space : "") + till + Space + T("He takes the shop if it isn’t there.");
         if (S.Flags.Contains("short")) say += Space + T("You were short, and he lent it to you: fifteen cents on every dollar.");
-        return new(buying ? F($"The house: {Cents(cost)}") : F($"Pay Mr. Tuttle {Cents(cost)}"), buying ? T("Buy the house from Mr. Tuttle, by Christmas Eve") : F($"Pay Mr. Tuttle {Cents(cost)} by Christmas Eve"), eve,
-            cost, done, Math.Min(S.Cash, S.Debt), mark, heading + done, pace, coming ? T("HE’S COMING") : WordOf(pace), say, BarNote(heading + done, eve), "");
+        return new(Wants(buying ? F($"The house, {Cents(cost)}") : F($"Pay Mr. Tuttle {Cents(cost)}"), find), buying ? T("Buy the house from Mr. Tuttle, by Christmas Eve") : F($"Pay Mr. Tuttle {Cents(cost)} by Christmas Eve"), eve,
+            cost, done, have, mark, heading + done, pace, coming ? T("HE’S COMING") : WordOf(pace), say, BarNote(find), "");
     }
 
     /// <summary>What the goal of 1886 or of 1887 is called where there's little room.</summary>
@@ -120,7 +141,8 @@ public sealed partial class Game
         var eve = T("New Year’s Eve");
         if (Goal == null)
             return new(T("What’s it for?"), T("Something to save for"), eve, 0, 0, 0, 0, 0, Pace.None, WordOf(Pace.None), T("Mr. Tuttle’s first in, and he’ll ask."), T("Mr. Tuttle’s first in, and he’ll ask."), "");
-        var name = F($"{GoalShort}: {Cents(GoalCost)}");
+        // (what was put off until 1887 has had its price said, and there isn't the room)
+        var name = Year == 1887 ? GoalShort : F($"{GoalShort}, {Cents(GoalCost)}");
         var title = F($"{Cap(GoalName)}, by New Year’s Eve");
         if (GoalDone) return new(name, title, eve, GoalCost, GoalCost, 0, 0, 0, Pace.Done, WordOf(Pace.Done), T("What you take now is your own."), T("It’s paid for."), Goal == "ward" ? T("PAINTED, AND PAID FOR") : T("BOUGHT"));
         long spare = Math.Max(0, S.Cash - S.Debt), to = S.PutBy + spare + (long)MonthsLeft * Earns;
@@ -128,8 +150,9 @@ public sealed partial class Game
         var late = S.Phase == Phase.Closed;
         var pace = late ? Pace.Lost : PaceOf(to, GoalCost);
         var line = S.Debt > 0 ? F($"Mr. Tuttle comes first. You owe him {Cents(S.Debt)}.") : F($"There’s {Cents(S.PutBy)} put by, and {Cents(Math.Min(spare, GoalCost - S.PutBy))} in the till that could be.");
-        return new(name, title, eve, GoalCost, S.PutBy, Math.Min(spare, GoalCost - S.PutBy), Math.Clamp(GoalCost - (long)MonthsLeft * Earns, 0, GoalCost), to, pace, WordOf(pace), line,
-            BarNote(to, eve), late ? T("NOT THIS YEAR") : "");
+        var find = Math.Max(0, GoalCost - S.PutBy - spare);
+        return new(late ? name : Wants(name, find), title, eve, GoalCost, S.PutBy, Math.Min(spare, GoalCost - S.PutBy), Math.Clamp(GoalCost - (long)MonthsLeft * Earns, 0, GoalCost), to, pace, WordOf(pace), line,
+            BarNote(find), late ? T("NOT THIS YEAR") : "");
     }
 
     /// <summary>What the name was worth when 1888 opened, in dollars.</summary>
@@ -145,7 +168,7 @@ public sealed partial class Game
         on *= left;
         long want = Worth06 * 100, now = NameWorth * 100;
         var pace = PaceOf(on * 100, want);
-        return new(F($"The name: {Cents(want)}"), F($"Make the name worth {Cents(want)} by 1906"), "1906", want, Math.Min(want, now), 0, (long)Math.Clamp(want / left, 0, want), (long)(on * 100), pace, WordOf(pace),
+        return new(now >= want ? F($"The name, {Cents(want)}: all of it") : F($"The name, {Cents(want)}: {Cents(want - now)} to go"), F($"Make the name worth {Cents(want)} by 1906"), "1906", want, Math.Min(want, now), 0, (long)Math.Clamp(want / left, 0, want), (long)(on * 100), pace, WordOf(pace),
             F($"It’s what Philadelphia would give for it. It was worth {Cents(_worth88 * 100)} in 1888."), F($"Black is what it’s worth. The mark is where it ought to be by now, at the rate that it’s growing. At this rate it’d be {Cents((long)on * 100)} by 1906."), "");
     }
 

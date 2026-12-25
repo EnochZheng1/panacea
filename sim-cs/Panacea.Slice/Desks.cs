@@ -66,13 +66,12 @@ public sealed partial class Game
         var strong = r.Has("laudanum") || r.Has("coca");
         var good = Troubled.Select(t => new GoodFor(t.Id, T(t.Name), Math.Clamp(Eases(t.Id, r) / t.Full, 0, 1), t.Mark / t.Full, !strong && Eases(t.Id, r) >= t.Mark, strong ? T("With opium or coca in it, it’s never the right one.") : T(t.Least))).ToList();
         var cost = r.Made ? CostOf(r) : 0;
-        var outlook = Foretell(null, r);
-        var expected = Year < 1887 ? outlook.Deaths : 0;
+        var (bottles, expected) = Foretell(null, r).By.GetValueOrDefault(r.Id);
         var audience = r.Id == "syrup" ? "mothers" : "everyone";
         double relief = Math.Min(0.26, Relief(audience, r) * 0.055), habit = Math.Min(0.26, r.Habit * 0.055);
         var again = r.Made ? (int)Math.Round(100 * Math.Max(0.1, Keeps(r, audience) - 0.12)) : 0;
         var why = !r.Made ? "" : habit > 0.08 && habit >= relief ? T("They can’t leave it off.") : relief * 100 >= 16 ? T("It does something for them.") : T("It doesn’t do much, and they notice.");
-        return new(bodies, good, cost, r.Price, r.Price - cost, !r.Made ? "" : F($"It costs {Cents(cost)} to fill, and sells for {Cents(r.Price)}. You clear {Cents(r.Price - cost)}."), expected, r.Made ? RiskWords(expected) : "", expected >= RiskyAt,
+        return new(bodies, good, cost, r.Price, r.Price - cost, !r.Made ? "" : F($"It costs {Cents(cost)} to fill, and sells for {Cents(r.Price)}. You clear {Cents(r.Price - cost)}."), expected, r.Made ? RiskOf(bottles, expected) : "", expected >= RiskyAt,
             again, r.Made ? F($"Of ten who try it, about {Count((int)Math.Round(again / 10.0))} come back.") : "", why);
     }
 

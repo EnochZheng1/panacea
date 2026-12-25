@@ -1,10 +1,6 @@
 {
  "k1": {
-  "gait": "fill",
-  "cues": [
-   "cough",
-   "cough"
-  ]
+  "gait": "fill"
  },
  "k_off": {
   "cues": [
@@ -18,9 +14,6 @@
   "gait": "stride"
  },
  "k2s": {
-  "cues": [
-   "cough:before_door"
-  ],
   "gait": "stride"
  },
  "k2w": {
@@ -127,15 +120,11 @@
   "hold": "cutting"
  },
  "m1": {
-  "stop_short": 70,
-  "cues": [
-   "cough"
-  ]
+  "stop_short": 70
  },
  "m2w": {
   "gait": "slow",
   "cues": [
-   "cough",
    "rest:0.6"
   ]
  },
@@ -165,21 +154,25 @@
    "look:ceiling",
    "look:floor",
    "look:still"
-  ]
+  ],
+  "gait": "slow"
  },
  "t2": {
   "hold": "chair",
   "cues": [
    "sit:own_chair"
-  ]
+  ],
+  "gait": "slow"
  },
  "t3": {
   "weather": "rain",
-  "dry": true
+  "dry": true,
+  "gait": "slow"
  },
  "t4": {
   "weather": "snow",
-  "hour": 17
+  "hour": 17,
+  "gait": "slow"
  },
  "t5": {
   "cues": [
@@ -367,12 +360,14 @@
  "t86_free": {
   "cues": [
    "sit:chair"
-  ]
+  ],
+  "gait": "slow"
  },
  "t86_owns": {
   "cues": [
    "knock"
-  ]
+  ],
+  "gait": "slow"
  },
  "t86_lost": {
   "cues": [
@@ -479,7 +474,8 @@
  "e86_yours": {
   "cues": [
    "put:bottle_syrup"
-  ]
+  ],
+  "gait": "slow"
  },
  "m86_post": {
   "hold": "letter"
@@ -553,7 +549,8 @@
   "hold": "tray"
  },
  "s86_eight": {
-  "hold": "banner"
+  "hold": "banner",
+  "gait": "slow"
  },
  "s86_bride": {
   "cues": [
@@ -564,7 +561,8 @@
   "enter": "window_first"
  },
  "s86_boat": {
-  "weather": "rain"
+  "weather": "rain",
+  "gait": "slow"
  },
  "s86_alderman": {
   "cues": [
@@ -685,7 +683,8 @@
  "e87_slow": {
   "cues": [
    "child_first"
-  ]
+  ],
+  "gait": "slow"
  },
  "n87_god": {
   "hold": "envelopes"
@@ -739,7 +738,8 @@
  "z04_marino": {
   "cues": [
    "three_children"
-  ]
+  ],
+  "gait": "slow"
  },
  "z06_bradford": {
   "gait": "totter"
@@ -865,5 +865,26 @@
  "v_feeney1": {
   "crowd": 1.0,
   "mirror": true
+ },
+ "k86_sick": {
+  "gait": "slow"
+ },
+ "z05_kraus": {
+  "gait": "slow"
+ },
+ "s_monday": {
+  "gait": "slow"
+ },
+ "t87_wrote": {
+  "gait": "slow"
+ },
+ "y98_red": {
+  "gait": "slow"
+ },
+ "z10_pett": {
+  "gait": "slow"
+ },
+ "b1b": {
+  "cut": "wc_widow_chair"
  }
 }

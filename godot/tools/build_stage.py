@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 ART = os.path.join(ROOT, 'art', 'stage')
 OUT = os.path.join(ROOT, 'assets', 'art', 'stage')
+CUTS = os.path.join(ROOT, 'assets', 'art', 'cuts')
 IMPORT = '''[remap]
 
 importer="texture"
@@ -22,7 +23,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/art/stage/%s.png"
+source_file="res://assets/art/%s.png"
 
 [params]
 
@@ -65,12 +66,14 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(['node', os.path.join(HERE, 'render_stage.mjs'), tmp, *names], check=True)
         for n in names:
-            small(Image.open(os.path.join(tmp, n + '.png'))).save(os.path.join(OUT, n + '.png'), optimize=True)
-            imp = os.path.join(OUT, n + '.png.import')
-            if not os.path.exists(imp):
-                with open(imp, 'w') as f:
-                    f.write(IMPORT % n)
-            print(n, os.path.getsize(os.path.join(OUT, n + '.png')) // 1024, 'KB')
+            # (what goes in somebody's hand is a cut, like the bottle: it's by that name that they're given it)
+            where = CUTS if n.startswith('prop_') else OUT
+            to = os.path.join(where, n + '.png')
+            small(Image.open(os.path.join(tmp, n + '.png'))).save(to, optimize=True)
+            if not os.path.exists(to + '.import'):
+                with open(to + '.import', 'w') as f:
+                    f.write(IMPORT % (os.path.basename(where) + '/' + n))
+            print(n, os.path.getsize(to) // 1024, 'KB')
 
 
 main()

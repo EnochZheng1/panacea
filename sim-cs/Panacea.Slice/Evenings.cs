@@ -27,6 +27,8 @@ public sealed partial class Game
     public bool RightFor(string body, Remedy r)
     {
         if (Rules < 2 || Year > 1886 || !r.Made || r.Powder || r.Narcotic) return false;
+        // whatever they've come with this time, it isn't what there's a bottle for
+        if (Scene is { Ails.Length: > 0 } s && BodyOf(s.Who) == body) return false;
         var trouble = C.CastBy[body].Complaint is "consumption" ? "cough" : C.CastBy[body].Complaint;
         var i = Array.FindIndex(Troubled, t => t.Id == trouble);
         return i >= 0 && Eases(trouble, r) >= Troubled[i].Mark - 1e-9;

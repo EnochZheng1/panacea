@@ -40,7 +40,7 @@ public static class Players
                 Phase.Reckoning when g.Year == 1887 => List(g, kind, r),
                 Phase.Years or Phase.Expose => g.S.Visiting != null ? Serve(g, kind, r) : g.On(),
                 Phase.Label => Label(g, kind, r),
-                Phase.Reader => g.Choose(g.Options()[r.Below(g.Options().Count)].Id),
+                Phase.Reader => g.Choose(May(g)[r.Below(May(g).Count)].Id),
                 Phase.Reckoning => g.Answer(g.Statements().ElementAt(r.Below(g.Statements().Count())).Id),
                 _ => false,
             };
@@ -48,6 +48,9 @@ public static class Players
         }
         return g;
     }
+
+    /// <summary>What there's the money for.</summary>
+    private static List<Option> May(Game g) => g.Options().Where(o => o.Shut == null).ToList();
 
     /// <summary>What each of them would do with an evening: fill what's been promised; then somebody, or the shop.</summary>
     private static bool Night(Game g, string kind, Rng r)
@@ -162,10 +165,10 @@ public static class Players
     {
         // an order's taken if there's something on the shelf for it
         if (g.CanTake) return g.TakeOrder(kind is "random" or Fickle ? r.Next() < 0.5 : g.OnTheSpike!.Suits);
-        if (g.Year == 1886) return g.Choose(Serve86(g, kind, r, g.Options()).Id);
-        if (g.Year > 1886) return g.Choose(Serve87(g, kind, r, g.Options()).Id);
+        if (g.Year == 1886) return g.Choose(Serve86(g, kind, r, May(g)).Id);
+        if (g.Year > 1886) return g.Choose(Serve87(g, kind, r, May(g)).Id);
         if (kind == Reformer) kind = g.S.Month < 6 && g.Scene!.Who != "hesselbach" && !g.Scene.Id.StartsWith("k_bad") ? "greedy" : "kind";
-        var o = g.Options();
+        var o = May(g);
         Option Any() => o[r.Below(o.Count)];
         Option? sell = o.Where(x => x.Remedy != null).OrderBy(x => x.Remedy == "syrup" ? 0 : 1).FirstOrDefault();
         // whoever has thought about what's in them hands over the right one

@@ -243,7 +243,7 @@
         "when": "cash>=20",
         "note": "He came for something. He may as well have it.",
         "do": ["pay 2000"],
-        "reply": "“You see?” says Mr. Tuttle. “It hurts less each time.”"
+        "reply": "“You see?” says Mr. Tuttle. “It’ll hurt less the next time.”"
       },
       {
         "id": "p40",
@@ -982,7 +982,7 @@
       {
         "id": "rent",
         "label": "Pay the new rent",
-        "note": "It is $19 a month now. It was $11.50, with the boy.",
+        "note": "It is {newrent} a month now. It was {rent}, with the boy.",
         "do": ["flag building", "rent 750", "news building"],
         "reply": "“There,” says Mr. Tuttle, and pats the wall. “Now we both have something to get up for.”"
       },

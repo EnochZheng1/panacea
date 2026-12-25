@@ -367,7 +367,7 @@ public sealed partial class BundleFloor : Control
 		// (it's fed from the front, and flares about the middle of itself)
 		_fire.PivotOffset = new Vector2(14 + 41 * 0.833f + 16, 156 - 380 + 353 * 0.833f + 14);
 		AddChild(_smoke);
-		_gap = Math.Min(104, 560f / Math.Max(1, words.Count));
+		_gap = Math.Min(100, 500f / Math.Max(1, words.Count));
 		for (var i = 0; i < words.Count; i++)
 		{
 			var on = new Control { MouseFilter = MouseFilterEnum.Ignore };
@@ -392,7 +392,7 @@ public sealed partial class BundleFloor : Control
 	{
 		"sell" => new Vector2(812 - i % 2 * 26, Ground - 2 - i % 3 * 12),
 		"burn" => new Vector2(196 + i % 2 * 24, Ground - 2 - i % 3 * 12),
-		_ => new Vector2(284 + _gap * i, Ground - 2),
+		_ => new Vector2(322 + _gap * i, Ground - 2),
 	};
 
 	/// <summary>It's put by the thing that it's for.</summary>

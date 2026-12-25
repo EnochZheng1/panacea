@@ -282,7 +282,7 @@ public partial class LabelScreen : Control
 			var id = sizes[i].Id;
 			var b = Slug(sizes[i].Name + "\n" + Game.LabelReads(id), id == _size, 13, () => { _size = id; Draw("size" + id); });
 			// (as wide as their words are, in the largest type)
-			AddChild(Kit.At(b, X + new[] { 0, 236, 450 }[i], 152, new[] { 232, 210, 206 }[i], 52));
+			AddChild(Kit.At(b, X + new[] { 0, 232, 452 }[i], 152, new[] { 228, 216, 204 }[i], 52));
 			if (focus == "size" + id) grab = b;
 		}
 		var y = 212f;

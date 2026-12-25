@@ -228,8 +228,8 @@ public partial class Scenery_ : Control
 			"window" => (new Rect2(30, 74, 404, 366), new List<(string, float, float, float)> { ("street_far", 20, 120, 620), (wall, -20, 0, 1320), ("shop_muntins", 40, 82, 384) }),
 			"stove" => (new Rect2(1084, 60, 196, 440), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("shop_stove", 1164, 40, 120) }),
 			"till" => (new Rect2(1086, 420, 194, 150), new List<(string, float, float, float)> { (wall, -20, 0, 1320), (counter, -20, 538, 1320), ("till", 1132, 440, 128), ("till_drawer", 1152, 511, 88) }),
-			"still" => (new Rect2(-30, 350, 280, 232), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("still", -52, 356, 214), (counter, -20, 538, 1320) }),
-			"lamp" => (new Rect2(824, 50, 240, 180), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("shop_lamp", 904, 58, 80) }),
+			"still" => (new Rect2(-20, 350, 270, 232), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("still", -52, 356, 214), (counter, -20, 538, 1320) }),
+			"lamp" => (new Rect2(712, 50, 240, 180), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("shop_lamp", 792, 58, 80) }),
 			"beds" => (new Rect2(0, 0, 480, 250), new List<(string, float, float, float)> { ("bed_far_back", 6, 14, 470), ("bed_far_front", 6, 14, 470), ("bed_near_back", 76, 62, 330), ("bed_near_front", 76, 62, 330) }),
 			"press" => (new Rect2(60, 0, 680, 712), new List<(string, float, float, float)> { ("press_bed", 120, 470, 560), ("press_platen", 0, 236, 800), ("press_frame", 0, 0, 800), ("press_bar", 330, 330, 450) }),
 			_ => (new Rect2(-8, 0, 166, 130), new List<(string, float, float, float)> { ("infant_asleep", 38, 22, 78), ("cradle", 0, 10, 150) }),
@@ -251,6 +251,23 @@ public partial class Scenery_ : Control
 			if (on.Size.X <= 0 || on.Size.Y <= 0) continue;
 			var s = new Vector2(t.GetWidth(), t.GetHeight()) / at.Size;
 			DrawTextureRectRegion(t, on, new Rect2((on.Position - at.Position) * s, on.Size * s));
+		}
+	}
+}
+
+/// <summary><c>--try-scenery</c>: every picture of that sort that the paper may ask for, side by side.</summary>
+public partial class SceneryShow : Control
+{
+	public SceneryShow()
+	{
+		SetAnchorsPreset(LayoutPreset.FullRect);
+		var i = 0;
+		foreach (var name in Edition.Scenery)
+		{
+			var (x, y) = (20 + i % 5 * 252, 70 + i / 5 * 360);
+			AddChild(Kit.At(Kit.Slip(new Scenery_(name, 272), 3, 6, Kit.White), x, y, 240, 290));
+			AddChild(Kit.At(Kit.Italic(name, 20, HorizontalAlignment.Center), x, y + 300, 240, 26));
+			i++;
 		}
 	}
 }

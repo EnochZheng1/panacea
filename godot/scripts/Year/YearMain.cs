@@ -89,6 +89,7 @@ public partial class YearMain : Control
 		AddChild(Strip = new StripView(this) { Visible = false });
 		_over = new Control { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(_over);
+		if (args.Contains("--try-scenery")) { _screen.AddChild(new SceneryShow()); return; }
 		if (args.Contains("--try-cards")) { _screen.AddChild(new CardsFit(this)); return; }
 		if (Arg("--puppets", "") is { Length: > 0 } cast) { _screen.AddChild(new PuppetShow(cast)); return; }
 		_seed = Arg("--year-seed", "");

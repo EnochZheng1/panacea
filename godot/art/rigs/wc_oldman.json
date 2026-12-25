@@ -1,5 +1,5 @@
 {
-  "drop": "26,27",
+  "drop": "4,26,27",
   "feet": [300, 866],
   "eyes": [{"at": [282, 312], "w": 15, "h": 12, "line": 2.6, "half": [21, 19, 0.5]}, {"at": [318, 312], "w": 15, "h": 12, "line": 2.6, "half": [21, 19, 0.5]}],
   "mouth": {"at": [300, 360], "w": 24},
@@ -9,7 +9,7 @@
     {"id": "neck", "parent": "head", "draw": [
       {"class": "p", "d": "M250,340 L350,340 L344,384 L322,404 L278,404 L256,384 Z"}
     ]},
-    {"id": "torso", "items": "3-9", "pivot": [300, 660]},
+    {"id": "torso", "items": "3,5-9", "pivot": [300, 660]},
     {"id": "bottle", "items": "30,31,33", "parent": "torso"},
     {"id": "pocket", "items": "32", "parent": "torso"},
     {"id": "head", "items": "10-16", "pivot": [300, 380], "parent": "torso"},

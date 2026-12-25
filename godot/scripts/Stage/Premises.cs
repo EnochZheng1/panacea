@@ -85,7 +85,7 @@ public partial class Premises : StageSet
 		Keeper = null;
 		if (Guest.Nobody(cut)) return;
 		var (feet, tall) = Guest.At(cut);
-		var p = new Puppet(cut, tall, feet, 1) { Halo = 4.5f };
+		var p = new Puppet(cut, tall, feet, 1) { Halo = 4.5f, TalksWith = false };
 		Keeper = new Guest { Scene = s.Id, Who = s.Who, Cut = cut, P = p, Body = Body.Of(g, s.Who) };
 		Plane(Depth.Front).AddChild(p);
 	}

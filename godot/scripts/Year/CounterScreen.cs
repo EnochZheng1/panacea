@@ -52,6 +52,9 @@ public partial class CounterScreen : Control
 	/// <summary>What's painted over the counter at the very end, when it isn't his any more.</summary>
 	private string? Board => G.S.Phase != Phase.Reader ? null : G.Last == "sell" ? T("DRUGS") : G.Last == "shut" ? T("HATS") : null;
 
+	/// <summary>There's no strip along the top yet: what it will say is said here and there.</summary>
+	private const bool Bare = true;
+
 	/// <summary>The top of the page, until there's a strip to put there: the menu, the Book, and what day it is.</summary>
 	private void Band(string under)
 	{
@@ -87,9 +90,9 @@ public partial class CounterScreen : Control
 		foreach (var r in G.S.Remedies.Where(r => !r.Made && !r.Powder && !late))
 			news.Add(r.Id == "syrup" ? T("The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle. Some of them have been buying the tall one.") : T("There is a crate of square bottles in the back. They would do for bitters."));
 		if (G.S.Month == 1) news.Add(T("None of them has been in before. None of them knows what is in the bottle."));
-		if (!late && G.Trade() is { Length: > 0 } trade) news.Add(trade);
-		if (!late) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") + (G.S.Month >= 10 ? Space + T("He comes on the twenty-fourth. December’s takings aren’t counted until the thirty-first.") : "") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
-		_words.AddChild(new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("Before you open"), news));
+		// (until there's a strip to say it)
+		if (!late && Bare) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
+		_words.AddChild(new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("This month"), news, late ? Array.Empty<Hint>() : G.ThisMonth));
 
 		var open = Kit.Lever(T("UNBOLT THE DOOR ☞"), 408, 92, Unbolt, 28);
 		_bench.AddChild(Kit.At(open, 846, 628, 408, 92));
@@ -150,7 +153,8 @@ public partial class CounterScreen : Control
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(up, () => { talk.Visible = true; talk.Unfold(); }); }
 		// (a very long speech covers whoever's waiting)
 		c.At(up, () => Shop?.Dim(talk.Broad));
-		Direct(c, there, how, s);
+		Shop?.Direct(c, there, how);
+		if (s.Id == "t4") Shop?.Outside(G.Options().Any(o => o.Id == "beg") ? 7 : G.Options().Any(o => o.Id == "beg2") ? 4 : 0);
 		// a cough is let finish before they talk; the cards don't wait for it
 		var may = Heard.Arrive(c, Shop?.CameIn ?? 0, there, s, again, (t, seconds) => { if (who != null) Shop?.Coughs(c, t, seconds, who); });
 		c.At(may, () => talk.Say());
@@ -158,9 +162,6 @@ public partial class CounterScreen : Control
 		Cards.Deal(c, there + 0.15f, cards);
 		c.Go();
 	}
-
-	/// <summary>What their own stage line has them do, once they're there.</summary>
-	private void Direct(Cues c, float there, Staging how, SceneDef s) => Shop?.Direct(c, there, how);
 
 	private List<Control> Bench(List<Option> options)
 	{
@@ -213,29 +214,28 @@ public partial class CounterScreen : Control
 		// the press that finished their sentence wasn't an answer to it
 		if (!Cards.Ready(card) || card.GetParent() != _bench || G.Scene is not { } s) return;
 		_out = G.S.Visiting != null;
-		var was = Told.Was.Now(G, s.Who);
+		var mark = G.S.Changes.Count;
+		var (cash, trust) = (G.S.Cash, G.S.People.TryGetValue(s.Who, out var p) ? p.Trust : 0);
 		var price = id.StartsWith("sell:") ? G.Remedy(id[5..])!.Price : 0;
 		if (!G.Choose(id)) return;
 		_main.Save();
 		Cues.FinishAll();
 		Sfx.Play("card");
 		// an answered question goes straight on; anything else is let lie a moment
-		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(was, s, 0.05f); Serve(); return; }
-		Answer(s, id, price, was, card);
+		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(Told.Since(G, mark), 0.05f); Serve(); return; }
+		Answer(s, id, price, G.S.Cash - cash, trust, Told.Since(G, mark), card);
 	}
 
-	/// <summary>Lets whoever keeps the figures know what has changed.</summary>
-	private void Say(Told.Was was, SceneDef s, float at)
+	/// <summary>Lets whoever keeps the figures know what has moved: one after another, from whoever it was over.</summary>
+	private void Say(IEnumerable<Told> moved, float at)
 	{
-		var changed = was.Since(G, s.Who).ToList();
-		if (changed.Count == 0) return;
-		var from = Shop?.Caller is { } who && IsInstanceValid(who.P) ? who.P.Mouth : new Vector2(300, 320);
 		var c = Cues.On(this);
-		for (var i = 0; i < changed.Count; i++) { var t = changed[i]; c.At(at + i * 0.09f, () => Told.Send(t, from)); }
+		foreach (var t in moved) { c.At(at, () => Told.Send(t, From)); at += 0.09f; }
 		c.Go();
 	}
+	private Vector2 From => (Shop != null ? Shop.Caller : ((Premises)_set).Keeper) is { } who && IsInstanceValid(who.P) ? who.P.Mouth : new Vector2(300, 320);
 
-	private void Answer(SceneDef s, string id, int price, Told.Was was, Control card)
+	private void Answer(SceneDef s, string id, int price, int cash, int trust, List<Told> moved, Control card)
 	{
 		var c = Cues.On(this);
 		Cards.Sweep(_bench, card);
@@ -249,14 +249,23 @@ public partial class CounterScreen : Control
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(say, () => { talk.Visible = true; talk.Unfold(); }); }
 		c.At(say, () => Shop?.Dim(talk.Broad));
 		c.At(say + 0.12f, () => talk.Say());
-		var cash = G.S.Cash - was.Cash;
-		if (price > 0) Shop?.Sell(c, 0, id[5..], price);
-		else if (cash != 0) Shop?.Coins(c, 0.15f, cash, cash > 0);
-		var mood = Staging.Of(s.Id).React is { } r && Enum.TryParse<Mood>(r, true, out var told) ? told : Body.Feels(G, s.Who, id, was.Trust, price > 0 ? 0 : cash);
+		// the till's figure goes when the till rings, so that it's the coins that do it; the rest of them after
+		var till = moved.Where(t => t.Stat == Stat.Till).ToList();
+		void Rung() { foreach (var t in till) Told.Send(t, new Vector2(1196, 440)); }
+		if (price > 0 && Shop != null) Shop.Sell(c, 0, id[5..], price, Rung);
+		else if (cash != 0 && Shop != null) Shop.Coins(c, 0.15f, cash, cash > 0, Rung);
+		else till.Clear();
+		if (Shop is { } shop)
+		{
+			if (id == "chair") shop.GivenTheChair();
+			if (s.Id == "e_shoes" && id == "kneel") shop.ThreeSteps(c, 0.5f);
+			if (s.Id == "t4" && id == "beg") shop.TheWardPays(c, 0.7f, (int)Math.Abs(moved.Where(t => t.Stat == Stat.Debt).Sum(t => t.Amount)), by => Told.Send(new Told(Stat.Debt, "", by), new Vector2(480, 552)));
+		}
+		var mood = Staging.Of(s.Id).React is { } r && Enum.TryParse<Mood>(r, true, out var told) ? told : Body.Feels(G, s.Who, id, trust, price > 0 ? 0 : cash);
 		if (guest != null) c.At(price > 0 ? 0.78f : 0.2f, () => { if (IsInstanceValid(guest.P)) guest.P.React(mood); });
 		if (G.LeftQueue is { } off) { Shop?.WalksOut(c, price > 0 ? 0.9f : 0.35f, off); c.Sound(2.1f, "feeney", at: 1100); }
 		c.Go();
-		Say(was, s, 0.7f);
+		Say(moved.Except(till), 0.78f);
 		if (G.Taken is { Kind: "quote" or "headline" or "claim" } line)
 		{
 			var t = Kit.Column(6);
@@ -298,37 +307,46 @@ public partial class CounterScreen : Control
 	}
 }
 
-/// <summary>What there is to know before the door's unbolted, chalked on the slate.</summary>
+/// <summary>What there is to know before the door's unbolted, chalked on the slate: anything new, and what might be done this month, each with its box, and why.</summary>
 public partial class Slate : Control
 {
 	private readonly Label _head;
-	private readonly List<Label> _lines = new();
+	/// <summary>Lines, in order: what's said, whether it's a reason (smaller, and under the last), and whether it has a box, and a tick in it.</summary>
+	private readonly List<(Label Say, bool Why, bool Box, bool Met)> _lines = new();
 	private Rect2 _r;
 
-	public Slate(string head, IEnumerable<string> news)
+	public Slate(string head, IEnumerable<string> news, IEnumerable<Hint> hints)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsPreset(LayoutPreset.FullRect);
 		LargePrint.NoFit(this);
 		AddChild(_head = Kit.Wood(head, LargePrint.Pick(25, 27, 29), color: Print.Paper));
-		foreach (var n in news) { var l = Kit.Roman(n, 21, color: new Color("f6f2e8")); _lines.Add(l); AddChild(l); }
+		void Add(Label l, bool why = false, bool box = false, bool met = false) { _lines.Add((l, why, box, met)); AddChild(l); l.MouseFilter = MouseFilterEnum.Ignore; }
+		foreach (var n in news) Add(Kit.Roman(n, 20, color: new Color("f6f2e8")));
+		foreach (var h in hints.Where(h => h.Say.Length > 0))
+		{
+			Add(Kit.Roman(h.Say, 21, color: Kit.White), box: true, met: h.Met);
+			if (h.Why.Length > 0) Add(Kit.Italic(h.Why, 18, color: new Color(Print.Paper, 0.9f)), why: true);
+		}
 	}
 
 	public override void _Ready()
 	{
-		const float left = 458, wide = 464, foot = 520;
+		const float left = 458, wide = 464, foot = 524, inset = 30;
 		foreach (var size in LargePrint.Pick(new[] { 21, 20, 19, 18, 17 }, new[] { 24, 22, 21, 20, 19, 18 }, new[] { 26, 24, 22, 21, 20, 19 }))
 		{
-			float Tall(Label l, int s) { l.AddThemeFontSizeOverride("font_size", s); l.Size = new Vector2(wide, 8); return l.GetLineCount() * (l.GetLineHeight() - 2) + 4; }
-			var heads = Tall(_head, LargePrint.Pick(25, 27, 29));
-			var each = _lines.Select(l => Tall(l, size)).ToList();
-			var high = heads + 6 + each.Sum() + 8 * each.Count + 12;
-			if (foot - high < 92 && size > 17) continue;
-			var y = Math.Min(foot - high, 246);
-			_r = new Rect2(left - 26, y - 18, wide + 52, high + 30);
+			float Tall(Label l, int s, float w) { l.AddThemeFontSizeOverride("font_size", s); l.Size = new Vector2(w, 8); return l.GetLineCount() * (l.GetLineHeight() - 2) + 3; }
+			float In(int i) => _lines[i].Box || _lines[i].Why ? inset : 0;
+			var heads = Tall(_head, LargePrint.Pick(25, 27, 29), wide);
+			var each = Enumerable.Range(0, _lines.Count).Select(i => Tall(_lines[i].Say, _lines[i].Why ? Math.Max(LargePrint.Pick(17, 18, 19), size - 2) : size, wide - In(i))).ToList();
+			float Gap(int i) => _lines[i].Why ? 0 : 8;
+			var high = heads + each.Sum() + Enumerable.Range(0, _lines.Count).Sum(Gap) + 6;
+			if (foot - high < 82 && size > LargePrint.Pick(17, 18, 19)) continue;
+			var y = Math.Min(foot - 12 - high, 240);
+			_r = new Rect2(left - 26, y - 18, wide + 52, high + 32);
 			_head.Position = new Vector2(left, y); _head.Size = new Vector2(wide, heads);
-			y += heads + 6;
-			for (var i = 0; i < _lines.Count; i++) { _lines[i].Position = new Vector2(left, y); _lines[i].Size = new Vector2(wide, each[i]); y += each[i] + 8; }
+			y += heads;
+			for (var i = 0; i < _lines.Count; i++) { y += Gap(i); _lines[i].Say.Position = new Vector2(left + In(i), y); _lines[i].Say.Size = new Vector2(wide - In(i), each[i]); y += each[i]; }
 			break;
 		}
 		QueueRedraw();
@@ -343,6 +361,15 @@ public partial class Slate : Control
 		DrawRect(_r.Grow(-2.5f), Print.Paper);
 		DrawRect(_r.Grow(-10), Print.Ink);
 		for (var i = 0; i < 4; i++) DrawCircle(new Vector2(i % 2 == 0 ? _r.Position.X + 6.5f : _r.End.X - 6.5f, i < 2 ? _r.Position.Y + 6.5f : _r.End.Y - 6.5f), 1.8f, Print.Ink);
+		foreach (var (say, _, box, met) in _lines)
+		{
+			if (!box) continue;
+			// a box, in chalk
+			var at = say.Position + new Vector2(-27, 6);
+			var chalk = new Color(Print.Paper, 0.92f);
+			DrawPolyline(new[] { at, at + new Vector2(15.4f, 0.8f), at + new Vector2(15, 16), at + new Vector2(-0.6f, 15.2f), at + new Vector2(0, -1) }, chalk, 1.8f, true);
+			if (met) DrawPolyline(new[] { at + new Vector2(3, 7), at + new Vector2(7, 13), at + new Vector2(18, -4) }, chalk, 2.6f, true);
+		}
 	}
 
 	/// <summary>Taken down off its hooks.</summary>

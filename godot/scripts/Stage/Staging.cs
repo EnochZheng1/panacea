@@ -11,9 +11,9 @@ namespace Year1885;
 /// How somebody comes in, and what they do when they have: taken from their own stage lines, scene by scene, in data/staging.json.
 /// Whoever isn't in it walks in and stands there. A direction that nobody has built yet is passed over without a word.
 /// </summary>
-public sealed record Staging(string Enter, string Gait, string? Hold, Weather? Weather, float? Hour, float? Crowd, string? Eyes, float? Life, float Linger, float? StopShort, string? React, bool Bell, IReadOnlyList<string> Cues)
+public sealed record Staging(string Enter, string Gait, string? Hold, Weather? Weather, float? Hour, float? Crowd, string? Eyes, float? Life, float Linger, float? StopShort, string? React, bool Bell, string? Cut, IReadOnlyList<string> Cues)
 {
-	private static readonly Staging Plain = new("", "", null, null, null, null, null, null, 0, null, null, true, Array.Empty<string>());
+	private static readonly Staging Plain = new("", "", null, null, null, null, null, null, 0, null, null, true, null, Array.Empty<string>());
 	private static Dictionary<string, Staging>? _all;
 
 	public static Staging Of(string scene) => (_all ??= Read()).GetValueOrDefault(scene, Plain);
@@ -29,7 +29,7 @@ public sealed record Staging(string Enter, string Gait, string? Hold, Weather? W
 			string? W(string n) => v.TryGetProperty(n, out var e) && e.ValueKind == JsonValueKind.String ? e.GetString() : null;
 			float? F(string n) => v.TryGetProperty(n, out var e) && e.ValueKind == JsonValueKind.Number ? e.GetSingle() : null;
 			all[s.Name] = new Staging(W("enter") ?? "", W("gait") ?? "", W("hold"), W("weather") is { } w ? Year1885.Weather.Of(w) : null, F("hour"), F("crowd"), W("eyes"), F("life"), F("linger") ?? 0, F("stop_short"), W("react"),
-				!v.TryGetProperty("bell", out var b) || b.ValueKind != JsonValueKind.False,
+				!v.TryGetProperty("bell", out var b) || b.ValueKind != JsonValueKind.False, W("cut"),
 				v.TryGetProperty("cues", out var c) && c.ValueKind == JsonValueKind.Array ? c.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>());
 		}
 		return all;
@@ -73,7 +73,7 @@ public sealed record Body(float Life = 1, float Lids = 0, float Tremor = 0, floa
 	}
 
 	/// <summary>How they take it, where the scene doesn't say.</summary>
-	public static Mood Feels(Game g, string who, string choice, int trustWas, int cash, float? harmWas = null)
+	public static Mood Feels(Game g, string who, string choice, int trustWas, int cash)
 	{
 		var p = g.S.People.GetValueOrDefault(who == "stranger" ? "" : g.BodyOf(who));
 		var own = g.S.People.GetValueOrDefault(who);

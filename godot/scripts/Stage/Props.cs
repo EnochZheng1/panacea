@@ -48,9 +48,10 @@ public sealed partial class Flag : Prop
 /// <summary>What's painted on the window, for the street to read: from in here it's the wrong way round. It isn't a label, since it's nobody's to read.</summary>
 public sealed partial class Lettering : Prop
 {
-	private readonly string _name, _under;
+	private string _name = "", _under = "";
 	private Color _ink = new("3b3836");
-	public Lettering(string name, string under) { _name = name; _under = under; Size = new Vector2(384, 80); }
+	public Lettering() => Size = new Vector2(384, 80);
+	public void Say(string name, string under) { if (_name == name && _under == under) return; _name = name; _under = under; QueueRedraw(); }
 	public Color Ink { get => _ink; set { if (_ink == value) return; _ink = value; QueueRedraw(); } }
 	public override void _Draw()
 	{

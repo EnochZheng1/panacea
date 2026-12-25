@@ -68,7 +68,7 @@ public partial class StageSet : Control
 		if (flats == "shop") return;
 		var wall = Plane(Depth.Wall);
 		var art = Cutout.Has(flats + "_wall") ? flats + "_wall" : Cutout.Has(flats) ? flats : null;
-		if (art != null) wall.AddChild(Cutout.Pic(art, -20, 0, 1320, flats == "back" ? 0.62f : 1, 0, 0.5f));
+		if (art != null) wall.AddChild(Cutout.Pic(art, -20, 0, 1320, flats == "back" ? 0.62f : 1, 0, 0.1f));
 		else wall.AddChild(new Planks { Position = new Vector2(-20, 0), Size = new Vector2(1320, 560) });
 		if (Cutout.Has(flats + "_bench")) Plane(Depth.Counter).AddChild(Cutout.Pic(flats + "_bench", -20, 636, 1320, 1, 0, 0));
 		else Plane(Depth.Counter).AddChild(Cutout.Pic("shop_counter", -20, 538, 1320, 1, 0, 0));

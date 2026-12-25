@@ -231,7 +231,7 @@ public static class PostVoice
 		};
 		if (v != null) return v;
 		var s = l.Signed;
-		var she = s.Contains("Mrs.") || s.Contains("Miss") || s.Contains("L. M.") || l.Kind is "baby";
+		var she = s.Contains("Mrs.") || s.Contains("Miss") || s.Contains("L. M.") || s.Contains("太太") || s.Contains("小姐") || s.Contains("夫人") || l.Kind is "baby";
 		var one = By(l.Hand == "child" ? "a boy" : she ? "she" : "he");
 		// nobody's exactly anybody else
 		var h = Weather.StableHash(l.Who.Length > 0 ? l.Who : l.Id);

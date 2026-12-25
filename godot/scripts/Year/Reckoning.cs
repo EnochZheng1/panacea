@@ -25,7 +25,7 @@ public partial class ReckoningScreen : Control
 		Article();
 		// what the year was for, and what came of it, before anybody else has his say
 		var on = GetChildren().OfType<Button>().LastOrDefault();
-		AddChild(new TallyCard(G, 1885, T("MR. PELL HAS WRITTEN IT UP ☞"), () => { if (on != null) YearMain.Start(on); if (_knell) Sfx.After(0.3f, "knell", -6f); }));
+		AddChild(new TallyCard(G, 1885, T("MR. PELL HAS WRITTEN IT UP ☞"), () => { if (on != null) YearMain.Start(on); if (_knell) Sfx.After(0.3f, "knell"); }));
 	}
 
 	private Control Sheet(float height)
@@ -85,7 +85,7 @@ public partial class ReckoningScreen : Control
 
 	private void Fates()
 	{
-		Sfx.Play("page");
+		Sfx.Play("page_turn");
 		var a = G.Article!;
 		var sheet = Sheet(800);
 		sheet.AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
@@ -131,7 +131,7 @@ public partial class ReckoningScreen : Control
 
 	private void Last()
 	{
-		Sfx.Play("slam", -6f);
+		Sfx.Play("stamp");
 		var sheet = Sheet(800);
 		var C = HorizontalAlignment.Center;
 		var v = Kit.Column(16);

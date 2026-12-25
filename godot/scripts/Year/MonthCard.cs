@@ -304,7 +304,7 @@ public partial class MonthCard : Control
 				var from = new Vector2(C3 + 300, top + 12);
 				show.At(t + 0.14f, () => strip.Send(m.Stat, chip, from, () => { strip.Roll(id, m.To); Sfx.Play(m.Stat == Stat.Name ? m.To >= m.From ? "name_up" : "name_down" : m.Stat == Stat.Talk ? m.To > m.From ? "talk_up" : "talk_down" : m.To >= m.From ? "up" : "down"); }));
 			}
-			else if (m.Stat == Stat.Death) show.Sound(t + 0.1f, "knell", -8);
+			else if (m.Stat == Stat.Death) show.Sound(t + 0.1f, "knell");
 			else show.Sound(t + 0.1f, "heart", -3);
 			t += 0.15f;
 		}

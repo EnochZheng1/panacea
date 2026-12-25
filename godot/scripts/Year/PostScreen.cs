@@ -33,7 +33,7 @@ public partial class Envelope : Button
 		SetMeta("card", $"{l.Place} | {l.Outside}" + (_done ? " (answered)" : _open ? " (open)" : ""));
 		Disabled = !g.CanOpen(l.Id);
 		Pressed += pressed;
-		MouseEntered += () => { if (!Disabled) Sfx.Play("tick", -14f, 0.15f); };
+		MouseEntered += () => { if (!Disabled) Sfx.Play("tick", 0, 0.15f); };
 		if (_look.Contains("label")) Pasted(g); else Address(g);
 		var black = l.Hand == "black" ? 14f : 0;
 		// a long town is written smaller, clear of the postmark
@@ -258,7 +258,7 @@ public partial class PostScreen : Control
 	/// <summary>Forgets where he was, for a game that's begun again.</summary>
 	public static void Forget() => _month = 0;
 
-	private void To(Side side, string? focus = null) { _side = side; Sfx.Play("slip", -8f); Draw(focus); }
+	private void To(Side side, string? focus = null) { _side = side; Sfx.Play("page_turn"); Draw(focus); }
 
 	private void Draw(string? focus)
 	{
@@ -269,7 +269,7 @@ public partial class PostScreen : Control
 		foreach (var (side, name) in tabs)
 		{
 			var on = side == _side;
-			var b = Print.Button(name, 16, sound: "slug");
+			var b = Print.Button(name, 16, sound: "slip");
 			b.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Paper : Print.Ink, Print.Paper, 2, 4));
 			b.AddThemeStyleboxOverride("hover", Print.Box(on ? Print.Paper : new Color("3a3434"), Print.Paper, 3, 4));
 			foreach (var c in new[] { "font_color", "font_hover_color", "font_focus_color" }) b.AddThemeColorOverride(c, on ? Print.Ink : Print.Paper);
@@ -331,7 +331,7 @@ public partial class PostScreen : Control
 		{
 			var l = G.C.LetterBy[G.S.Sack[i]];
 			var x = 26 + i % 4 * 312f; var y = 140 + i / 4 * 292f;
-			var e = new Envelope(G, l, () => { if (G.OpenLetter(l.Id)) { Sfx.Play("slip", -2f); _main.Save(); Draw(null); } });
+			var e = new Envelope(G, l, () => { if (G.OpenLetter(l.Id)) { Sfx.Play("slit"); Sfx.After(0.35f, "unfold"); _main.Save(); Draw(null); _main.Sound(); } });
 			_body.AddChild(Kit.At(e, x, y, 292, 166));
 			_body.AddChild(Kit.At(Kit.Italic(G.Fill(l.Outside), 17, color: new Color(Print.Paper, e.Disabled ? 0.72f : 1f)), x, y + 174, 292));
 			if (!e.Disabled) first ??= e;
@@ -377,7 +377,7 @@ public partial class PostScreen : Control
 		var goes = h == null || h.Answer.Length == 0 ? T("It’ll go wherever the rack sends it, like the others. There’s nothing on the rack yet.")
 			: h.Word.Length == 0 ? F($"It’ll go in the last hole, with whatever’s left over. As the rack stands, that’s: {G.Printed1(h.Answer).Label}.")
 			: F($"It’ll drop in {T(h.Word)}, with the others. As the rack stands, that’s: {G.Printed1(h.Answer).Label}.");
-		var back = Kit.Choice(T("Lay it back with the rest"), goes, 464, 122, () => { G.AnswerLetter(""); _main.Save(); Sfx.Play("slip", -6f); Draw(null); }, titleSize: 20, chips: G.Chips(G.ForecastLetter("")));
+		var back = Kit.Choice(T("Lay it back with the rest"), goes, 464, 122, () => { G.AnswerLetter(""); _main.Save(); Sfx.Play("paper_fold"); Draw(null); _main.Sound(); }, titleSize: 20, chips: G.Chips(G.ForecastLetter("")));
 		_body.AddChild(Kit.At(back, 792, Math.Max(y + 14, 600), 464, 122));
 		YearMain.Start(first ?? back);
 	}
@@ -386,7 +386,7 @@ public partial class PostScreen : Control
 	{
 		if (!G.AnswerLetter(id)) return;
 		_main.Save();
-		Sfx.Play("ticket", -8f);
+		Sfx.Play("pen");
 		Kit.Clear(_body);
 		_body.AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
 		var v = Kit.Column(16);
@@ -394,7 +394,7 @@ public partial class PostScreen : Control
 		if (G.Taken is { } line) v.AddChild(Kit.Italic(F($"You copy a line out of it. It would look well in print: “{G.LineText(line)}”"), 21));
 		_body.AddChild(Kit.Figure("wc_postman", 590, new Vector2(236, 776)));
 		_body.AddChild(Kit.At(Kit.Slip(v, 3, 30, Kit.White), 460, 210, 740));
-		var on = Kit.Lever(T("PUT IT IN THE POST ☞"), 420, 76, () => Draw(null), 25);
+		var on = Kit.Lever(T("PUT IT IN THE POST ☞"), 420, 76, () => { Draw(null); _main.Sound(); }, 25, sound: "postmark");
 		_body.AddChild(Kit.At(on, 780, 690, 420, 76));
 		YearMain.Start(on);
 	}
@@ -457,7 +457,7 @@ public partial class PostScreen : Control
 			var word = rest ? T("THE REST") : h.Word.Length == 0 ? "—" : T(h.Word);
 			var plate = Kit.Slip(Kit.Wood(word, w < 150 && word.Length > 7 ? 15 : 20, HorizontalAlignment.Center, wrap: false), on ? 5 : 2, 6, on ? Kit.White : Print.Paper);
 			_body.AddChild(Kit.At(plate, x, 102, w, 38));
-			var hole = new Pigeonhole(count, (float)(count / total), on, () => { _hole = k; Sfx.Play("slug", -10f); Draw("hole" + k); });
+			var hole = new Pigeonhole(count, (float)(count / total), on, () => { _hole = k; Sfx.Play("card"); Draw("hole" + k); });
 			hole.SetMeta("card", $"{word} | {(h.Answer.Length > 0 ? G.Printed1(h.Answer).Label : "")} | {count}");
 			_body.AddChild(Kit.At(hole, x, 143, w, 112));
 			if (focus == "hole" + k) grab = hole;
@@ -489,7 +489,7 @@ public partial class PostScreen : Control
 			words.AddThemeConstantOverride("v_separation", 6);
 			Button Chip(string text, bool on, Action pressed, string key)
 			{
-				var b = Print.Button(text, 15, sound: "slug");
+				var b = Print.Button(text, 15, sound: "pigeonhole");
 				b.CustomMinimumSize = new Vector2(98, 34);
 				b.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Paper : Print.Ink, Print.Paper, on ? 2 : 1, 3));
 				b.AddThemeStyleboxOverride("hover", Print.Box(on ? Print.Paper : new Color("3a3434"), Print.Paper, 2, 3));
@@ -509,7 +509,7 @@ public partial class PostScreen : Control
 			var move = Kit.Row(6);
 			void Mover(string text, int to, string key)
 			{
-				var b = Print.Button(text, 14, sound: "slug");
+				var b = Print.Button(text, 14, sound: "pigeonhole");
 				b.CustomMinimumSize = new Vector2(150, 34);
 				b.Disabled = to < 0 || to >= G.S.Holes;
 				Dark(b);
@@ -530,7 +530,7 @@ public partial class PostScreen : Control
 		{
 			var id = a.Id;
 			var on = id == it.Answer;
-			var b = Print.Button((on ? "☞ " : "") + a.Label, 16, sound: "slug");
+			var b = Print.Button((on ? "☞ " : "") + a.Label, 16, sound: "pigeonhole");
 			b.Alignment = HorizontalAlignment.Left;
 			b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 			b.CustomMinimumSize = new Vector2(372, 34);
@@ -596,7 +596,7 @@ public partial class PostScreen : Control
 			_body.AddChild(Kit.At(Kit.Italic(g == 1 ? T("grain in each paper") : T("grains in each paper"), 22, C), 460, 384, 340));
 			void Step(string text, int by, float x, string key)
 			{
-				var b = Print.Button(text, 40, sound: "tick");
+				var b = Print.Button(text, 40, sound: "powder");
 				b.Disabled = g + by < 1 || g + by > Drugs.Paper;
 				b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
 				b.Pressed += () => { if (G.Mix("powder", new Dictionary<string, int> { ["white"] = g + by })) { _main.Save(); Draw(key); } };
@@ -722,7 +722,7 @@ public partial class ReturnedCard : Control
 		var c = new CenterContainer { AnchorRight = 1, AnchorBottom = 1 };
 		c.AddChild(Kit.Slip(v, 5, 28, Kit.White));
 		AddChild(c);
-		Sfx.After(0.3f, "knell", -8f);
+		Sfx.After(0.3f, "knell");
 		YearMain.Start(shut);
 	}
 }
@@ -763,7 +763,7 @@ public partial class TillPage : Control
 				var b = Print.Button(c == most ? F($"ALL {Game.Money(c)}") : Game.Money(c), 16);
 				b.CustomMinimumSize = new Vector2(124, 40);
 				Ring(b);
-				b.Pressed += () => { pay(c); Sfx.Play("coin", -8f); _main.Save(); Draw(key); };
+				b.Pressed += () => { pay(c); Sfx.Play("coins"); _main.Save(); Draw(key); };
 				row.AddChild(b);
 				if (focus == key) grab = b;
 			}
@@ -810,7 +810,7 @@ public partial class TillPage : Control
 		foreach (var b in G.Buys.OrderBy(b => b.Cost > G.S.Cash))
 		{
 			var bid = b.Id;
-			var c = Kit.Choice(b.Label, G.Fill(b.Note), 584, 112, () => { if (G.Buy(bid)) { Sfx.Play("coin", -4f); _main.Save(); Draw("bought"); } }, titleSize: 19, chips: G.Chips(G.ForecastBuy(bid)));
+			var c = Kit.Choice(b.Label, G.Fill(b.Note), 584, 112, () => { if (G.Buy(bid)) { SoundCues.Bought(bid); _main.Save(); Draw("bought"); } }, titleSize: 19, chips: G.Chips(G.ForecastBuy(bid)));
 			Ring(c);
 			c.Disabled = b.Cost > G.S.Cash;
 			if (c.Disabled) c.Modulate = new Color(1, 1, 1, 0.62f);

@@ -49,7 +49,7 @@ public static partial class Rehearsal
 
 	/// <summary>
 	/// Plays the game from a list, so that it can be filmed: <c>SECONDS:WHAT</c>, separated by semicolons, where WHAT is
-	/// <c>press WORDS</c> (a button by some of its words), <c>key NAME</c>, <c>down NAME</c>, <c>up NAME</c>, <c>hold X,Y</c>, <c>let X,Y</c>, <c>move X,Y</c>, or <c>click X,Y</c>.
+	/// <c>press WORDS</c> (a button by some of its words), <c>key NAME</c>, <c>down NAME</c>, <c>up NAME</c>, <c>type LETTERS</c>, <c>hold X,Y</c>, <c>let X,Y</c>, <c>move X,Y</c>, or <c>click X,Y</c>.
 	/// </summary>
 	private sealed partial class Actor : Node
 	{
@@ -77,6 +77,7 @@ public static partial class Rehearsal
 				case "key": Key(rest, true); Key(rest, false); break;
 				case "down": Key(rest, true); break;
 				case "up": Key(rest, false); break;
+				case "type": foreach (var ch in rest) Input.ParseInputEvent(new InputEventKey { Keycode = OS.FindKeycodeFromString(ch.ToString().ToUpperInvariant()), Unicode = ch, Pressed = true }); break;
 				case "move": Move(P(rest)); break;
 				case "hold": Mouse(P(rest), true); break;
 				case "let": Mouse(P(rest), false); break;

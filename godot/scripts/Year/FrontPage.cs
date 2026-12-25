@@ -101,6 +101,7 @@ public partial class FrontPage : Control
 			// (what's under the slip can't be pressed, and nobody's to think it can)
 			foreach (var b in levers) b.Visible = false;
 			// an evening first, if there's one; and to go to bed is only to turn the page
+			main.Sound("slip");
 			AddChild(_slip = new MonthCard(main, g.HasEvening ? T("SHUT UP FOR THE NIGHT ☞") : next, () => { if (g.HasEvening) main.ShowEvening(Turn); else Turn(); }));
 		}
 		var on = Kit.Lever(T("WHAT IT CAME TO ☞"), 400, 54, On, 23);
@@ -115,7 +116,7 @@ public partial class FrontPage : Control
 			AddChild(Kit.At(past, 24, 746, 330, 34));
 			levers.Add(past);
 		}
-		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.5f, "knell", -8f);
+		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.9f, "knell");
 	}
 
 	private MonthCard? _slip;

@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$([System.IO.Path]::GetTempPath())panacea-voicelab/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$([System.IO.Path]::GetTempPath())panacea-voicelab/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

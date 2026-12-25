@@ -110,7 +110,7 @@ public partial class CopyDesk : Control
 		Control? grab = null;
 		Button Tab(string text, bool on, float x, float y, float w, Action pressed, string key, int size = 15)
 		{
-			var b = Print.Button(text, size, solid: false, sound: "slug");
+			var b = Print.Button(text, size, solid: false, sound: key.StartsWith("size") ? "quoin" : "slip");
 			b.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Paper : Print.Ink, Print.Paper, 2, 4));
 			b.AddThemeStyleboxOverride("hover", Print.Box(on ? Print.Paper : new Color("3a3434"), Print.Paper, 3, 4));
 			b.AddThemeColorOverride("font_color", on ? Print.Ink : Print.Paper);
@@ -153,7 +153,7 @@ public partial class CopyDesk : Control
 			var on = id == _head || id == _claim || id == _quote;
 			var used = Used(l);
 			var text = _tab == 2 ? $"“{G.LineText(l)}”" : _tab == 1 ? G.LineText(l).ToUpperInvariant() : G.LineText(l);
-			var b = Print.Button(text, 15, solid: on, sound: "slug");
+			var b = Print.Button(text, 15, solid: on, sound: on && l.Kind == "quote" ? "slug_out" : "slug");
 			b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 			b.Alignment = HorizontalAlignment.Left;
 			b.CustomMinimumSize = new Vector2(W - 26, 0);
@@ -222,7 +222,7 @@ public partial class CopyDesk : Control
 		if (poor) says.AddChild(Kit.Italic(Post ? T("There isn’t twenty dollars in the till. They’ll print it, and wait for the money.") : T("There isn’t two dollars in the till. The Gazette will print it, and wait for the money."), 18, color: Print.Paper));
 		_case.AddChild(Kit.At(says, X, 576, W));
 
-		var go = Kit.Lever(T("SEND TO PRESS ☞"), W, 58, () => _main.Press(Draft), 25);
+		var go = Kit.Lever(T("SEND TO PRESS ☞"), W, 58, () => _main.Press(Draft), 25, sound: null);
 		go.Disabled = draft == null || !G.CanPrint(draft);
 		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
 		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
@@ -241,5 +241,6 @@ public partial class CopyDesk : Control
 		// once a headline is in, the promise is what's wanted next, and then somebody's words for it
 		Page();
 		Case(focus);
+		SoundCues.Puff(G, _claim, _size);
 	}
 }

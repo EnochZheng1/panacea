@@ -94,7 +94,7 @@ public partial class WardMap : Control
 		var ring = Print.Box(new Color(0, 0, 0, 0), Print.Ink, 3, 0);
 		ring.ExpandMarginLeft = ring.ExpandMarginRight = ring.ExpandMarginTop = ring.ExpandMarginBottom = 6;
 		b.AddThemeStyleboxOverride("focus", ring);
-		b.MouseEntered += () => Sfx.Play("tick", -14f, 0.15f);
+		b.MouseEntered += () => Sfx.Play("tick", 0, 0.15f);
 		b.Pressed += pressed;
 		var row = Kit.Row(6);
 		row.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -269,7 +269,7 @@ public partial class RoundScreen : Control
 			var chips = no == null && !(on && spoiled) ? G.Chips(G.ForecastSend(d.Id, rid).Where(e => e.Kind != Stat.Still)) : new List<Chip>();
 			var one = new Tickets(chips, W - 36 - Print.Rye.GetStringSize(F($"The {G.Short(r)}"), HorizontalAlignment.Left, -1, 16).X, 2).Rows;
 			var tall2 = (one > 1 ? 66f : 42) + (note.Length == 0 ? 0 : Wide(note) > 52 ? 42 : 22);
-			var b = Kit.Choice(F($"The {G.Short(r)}"), note, W, tall2, () => { if (!on && G.Send(d.Id, rid)) { Sfx.Play("slam", -12f); _main.Save(); Draw("send:" + rid); } }, titleSize: 18, chips: chips, rows: 2);
+			var b = Kit.Choice(F($"The {G.Short(r)}"), note, W, tall2, () => { if (!on && G.Send(d.Id, rid)) { Sfx.Play("token", at: 300); Sfx.After(0.3f, "barrow", 0, 500); SoundCues.Stems(G); _main.Save(); Draw("send:" + rid); } }, titleSize: 18, chips: chips, rows: 2);
 			Ink(b, on);
 			b.Disabled = no != null;
 			v.AddChild(b);
@@ -280,13 +280,13 @@ public partial class RoundScreen : Control
 		stop.CustomMinimumSize = new Vector2((W - 8) / 2, 44);
 		stop.Disabled = x.Remedy == null;
 		if (x.Remedy != null) KeyboardAid.Note(stop, stop.TooltipText = Tickets.Spoken(G.Chips(G.ForecastSend(d.Id, null))));
-		stop.Pressed += () => { if (G.Send(d.Id, null)) { _main.Save(); Draw("token"); } };
+		stop.Pressed += () => { if (G.Send(d.Id, null)) { SoundCues.Stems(G); _main.Save(); Draw("token"); } };
 		last.AddChild(stop);
 		var can = G.CanLook(d.Id);
 		var look = Print.Button(T("GO AND LOOK ☞"), 16, solid: can);
 		look.CustomMinimumSize = new Vector2((W - 8) / 2, 44);
 		look.Disabled = !can;
-		look.Pressed += () => { if (G.Look(d.Id)) { _main.Door = d.Id; Sfx.Play("slip", -6f); _main.Show(); } };
+		look.Pressed += () => { if (G.Look(d.Id)) { _main.Door = d.Id; _main.Show(); Sfx.Play("knock"); } };
 		last.AddChild(look);
 		v.AddChild(last);
 		v.AddChild(Kit.Italic(can ? (G.LooksLeft == 1 ? T("There’s time to go round to one door before the paper’s set.") : F($"There’s time to go round to {Game.Count(G.LooksLeft)} doors before the paper’s set.")) : G.LooksLeft == 0 ? T("You’ve been out already. The paper won’t wait for more.") : x.Editions == 0 ? G.S.Month < 20 && d.Id == "grady" && G.S.Flags.Contains("grady_hands") ? T("Bridie has only just come. Go in the summer.") : T("There’s nothing there of yours to see yet.") : x.LookedAt == G.S.Month ? T("You’ve been to that one this morning.") : x.Remedy == null ? T("Nothing goes there now.") : T("There’s nothing new to see there, for now."), 17));
@@ -318,7 +318,7 @@ public partial class RoundScreen : Control
 			{
 				var b = Print.Button(c == most ? F($"ALL {Game.Money(c)}") : Game.Money(c), 15);
 				b.CustomMinimumSize = new Vector2(118, 36);
-				b.Pressed += () => { pay(c); Sfx.Play("coin", -8f); _main.Save(); Draw(key); };
+				b.Pressed += () => { pay(c); Sfx.Play("coins"); _main.Save(); Draw(key); };
 				row.AddChild(b);
 				if (focus == key) grab = b;
 			}
@@ -338,7 +338,7 @@ public partial class RoundScreen : Control
 		foreach (var b in G.Buys.OrderBy(b => b.Cost > G.S.Cash))
 		{
 			var bid = b.Id;
-			var c = Kit.Choice(b.Label, b.Note, W - 18, new Tickets(G.Chips(G.ForecastBuy(bid)), W - 42, 2).Rows > 1 ? 132 : 104, () => { if (G.Buy(bid)) { Sfx.Play("coin", -4f); _main.Save(); Draw("bought"); } }, titleSize: 17, chips: G.Chips(G.ForecastBuy(bid)), rows: 2);
+			var c = Kit.Choice(b.Label, b.Note, W - 18, new Tickets(G.Chips(G.ForecastBuy(bid)), W - 42, 2).Rows > 1 ? 132 : 104, () => { if (G.Buy(bid)) { SoundCues.Bought(bid); _main.Save(); Draw("bought"); } }, titleSize: 17, chips: G.Chips(G.ForecastBuy(bid)), rows: 2);
 			Ring(c);
 			c.Disabled = b.Cost > G.S.Cash;
 			if (c.Disabled) c.Modulate = new Color(1, 1, 1, 0.62f);
@@ -389,7 +389,7 @@ public partial class DecemberScreen : Control
 		AddChild(Kit.At(Kit.Slip(v, 4, 26), 250, 130, 780));
 		var enough = G.S.Cash >= wants;
 		var most = Math.Min(G.S.Cash, wants);
-		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 140, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); Tallied(); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
+		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 140, () => { G.PutBy(most); Sfx.Play("nickels"); _main.Save(); Tallied(); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
 		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 140, Tallied, titleSize: 24, chips: new List<Chip>());
 		foreach (var b in new[] { pay, keep }) b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
 		AddChild(Kit.At(pay, 250, 420, 380, 140));
@@ -432,12 +432,12 @@ public partial class DecemberScreen : Control
 		v.AddChild(row);
 		v.AddChild(Kit.Roman(here.Text, Wide(here.Text) > 300 ? 22 : 25));
 		AddChild(Kit.At(v, 842, 80, 410));
-		void Next() { Sfx.Play("page", -6f); if (i + 1 < all.Count) { Door(i + 1); return; } if (G.ShutDoors(_shut.ToList())) { _main.Save(); Fates(); } }
+		void Next() { Sfx.Play("page_turn"); if (i + 1 < all.Count) { Door(i + 1); return; } if (G.ShutDoors(_shut.ToList())) { _main.Save(); Fates(); } }
 		Button first;
 		if (G.D(d.Id).Remedy != null)
 		{
 			first = Kit.Choice(T("Go on sending to it"), F($"{Game.Cap(Game.Count(G.D(d.Id).Dozens))} dozen in January."), 410, 66, () => { _shut.Remove(d.Id); Next(); }, chips: new List<Chip>());
-			var shut = Kit.Choice(T("Shut this door"), T("They’ll get it somewhere else, or they won’t."), 410, 90, () => { _shut.Add(d.Id); Sfx.Play("slam", -4f); Next(); }, chips: G.Chips(G.ForecastShut(d.Id)));
+			var shut = Kit.Choice(T("Shut this door"), T("They’ll get it somewhere else, or they won’t."), 410, 90, () => { _shut.Add(d.Id); Sfx.Play("door_shut", 3, pitch: 0.85f); Next(); }, chips: G.Chips(G.ForecastShut(d.Id)));
 			foreach (var b in new[] { first, shut }) b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
 			AddChild(Kit.At(first, 842, 610, 410, 66));
 			AddChild(Kit.At(shut, 842, 684, 410, 90));
@@ -449,7 +449,7 @@ public partial class DecemberScreen : Control
 			AddChild(Kit.At(first, 842, 706, 410, 64));
 		}
 		YearMain.Start(first);
-		if (here.Dead > 0) Sfx.After(0.4f, "knell", -8f);
+		if (here.Dead > 0) Sfx.After(0.4f, "knell");
 	}
 
 	private void Fates()
@@ -486,7 +486,7 @@ public partial class DecemberScreen : Control
 	private void Last()
 	{
 		Kit.Clear(this);
-		Sfx.Play("slam", -6f);
+		Sfx.Play("stamp");
 		AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		var C = HorizontalAlignment.Center;
 		var v = Kit.Column(16);

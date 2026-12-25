@@ -36,6 +36,7 @@ def take(page, file, a=0., b=None, lo=40, hi=None, speed=1.):
     return fade(x[i:j + 200], .001, .02)
 
 
+def old(n): return read(f'{HERE}/old/{n}.flac')            # out of the first game (tools/synth_sounds.py)
 def voice(p): return read(f'{CROWD}/{p}.wav')
 def seq(d, *at):
     """Puts sounds down one after another: (when, how loud in dB, sound)."""
@@ -118,6 +119,15 @@ add('pencil', -34, *[lambda a=a, b=b: take('pencil-sounds', 'pencil_write.flac',
 add('pencil_tick', -31, lambda: seq(.3, (0, 0, .7 * filt(noise(.05, 3), 1500, 6000) * env(.05, .01, .02)), (.09, 0, filt(noise(.12, 4), 1300, 6500) * env(.12, .015, .06))))
 add('stamp', -20, lambda: small(seq(.5, (0, 0, thump(.3, 140, 70, .05) + .5 * burst(.3, 6, .01, 300, 3000)), (.12, -16, filt(noise(.1, 7), 1500, 6000) * env(.1, .01, .06)))))
 
+# (the ones that were here before, at the weight of the rest)
+add('ticket', -31, lambda: old('ticket'))
+add('tick', -40, lambda: np.pad(filt(old('tick'), 300, 5000), (0, 800)))
+add('page', -30, lambda: old('page'))
+add('lever', -20, lambda: old('lever'))
+add('slam', -22, lambda: old('slam'))
+add('roller', -26, lambda: old('roller'))
+add('knell', -19, lambda: old('knell'))
+
 # the shop
 add('door_bell', -27, *[lambda s=s: small(seq(1.9, *[(w, g, bell(f, 1.2, s + i, .9)) for i, (w, g, f) in enumerate(((0, 0, 2093), (.11 + .01 * s, -4, 2110), (.21, -7, 2093), (.34 + .02 * s, -10, 2101), (.50, -15, 2093)))])) for s in (1, 2, 3)])
 add('door_open', -27, lambda: seq(1.0, (0, -4, unit(take(WOOD, 'lock_open_01.ogg', b=.35))), (.14, 0, unit(take('door-open-door-close-set', 'qubodup-DoorOpen07.flac', hi=5000)))))
@@ -132,7 +142,7 @@ add('steps_snow', -33, *[lambda f=f: take('4-dry-snow-steps', f, lo=150, hi=6000
 add('stick', -29, *[lambda s=s: small(partials(.12, [310 + 20 * s, 820], [1, .5], [.02, .008], s) + .4 * burst(.12, s, .003, 800, 5000)) for s in range(2)])
 add('coin', -30, *[lambda k=k: small(take(RPG, f'item_coins_0{k}.ogg', b=.4, lo=300)) for k in (1, 2, 3)])
 add('coins', -28, lambda: small(take(RPG, 'item_coins_04.ogg', lo=300)))
-add('till', -24, lambda: read(ASSETS + '/till.wav'))
+add('till', -24, lambda: old('till'))
 add('till_shut', -25, lambda: small(seq(.6, (0, -6, filt(noise(.16, 11), 300, 1800) * env(.16, .1, .03)), (.15, 0, thump(.25, 170, 100, .04) + .5 * burst(.25, 12, .01, 500, 4000)), (.16, -8, unit(take(RPG, 'item_coins_02.ogg', b=.3, lo=300))))))
 add('banknote', -34, lambda: take('various-paper-sound-effects', 'Paper_Sound_-_1.mp3', lo=200, hi=7000))
 add('bottle_down', -26, *[lambda f=f: small(clink(f, .4, int(f), .5) * .5 + thump(.4, 240, 170, .03)) for f in (1450, 1560, 1380)])
@@ -214,7 +224,7 @@ add('telephone', -31, lambda: reverb(seq(1.6, *[(i * .05, -3 * (i % 2), bell(176
 add('up', -31, lambda: seq(.4, (0, 0, clink(1568, .35, 44, .2)), (.07, -1, clink(2093, .35, 45, .2))))
 add('down', -31, lambda: small(seq(.4, (0, 0, partials(.3, [330, 660], [1, .3], [.06, .03], 46)), (.09, 0, partials(.3, [262, 524], [1, .3], [.08, .03], 47)))))
 add('warning', -27, lambda: small(seq(.8, (0, 0, clink(980, .6, 48)), (.20, -2, clink(980, .6, 48)))))
-add('goal', -24, lambda: seq(1.6, (0, -3, read(ASSETS + '/till.wav') * 4), (.3, 0, unit(thump(.25, 140, 70, .05) + .5 * burst(.25, 49, .01, 300, 3000)))))
+add('goal', -24, lambda: seq(1.6, (0, -3, old('till') * 4), (.3, 0, unit(thump(.25, 140, 70, .05) + .5 * burst(.25, 49, .01, 300, 3000)))))
 
 # what the page itself does, and what the strip along the top of it does
 add('card', -30, *[lambda k=k: small(take(WOOD, f'wood_hit_0{k}.ogg', hi=2600, speed=1.25)) for k in (3, 4)])
@@ -310,7 +320,7 @@ def queue(d=24):
     return x
 def night(d=24): return clock(loop(d, 420, (60, 200, .010, .5), (2500, 6000, .0022, .15)), d, -16)
 def blizzard(d=24): return loop(d, 430, (90, 320, .05, .9), (320, 800, .035, 1.3), (900, 1500, .008, 1.6))
-def presses(d=8): return np.tile(read(ASSETS + '/press_loop.wav'), 2)[:int(d * SR)]
+def presses(d=8): return np.tile(old('press_loop'), 2)[:int(d * SR)]
 def street06(d=24):
     x = street(d, 440, 1.); m = S['motor'][1][0](); place(x, filt(m, 60, 1800) * .12, 4); place(x, filt(m, 60, 1500) * .07, 16)
     for k, w in enumerate((10, 10.35)): place(x, partials(.8, [784, 1970, 3120], [1, .4, .2], [.3, .15, .08], 5) * .015, w)     # an electric car's gong

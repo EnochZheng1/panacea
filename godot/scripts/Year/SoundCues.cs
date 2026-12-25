@@ -286,12 +286,36 @@ public static class SoundCues
 		Glass(pours);
 	}
 
-	private static void Glass(IReadOnlyDictionary<string, int> pours)
+	/// <summary>What's in the glass, as far as the music is concerned: after anything is poured, or taken out.</summary>
+	public static void Glass(IReadOnlyDictionary<string, int> pours)
 	{
 		float? How(int n) => n == 0 ? null : Math.Min(0, -12 + 4 * (n - 1));
 		Music.Bring("opium", How(pours.GetValueOrDefault("laudanum")));
 		Music.Bring("coca", How(pours.GetValueOrDefault("coca")));
 		Music.Rest(pours.Sum(p => Drugs.Get(p.Key).Opiate * p.Value) >= 3);
+	}
+
+	/// <summary>The cornet and the tuba come in on the desk when the promise is a bold one, or it's half the page.</summary>
+	public static void Puff(Game g, string? claim, int size) => Music.Bring("puff", size == 2 || claim != null && g.Lines("claim").Any(l => l.Id == claim && l.Bold >= 2) ? 0 : null, 0.4f);
+
+	/// <summary>Something for the shop, or for the sack: the money, and then the thing itself.</summary>
+	public static void Bought(string id)
+	{
+		Sfx.Play("nickels");
+		switch (id)
+		{
+			case "horse": Sfx.After(0.9f, "snort", 0, 900); Sfx.After(1.9f, "hooves", 0, 900); break;
+			case "copper" or "copper3": Sfx.After(0.8f, "crate"); Sfx.After(1.4f, "scale_pan", 0, pitch: 0.6f); break;
+			case "steam": Sfx.After(0.8f, "match", 0, pitch: 0.5f); Sfx.After(1.6f, "crank", 0, pitch: 0.8f); break;
+			case "plate" or "glass": Sfx.After(0.8f, "crate", -3); Sfx.After(1.3f, "glass_full", 0, pitch: 0.75f); break;
+			case "cart": Sfx.After(0.8f, "barrow"); break;
+			case "hole4" or "hole5" or "hole6" or "boards" or "calendar": Sfx.Run("knock", 2, 0.5f, -2, after: 0.8f); break;
+			case "lamp": Sfx.After(0.8f, "match"); break;
+			case "scales": Sfx.After(0.8f, "scale_pan"); break;
+			case "plates" or "wrappers": Sfx.Run("slug", 3, 0.16f, 0, after: 0.8f); break;
+			case "milk": Sfx.After(0.8f, "bottles_run", -4); break;
+			default: Sfx.After(0.9f, "pencil"); break;     // somebody's name, in the book
+		}
 	}
 
 	/// <summary>Which of a piece's own instruments belong to how things stand: called after Music.Play, and after anything on the map is changed.</summary>

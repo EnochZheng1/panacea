@@ -112,11 +112,11 @@ public partial class Sfx : Node
 
 	/// <summary>Plays <paramref name="name"/> after <paramref name="seconds"/>, unless the screen has gone by then.</summary>
 	/// <param name="then">Something else to be done at the same moment.</param>
-	public static void After(float seconds, string name, float db = 0f, float at = 640, Action? then = null)
+	public static void After(float seconds, string name, float db = 0f, float at = 640, Action? then = null, float pitch = 1f)
 	{
 		if (_i == null) return;
 		var turn = _i._turn;
-		_i.GetTree().CreateTimer(seconds).Timeout += () => { if (turn != _i._turn) return; Play(name, db, at: at); then?.Invoke(); };
+		_i.GetTree().CreateTimer(seconds).Timeout += () => { if (turn != _i._turn) return; Play(name, db, pitch: pitch, at: at); then?.Invoke(); };
 	}
 
 	/// <summary>So many of something, one after another: steps, coins, letters.</summary>

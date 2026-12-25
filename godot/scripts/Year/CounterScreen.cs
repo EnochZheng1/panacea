@@ -127,6 +127,9 @@ public partial class CounterScreen : Control
 		var c = Cues.On(this);
 		var how = Staging.Of(s.Id);
 		var cut = Guest.CutOf(G, s);
+		_main.Sound();
+		// worked out while they walk up
+		var line = Heard.Make(Heard.By(G, s), G.Fill(s.Text));
 		var waiting = G.S.Visiting != null ? new List<SceneDef>() : G.S.Queue.Skip(G.S.At + 1).Select(q => G.C.SceneBy[q]).ToList();
 		Band(G.S.Visiting != null ? "" : waiting.Count == 0 ? T("Nobody else is waiting.") : waiting.Count == 1 ? T("One more is waiting.") : F($"{Game.Cap(Game.Count(waiting.Count))} more are waiting."));
 		_talk?.Fold();
@@ -152,8 +155,8 @@ public partial class CounterScreen : Control
 		c.At(up, () => Shop?.Dim(talk.Broad));
 		Direct(c, there, how, s);
 		// a cough is let finish before they talk; the cards don't wait for it
-		var may = Heard.Arrive(c, Shop?.CameIn ?? 0, there, s, again, (t, seconds) => { if (who != null) Shop?.Coughs(c, t, seconds, who); });
-		c.At(may, () => talk.Say());
+		var may = Heard.Arrive(c, Shop?.CameIn ?? 0, there, G, s, again, (t, seconds) => { if (who != null) Shop?.Coughs(c, t, seconds, who); });
+		c.At(may, () => talk.Say(line));
 		var cards = Bench(G.Options());
 		Cards.Deal(c, there + 0.15f, cards);
 		c.Go();
@@ -215,13 +218,14 @@ public partial class CounterScreen : Control
 		_out = G.S.Visiting != null;
 		var was = Told.Was.Now(G, s.Who);
 		var price = id.StartsWith("sell:") ? G.Remedy(id[5..])!.Price : 0;
+		var by = Heard.By(G, s, id);
 		if (!G.Choose(id)) return;
 		_main.Save();
 		Cues.FinishAll();
 		Sfx.Play("card");
 		// an answered question goes straight on; anything else is let lie a moment
 		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(was, s, 0.05f); Serve(); return; }
-		Answer(s, id, price, was, card);
+		Answer(s, id, price, was, card, by);
 	}
 
 	/// <summary>Lets whoever keeps the figures know what has changed.</summary>
@@ -235,8 +239,9 @@ public partial class CounterScreen : Control
 		c.Go();
 	}
 
-	private void Answer(SceneDef s, string id, int price, Told.Was was, Control card)
+	private void Answer(SceneDef s, string id, int price, Told.Was was, Control card, Speaker by)
 	{
+		var said = Heard.Make(by, G.Reply ?? "");
 		var c = Cues.On(this);
 		Cards.Sweep(_bench, card);
 		_talk?.Fold();
@@ -248,7 +253,7 @@ public partial class CounterScreen : Control
 		_words.AddChild(talk);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(say, () => { talk.Visible = true; talk.Unfold(); }); }
 		c.At(say, () => Shop?.Dim(talk.Broad));
-		c.At(say + 0.12f, () => talk.Say());
+		c.At(say + 0.12f, () => talk.Say(said));
 		var cash = G.S.Cash - was.Cash;
 		if (price > 0) Shop?.Sell(c, 0, id[5..], price);
 		else if (cash != 0) Shop?.Coins(c, 0.15f, cash, cash > 0);

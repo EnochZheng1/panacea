@@ -53,8 +53,8 @@ public partial class YearMain : Control
 		LargePrint.Attach(GetTree());
 		KeyboardAid.Attach(GetTree());
 		GetTree().AutoAcceptQuit = false;
-		if (GetNodeOrNull<Sfx>("Sfx") == null) AddChild(new Sfx { Name = "Sfx" });
-		Sfx.Loop("room", -18f, 1.5f);
+		Mixer.Build();
+		if (GetNodeOrNull<Sfx>("Sfx") == null) { AddChild(new Sfx { Name = "Sfx" }); AddChild(new Voice { Name = "Voice" }); AddChild(new Music { Name = "Music" }); Tape.Attach(this); }
 		var args = OS.GetCmdlineUserArgs();
 		string Arg(string name, string or) { for (var i = 0; i < args.Length - 1; i++) if (args[i] == name) return args[i + 1]; return or; }
 		if (Arg("--profile", "") is { Length: > 0 } profile && profile.All(c => char.IsLetterOrDigit(c) || c is '-' or '_'))
@@ -109,6 +109,8 @@ public partial class YearMain : Control
 	/// <summary>For a build that has just been made: that every language is in it, with the type to print it, and is the same game.</summary>
 	private static string SelfTest()
 	{
+		// everything that's asked for by name, from the scenes or out of the code
+		if (SoundCues.Check() is { } silent) return "YEARTEST: " + silent;
 		string? first = null;
 		foreach (var (code, _) in Lang.All)
 		{
@@ -137,7 +139,9 @@ public partial class YearMain : Control
 	private void ShowTitle()
 	{
 		_title = true;
+		Quiet();
 		Set(new TitleScreen(this, SavedLine(), () => { _title = false; _g = Read(); Begin(); }, ShowOpening));
+		Sound("title");
 	}
 
 	/// <summary>Sets everything again, as after a change of type.</summary>
@@ -203,6 +207,9 @@ public partial class YearMain : Control
 
 	// ---------- the screens ----------
 
+	/// <summary>Whatever was being said, or was still to be heard, on the screen that's going. Before the next one is made: that one has things of its own to say.</summary>
+	private static void Quiet() { Voice.Stop(); Sfx.Clear(); }
+
 	private void Set(Control c)
 	{
 		Kit.Clear(_screen);
@@ -214,6 +221,7 @@ public partial class YearMain : Control
 	public void Show()
 	{
 		Save();
+		Quiet();
 		LabelledCut.Remedy = G.S.Remedies[0].Name;
 		LabelledCut.PriceCents = 50;
 		Set(G.S.Phase switch
@@ -232,18 +240,43 @@ public partial class YearMain : Control
 			_ when G.Year == 1887 => new PostDecember(this),
 			_ => G.Year > 1885 ? new DecemberScreen(this) : new ReckoningScreen(this),
 		});
+		Sound();
+	}
+
+	/// <summary>Where we are, and what's playing there, as things now stand: from Show, and after anything that changes money, harm, deaths or doors.</summary>
+	public void Sound()
+	{
+		if (_g == null) return;
+		var (bed, piece) = SoundCues.Place(G);
+		Sfx.Bed(bed);
+		Music.Play(piece, SoundCues.Mood(G));
+		SoundCues.Stems(G);
+	}
+
+	/// <summary>The same, for a place that isn't one of the rules' own (see SoundCues.Place).</summary>
+	public void Sound(string where, float fade = 1.6f)
+	{
+		var (bed, piece) = SoundCues.Place(where);
+		Sfx.Bed(bed, fade);
+		Music.Play(piece, _g == null ? default : SoundCues.Mood(_g), fade);
 	}
 
 	/// <summary>A year with somebody in it: the counter, for as long as they're at it.</summary>
-	public void Visit() => Set(new CounterScreen(this));
+	public void Visit() { Quiet(); Set(new CounterScreen(this)); Sound(); }
 
 	public DeskDraft? Desk;
 	/// <summary>Begun in a later year, with somebody else's behind it.</summary>
 	/// <summary>The door last looked at on the map.</summary>
 	public string? Door;
 	/// <summary>Who everybody is, for somebody who came in on a later year.</summary>
-	public void ShowBefore() => Set(new Before(this, Show));
-	public void ShowBackRoom(string remedy) => Set(new BackRoom(this, remedy, Show));
+	public void ShowBefore() { Quiet(); Set(new Before(this, Show)); }
+	public void ShowBackRoom(string remedy)
+	{
+		Quiet();
+		Set(new BackRoom(this, remedy, Show));
+		Sfx.Bed("back_room");
+		Music.Play("back_room", SoundCues.Mood(G));
+	}
 
 	/// <summary>The shop goes on into the next year.</summary>
 	public void NextYear()
@@ -258,6 +291,7 @@ public partial class YearMain : Control
 	{
 		_title = false;
 		_g = null;
+		Quiet();
 		Set(new Opening(this, (name, year) =>
 		{
 		var seed = _seed.Length > 0 ? _seed : Guid.NewGuid().ToString("N")[..10];
@@ -267,6 +301,7 @@ public partial class YearMain : Control
 		Begin();
 		if (year > 1885) ShowBefore();
 	}, ShowTitle));
+		Sound("opening");
 	}
 
 	/// <summary>Shows a game that has just been put on the table, and forgets where the last one had got to.</summary>
@@ -294,7 +329,9 @@ public partial class YearMain : Control
 	{
 		if (!G.Press(copy)) return;
 		Save();
+		Quiet();
 		Set(new PressRoom(G.PaperDate, Show));
+		Sound("press", 0.3f);
 	}
 
 	public void Again()
@@ -321,11 +358,17 @@ public partial class YearMain : Control
 		_over.AddChild(veil);
 		card.SetAnchorsPreset(LayoutPreset.FullRect);
 		_over.AddChild(card);
-		Sfx.Play("slip", -4f);
+		Hush(true);
+		Sfx.Play("card_over");
 	}
+
+	/// <summary>Whoever's talking stops where they are while there's a card over the table, and the music goes on, next door.</summary>
+	private static void Hush(bool on) { Cues.Held = on; Voice.Hold(on); Music.Under(on); }
 
 	public void CloseCard()
 	{
+		if (HasCard) Sfx.Play("slip");
+		Hush(false);
 		Kit.Clear(_over);
 		Callable.From(() => Print.Focusables(_screen).FirstOrDefault()?.GrabFocus()).CallDeferred();
 	}

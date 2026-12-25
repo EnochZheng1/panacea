@@ -33,7 +33,9 @@ public enum Depth
 /// </summary>
 public partial class StageSet : Control
 {
+	/// <summary>How far each plane goes with the pointer, in points; and whether they do. (It's been cut from this beta: it works.)</summary>
 	private static readonly float[] Shift = { 1, 2, 4, 0, 7, 10, 0 };
+	public static bool Parallax { get; set; }
 	private readonly Control[] _planes = new Control[7];
 	private readonly ColorRect _dark, _wash;
 	private readonly Glow _flame = new() { Visible = false };
@@ -192,6 +194,7 @@ public partial class StageSet : Control
 		if (!Motion.Boils) return;
 		var at = GetViewport().GetMousePosition();
 		var want = new Vector2(Math.Clamp((at.X - 640) / 640, -1, 1), Math.Clamp((at.Y - 400) / 400, -1, 1));
+		if (!Parallax) want = Vector2.Zero;
 		_ease = _ease.Lerp(want, 1 - MathF.Exp(-dt * 6));
 		_in = Mathf.MoveToward(_in, _inTo, _inSpeed * dt);
 		_knocked += dt;

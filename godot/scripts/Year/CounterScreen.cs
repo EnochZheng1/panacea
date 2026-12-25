@@ -258,7 +258,7 @@ public partial class CounterScreen : Control
 		var ward = Shop != null && s.Id == "t4" && id == "beg";
 		if (G.LeftQueue is { } left) notes.Add(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
 		var say = Math.Min(0.25f, price > 0 ? 0.25f : 0.1f);
-		var talk = _talk = new Talk(Guest.NameOf(G, s), "", G.Reply ?? "", ward ? null : guest?.P, notes, wide: ward, top: ward ? 64 : Talk.Hang, foot: ward ? 252 : Talk.Foot);
+		var talk = _talk = new Talk(G.Reply is { Length: > 0 } ? Guest.NameOf(G, s) : "", "", G.Reply ?? "", ward || G.Reply is not { Length: > 0 } ? null : guest?.P, notes, wide: ward, top: ward ? 64 : Talk.Hang, foot: ward ? 252 : Talk.Foot);
 		_words.AddChild(talk);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(say, () => { talk.Visible = true; talk.Unfold(); }); }
 		c.At(say, () => Shop?.Dim(talk.Broad && !ward));

@@ -36,6 +36,11 @@ async function one(page, name) {
     const used = new Map(), problems = [];
     const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
     const mark = (e, id) => { e.setAttribute('data-piece', id); };
+    const seat = (e, like) => {
+      const as = take(String(like)), m = fig.getCTM().inverse().multiply(as.getCTM());
+      e.setAttribute('transform', `matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f}) ${e.getAttribute('transform') ?? ''}`.trim());
+      if (as.getAttribute('vector-effect')) e.setAttribute('vector-effect', 'non-scaling-stroke');
+    };
     // "2#1" is the second subpath of the third shape: the shape is taken apart
     const parts = new Map();
     // "36/12" is the thirteenth thing inside the group 36, and "36/12-15" the four from there: a group can go to several pieces
@@ -66,12 +71,8 @@ async function one(page, name) {
       // shapes written out in the rig itself: over the piece's own, or under them; "like": "8" puts one where the shape 8 is, stretched as it is
       const mine = [...fig.querySelectorAll(`[data-piece="${p.id}"]`)];
       for (const s of p.draw ?? []) {
-        const { tag = 'path', under, like, ...a } = s, e = el(tag, a), as = like === undefined ? null : take(String(like));
-        if (as) {
-          const m = fig.getCTM().inverse().multiply(as.getCTM());
-          e.setAttribute('transform', `matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f}) ${a.transform ?? ''}`.trim());
-          if (as.getAttribute('vector-effect')) e.setAttribute('vector-effect', 'non-scaling-stroke');
-        }
+        const { tag = 'path', under, like, ...a } = s, e = el(tag, a);
+        if (like !== undefined) seat(e, like);
         mark(e, p.id);
         let first = under && mine[0];
         while (first && first.parentNode !== fig) first = first.parentNode;
@@ -95,9 +96,10 @@ async function one(page, name) {
       // heavy lids: a lid with a nearly level edge, that Puppet lets down as far as it's wanted (what's not down yet isn't drawn)
       const [hw, hh, dy] = y.half ?? [y.w, h * 2, 0], a = hw / 2, top = cy + (dy ?? 0) - hh / 2, low = top + hh, c = y.edge ?? hh * 0.18;
       // (where one eye is higher than the other each lid is a piece of its own, or they wouldn't come down together)
-      const to = Math.abs(cy - rig.eyes[0].at[1]) > 1.5 ? half_2 : half;
+      const to = y !== rig.eyes[0] && (y.like !== undefined || Math.abs(cy - rig.eyes[0].at[1]) > 1.5) ? half_2 : half;
       to.push(el('path', { d: `M${x - a},${low} L${x - a},${top + hh * 0.35} Q${x - a * 0.7},${top} ${x},${top} Q${x + a * 0.7},${top} ${x + a},${top + hh * 0.35} L${x + a},${low} Q${x},${low - c} ${x - a},${low} Z`, fill: y.lid ?? PAPER }));
       to.push(el('path', { d: `M${x - a + 0.5},${low} Q${x},${low - c} ${x + a - 0.5},${low}`, fill: 'none', stroke: INK, 'stroke-width': Math.min(3, y.line ?? 3), 'stroke-linecap': 'round' }));
+      if (y.like !== undefined) for (const e of [...lids.slice(-2), ...to.slice(-2)]) seat(e, y.like);
     }
     if (own.has('lids')) lids.length = 0;
     if (own.has('half')) half.length = half_2.length = 0;

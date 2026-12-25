@@ -178,6 +178,7 @@ public partial class CounterScreen : Control
 		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null, keep: Out != null, because: G.Because(s));
 		_words.AddChild(talk);
 		if (!Bare && !Guest.Nobody(cut)) { _slip = new PersonSlip(G.CardOf(s.Who)); _words.AddChild(_slip); _slip.Drop(c, Math.Max(0, there - 0.3f)); }
+		if (!Bare && G.S.Visiting == null && G.OnTheSpike is { Taken: true } o) _words.AddChild(new SpikeLine(o));
 		// their name is up before they've quite got there, but they aren't to walk behind it
 		var up = Math.Max(0, there - 0.24f);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(up, () => { talk.Visible = true; talk.Unfold(); }); }

@@ -264,11 +264,8 @@ public partial class PostScreen : Control
 	{
 		Kit.Clear(_body);
 		if (G.Letter != null) { Reading(); return; }
-		var top = _main.TopLine("", dark: true);
-		top.OffsetTop = 14; top.OffsetRight = -1050;
-		_body.AddChild(top);
 		var tabs = new (Side Side, string Name)[] { (Side.Sack, T("THE SACK")), (Side.Rack, T("THE RACK")), (Side.Scales, T("THE SCALES")), (Side.Till, T("THE TILL")) };
-		var x = 246f;
+		var x = 24f;
 		foreach (var (side, name) in tabs)
 		{
 			var on = side == _side;
@@ -278,11 +275,10 @@ public partial class PostScreen : Control
 			foreach (var c in new[] { "font_color", "font_hover_color", "font_focus_color" }) b.AddThemeColorOverride(c, on ? Print.Ink : Print.Paper);
 			Dark(b);
 			b.Pressed += () => To(side, "tab" + side);
-			_body.AddChild(Kit.At(b, x, 13, 164, 38));
+			_body.AddChild(Kit.At(b, x, 62, 180, 34));
 			if (focus == "tab" + side) YearMain.Start(b);
-			x += 172;
+			x += 188;
 		}
-		_body.AddChild(Kit.At(Kit.Italic(G.When + Dot, 18, HorizontalAlignment.Right, Print.Paper, wrap: false), 936, 20, 320));
 		var tab = focus?.StartsWith("tab") == true;
 		switch (_side)
 		{
@@ -318,17 +314,22 @@ public partial class PostScreen : Control
 	private void Sack(bool tab)
 	{
 		var v = Kit.Column(2);
-		v.AddChild(Kit.Roman(F($"{Game.Cap(Game.Count(G.Letters))} letters, and a quarter in each. These are the eight that landed face up."), 20, color: Print.Paper));
-		_body.AddChild(Kit.At(v, 24, 62, 760));
-		_body.AddChild(Kit.At(new Lamps(G.S.Lamp), 792, 60, 464, 30));
-		var says = G.S.Lamp == 0 ? T("There’s no more oil until the next sack.") : F($"There’s oil for {Game.Count(G.S.Lamp)} more evenings. One to read a letter, and one to answer it.");
-		if (G.S.Lamp == 1) says = T("There’s oil for one more evening. One to read a letter, and one to answer it.");
-		_body.AddChild(Kit.At(Kit.Italic(says, 18, HorizontalAlignment.Right, Print.Paper), 640, 92, 616));
+		v.AddChild(Kit.Roman(F($"{Game.Cap(Game.Count(G.Letters))} letters, and a quarter in each. These are the eight that landed face up."), 19, color: Print.Paper));
+		_body.AddChild(Kit.At(v, 24, 102, 840));
+		// it's the same of all of them, so it's said once
+		if (G.S.Sack.FirstOrDefault(id => !G.S.Opened.Contains(id)) is { } any && G.S.Lamp > 0)
+		{
+			var opens = G.Chips(G.ForecastOpen(any));
+			var row = new Tickets(opens, 400);
+			_body.AddChild(Kit.At(row, 1256 - row.Wide, 100, 400, Tickets.High));
+			_body.AddChild(Kit.At(Kit.Italic(T("To open one:"), 20, HorizontalAlignment.Right, Print.Paper, wrap: false), 1256 - row.Wide - 208, 101, 200));
+		}
+		else _body.AddChild(Kit.At(Kit.Italic(T("There’s no more oil until the next sack."), 19, HorizontalAlignment.Right, Print.Paper), 756, 102, 500));
 		Control? first = null;
 		for (var i = 0; i < G.S.Sack.Count; i++)
 		{
 			var l = G.C.LetterBy[G.S.Sack[i]];
-			var x = 26 + i % 4 * 312f; var y = 152 + i / 4 * 292f;
+			var x = 26 + i % 4 * 312f; var y = 140 + i / 4 * 292f;
 			var e = new Envelope(G, l, () => { if (G.OpenLetter(l.Id)) { Sfx.Play("slip", -2f); _main.Save(); Draw(null); } });
 			_body.AddChild(Kit.At(e, x, y, 292, 166));
 			_body.AddChild(Kit.At(Kit.Italic(G.Fill(l.Outside), 17, color: new Color(Print.Paper, e.Disabled ? 0.72f : 1f)), x, y + 174, 292));
@@ -355,19 +356,18 @@ public partial class PostScreen : Control
 		}
 		var paper = Kit.Slip(sheet, l.Hand == "black" ? 14 : 2, 34, Kit.White);
 		paper.RotationDegrees = -0.7f;
-		_body.AddChild(Kit.At(paper, 40, 62, 700));
-		_body.AddChild(Kit.At(new Lamps(G.S.Lamp), 792, 30, 464, 30));
+		_body.AddChild(Kit.At(paper, 40, 78, 700));
 		var may = G.CanWrite ? G.Answers().ToList() : new();
 		var v = Kit.Column(10);
 		v.AddChild(Kit.Wood(G.CanWrite ? T("What do you write?") : T("The lamp’s gone out"), 28, color: Print.Paper));
 		v.AddChild(Kit.Italic(G.CanWrite ? T("It would take the evening.") : T("There’s no oil left to answer it by."), 20, color: Print.Paper));
-		_body.AddChild(Kit.At(v, 792, 78, 464));
-		var y = 166f;
+		_body.AddChild(Kit.At(v, 792, 68, 464));
+		var y = 148f;
 		Button? first = null;
 		foreach (var c in may)
 		{
 			var id = c.Id;
-			var b = Kit.Choice(G.Fill(c.Label), G.Fill(c.Note), 464, 122, () => Write(id), titleSize: 20);
+			var b = Kit.Choice(G.Fill(c.Label), G.Fill(c.Note), 464, 122, () => Write(id), titleSize: 20, chips: G.Chips(G.ForecastLetter(id)));
 			_body.AddChild(Kit.At(b, 792, y, 464, 122));
 			first ??= b;
 			y += 134;
@@ -376,7 +376,7 @@ public partial class PostScreen : Control
 		var goes = h == null || h.Answer.Length == 0 ? T("It’ll go wherever the rack sends it, like the others. There’s nothing on the rack yet.")
 			: h.Word.Length == 0 ? F($"It’ll go in the last hole, with whatever’s left over. As the rack stands, that’s: {G.Printed1(h.Answer).Label}.")
 			: F($"It’ll drop in {T(h.Word)}, with the others. As the rack stands, that’s: {G.Printed1(h.Answer).Label}.");
-		var back = Kit.Choice(T("Lay it back with the rest"), goes, 464, 122, () => { G.AnswerLetter(""); _main.Save(); Sfx.Play("slip", -6f); Draw(null); }, titleSize: 20);
+		var back = Kit.Choice(T("Lay it back with the rest"), goes, 464, 122, () => { G.AnswerLetter(""); _main.Save(); Sfx.Play("slip", -6f); Draw(null); }, titleSize: 20, chips: G.Chips(G.ForecastLetter("")));
 		_body.AddChild(Kit.At(back, 792, Math.Max(y + 14, 600), 464, 122));
 		YearMain.Start(first ?? back);
 	}
@@ -455,25 +455,25 @@ public partial class PostScreen : Control
 			var count = at < 0 ? 0 : drop.Sum(d => d.Holes[at]);
 			var word = rest ? T("THE REST") : h.Word.Length == 0 ? "—" : T(h.Word);
 			var plate = Kit.Slip(Kit.Wood(word, w < 150 && word.Length > 7 ? 15 : 20, HorizontalAlignment.Center, wrap: false), on ? 5 : 2, 6, on ? Kit.White : Print.Paper);
-			_body.AddChild(Kit.At(plate, x, 62, w, 40));
+			_body.AddChild(Kit.At(plate, x, 102, w, 38));
 			var hole = new Pigeonhole(count, (float)(count / total), on, () => { _hole = k; Sfx.Play("slug", -10f); Draw("hole" + k); });
 			hole.SetMeta("card", $"{word} | {(h.Answer.Length > 0 ? G.Printed1(h.Answer).Label : "")} | {count}");
-			_body.AddChild(Kit.At(hole, x, 106, w, 116));
+			_body.AddChild(Kit.At(hole, x, 143, w, 112));
 			if (focus == "hole" + k) grab = hole;
 			if (count > 0)
 			{
 				var tag = Kit.Slip(Kit.Wood(count.ToString("#,0"), 16, HorizontalAlignment.Center, wrap: false), 2, 3, Print.Paper);
 				tag.MouseFilter = MouseFilterEnum.Ignore;
-				_body.AddChild(Kit.At(tag, x + w / 2 - 34, 112, 68, 26));
+				_body.AddChild(Kit.At(tag, x + w / 2 - 34, 149, 68, 26));
 			}
 			var under = Kit.Column(2);
 			under.AddChild(Kit.Roman(h.Answer.Length > 0 ? G.Printed1(h.Answer).Label + Dot : T("Nothing to send."), 17, HorizontalAlignment.Center, Print.Paper));
 			// what the word did last quarter
 			if (G.LastSort is { } last && (rest ? last.Holes[^1] : last.Holes.FirstOrDefault(c => c.Word.Length > 0 && c.Word == h.Word)) is { } was)
 				under.AddChild(Kit.Italic(was.Dead == 0 ? F($"Last time, {was.Count:#,0}.") : F($"Last time, {was.Count:#,0}. Sent back, {was.Dead:#,0}."), 17, HorizontalAlignment.Center, Print.Paper));
-			_body.AddChild(Kit.At(under, x, 228, w));
+			_body.AddChild(Kit.At(under, x, 260, w));
 		}
-		_body.AddChild(Kit.At(Print.Rule(2f, 0, color: Print.Paper), 24, 358, 1232));
+		_body.AddChild(Kit.At(Print.Rule(2f, 0, color: Print.Paper), 24, 386, 1232));
 
 		// the hole in hand
 		var it = At(_hole);
@@ -521,7 +521,7 @@ public partial class PostScreen : Control
 			side.AddChild(move);
 			side.AddChild(Kit.Italic(T("A letter goes in the first hole that it has the word for, from the left."), 17, color: Print.Paper));
 		}
-		_body.AddChild(Kit.At(side, 24, 370, 312));
+		_body.AddChild(Kit.At(side, 24, 394, 312));
 
 		var list = Kit.Column(5);
 		list.AddChild(Kit.Wood(T("What they’re sent"), 20, color: Print.Paper));
@@ -540,11 +540,19 @@ public partial class PostScreen : Control
 			Dark(b);
 			b.Disabled = G.Grains == 0 && a.Sends is "powder" or "leave" && G.Grains == 0;
 			b.Pressed += () => Put(_hole, it.Word, id, "answer" + id);
+			var clear = Kit.Wood(Game.Signed(G.Clears(a)), 15, HorizontalAlignment.Right, wrap: false);
+			clear.MouseFilter = MouseFilterEnum.Ignore;
+			clear.SetAnchorsPreset(LayoutPreset.FullRect);
+			clear.OffsetRight = -10;
+			clear.VerticalAlignment = VerticalAlignment.Center;
+			b.AddChild(clear);
+			var would = G.HoleFor(_hole, isRest ? "" : it.Word, id).Chips;
+			KeyboardAid.Note(b, Tickets.Spoken(would));
 			list.AddChild(b);
 			if (focus == "answer" + id) grab = b;
 		}
 		if (G.Grains == 0) list.AddChild(Kit.Italic(T("There’s nothing in the box to send yet. That’s done at the scales."), 17, color: Print.Paper));
-		_body.AddChild(Kit.At(list, 352, 370, 380));
+		_body.AddChild(Kit.At(list, 352, 394, 380));
 
 		var show = Kit.Column(9);
 		if (it.Answer.Length == 0) show.AddChild(Kit.Italic(it.Word.Length == 0 && !isRest ? T("Put up a word, and then say what they’re to be sent. They’ll all have the same.") : T("Nothing’s been put in here to send them."), 21));
@@ -554,16 +562,16 @@ public partial class PostScreen : Control
 			show.AddChild(Kit.Roman(G.Printing(a, isRest ? "" : T(it.Word)), 21));
 			show.AddChild(Kit.Roman("—" + G.Fill(T("Dr. {dr}")), 20, HorizontalAlignment.Right));
 			show.AddChild(Print.Rule(1.4f, 0));
-			var clears = G.Clears(a);
-			show.AddChild(Kit.Italic(G.Fill(a.Aside) + Space + (clears >= 0 ? F($"It clears {clears}c. on each.") : F($"It loses {-clears}c. on each.")), 18));
+			show.AddChild(Kit.Italic(G.Fill(a.Aside), 19));
+			show.AddChild(new Tickets(G.HoleFor(_hole, isRest ? "" : it.Word, it.Answer).Chips.Skip(1).Where(c => c.Icon != "back").ToList(), 472, 3));
 		}
-		_body.AddChild(Kit.At(Kit.Slip(show, 3, 18, Kit.White), 748, 372, 508));
+		_body.AddChild(Kit.At(Kit.Slip(show, 3, 16, Kit.White), 748, 396, 508));
 		if (G.LastSort is { } sort && sort.Holes.Sum(h => h.Dead) is > 0 and var dead)
 		{
 			var b = Print.Button(F($"SENT BACK BY THE POSTMASTERS: {dead:#,0} ☞"), 17);
 			Dark(b);
 			b.Pressed += () => _main.ShowCard(new ReturnedCard(_main, sort));
-			_body.AddChild(Kit.At(b, 748, 668, 508, 42));
+			_body.AddChild(Kit.At(b, 748, 680, 508, 40));
 		}
 		Foot(false, read > 0 ? F($"The girl who reads takes {Game.Count(read)} out of the sack first. Those aren’t in the holes.") : "");
 		if (!tab && (grab ?? _body.GetChildren().OfType<Pigeonhole>().ElementAtOrDefault(_hole)) is { } start) YearMain.Start(start);
@@ -573,25 +581,25 @@ public partial class PostScreen : Control
 
 	private void Scales(string? focus, bool tab)
 	{
-		_body.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 24, 64, 1232, 644));
+		_body.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 24, 104, 1232, 612));
 		var pic = Kit.Picture("wc_scales", 400);
-		_body.AddChild(Kit.At(pic, 40, 90, 400, 400));
+		_body.AddChild(Kit.At(pic, 40, 116, 400, 400));
 		var C = HorizontalAlignment.Center;
 		Control? grab = null;
 		if (G.S.Flags.Contains("white"))
 		{
 			var g = Math.Max(0, G.Grains);
-			_body.AddChild(Kit.At(Kit.Wood(T("The white powder"), 28, C), 440, 84, 380));
-			_body.AddChild(Kit.At(Kit.Italic(T("Out of coal tar. It stops a headache in ten minutes. They haven’t looked at what else it stops."), 20, C), 460, 128, 340));
-			_body.AddChild(Kit.At(Kit.Wood(g.ToString(), 110, C, wrap: false), 540, 214, 180));
-			_body.AddChild(Kit.At(Kit.Italic(g == 1 ? T("grain in each paper") : T("grains in each paper"), 22, C), 460, 356, 340));
+			_body.AddChild(Kit.At(Kit.Wood(T("The white powder"), 28, C), 440, 118, 380));
+			_body.AddChild(Kit.At(Kit.Italic(T("Out of coal tar. It stops a headache in ten minutes. They haven’t looked at what else it stops."), 20, C), 460, 160, 340));
+			_body.AddChild(Kit.At(Kit.Wood(g.ToString(), 110, C, wrap: false), 540, 244, 180));
+			_body.AddChild(Kit.At(Kit.Italic(g == 1 ? T("grain in each paper") : T("grains in each paper"), 22, C), 460, 384, 340));
 			void Step(string text, int by, float x, string key)
 			{
 				var b = Print.Button(text, 40, sound: "tick");
 				b.Disabled = g + by < 1 || g + by > Drugs.Paper;
 				b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
 				b.Pressed += () => { if (G.Mix("powder", new Dictionary<string, int> { ["white"] = g + by })) { _main.Save(); Draw(key); } };
-				_body.AddChild(Kit.At(b, x, 246, 70, 70));
+				_body.AddChild(Kit.At(b, x, 276, 70, 70));
 				if (focus == key && !b.Disabled || grab == null && !b.Disabled) grab = b;
 			}
 			Step("−", -1, 456, "less");
@@ -604,21 +612,22 @@ public partial class PostScreen : Control
 				v.AddChild(Kit.Wood(who, 18));
 				v.AddChild(Kit.Roman(says, 22));
 			}
-			_body.AddChild(Kit.At(Kit.Slip(v, 3, 20, Kit.White), 840, 84, 396));
+			_body.AddChild(Kit.At(Kit.Slip(v, 3, 14, Kit.White), 840, 114, 396));
+			if (g > 0) _body.AddChild(Kit.At(new OutOfHundred(G.ScalesFor(g)), 840, 470, 396, 230));
 		}
 		else
 		{
 			var v = Kit.Column(14);
 			v.AddChild(Kit.Wood(T("There’s nothing on the scales"), 28));
 			v.AddChild(Kit.Roman(T("You’ve no white powder. You said no to it. Whoever has a headache will have to have the drops, or a kind word, or their quarter back."), 23));
-			_body.AddChild(Kit.At(v, 480, 130, 640));
+			_body.AddChild(Kit.At(v, 480, 160, 640));
 		}
 		// what the drops are made of
 		var d = G.Drops;
 		var w = Kit.Column(6);
 		w.AddChild(Kit.Wood(T("The drops"), 22));
 		w.AddChild(Kit.Roman(F($"It’s the {G.Short(d)}, boiled down. What it does to a grown man: {Game.Does(d).Man} To an infant: {Game.Does(d).Infant}"), 20));
-		_body.AddChild(Kit.At(w, 60, 520, 760));
+		_body.AddChild(Kit.At(w, 60, 536, 760));
 		var bx = 60f;
 		foreach (var r in G.S.Remedies.Where(r => !r.Powder))
 		{
@@ -626,12 +635,40 @@ public partial class PostScreen : Control
 			var b = Print.Button(F($"MIX THE {G.Short(r).ToUpperInvariant()}"), 16);
 			b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
 			b.Pressed += () => _main.ShowBackRoom(id);
-			_body.AddChild(Kit.At(b, bx, 640, 230, 44));
+			_body.AddChild(Kit.At(b, bx, 656, 230, 44));
 			grab ??= b;
 			bx += 242;
 		}
 		Foot(false);
 		if (!tab && grab != null) YearMain.Start(grab);
+	}
+}
+
+/// <summary>What so many grains come to, out of a hundred of whoever takes them: three bars, and what there's no knowing.</summary>
+public partial class OutOfHundred : Control
+{
+	private readonly ScalesView _s;
+	public OutOfHundred(ScalesView s)
+	{
+		_s = s;
+		MouseFilter = MouseFilterEnum.Ignore;
+		var y = 0f;
+		foreach (var words in new[] { s.StopsWords, s.AgainWords, s.HeartsWords })
+		{
+			AddChild(Kit.At(Kit.Roman(words, 19), 0, y, 396, 24));
+			y += words == s.HeartsWords ? 74 : 50;
+		}
+		AddChild(Kit.At(Kit.Italic(s.Unknown, 19), 26, y - 2, 370, 24));
+	}
+	public override void _Draw()
+	{
+		// (a weak heart is one in a hundred, or five, and wants a longer rule to be seen on)
+		foreach (var (y, part) in new[] { (28f, _s.Stops / 100.0), (78f, _s.Again / 100.0), (150f, _s.Hearts / 20.0) })
+		{
+			DrawRect(new Rect2(0, y, 396, 13), Print.Ink, false, 2);
+			DrawRect(new Rect2(2, y + 2, 392 * (float)Math.Clamp(part, 0, 1), 9), Print.Ink);
+		}
+		Icon.Draw(this, "query", new Vector2(0, 174), 18, Print.Ink, Kit.White);
 	}
 }
 
@@ -711,12 +748,12 @@ public partial class TillPage : Control
 	private void Draw(string? focus)
 	{
 		Kit.Clear(this);
-		AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 24, 64, 1232, 644));
+		AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 24, 104, 1232, 612));
 		Control? grab = null;
 		var v = Kit.Column(10);
 		v.AddChild(Kit.Wood(F($"In the till, {Game.Money(G.S.Cash)}"), 26));
 		v.AddChild(Kit.Roman(G.S.Rent < 0 ? F($"Mr. Tuttle’s room pays the wages, and {Game.Money(-G.S.Rent * G.Step)} over. The notice is paid for on top.") : F($"{(RoundScreen.Owns(G) ? T("Wages") : T("Rent and wages"))}, {Game.Money(G.S.Rent * G.Step)}, go out before the quarter does. The notice is paid for on top."), 20));
-		void Pay(string key, string title, int most, Action<int> pay)
+		void Pay(string key, string title, int most, Action<int> pay, Func<int, List<Effect>> does)
 		{
 			v.AddChild(Kit.Wood(title, 18));
 			var row = Kit.Row(8);
@@ -729,16 +766,16 @@ public partial class TillPage : Control
 				row.AddChild(b);
 				if (focus == key) grab = b;
 			}
-			if (row.GetChildCount() > 0) v.AddChild(row); else v.AddChild(Kit.Italic(T("There’s nothing to do it with."), 18));
+			if (row.GetChildCount() > 0) { v.AddChild(row); v.AddChild(new Foretold(row, 520, Kit.Sums(most, 3).Select(c => G.Chips(does(c))).ToList())); } else v.AddChild(Kit.Italic(T("There’s nothing to do it with."), 18));
 		}
-		if (G.S.Debt > 0) Pay("settle", F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}. Pay him:"), Math.Min(G.S.Cash, G.S.Debt), c => G.Settle(c));
+		if (G.S.Debt > 0) Pay("settle", F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}. Pay him:"), Math.Min(G.S.Cash, G.S.Debt), c => G.Settle(c), G.ForecastSettle);
 		if (G.Goal != null)
 		{
 			var what = G.GoalName;
 			// what it is, for anybody who wasn't there when it was thought of, and what it does
 			v.AddChild(Kit.Italic(GoalIs(G), 18));
 			if (G.GoalDone) v.AddChild(Kit.Wood(F($"Paid for: {what}."), 18));
-			else if (G.S.Debt == 0) Pay("putby", F($"For {what}: {Game.Money(G.S.PutBy)} saved, of {Game.Money(G.GoalCost)}. Save now:"), Math.Min(G.S.Cash, G.GoalCost - G.S.PutBy), c => G.PutBy(c));
+			else if (G.S.Debt == 0) Pay("putby", F($"For {what}: {Game.Money(G.S.PutBy)} saved, of {Game.Money(G.GoalCost)}. Save now:"), Math.Min(G.S.Cash, G.GoalCost - G.S.PutBy), c => G.PutBy(c), G.ForecastPut);
 		}
 		v.AddChild(Print.Rule(2f, 0));
 		var doors = G.Doors.Where(d => G.D(d.Id).Remedy != null).ToList();
@@ -754,6 +791,7 @@ public partial class TillPage : Control
 			var stop = Print.Button(T("STOP IT"), 14);
 			stop.CustomMinimumSize = new Vector2(96, 34);
 			Ring(stop);
+			KeyboardAid.Note(stop, stop.TooltipText = Tickets.Spoken(G.Chips(G.ForecastShut(id))));
 			stop.Pressed += () => { if (G.Send(id, null)) { _main.Save(); Draw("tab"); } };
 			row.AddChild(stop);
 			v.AddChild(row);
@@ -762,16 +800,16 @@ public partial class TillPage : Control
 		v.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		lsc.AddChild(v);
 		Print.InkScrollbar(lsc);
-		AddChild(Kit.At(lsc, 48, 84, 540, 604));
+		AddChild(Kit.At(lsc, 48, 120, 540, 580));
 		var r = Kit.Column(8);
 		r.AddChild(Kit.Wood(T("What the shop could buy"), 24));
-		AddChild(Kit.At(r, 624, 84, 600));
+		AddChild(Kit.At(r, 624, 118, 600));
 		var list = Kit.Column(9);
 		list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		foreach (var b in G.Buys.OrderBy(b => b.Cost > G.S.Cash))
 		{
 			var bid = b.Id;
-			var c = Kit.Choice(b.Label, (b.Cost > 0 ? Game.Money(b.Cost) + Dot + Space : "") + G.Fill(b.Note), 584, LargePrint.Level > 0 ? 112 : 94, () => { if (G.Buy(bid)) { Sfx.Play("coin", -4f); _main.Save(); Draw("bought"); } }, titleSize: 19);
+			var c = Kit.Choice(b.Label, G.Fill(b.Note), 584, 112, () => { if (G.Buy(bid)) { Sfx.Play("coin", -4f); _main.Save(); Draw("bought"); } }, titleSize: 19, chips: G.Chips(G.ForecastBuy(bid)));
 			Ring(c);
 			c.Disabled = b.Cost > G.S.Cash;
 			if (c.Disabled) c.Modulate = new Color(1, 1, 1, 0.62f);
@@ -782,7 +820,7 @@ public partial class TillPage : Control
 		var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
 		sc.AddChild(list);
 		Print.InkScrollbar(sc);
-		AddChild(Kit.At(sc, 624, 128, 606, 566));
+		AddChild(Kit.At(sc, 624, 158, 606, 546));
 		if (grab != null) YearMain.Start(grab);
 	}
 }

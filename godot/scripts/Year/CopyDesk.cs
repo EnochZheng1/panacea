@@ -235,6 +235,8 @@ public partial class CopyDesk : Control
 		}
 		_copy = _copy.With(kind, id);
 		notice.Hole(kind);
+		// (what they make of it is what's to be read now, and not what's to be said about the slug)
+		(_on, _note) = (null, "");
 		// the rules have it already; the page and the crowd have it when it's home
 		Settle(false, kind);
 		void Home()

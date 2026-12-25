@@ -181,7 +181,7 @@ public partial class PressRoom : Control
 	{
 		if (_main.HasCard || Cues.Held) return;
 		// (whoever's tapping at it to make it go is still tapping when it has gone: that isn't somebody who has seen enough)
-		if (_now != Doing.Waiting) { if (_gone > 0.4f) End(); return; }
+		if (_now != Doing.Waiting) { if (_gone > 0.4f) End(); else _gone = 0; return; }
 		_held = true; _grabbed = 0; _drag = 0; _dragFrom = y ?? 0; _idle = 0;
 		if (!_creaked) { _creaked = true; Sfx.Play("lever", 0, 0.03f, 0.9f); }
 	}
@@ -224,7 +224,7 @@ public partial class PressRoom : Control
 		}
 		// the lamp's a weight on a string
 		_swingV += (-26 * _swing - 1.5f * _swingV) * dt; _swing += _swingV * dt;
-		if (_now == Doing.Going && !_itself) _gone += dt; else _gone = 1;
+		_gone += dt;
 		_shake += dt;
 		_turns += _speed * dt;
 		Pose();
@@ -267,6 +267,7 @@ public partial class PressRoom : Control
 	{
 		if (_now != Doing.Waiting) return;
 		_now = Doing.Going;
+		_gone = Quick ? 1 : 0;
 		_held = false;
 		_say.Visible = false;
 		var quick = Quick;

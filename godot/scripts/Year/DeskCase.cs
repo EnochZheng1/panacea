@@ -59,7 +59,8 @@ internal abstract partial class DeskButton : Button
 /// </summary>
 internal sealed partial class DeskSlug : DeskButton
 {
-	private const float Right = 64, Pad = 9;
+	private const float Pad = 9;
+	private float Right => _post ? 76 : 64;
 	private enum Look { Word, So, NotSo }
 	public Slug S { get; private set; } = null!;
 	/// <summary>Where it's to lie in the case.</summary>
@@ -106,7 +107,7 @@ internal sealed partial class DeskSlug : DeskButton
 				if (c.Note.Length > 0) Notes.Insert(0, c.Note);
 			}
 			else if (c.Icon == "speech") { if (_talk.Length > 0) { must.Add((_talk, Look.Word, "speech")); later.Add(c.Note); } }
-			else if (s.Used > 0 && c == s.Chips[^1]) { must.Add((s.Used == 1 ? T("stale") : F($"stale: {s.Used} times"), Look.Word, "")); Notes.Add($"{char.ToUpper(c.Text[0])}{c.Text[1..]}{Dot}{Space}{c.Note}"); }
+			else if (s.Used > 0 && c == s.Chips[^1]) { must.Add((T("stale"), Look.Word, "")); Notes.Add($"{char.ToUpper(c.Text[0])}{c.Text[1..]}{Dot}{Space}{c.Note}"); }
 			else { may.Add((c.Text, Look.Word, c.Icon)); if (c.Note.Length > 0) later.Add(c.Note); }
 		}
 		Notes.AddRange(later);
@@ -154,14 +155,17 @@ internal sealed partial class DeskSlug : DeskButton
 			// set along a second line, for as long as there's room on it: what's least to the purpose gives way
 			float x = Pad, edge = _w - Right - 3;
 			var dot = false;
-			foreach (var t in must.Concat(may))
+			for (var i = 0; i < must.Count + may.Count; i++)
 			{
+				var t = i < must.Count ? must[i] : may[i - must.Count];
 				var need = Wide(t);
 				var small = _small;
-				if (t.Look == Look.Word && x + (dot ? 11 : 0) + need > edge)
+				// (whatever has to come after it has to go in as well)
+				var end = edge - must.Skip(i + 1).Sum(m => Wide(m) + 11);
+				if (t.Look == Look.Word && x + (dot ? 11 : 0) + need > end)
 				{
-					if (may.Contains(t)) continue;
-					small = DeskArt.Fit(t.Text, Print.FellIt, edge - x - (dot ? 11 : 0) - (t.Icon.Length > 0 ? 18 : 0), _small, 13);
+					if (i >= must.Count) continue;
+					small = DeskArt.Fit(t.Text, Print.FellIt, end - x - (dot ? 11 : 0) - (t.Icon.Length > 0 ? 18 : 0), _small, 12);
 					need = DeskArt.Wide(t.Text, Print.FellIt, small) + (t.Icon.Length > 0 ? 18 : 0);
 				}
 				if (dot) x += 11;

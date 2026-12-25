@@ -243,6 +243,7 @@ public sealed partial class Game
         book.DeadEnd = S.Deaths.Count(d => d.Of == "bottle");
         book.DebtEnd = S.Debt;
         book.PutByEnd = S.PutBy;
+        book.PettyEnd = S.Petty.Count;
         book.Goal = Big();
         return true;
     }

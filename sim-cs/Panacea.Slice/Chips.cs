@@ -111,6 +111,7 @@ public sealed partial class Game
                     : new Chip("grave", RiskShort(e.Odds), e.Odds >= RiskyAt ? ChipLook.Hurts : ChipLook.Likely, e.Why == "edition" ? F($"Behind that door, every time you go round. {RiskWords(e.Odds)}") : RiskWords(e.Odds), e);
             case Stat.Regulars: return Of("heads", a < 0 ? F($"about {Count(n)} fewer come back") : F($"about {Count(n)} come back"), T("Next month, and for as long as it does something for them."));
             case Stat.Lamp: return e.Why == "each" ? Of("lamp", F($"{n} evenings"), T("Every quarter.")) : a < 0 ? Of("lamp", T("an evening"), F($"There’s oil for {Count(S.Lamp)}.")) : Of("lamp", T("an evening more"));
+            case Stat.Word when e.Why == "letter": return Of("query", T("whatever’s in it"), T("Every letter that you open gives you words to sort the others by."));
             case Stat.Word: return Of("hole", F($"a word: {T(e.Who)}"), T("It can go over a hole."));
             case Stat.Hole: return Of("hole", T("one more hole"));
             case Stat.Slot: return Of("bottle", T("another bottle to fill"));
@@ -135,7 +136,7 @@ public sealed partial class Game
             case Stat.Death: return Of("grave", T("somebody has died of it"), "", true);
             case Stat.Later: return Of("flag", T("will come up again"), T("Somebody will remember it."));
             case Stat.Kept: return Of("flag", T("it’ll be kept"), T("It’s a thing that could be told of you, at the end."));
-            default: return Of("", T("nothing changes"));
+            default: return Of("", e.Why == "laid" ? T("goes with the rest") : T("nothing changes"));
         }
     }
 }

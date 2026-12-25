@@ -231,6 +231,18 @@ public sealed partial class Game
         return new(Letters, clears, F($"This quarter’s post clears {Money(clears)}. The rent’s {Money(S.Rent * Step)}."), holes);
     }
 
+    /// <summary>What it is to open a sealed letter: an evening, and there's no telling; nothing, if it's been opened.</summary>
+    public List<Effect> ForecastOpen(string id) => IsOpen(id) ? [] : [new(Stat.Lamp, "", -1), new(Stat.Word, "", 0, Sure.Unknown, "letter")];
+
+    /// <summary>What answering the open letter by hand will do; or, with "", laying it back with the rest.</summary>
+    public List<Effect> ForecastLetter(string choice)
+    {
+        if (Letter is not { } l) return [];
+        if (choice.Length == 0) return [new(Stat.Nothing, "", 0, Sure.Likely, "laid", 1, Falls(l) is { Answer.Length: > 0 } h ? F($"As the rack stands, it’d get this: {C.AnswerBy[h.Answer].Label}.") : T("There’s nothing on the rack yet for it to be sent."))];
+        var c = Answers().FirstOrDefault(x => x.Id == choice);
+        return c == null ? [] : Tidied(Work(c.Do, Now()).Prepend(new(Stat.Lamp, "", -1, Sure.Certain, "spent")));
+    }
+
     // ---------- the last days ----------
 
     /// <summary>What's done with a bundle: "sell", "write", "keep" or "burn".</summary>

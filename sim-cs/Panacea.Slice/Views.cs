@@ -200,7 +200,8 @@ public sealed partial class Game
         Line(till, "gave", T("given, or spent"), -b.Gave);
         Line(till, "had", T("had, by hand"), b.Had);
         // what was only moved: it's in the till or out of it, and the shop is no better or worse for it
-        foreach (var g in S.Petty.Where(p => p.Month == b.Month && p.Own).GroupBy(p => p.What)) Line(after, "own", g.Key, g.Sum(p => p.Cents));
+        var from = was?.PettyEnd ?? 0;
+        foreach (var g in S.Petty.Skip(from).Take(b.PettyEnd - from).Where(p => p.Own).GroupBy(p => p.What)) Line(after, "own", g.Key, g.Sum(p => p.Cents));
 
         var moved = new List<Moved>();
         var changes = S.Changes.Where(c => c.Month > (was?.Month ?? 0) && c.Month <= b.Month).ToList();

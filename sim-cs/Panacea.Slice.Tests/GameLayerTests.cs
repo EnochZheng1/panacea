@@ -1,0 +1,454 @@
+using System.Collections.Concurrent;
+using Panacea.Slice;
+using Xunit;
+
+/// <summary>
+/// What the player is told: that every choice does what it says it will, that every figure is accounted for, that the
+/// suggestions are worth having, and that a game saved by the first beta is still the game that it was.
+/// </summary>
+public class GameLayerTests
+{
+    private static readonly Content C = Content.Load();
+    private static readonly string[] Everyone = [.. Players.Kinds, Players.Fickle, Players.Reformer];
+    private static IEnumerable<(string Kind, int Seed)> Games(int seeds, params string[] kinds) => (kinds.Length > 0 ? kinds : Everyone).SelectMany(k => Enumerable.Range(0, seeds).Select(i => (k, i)));
+    private static void Each(int seeds, Action<string, int> play, params string[] kinds) => Parallel.ForEach(Games(seeds, kinds), new ParallelOptions { MaxDegreeOfParallelism = 3 }, x => play(x.Kind, x.Seed));
+    private static void None(ConcurrentBag<string> wrong, int of) => Assert.True(wrong.IsEmpty, $"{wrong.Count} of {of}:\n" + string.Join("\n", wrong.Take(20)));
+
+    [Fact]
+    public void EveryChoiceDoesWhatItSaysItWill()
+    {
+        var wrong = new ConcurrentBag<string>();
+        var n = 0;
+        Each(3, (kind, i) => Players.Play(kind, $"f{i}", g =>
+        {
+            if (g.Scene is not { } s) return;
+            var save = g.Save();
+            foreach (var o in g.Options())
+            {
+                Interlocked.Increment(ref n);
+                var told = g.Foresee(o.Id).All.ToList();
+                foreach (var c in g.Chips(told)) if (c.Text.Contains('{') || !Chip.Icons.Contains(c.Icon)) wrong.Add($"{s.Id}/{o.Id}: the ticket {c.Icon} {c.Text}");
+                if (g.Chips(g.Forecast(o.Id)).Count == 0) wrong.Add($"{s.Id}/{o.Id} says nothing");
+                // what comes later, or at the month's end, isn't counted here
+                double Told(Stat stat, string who = "") => told.Where(e => e.Kind == stat && (who == "" || e.Who == who) && e.Why is not ("verdict" or "each" or "rent" or "lost" or "owns")).Sum(e => e.Amount);
+                var then = Game.Load(save)!;
+                var (cash, debt, rent, talk, name) = (then.S.Cash, then.S.Debt, then.S.Rent, then.S.Talk, then.S.GoodName);
+                var people = then.S.People.ToDictionary(p => p.Key, p => (p.Value.Trust, p.Value.Harm, p.Value.Habit));
+                Assert.True(then.Choose(o.Id));
+                void Is(string what, double said, double was) { if (Math.Abs(said - was) > 1e-6) wrong.Add($"{kind} {s.Id}/{o.Id} {what}: said {said}, was {was}"); }
+                Is("till", Told(Stat.Till), then.S.Cash - cash);
+                Is("debt", Told(Stat.Debt), then.S.Debt - debt);
+                Is("costs", Told(Stat.Costs), then.S.Rent - rent);
+                Is("talk", Told(Stat.Talk), then.S.Talk - talk);
+                Is("name", Told(Stat.Name), then.S.GoodName - name);
+                foreach (var (id, p) in people)
+                {
+                    Is("trust of " + id, Told(Stat.Trust, id), then.P(id).Trust - p.Trust);
+                    // a bottle does what it does by the month's end
+                    if (o.Remedy != null) continue;
+                    Is("harm of " + id, Told(Stat.Body, id), then.P(id).Harm - p.Harm);
+                    Is("habit of " + id, Told(Stat.Habit, id), then.P(id).Habit - p.Habit);
+                }
+            }
+        }, to: 1906));
+        Assert.True(n > 5000, $"{n}");
+        None(wrong, n);
+    }
+
+    [Fact]
+    public void WhatEverythingElseSaysIsSoAsWell()
+    {
+        var wrong = new ConcurrentBag<string>();
+        var n = 0;
+        Each(4, (kind, i) => { var tried = new Dictionary<string, int>(); Players.Play(kind, $"e{i}", g =>
+        {
+            if (g.S.Phase is not (Phase.Round or Phase.Post) || g.Scene != null) return;
+            var save = "";
+            void Try(string what, List<Effect> told, Func<Game, bool> act)
+            {
+                // (twice in a year is enough)
+                var times = tried[what] = tried.GetValueOrDefault(what) + 1;
+                if (times > 2) return;
+                if (save.Length == 0) save = g.Save();
+                Interlocked.Increment(ref n);
+                foreach (var c in g.Chips(told)) if (c.Text.Contains('{') || c.Text.Length == 0 || !Chip.Icons.Contains(c.Icon)) wrong.Add($"{what}: the ticket {c.Icon} {c.Text}");
+                double Told(Stat stat) => told.Where(e => e.Kind == stat && e.Why is not ("month" or "late" or "each" or "word" or "over" or "takes")).Sum(e => e.Amount);
+                var then = Game.Load(save)!;
+                Assert.True(act(then), what);
+                void Is(string which, double said, double was) { if (Math.Abs(said - was) > 1e-6) wrong.Add($"{kind} {what} {which}: said {said}, was {was}"); }
+                Is("till", Told(Stat.Till), then.S.Cash - g.S.Cash);
+                Is("debt", Told(Stat.Debt), then.S.Debt - g.S.Debt);
+                Is("goal", Told(Stat.Goal), then.S.PutBy - g.S.PutBy);
+                Is("name", Told(Stat.Name), then.S.GoodName - g.S.GoodName);
+                Is("still", Told(Stat.Still), then.Capacity - g.Capacity);
+                Is("lamp", told.Any(e => e.Kind == Stat.Lamp && e.Why == "each") ? 0 : Told(Stat.Lamp), what == "buy lamp" ? 0 : then.S.Lamp - g.S.Lamp);
+            }
+            foreach (var b in g.Buys.Where(b => b.Cost <= g.S.Cash)) Try("buy " + b.Id, g.ForecastBuy(b.Id), x => x.Buy(b.Id));
+            if (g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash > 0) Try("put by", g.ForecastPut(g.S.Cash), x => x.PutBy(g.S.Cash));
+            if (g.S.Debt > 0 && g.S.Cash > 0) Try("settle", g.ForecastSettle(Math.Min(g.S.Cash, g.S.Debt)), x => x.Settle(Math.Min(g.S.Cash, g.S.Debt)));
+            if (g.Letter != null) foreach (var a in g.Answers().Where(_ => g.CanWrite)) Try("letter " + g.Letter.Id + "/" + a.Id, g.ForecastLetter(a.Id), x => x.AnswerLetter(a.Id));
+            foreach (var d in g.Doors.Where(d => !g.D(d.Id).Shut)) foreach (var r in g.S.Remedies.Where(r => r.Made && !r.Powder && g.Refusal(d.Id, r.Id) == null))
+            {
+                Try($"send {r.Id} to {d.Id}", g.ForecastSend(d.Id, r.Id), x => x.Send(d.Id, r.Id));
+                if (g.ForecastSend(d.Id, r.Id).First(e => e.Kind == Stat.Till).Amount != g.Worth(d.Id, r.Id)) wrong.Add($"{d.Id} is worth something else");
+            }
+        }, to: 1887); });
+        Assert.True(n > 1000, $"{n}");
+        None(wrong, n);
+    }
+
+    [Fact]
+    public void EveryFigureIsAccountedFor()
+    {
+        var wrong = new ConcurrentBag<string>();
+        var n = 0;
+        Each(4, (kind, i) =>
+        {
+            var at = 0;
+            var sum = new Dictionary<(Stat, string), double>();
+            Players.Play(kind, $"log{i}", g =>
+            {
+                Interlocked.Increment(ref n);
+                for (; at < g.S.Changes.Count; at++) { var c = g.S.Changes[at]; if (c.Why.Length == 0 || c.Why.Contains('{')) wrong.Add($"no reason: {c}"); sum[(c.Stat, c.Who)] = sum.GetValueOrDefault((c.Stat, c.Who)) + c.Amount; }
+                void Is(Stat stat, string who, double was, double start) { if (Math.Abs(start + sum.GetValueOrDefault((stat, who)) - was) > 1e-6) wrong.Add($"{kind}{i} {g.S.Month} {g.S.Phase} {stat} {who}: {was}, and the log comes to {start + sum.GetValueOrDefault((stat, who))}"); }
+                Is(Stat.Till, "", g.S.Cash, Game.StartCash);
+                Is(Stat.Debt, "", g.S.Debt, Game.StartDebt);
+                Is(Stat.Costs, "", g.S.Rent, Game.Rent);
+                Is(Stat.Talk, "", g.S.Talk, 0);
+                Is(Stat.Name, "", g.S.GoodName, 0);
+                foreach (var p in g.S.People.Values) { Is(Stat.Trust, p.Id, p.Trust, 3); Is(Stat.Body, p.Id, p.Harm, 0); Is(Stat.Habit, p.Id, p.Habit, 0); }
+                foreach (var (id, pool) in g.S.Pool) Is(Stat.Regulars, id, pool, 0);
+            }, to: 1906);
+        });
+        None(wrong, n);
+    }
+
+    [Fact]
+    public void ABottleDoesToSomebodyWhatItSaidOnTheCard()
+    {
+        var wrong = new ConcurrentBag<string>();
+        int n = 0, may = 0, mayDied = 0;
+        Each(20, (kind, i) =>
+        {
+            var said = new Dictionary<string, (Effect Will, string Remedy)>();
+            var was = Phase.Mix;
+            Dictionary<string, Effect>? open = null;
+            var sales = 0;
+            Players.Play(kind, $"p{i}", g =>
+            {
+                if (g.S.Sales.Count > sales) { sales = g.S.Sales.Count; var s = g.S.Sales[^1]; if (s.Person != "stranger") said[s.Person] = (open![s.Remedy], s.Remedy); }
+                open = g.Scene == null ? null : g.Options().Where(o => o.Remedy != null).Select(o => (o.Remedy, Will: g.Forecast(o.Id).FirstOrDefault(e => e.Kind == Stat.Body))).Where(x => x.Will != null).ToDictionary(x => x.Remedy!, x => x.Will!);
+                if (g.S.Phase == Phase.Paper && was != Phase.Paper)
+                {
+                    foreach (var (who, (will, _)) in said)
+                    {
+                        Interlocked.Increment(ref n);
+                        var p = g.P(who);
+                        if (will.Why == "will" && p.Alive) wrong.Add($"{kind}{i} {g.S.Month} {who} was to die, and didn't");
+                        if (will.Why is not ("will" or "may") && !p.Alive) wrong.Add($"{kind}{i} {g.S.Month} {who} died, and it said {will.Why}");
+                        if (will.Why == "may") { Interlocked.Increment(ref may); if (!p.Alive) Interlocked.Increment(ref mayDied); }
+                        var moved = g.S.Changes.Where(c => c.Month == g.S.Month && c.Stat == Stat.Body && c.Who == who).Sum(c => c.Amount);
+                        if (p.Alive && Math.Abs(moved - will.Amount) > 1e-6 && !g.S.Changes.Any(c => c.Month == g.S.Month && c.Stat == Stat.Body && c.Who == who && c.Why.Contains(':'))) wrong.Add($"{kind}{i} {g.S.Month} {who}: said {will.Amount}, was {moved}");
+                    }
+                    said.Clear();
+                }
+                was = g.S.Phase;
+            }, to: 1886);
+        });
+        Assert.True(n > 2000, $"{n}");
+        None(wrong, n);
+        Assert.True(may == 0 || mayDied > 0 && mayDied < may, $"may die: {mayDied} of {may}");
+    }
+
+    [Fact]
+    public void AsManyDieAsTheOddsSaid()
+    {
+        foreach (var kind in new[] { "mild", "greedy", "ruthless" })
+        {
+            double said = 0;
+            var died = 0;
+            var gate = new object();
+            Each(25, (k, i) =>
+            {
+                double mine = 0;
+                var deaths = 0;
+                (double Without, Game? Desk) at = (0, null);
+                Players.Play(k, $"p{i}", g =>
+                {
+                    if (g.Year > 1885) return;
+                    if (g.S.Phase == Phase.Desk) at = (0, Game.Load(g.Save()));
+                    if (g.S.Phase == Phase.Paper && at.Desk is { } desk)
+                    {
+                        var a = g.S.Ads.LastOrDefault(x => x.Month == g.S.Month);
+                        mine += desk.Expected(a == null ? null : new Copy(a.Remedy, a.Headline, a.Claim, a.Quote, a.Size));
+                        deaths += g.S.Deaths.Count(d => d.Month == g.S.Month && d.Person == null && d.Of == "bottle");
+                        at = (0, null);
+                    }
+                });
+                lock (gate) { said += mine; died += deaths; }
+            }, kind);
+            Assert.True(Math.Abs(said - died) < died * 0.25, $"{kind}: {said:0} foretold, and {died} died");
+        }
+    }
+
+    [Fact]
+    public void ThereIsAlwaysSomethingSensibleToDo()
+    {
+        var wrong = new ConcurrentBag<string>();
+        var n = 0;
+        var seen = new ConcurrentDictionary<string, int>();
+        var met = new ConcurrentDictionary<string, int>();
+        Each(12, (kind, i) =>
+        {
+            var month = 0;
+            var last = new List<List<string>>();
+            string? tomorrow = null;
+            IReadOnlyList<Hint> up = [];
+            Players.Play(kind, $"h{i}", g =>
+            {
+                if (g.S.Phase == Phase.Paper) { tomorrow = g.SlipNow()!.Advice?.Say; foreach (var h in up.Where(h => h.Met)) met.AddOrUpdate(h.Id, 1, (_, x) => x + 1); up = []; }
+                if (g.S.Phase != Phase.Counter || g.S.At > 0 || g.S.Month == month || g.Year > 1887) return;
+                month = g.S.Month;
+                Interlocked.Increment(ref n);
+                up = g.ThisMonth;
+                if (up.Count is < 1 or > 3) wrong.Add($"{kind}{i} {month}: {up.Count} of them");
+                foreach (var h in up)
+                {
+                    seen.AddOrUpdate(h.Id, 1, (_, x) => x + 1);
+                    if (h.Say.Contains('{') || h.Why.Length == 0 || h.Say.Contains("$0")) wrong.Add($"{h.Id}: {h.Say} {h.Why}");
+                    if (h.Rank < 95 && h.Id != "steady" && last.TakeLast(2).Count(l => l.Contains(h.Id)) == 2) wrong.Add($"{kind}{i} {month}: {h.Id}, three times running");
+                    if (h.Met) wrong.Add($"{kind}{i} {month}: {h.Id} had been done already");
+                }
+                // it's what the slip said that it would be, the night before
+                if (tomorrow != null && tomorrow != up[0].Say) wrong.Add($"{kind}{i} {month}: said {tomorrow}; it was {up[0].Say}");
+                tomorrow = null;
+                last.Add(up.Select(h => h.Id).ToList());
+                // nothing that it says to do is a thing that the game would refuse
+                if (g.BestDoor() is { } b && (g.Refusal(b.Door.Id, b.Bottle.Id) != null || b.Bottle.Narcotic)) wrong.Add($"{b.Bottle.Id} to {b.Door.Id}");
+            }, to: 1887);
+        });
+        None(wrong, n);
+        foreach (var id in new[] { "ailing", "last", "dead", "poor", "first", "talk", "syrup", "bitters", "ward", "printed", "leave", "words", "ask", "stale", "ease", "bigger", "season", "steady", "what", "behind", "doors86", "door", "mix", "rest", "weigh", "stairs", "blue", "sack", "back", "strong", "notice87", "hole", "putby87" })
+            Assert.True(seen.ContainsKey(id), $"nobody was ever told: {id}");
+        foreach (var id in new[] { "first", "ask", "words", "season", "syrup", "what", "rest" }) Assert.True(met.ContainsKey(id), $"nobody ever did it: {id}");
+    }
+
+    [Theory]
+    [InlineData(1885)]
+    [InlineData(1886)]
+    [InlineData(1887)]
+    [InlineData(1906)]
+    public void TheListPullsTwoWays(int year)
+    {
+        var done = new ConcurrentDictionary<string, ConcurrentBag<bool>>();
+        var most = 0;
+        Each(12, (kind, i) =>
+        {
+            var six = Players.Play(kind, $"p{i}", to: year).Ambitions(year);
+            Assert.Equal(6, six.Count);
+            Assert.Equal(new[] { 2, 2, 2 }, six.GroupBy(a => a.Group).Select(x => x.Count()));
+            foreach (var a in six) { Assert.True(a.Done != a.Lost, $"{a.Id} is neither one thing nor the other on the last day"); done.GetOrAdd(kind + ":" + a.Id, _ => new()).Add(a.Done); }
+            InterlockedMax(ref most, six.Count(a => a.Done));
+        });
+        foreach (var id in done.Keys.Select(k => k[(k.IndexOf(':') + 1)..]).Distinct())
+        {
+            var by = done.Where(k => k.Key.EndsWith(":" + id, StringComparison.Ordinal)).Select(k => k.Value.Average(b => b ? 1.0 : 0)).ToList();
+            Assert.True(by.Max() > 0, $"{id}: nobody ever does it");
+            Assert.True(by.Min() < 0.7, $"{id}: everybody does it");
+        }
+        Assert.True(most < 6, "somebody had all of it");
+    }
+    private static void InterlockedMax(ref int to, int n) { int was; while (n > (was = to) && Interlocked.CompareExchange(ref to, n, was) != was) { } }
+
+    [Fact]
+    public void WhatIsTickedStaysTickedAndTheShapeOfItIsWhatTheYearsWere()
+    {
+        Each(2, (kind, i) =>
+        {
+            var years = new Dictionary<int, List<bool>>();
+            var ticks = new HashSet<string>();
+            var g = Players.Play(kind, $"shape{i}", x =>
+            {
+                if (x.S.Phase == Phase.Closed && x.Year < 1888) years[x.Year] = x.Ambitions().Select(a => a.Done).ToList();
+                if (x.S.Phase is Phase.Reckoning or Phase.Closed) return;
+                foreach (var a in x.Ambitions().Where(a => !a.AtEnd)) if (a.Done) ticks.Add(a.Id); else Assert.False(ticks.Contains(a.Id), $"{a.Id} came off again");
+            }, to: 1906);
+            foreach (var (y, was) in years) Assert.Equal(was, g.Ambitions(y).Select(a => a.Done));
+            var shape = g.ShapeOfIt();
+            Assert.Equal(4, shape.Rows.Count);
+            Assert.All(shape.Rows, r => Assert.True(r.Trade.Length == 2 && r.Plain.Length == 2 && r.People.Length == 2 && r.Stamp.Length > 0 && r.Goal.Length > 0));
+            Assert.NotEqual("", shape.Line);
+            Assert.Equal(!g.S.Flags.Contains("lost"), shape.Rows[0].Paid);
+            foreach (var y in new[] { 1885, 1886, 1887, 1888 }) Assert.DoesNotContain("{", g.TallyOf(y).Title + g.TallyOf(y).Line);
+            // the same ticks, in the same months, when it's played over
+            Assert.Equal(g.Ticked.OrderBy(t => t.Key, StringComparer.Ordinal), Game.Load(g.Save())!.Ticked.OrderBy(t => t.Key, StringComparer.Ordinal));
+        });
+    }
+
+    [Fact]
+    public void TheGoalSaysHowItIsGoing()
+    {
+        // from the middle of the year on, whoever's told that they're on course mostly gets there, and whoever's told that they're behind mostly doesn't
+        int good = 0, goodPaid = 0, bad = 0, badPaid = 0;
+        Each(20, (kind, i) =>
+        {
+            Pace? said = null;
+            var g = Players.Play(kind, $"p{i}", x => { var b = x.Big(); Assert.InRange(b.Black + b.Lined, 0, 1.0001); Assert.InRange(b.MarkAt, 0, 1); if (x.S.Month == 10 && x.S.Phase == Phase.Counter && x.S.At == 0) said = b.Pace; });
+            var paid = g.Reached(1885);
+            if (said is Pace.Good or Pace.Done) { Interlocked.Increment(ref good); if (paid) Interlocked.Increment(ref goodPaid); }
+            if (said is Pace.Behind) { Interlocked.Increment(ref bad); if (paid) Interlocked.Increment(ref badPaid); }
+            Assert.Equal(paid ? Pace.Done : Pace.Lost, g.Big().Pace);
+            Assert.NotEqual("", g.Big().Stamp);
+        });
+        Assert.True(good > 20 && goodPaid > good * 0.7, $"on course: {goodPaid} of {good} paid");
+        Assert.True(bad > 20 && badPaid < bad * 0.2, $"behind: {badPaid} of {bad} paid");
+    }
+
+    [Fact]
+    public void TheSlipAddsUp()
+    {
+        var n = 0;
+        Each(4, (kind, i) => Players.Play(kind, $"slip{i}", g =>
+        {
+            if (g.Year < 1888 && g.S.Phase is not (Phase.Reckoning or Phase.Closed))
+            {
+                var strip = g.StripNow();
+                Assert.DoesNotContain(strip.Cells, c => c.Figure.Length == 0 || c.Note.Contains('{') || !Chip.Icons.Contains(c.Icon));
+                Assert.InRange(strip.Cells.Count, 4, 6);
+            }
+            if (g.S.Phase != Phase.Paper) return;
+            Interlocked.Increment(ref n);
+            var m = g.SlipNow()!;
+            var b = g.S.Books[^1];
+            Assert.Equal(m.Total, m.Came.Where(c => c.Id is "back" or "notice" or "passing" or "named").Sum(c => c.Count));
+            Assert.Equal(m.Net, m.Till.Sum(t => t.Cents));
+            // and what's been moved about is the rest of what's in the till
+            Assert.Equal(b.CashEnd - (g.S.Books.Count > 1 ? g.S.Books[^2].CashEnd : Game.StartCash), m.Net + m.After.Sum(t => t.Cents));
+            foreach (var x in m.Moved.Where(x => x.Reasons.Count > 0)) Assert.True(x.To - x.From == x.Reasons.Sum(r => r.By) && x.Reasons.Count <= 4, $"{kind}{i} {g.S.Month} {x.Stat}: {x.From} to {x.To}, {string.Join("; ", x.Reasons.Select(r => r.Figure + " " + r.Why))}");
+        }, to: 1887));
+        Assert.True(n > 500);
+    }
+    [Fact]
+    public void ADoorWantsMoreOrLessAsItSaid()
+    {
+        int n = 0, right = 0;
+        var wrong = new ConcurrentBag<string>();
+        Each(12, (kind, i) =>
+        {
+            var said = new Dictionary<string, (string Will, int Dozens)>();
+            var was = Phase.Mix;
+            Players.Play(kind, $"d{i}", g =>
+            {
+                if (g.Year != 1886) return;
+                if (g.S.Phase == Phase.Desk) { said.Clear(); foreach (var d in g.Doors.Where(d => g.D(d.Id).Remedy != null && !g.Spoiled(d))) said[d.Id] = (g.Pleases(d, g.Remedy(g.D(d.Id).Remedy!)!), g.D(d.Id).Dozens); }
+                if (g.S.Phase == Phase.Paper && was != Phase.Paper)
+                    foreach (var (id, (will, dozens)) in said)
+                    {
+                        Interlocked.Increment(ref n);
+                        var d = g.D(id);
+                        var moved = d.Dozens - dozens;
+                        if (d.Left ? will == "leaves" : moved > 0 ? will == "more" : moved == 0 ? will is "" or "full" : will is "less" or "phil" or "unfelt") Interlocked.Increment(ref right); else wrong.Add($"{kind}{i} {g.S.Month} {id}: said {will}, was {moved}");
+                    }
+                was = g.S.Phase;
+            }, to: 1886);
+        });
+        Assert.True(n > 300 && right > n * 0.98, $"{right} of {n}\n" + string.Join("\n", wrong.Take(12)));
+    }
+
+    [Fact]
+    public void TheDeskGuessesAsManyAsCome()
+    {
+        double said = 0, came = 0;
+        var gate = new object();
+        Each(12, (kind, i) =>
+        {
+            Game? desk = null;
+            double s = 0, c = 0;
+            Players.Play(kind, $"desk{i}", g =>
+            {
+                if (g.S.Phase == Phase.Desk) { desk = Game.Load(g.Save()); return; }
+                if (g.S.Phase != Phase.Paper || desk == null) return;
+                // (somebody who changes his mind has been in the back room since)
+                if (g.S.Ads.LastOrDefault(a => a.Month == g.S.Month) is { } a && desk.Remedy(a.Remedy) is { Made: true } on && on.Pours.SequenceEqual(g.Remedy(a.Remedy)!.Pours))
+                {
+                    var d = desk.DeskFor(a.Remedy, a.Headline, a.Claim, a.Quote, a.Size);
+                    if (g.Year < 1887) { s += d.About; c += a.Readers; }
+                    Assert.Null(d.Shut);
+                    Assert.Equal(!a.Lie && !a.QuoteLie, d.AllSo);
+                    Assert.InRange(d.Belief, 1, 100);
+                    // the case is sorted by what would bring the most
+                    var slugs = desk.Slugs("headline", a.Remedy, a.Headline, a.Claim, a.Quote, a.Size);
+                    Assert.Equal(slugs.Select(x => x.About).OrderByDescending(x => x), slugs.Select(x => x.About));
+                    Assert.Single(slugs, x => x.In);
+                }
+                desk = null;
+            }, to: 1887);
+            lock (gate) { said += s; came += c; }
+        });
+        Assert.InRange(came / said, 0.95, 1.05);
+        var g = new Game("t", "Merriweather");
+        Assert.Contains("nothing in that bottle", g.DeskFor("panacea", null, null, null, 1).Shut);
+        g.Mix("panacea", new Dictionary<string, int> { ["spirit"] = 4 });
+        Assert.Contains("headline", g.DeskFor("panacea", null, null, null, 1).Shut);
+        Assert.Contains("promise", g.DeskFor("panacea", "h_cough", null, null, 1).Shut);
+        Assert.Null(g.DeskFor("panacea", "h_cough", "pleasant", null, 1).Shut);
+    }
+
+    // ---------- the first beta's games ----------
+
+    private static string Saved(string name)
+    {
+        using var s = new StreamReader(typeof(GameLayerTests).Assembly.GetManifestResourceStream(name + ".json")!);
+        return s.ReadToEnd();
+    }
+
+    [Theory]
+    [InlineData("kind-1885", "E23AFB4703485A08")]
+    [InlineData("greedy-1886", "72029BA584A9AA6C")]
+    [InlineData("fickle-1906", "9E8D231526AE45CF")]
+    public void AGameSavedByTheFirstBetaIsTheSameGame(string name, string print)
+    {
+        var g = Game.Load(Saved(name));
+        Assert.NotNull(g);
+        Assert.Equal(1, g.Rules);
+        Assert.Equal(print, new Fingerprint().Now(g));
+        // it keeps its number when it's put down again
+        Assert.Contains("\"V\":1", g.Save());
+        Assert.Equal(print, new Fingerprint().Now(Game.Load(g.Save())!));
+        Assert.Equal(6, g.Ambitions(1885).Count);
+        Assert.NotEmpty(g.StripNow().Cells);
+    }
+
+    [Fact]
+    public void AnOldGameGoesOverToTheNewRulesAtTheNewYear()
+    {
+        var g = Game.Load(Saved("kind-1885"))!;
+        Assert.Equal(Phase.Closed, g.S.Phase);
+        Assert.True(g.NextYear());
+        Assert.Equal(2, g.Rules);
+        var again = Game.Load(g.Save())!;
+        Assert.Equal((2, g.S.Month, g.S.Cash), (again.Rules, again.S.Month, again.S.Cash));
+        Assert.Equal(2, g.YearAgain().Rules);
+        Assert.Equal(new Fingerprint().Now(g), new Fingerprint().Now(g.YearAgain()));
+    }
+
+    /// <summary>Whole games, 1885 to 1907, as the first beta played them. If one of these changes, a saved game has been changed under somebody.</summary>
+    [Theory]
+    [InlineData("honest", "FCDFE3717D1BEC61 0FEF2F3883F89C44 4316F992475C0444 E39B3E029645F969 E7E89B37F826D1CE")]
+    [InlineData("kind", "F850E429C2C6B088 425A821A97D11EF4 20D9053348CF0760 D218B6106AA423A8 A80F2896D3197358")]
+    [InlineData("mild", "B06D69998A22D5AF 2C6035F6CB63714C 0CD2EE9E383CA39C 103D43EAA96CDC8E 1FE411D75309EE7A")]
+    [InlineData("greedy", "776FC84B08362354 608EE0FF1A3BA1DA DD1211E9990DD3EB E2A2EF554915A88E BC41B5E7AE2915CA")]
+    [InlineData("ruthless", "4A8DC9F06EF54AA6 F9FBF653E9602718 68CAEF9B3091F239 76E10A30A4069D23 4DA4210874FA37A7")]
+    [InlineData("random", "AAFCAD3877DA29B6 1317392511280BDE 9ACF1B5398596E98 FB08844F50DBB544 8997CCFA6D5E21A4")]
+    [InlineData("fickle", "4DE2090C806E3323 73434ADA85339B9F AFEC61F3C0C7C51F 2490510945F2F3E3 E92C0A7C04AB7BB0")]
+    [InlineData("reformer", "9FDD85DD8CF50CFB D45C2DE812C5151C 383638E75F26703D 54E954464650636C 93C53CA3C9BE2C89")]
+    public void TheFirstBetasRulesPlayAsTheyDid(string kind, string prints)
+    {
+        var i = 0;
+        foreach (var print in prints.Split(' '))
+        {
+            var f = new Fingerprint();
+            Assert.Equal(print, f.End(Players.Play(kind, $"print{i++}", f.Step, to: 1906, rules: 1)));
+        }
+    }
+}

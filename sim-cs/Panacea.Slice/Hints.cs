@@ -26,6 +26,7 @@ public sealed partial class Game
     /// <summary>The door that would pay best of those that nothing goes to, and that no word's been given about; for a bottle with nothing in it that anybody could mind.</summary>
     public (DoorDef Door, Remedy Bottle, int Worth)? BestDoor()
     {
+        if (Year != 1886 && Year != 1887) return null;
         (DoorDef, Remedy, int)? best = null;
         foreach (var d in Doors.Where(d => D(d.Id) is { Remedy: null, Shut: false } && !S.Flags.Contains("word_" + d.Id)))
             foreach (var r in S.Remedies.Where(r => r.Made && !r.Powder && !r.Narcotic))
@@ -72,7 +73,7 @@ public sealed partial class Game
             Add("syrup", 75, month >= 3 && !Shelf("syrup"), () => T("Put something in the small bottles."), () => T("Two bottles on the shelf bring in a fifth more than one does."), () => Shelf("syrup"), Phase.Counter, Phase.Desk);
             Add("bitters", 75, month >= 6 && Shelf("syrup") && !Shelf("bitters"), () => T("Put something in the square bottles."), () => T("It’s for stomachs, and for people who don’t drink."), () => Shelf("bitters"), Phase.Counter, Phase.Desk);
             Add("ward", 70, month >= 9 && S.GoodName is >= 40 and < WardAt && big.Pace is Pace.Behind or Pace.Close, () => T("Get a better name. You want sixty."), () => T("If you’re sixty dollars short, or less, on Christmas Eve, a ward that thinks well of you will find it."), () => S.GoodName >= WardAt, Phase.Counter);
-            Add("leave", 65, month is >= 5 and <= 11 && S.Debt > 0 && S.Cash >= S.Debt, () => T("You’ve got it. Leave it where it is, till he comes."), () => T("Once he’s paid he’ll think about the rent."), () => S.Month == LastMonth, Phase.Counter);
+            Add("leave", 65, month is >= 5 and <= 11 && S.Debt > 0 && S.Cash >= S.Debt, () => T("You’ve got it. Leave it where it is, till he comes."), () => T("Once he’s paid he’ll think about the rent."), () => Pressed() && S.Debt > 0 && S.Cash >= S.Debt, Phase.Counter);
             Add("ask", 60, month <= 3, () => T("Ask somebody something. The first question of a morning is free."), () => T("What they tell you can go in the paper, and they think better of you."), () => S.Month == month && S.Asked >= 1, Phase.Counter);
         }
         if (Year <= 1886)
@@ -147,7 +148,9 @@ public sealed partial class Game
     private List<Hint> _thisMonth = new();
     /// <summary>What was put up this morning: one to three things that would be sensible, and why. Those that have been done are Met.</summary>
     public IReadOnlyList<Hint> ThisMonth { get { Tick(); return _thisMonth; } }
+    /// <summary>Which mornings each was put up on, by their number, and how many there have been.</summary>
     private readonly Dictionary<string, List<int>> _told = new();
+    private int _mornings;
 
     /// <summary>Nobody's told the same thing three times running, unless it can't wait; and how the year is going is only for filling up.</summary>
     private List<Hint> UpNext()
@@ -155,7 +158,7 @@ public sealed partial class Game
         bool Rested(Hint h)
         {
             if (h.Rank >= 95 || h.Id == "steady" || !_told.TryGetValue(h.Id, out var m)) return true;
-            bool Up(int back) => m.Contains(S.Month - back * Step);
+            bool Up(int back) => m.Contains(_mornings - back);
             return !(Up(1) && Up(2) || Up(2) && Up(3));
         }
         var all = Hints().Where(h => h.On.Contains(Phase.Counter) && Rested(h)).ToList();
@@ -168,7 +171,8 @@ public sealed partial class Game
     private void PutUp()
     {
         _thisMonth = UpNext();
-        foreach (var h in _thisMonth) { if (!_told.TryGetValue(h.Id, out var l)) _told[h.Id] = l = new(); l.Add(S.Month); }
+        foreach (var h in _thisMonth) { if (!_told.TryGetValue(h.Id, out var l)) _told[h.Id] = l = new(); l.Add(_mornings); }
+        _mornings++;
     }
 
     /// <summary>The one line that belongs on the screen that's up: something of this month's that hasn't been done, or whatever's most sensible here; null if there's nothing.</summary>

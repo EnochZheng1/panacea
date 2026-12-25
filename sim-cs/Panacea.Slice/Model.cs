@@ -148,6 +148,8 @@ public sealed class MonthBook
     public int PutByEnd { get; set; }
     public long HeadingEnd => Goal?.Heading ?? 0;
     public BigGoal? Goal { get; set; }
+    /// <summary>How many of the sums that changed hands had been written down by then.</summary>
+    internal int PettyEnd { get; set; }
     /// <summary>By post: letters that came, boxes that went, what was in the envelopes, what the stamps cost; how many had written before, and how many who had didn't.</summary>
     public int Letters { get; set; }
     public int Boxes { get; set; }

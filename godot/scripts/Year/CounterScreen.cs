@@ -34,6 +34,7 @@ public partial class CounterScreen : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		Rehearsal.Begin(main);
 		_set = Out is { } door ? Premises.For(main, door) : Year1885.Shop.For(main);
+		_set.User = this;
 		Shop?.Dress(G);
 		Shop?.Hang(Board);
 		AddChild(_words);
@@ -58,7 +59,7 @@ public partial class CounterScreen : Control
 		Cues.On(this).Over(0, 0.35f, f => flier.Fly(from, to, f), Ease.Both).At(0.35f, () => { flier.QueueFree(); if (IsInstanceValid(slip)) slip.Take(t, G); }).Go();
 	}
 
-	public override void _ExitTree() { Told.Flew -= Took; if (IsInstanceValid(_set)) _set.Rest(); }
+	public override void _ExitTree() { Told.Flew -= Took; if (IsInstanceValid(_set)) _set.Rest(this); }
 
 	/// <summary>The door the proprietor has gone round to; null in his own shop.</summary>
 	private DoorDef? Out => G.S.Visiting != null && G.C.SceneBy[G.S.Visiting].Door is { } d ? G.C.DoorBy[d] : null;

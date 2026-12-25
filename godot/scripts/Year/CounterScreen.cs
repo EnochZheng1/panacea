@@ -183,9 +183,11 @@ public partial class CounterScreen : Control
 		v.AddChild(Kit.Wood(name, 24));
 		if (s.Stage.Length > 0) v.AddChild(Kit.Italic(G.Fill(s.Stage), 20));
 		if (s.Text.Length > 0) v.AddChild(Kit.Roman(G.Fill(s.Text), 24));
-		var slip = Kit.At(Kit.Slip(v, 3, 20, Kit.White), 424, 206, 500);
+		// a very long speech takes up the room of whoever isn't waiting
+		var wide = waiting.Count == 0 && (Board != null || Wide(G.Fill(s.Text)) > 380) ? 780 : 500;
+		var slip = Kit.At(Kit.Slip(v, 3, 20, Kit.White), 424, 206, wide);
 		// long speeches are kept clear of the bench
-		slip.Ready += () => Kit.Settle(slip, 500, Band - 12);
+		slip.Ready += () => Kit.Settle(slip, wide, Band - 12);
 		_stage.AddChild(slip);
 		Bench(G.Options());
 	}

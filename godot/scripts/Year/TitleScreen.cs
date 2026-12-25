@@ -10,7 +10,7 @@ namespace Year1885;
 /// <summary>The title page: the shop as it was left, or a new one, and the language that it's all to be read in.</summary>
 public partial class TitleScreen : Control
 {
-	public const string Version = "0.9 beta";
+	public static string Version => T("0.9 beta");
 
 	public TitleScreen(YearMain main, string? saved, Action go, Action fresh)
 	{

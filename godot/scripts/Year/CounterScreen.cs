@@ -95,6 +95,7 @@ public partial class CounterScreen : Control
 		var late = G.Year == 1906;
 		Band(all.Count == 1 ? T("One on the step.") : F($"{Game.Cap(Game.Count(all.Count))} on the step."));
 		Shop!.Dawn(all);
+		EndCrowd.Fill(Shop, G);
 		var news = new List<string>();
 		// begun at 1886: the year before was somebody else's
 		if (G.From > 1885 && G.From == G.Year && G.S.Month is Game.First86 or Game.First87) news.Add(T("Somebody else had the shop until now. He was kinder than most. If you forget who anybody is, there’s a page about it in the Book."));
@@ -168,6 +169,7 @@ public partial class CounterScreen : Control
 		Cards.Sweep(_bench);
 		var again = Shop?.Caller is { } at && s.Follow && at.Who == s.Who;
 		var there = Shop?.NextUp(c, s, how, waiting) ?? ((Premises)_set).Meet(G, s, how);
+		if (Shop is { } full) EndCrowd.Fill(full, G);
 		var who = Shop != null ? Shop.Caller : ((Premises)_set).Keeper;
 		if (Guest.Nobody(cut))
 		{

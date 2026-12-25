@@ -50,7 +50,8 @@ async function one(page, name) {
       }
       return parts.get(i)[sub];
     };
-    for (const p of rig.pieces) {
+    // what's left out of the puppet altogether ("drop") is listed as if it were a piece
+    for (const p of [{ id: 'drop', items: rig.drop }, ...rig.pieces]) {
       for (const t of String(p.items ?? '').split(',').map((s) => s.trim()).filter(Boolean)) {
         const m = t.match(/^((?:\d+\/)*)(\d+)(?:-(\d+))?(?:#(\d+))?$/);
         if (!m) { problems.push(`${p.id}: "${t}"?`); continue; }
@@ -62,8 +63,14 @@ async function one(page, name) {
           used.set(key, p.id); mark(e, p.id);
         }
       }
-      // shapes written out in the rig itself
-      for (const s of p.draw ?? []) { const { tag = 'path', ...a } = s; const e = el(tag, a); mark(e, p.id); fig.appendChild(e); }
+      // shapes written out in the rig itself: over the piece's own, or under them; "like": "8" stretches one as the shape 8 is stretched
+      const mine = [...fig.querySelectorAll(`[data-piece="${p.id}"]`)];
+      for (const s of p.draw ?? []) {
+        const { tag = 'path', under, like, ...a } = s, e = el(tag, a), as = like === undefined ? null : take(String(like));
+        if (as) { e.setAttribute('transform', `${as.getAttribute('transform') ?? ''} ${a.transform ?? ''}`.trim()); e.setAttribute('vector-effect', 'non-scaling-stroke'); }
+        mark(e, p.id);
+        if (under && mine[0] && mine[0].parentNode === fig) mine[0].before(e); else fig.appendChild(e);
+      }
     }
     // (of a group that was taken apart, whatever is in no piece)
     const left = (e, i) => (e.getAttribute('data-piece') || ['pattern', 'defs', 'style', 'clipPath'].includes(e.tagName) || [...used.keys()].some((k) => k.startsWith(`${i}#`)) ? [] : e.tagName === 'g' && [...used.keys()].some((k) => k.startsWith(`${i}/`)) ? kids(e).flatMap((c, n) => left(c, `${i}/${n}`)) : [i]);
@@ -90,25 +97,42 @@ async function one(page, name) {
     for (const [id, list] of [['lids', lids], ['open1', open1], ['open2', open2]]) for (const e of list) { mark(e, id); fig.appendChild(e); }
     return { problems, gen: { lids: lids.length > 0, open1: open1.length > 0, open2: open2.length > 0 } };
   }, rig);
-  // the filters have the whole sheet to work on: left to themselves they take a piece's box, which leaves out how thick its lines are
-  await page.evaluate(([w, h]) => { for (const f of document.querySelectorAll('filter')) for (const [k, v] of [['filterUnits', 'userSpaceOnUse'], ['x', 0], ['y', 0], ['width', w], ['height', h]]) f.setAttribute(k, v); }, size);
+  // the filters are told how much of the sheet to work on, piece by piece: left to themselves they take the box, which leaves out how
+  // thick its lines are. (The whole sheet would do, but it takes three times as long. The grain is the same wherever the edge is.)
+  const region = (x, y, w, h) => page.evaluate(([x, y, w, h]) => { for (const f of document.querySelectorAll('filter')) for (const [k, v] of [['filterUnits', 'userSpaceOnUse'], ['x', x], ['y', y], ['width', w], ['height', h]]) f.setAttribute(k, v); }, [x, y, w, h]);
   // the same carving without the bare specks: what a piece covers, whatever is behind it
   await page.evaluate(() => { const c = document.getElementById('carve'), k = c.cloneNode(true); k.id = 'solid'; const fe = [...k.children]; fe.slice(2).forEach((e) => e.remove()); c.after(k); });
   const ids = [...rig.pieces.map((p) => p.id), ...Object.keys(made.gen).filter((k) => made.gen[k])];
   mkdirSync(join(outdir, name), { recursive: true });
+  const where = {};
   for (const id of ids) {
-    await page.evaluate((id) => { for (const e of document.querySelectorAll('[data-piece]')) if (e.getAttribute('data-piece') !== '*') e.style.display = e.getAttribute('data-piece') === id ? '' : 'none'; }, id);
-    await page.screenshot({ path: join(outdir, name, `${id}.png`), omitBackground: true });
+    // only this piece, and where it is
+    const b = await page.evaluate((id) => {
+      const s = document.querySelector('svg'), up = s.getScreenCTM().inverse();
+      let q = null;
+      for (const e of document.querySelectorAll('[data-piece]')) {
+        const mine = e.getAttribute('data-piece') === id;
+        if (e.getAttribute('data-piece') !== '*') e.style.display = mine ? '' : 'none';
+        if (!mine) continue;
+        const r = e.getBoundingClientRect(), t = 10 + 3 * Math.max(...[e, ...e.querySelectorAll('*')].map((c) => parseFloat(getComputedStyle(c).strokeWidth) || 0));
+        if (!r.width && !r.height) continue;
+        const c = [r.left * up.a + up.e - t, r.top * up.d + up.f - t, r.right * up.a + up.e + t, r.bottom * up.d + up.f + t];
+        q = q ? [Math.min(q[0], c[0]), Math.min(q[1], c[1]), Math.max(q[2], c[2]), Math.max(q[3], c[3])] : c;
+      }
+      return q;
+    }, id);
+    if (!b) continue;
+    const at = [Math.max(0, Math.floor(b[0])), Math.max(0, Math.floor(b[1]))], clip = { x: at[0], y: at[1], width: Math.min(size[0], Math.ceil(b[2])) - at[0], height: Math.min(size[1], Math.ceil(b[3])) - at[1] };
+    await region(clip.x, clip.y, clip.width, clip.height);
+    where[id] = at;
+    await page.screenshot({ path: join(outdir, name, `${id}.png`), omitBackground: true, clip });
     await page.evaluate(() => { for (const e of document.querySelectorAll('[filter="url(#carve)"]')) e.setAttribute('filter', 'url(#solid)'); });
-    await page.screenshot({ path: join(outdir, name, `${id}.solid.png`), omitBackground: true });
+    await page.screenshot({ path: join(outdir, name, `${id}.solid.png`), omitBackground: true, clip });
     await page.evaluate(() => { for (const e of document.querySelectorAll('[filter="url(#solid)"]')) e.setAttribute('filter', 'url(#carve)'); });
   }
-  writeFileSync(join(outdir, name, 'rig.json'), JSON.stringify({ size, scale: SCALE, ids, problems: made.problems }));
+  writeFileSync(join(outdir, name, 'rig.json'), JSON.stringify({ size, scale: SCALE, ids, where, problems: made.problems }));
   if (made.problems.length) console.log(`${name}: ${made.problems.join('; ')}`);
 }
-const queue = [...names];
-await Promise.all(Array.from({ length: Math.min(3, names.length) }, async () => {
-  const page = await browser.newPage({ deviceScaleFactor: SCALE });
-  for (let n; (n = queue.shift()); ) await one(page, n);
-}));
+const page = await browser.newPage({ deviceScaleFactor: SCALE });
+for (const n of names) await one(page, n);
 await browser.close();

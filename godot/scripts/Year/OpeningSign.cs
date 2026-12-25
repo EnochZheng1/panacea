@@ -46,7 +46,7 @@ public sealed partial class OpeningLetters : Prop
 	private readonly List<Letter> _all = new();
 	private readonly string _under;
 	private Color _ink;
-	private double _quiet;
+	private double _quiet = 1;
 
 	/// <summary>Where the brush is, from the left of the glass; and whether it's on it.</summary>
 	public float Brush { get; private set; } = 330;
@@ -134,7 +134,7 @@ public sealed partial class OpeningLetters : Prop
 		Painting = left > 0;
 		if (!Painting) return;
 		var on = _order.First(l => l.Shown < 1);
-		if (on.Shown <= 0) { on.At = on.To; Stroke?.Invoke(); if (_quiet > 0.1) { Sfx.Play("brush", 0, 0.12f); _quiet = 0; } }
+		if (on.Shown <= 0) { on.At = on.To; Stroke?.Invoke(); if (_quiet > 0.15) { Sfx.Play("brush", 0, 0.12f, 1, 40 + on.At); _quiet = 0; } }
 		// (he keeps up with whoever is telling him, however fast they type)
 		on.Shown = Math.Min(1, Math.Max(0.02f, on.Shown) + dt / Math.Max(0.035f, 0.11f - left * 0.004f));
 		if (on.C == " ") on.Shown = 1;

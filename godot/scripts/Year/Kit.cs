@@ -327,13 +327,15 @@ public partial class CardFace : Control
 	private bool Try(float room)
 	{
 		var (_, tw, nw) = Sides;
-		var most = LargePrint.Pick(19, 20, 21);
+		// a roomy card is set in larger type
+		var roomy = !_upright && _h >= 150;
+		var most = LargePrint.Pick(19, 20, 21) + (roomy ? 3 : 0);
 		var least = LargePrint.Pick(16, 17, 17);
-		for (var t = Math.Max(_size, LargePrint.Wood(15)); t >= 15; t--)
+		for (var t = Math.Max(_size, LargePrint.Wood(15)) + (roomy ? 4 : 0); t >= 15; t--)
 			for (var n = most; n >= least; n--)
 			{
 				// (the words don't get smaller than they need for the sake of a larger title)
-				if (t > 16 && n < most - 2) break;
+				if (t > 16 && n < Math.Min(most, 21) - 2) break;
 				_a = Tall(_title, tw, t); _b = Tall(_note, nw, n);
 				(TitleSize, NoteSize) = (t, n);
 				if (_a + _b + (_b > 0 ? 1 : 0) <= room && !Broken(_title, tw, t) && !Broken(_note, nw, n)) return true;

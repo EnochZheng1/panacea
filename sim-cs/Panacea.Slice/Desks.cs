@@ -14,8 +14,8 @@ public sealed record Bench(List<BodyLine> Bodies, List<GoodFor> Good, int Cost, 
 /// <summary>A line in the case: about how many it would bring, with what else is in the frame; its tickets; and its note.</summary>
 public sealed record Slug(string Id, string Kind, string Text, int About, string AboutWords, int Used, bool In, List<Chip> Chips, string Note);
 
-/// <summary>A size of notice: what it costs, about how many it'd bring, what's cleared on it by the month's end, and why it's shut, if it is.</summary>
-public sealed record SizeOf(int Size, string Name, int Cents, int About, int Clears, string Words, string Shut);
+/// <summary>A size of notice: what it costs, about how many it'd bring, what's cleared on it by the month's end, the sum in words, and why it's shut, if it is.</summary>
+public sealed record SizeOf(int Size, string Name, int Cents, int About, int Clears, string Words, string Sum, string Shut);
 
 /// <summary>The copy desk: what the notice will do as it stands, or why it can't go.</summary>
 public sealed record Desk(string Audience, int About, string Crowd, int Back, string BackWords, int Costs, int Brings, string Sum, int Belief, string BeliefWords, List<Chip> Why, bool Whole, bool AllSo, string So, List<Chip> Does, string Says, string? Shut);
@@ -135,11 +135,11 @@ public sealed partial class Game
         var (name, cents, _) = SizesNow[size];
         var r = OnDesk(remedy);
         var shut = CanAfford(size) ? "" : F($"There’s {Money(S.Cash)} in the till.");
-        if (r == null) return new(size, T(name), cents, 0, 0, "", shut);
+        if (r == null) return new(size, T(name), cents, 0, 0, "", "", shut);
         var (audience, _, _, belief, _, _) = Weigh(r, headline == null ? null : C.LineBy[headline], claim == null ? null : C.LineBy[claim], quote == null ? null : C.LineBy[quote]);
         var n = Crowd(size, belief, audience);
         var clears = (int)Math.Round(n * Each(r, audience)) - cents;
-        return new(size, T(name), cents, Guess(n), clears, F($"about {Guess(n):#,0}"), shut);
+        return new(size, T(name), cents, Guess(n), clears, F($"about {Guess(n):#,0}"), F($"About {Cents(clears + cents)}, less {Cents(cents)}: {Signed(clears)}."), shut);
     }
 
     /// <summary>What the notice will do as it stands, with whatever's in the frame: a part of it, or the whole. Shut says why it can't go to press, if it can't.</summary>
@@ -252,7 +252,7 @@ public sealed partial class Game
         {
             "sell" => [new(Stat.Till, "", b.Cents), new(Stat.Kept, "list_sell", 1)],
             "write" => [new(Stat.Till, "", -ToWrite(b)), new(Stat.Kept, "list_write", 1)],
-            "burn" => [new(Stat.Nothing, "burn", 0, Sure.Certain, "burn", 1, T("They can’t be sold, then, or answered."))],
+            "burn" => [new(Stat.Nothing, "burn", 0, Sure.Certain, "burn")],
             _ => [new(Stat.Nothing, "keep", 0)],
         };
     }

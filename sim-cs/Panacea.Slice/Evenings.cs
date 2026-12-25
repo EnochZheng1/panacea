@@ -162,7 +162,7 @@ public sealed partial class Game
             };
             Add("sit", who, F($"Go and sit with {Plain(who)}."), note, does, after);
         }
-        Add("bills", "", T("Paste up bills."), T("As far as the Bowery, with a bucket."), Bills == 0 ? [new(Stat.Nothing, "", 0, Sure.Certain, "", 1, T("At this much talk, they’d only be torn down."))] : [new(Stat.Walkins, "", Bills, Sure.Certain, "bills")], T("The paste freezes at Grand street. They’re up, mostly the right way."));
+        Add("bills", "", T("Paste up bills."), T("As far as the Bowery, with a bucket."), Bills == 0 ? [new(Stat.Nothing, "", 0, Sure.Certain, "", 1, T("At this much talk, they’d only be torn down."))] : [new(Stat.Walkins, "", Bills, Sure.Certain, "bills")], Of(S.Month) is <= 3 or 11 ? T("The paste freezes at Grand street. They’re up, mostly the right way.") : T("It comes on to rain at Grand street. They’re up, mostly the right way."));
         Add("wash", "", T("Wash bottles."), T("They come back with all sorts in them."), [new(Stat.BottleCost, "", -1, Sure.Certain, "wash"), new(Stat.Till, "", LastBook?.Bottles ?? 0, Sure.Likely, "about")], T("One of them had a letter in it. It was to somebody else."));
         Add("bed", "", T("Bed."), T("It’s at the back, with the bottles."), [new(Stat.Asks, "", 1, Sure.Certain, "slept")], T("You sleep. The clock does the rest of it."));
         return l;

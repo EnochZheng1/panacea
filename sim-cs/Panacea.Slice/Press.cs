@@ -186,7 +186,7 @@ public sealed partial class Game
             ad = new Ad { Month = S.Month, Remedy = r.Id, RemedyName = r.Name, Headline = c.Headline, Claim = c.Claim, Quote = c.Quote, Size = c.Size, Audience = read.Audience, Lie = read.Lie, QuoteLie = read.QuoteLie, Opiate = r.Opiate, Eased = r.Sum(d => d.Cough) >= 2, Guess = Guess(Crowd(c.Size, read.Belief, read.Audience)) };
             ad.Readers = _rng.Round(Crowd(c.Size, read.Belief, read.Audience));
             book.Space = SizesNow[c.Size].Cents;
-            Talk(S.Talk + C.LineBy[c.Claim].Bold * 0.8, T("What you promised in print"));
+            Talk(S.Talk + C.LineBy[c.Claim].Bold * 0.8, F($"In print: {LineText(C.LineBy[c.Claim])}"));
         }
         book.PassingWhy = Sent();
         var deadBefore = S.Deaths.Count;
@@ -265,14 +265,19 @@ public sealed partial class Game
     private readonly record struct Notice(string Remedy, string Audience, double Readers, int Bold);
 
     /// <summary>Who comes in at the door in a month without having been sent by anything.</summary>
-    private double Walk()
+    private double Walk(IReadOnlyCollection<Remedy> shelf)
     {
         var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 11 : 0);
-        walk += _bills;
+        walk += _bills + Haviland(shelf);
         // everybody read the article, and came to see
         if (Year > 1885) walk += S.GoodName / 12 + (S.Flags.Contains("wrappers") ? 6 : 0) + (S.Flags.Contains("plate") ? 14 : 0) + (S.Flags.Contains("boards") ? 11 : 0) + (S.Month == First86 ? 9 : 3);
         return walk;
     }
+
+    /// <summary>How many Miss Haviland sends round in a month, once she has said that she would. She tests them: it's while there's no opium on the shelf, and no coca.</summary>
+    public const int HavilandSends = 6;
+    private int Haviland(IEnumerable<Remedy> shelf) => S.Flags.Contains("haviland_friend") ? WouldSend(shelf) : 0;
+    private int WouldSend(IEnumerable<Remedy> shelf) => Rules > 1 && Here("haviland") && shelf.All(r => r.Powder || !r.Narcotic) ? HavilandSends : 0;
 
     /// <summary>What brings in the most of whoever's passing, over and above the street.</summary>
     private string Sent()
@@ -286,7 +291,12 @@ public sealed partial class Game
             (Year > 1885 && S.Flags.Contains("wrappers") ? 6 : 0, n => F($"{n} for the wrappers")), (S.Month == First86 ? 9 : 0, n => F($"{n} for the article in the Gazette")),
         };
         var (most, say) = all.MaxBy(x => x.N);
-        return most < 1.5 ? "" : say(Count((int)Math.Round(most * Step)));
+        var first = most < 1.5 ? "" : say(Count((int)Math.Round(most * Step)));
+        // she said that she'd send people, and it's only right to say that she did
+        var she = Haviland(S.Remedies);
+        if (she == 0) return first;
+        var hers = F($"{Count(she * Step)} that Miss Haviland sent");
+        return first.Length == 0 ? hers : F($"{first}, and {hers}");
     }
 
     /// <summary>Who will ask for a bottle: of those who've had it before, and of those who haven't; and how likely they are to come again.</summary>
@@ -309,7 +319,7 @@ public sealed partial class Game
     private void Strangers(Ad? ad, MonthBook book)
     {
         var made = S.Remedies.Where(r => r.Made && !r.Powder).ToList();
-        var walk = Walk();
+        var walk = Walk(made);
         Notice? notice = ad == null ? null : new(ad.Remedy, ad.Audience, ad.Readers, C.LineBy[ad.Claim].Bold);
         var asked = made.Select(r => Asks(r, made.Count, walk, S.Pool.GetValueOrDefault(r.Id), notice)).ToList();
         // the counter has a bottle for everybody who asks, until the round takes them

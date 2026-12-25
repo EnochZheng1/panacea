@@ -564,6 +564,29 @@ public class GameLayerTests
     }
 
     [Fact]
+    public void MissHavilandSendsPeopleWhileThereIsNothingInIt()
+    {
+        var sent = 0;
+        foreach (var rules in new[] { 1, 2 })
+            for (var i = 0; i < 6; i++)
+                Players.Play("kind", $"cora{i}", g =>
+                {
+                    if (g.S.Phase == Phase.Counter && g.Scene?.Id == "h1") Assert.Equal(rules == 2, g.Forecast("clean").Any(e => e is { Kind: Stat.Walkins, Amount: Game.HavilandSends }));
+                    if (g.S.Phase == Phase.Desk && g.S.Flags.Contains("haviland_friend") && g.S.Month < 12)
+                    {
+                        var clean = g.Foretell(null).Passing;
+                        var x = Game.Load(g.Save())!;
+                        // (a pour in the bitters, or in nothing, changes who's passing only by those that she'd have sent)
+                        Assert.True(x.Mix("panacea", new Dictionary<string, int>(x.S.Remedies[0].Pours) { ["laudanum"] = 1 }));
+                        var less = clean - x.Foretell(null).Passing;
+                        Assert.InRange(less, rules == 2 ? Game.HavilandSends : 0, rules == 2 ? Game.HavilandSends * 1.21 : 0.001);
+                    }
+                    if (g.S.Phase == Phase.Paper && g.SlipNow()!.Came.Any(c => c.Why.Contains("Miss Haviland"))) { Assert.Equal(2, rules); sent++; }
+                }, rules: rules);
+        Assert.True(sent > 20, $"{sent}");
+    }
+
+    [Fact]
     public void TheFirstBetasGamesHaveNoneOfIt()
     {
         foreach (var kind in Everyone)

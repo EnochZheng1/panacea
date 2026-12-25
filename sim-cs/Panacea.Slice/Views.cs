@@ -187,7 +187,9 @@ public sealed partial class Game
         Who("letters", T("letters"), b.Letters);
         Who("boxes", T("boxes, by the post"), b.Boxes);
         var total = b.Bottles == 1 ? T("One bottle") : F($"{Cap(Count(b.Bottles))} bottles");
-        var against = same == null ? "" : b.Bottles == same.Bottles ? F($"the same as {Months(same.Month)}") : b.Bottles > same.Bottles ? F($"{Count(b.Bottles - same.Bottles)} more than {Months(same.Month)}") : F($"{Count(same.Bottles - b.Bottles)} fewer than {Months(same.Month)}");
+        var year = S.Books.Take(book).Where(x => YearOf(x.Month) == YearOf(b.Month)).ToList();
+        var best = year.Count >= 2 && year.All(x => x.Bottles < b.Bottles);
+        var against = same == null ? "" : best ? F($"the best yet: {Count(b.Bottles - year.Max(x => x.Bottles))} more than there’s ever been") : b.Bottles == same.Bottles ? F($"the same as {Months(same.Month)}") : b.Bottles > same.Bottles ? F($"{Count(b.Bottles - same.Bottles)} more than {Months(same.Month)}") : F($"{Count(same.Bottles - b.Bottles)} fewer than {Months(same.Month)}");
 
         List<TillLine> till = new(), after = new();
         void Line(List<TillLine> to, string id, string what, int cents) { if (cents != 0) to.Add(new(id, what, cents, Signed(cents))); }

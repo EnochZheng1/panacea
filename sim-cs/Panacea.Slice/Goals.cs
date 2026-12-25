@@ -111,7 +111,7 @@ public sealed partial class Game
         if (S.Debt <= 0 || S.Flags.Contains("free"))
         {
             var ward = S.Flags.Contains("ward_paid");
-            var line = ward ? T("The ward made it up. What you take now is your own.") : S.Flags.Contains("owns") ? T("The house is yours, and the drains. What you take now is your own.") : T("What you take now is your own.");
+            var line = ward ? T("The ward made it up, on account of your name. What you take now is your own.") : S.Flags.Contains("owns") ? T("The house is yours, and the drains. What you take now is your own.") : T("What you take now is your own.");
             return new(T("Nothing owed"), T("Nothing owed to Mr. Tuttle"), "", Math.Max(1, Paid85), Math.Max(1, Paid85), 0, 0, S.Cash, Pace.Done, WordOf(Pace.Done), line, T("It’s paid. He has written it down."), ward ? T("THE WARD PAID") : T("PAID"));
         }
         var buying = S.Flags.Contains("buying");

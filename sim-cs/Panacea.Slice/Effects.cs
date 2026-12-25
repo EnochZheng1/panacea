@@ -57,8 +57,9 @@ public sealed partial class Game
     public IReadOnlySet<string> Remembered => Heeds.Later;
 
     /// <summary>What the rules themselves make of a flag, from the day that it's set.</summary>
-    private static IEnumerable<Effect> FlagDoes(string flag) => flag switch
+    private IEnumerable<Effect> FlagDoes(string flag) => flag switch
     {
+        "haviland_friend" when WouldSend(S.Remedies) is > 0 and var she => [new(Stat.Walkins, "", she, Sure.Certain, "haviland")],
         "wagon" => [new(Stat.Walkins, "", 14)],
         "sign" => [new(Stat.Walkins, "", 11)],
         "plate" => [new(Stat.Walkins, "", 14)],
@@ -176,6 +177,7 @@ public sealed partial class Game
             case "size": return [new(Stat.Firm, "", (N(1) - 1) * 100)];
             case "grow": return [new(Stat.Growth, "", N(1) * 100)];
             case "per": return [new(Stat.SentBack, "", (N(1) - 1) * 100, Sure.Likely)];
+            case "unflag": return w[1] == "haviland_friend" && Haviland(S.Remedies) is > 0 and var sent ? [new(Stat.Walkins, "", -sent, Sure.Certain, "haviland")] : [];
             case "flag":
                 if (S.Flags.Contains(w[1])) return [];
                 var does = FlagDoes(w[1]);
@@ -305,7 +307,7 @@ public sealed partial class Game
     {
         var made = S.Remedies.Select(r => instead != null && r.Id == instead.Id ? instead : r).Where(r => r.Made && !r.Powder).ToList();
         if (made.Count == 0) return new(0, 0, 0, 0, 0, 0, 0, 0, 0);
-        var walk = Walk();
+        var walk = Walk(made);
         Notice? ad = null;
         if (c != null && made.FirstOrDefault(r => r.Id == c.Remedy) is { } on)
         {

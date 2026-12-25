@@ -207,6 +207,15 @@ public sealed partial class Game
     /// <summary>Whether anybody would know that they had taken it.</summary>
     public static bool IsFelt(Remedy r) => r.Narcotic || r.Pours.GetValueOrDefault("spirit") >= 3;
 
+    /// <summary>What there is to be said for going round to see: how many have gone there, and whether anybody's been to look.</summary>
+    public string SoFar(string door)
+    {
+        var d = D(door);
+        if (d.Bottles == 0) return T("Nothing has gone there yet.");
+        var n = F($"{Cap(Count(d.Bottles))} bottles so far.");
+        return n + Space + (d.Looks == 0 ? T("You haven’t seen what they do.") : d.Dead == 0 ? T("Nobody has died behind it.") : d.Dead == 1 ? T("One has died behind it.") : F($"{Cap(Count(d.Dead))} have died behind it."));
+    }
+
     /// <summary>What was said to somebody about this door, if sending this there would go back on it.</summary>
     public string? Word(string door, string remedy) => S.Flags.Contains("word_" + door) && !(door is "weiss" or "grady" or "dispensary" && !Remedy(remedy)!.Narcotic) ? C.Copy["word:" + door][0] : null;
 

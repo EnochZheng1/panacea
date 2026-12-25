@@ -46,7 +46,12 @@ public partial class CounterScreen : Control
 		if (Out != null) Ready += () => Scenery.Opens(_over, new Vector2(640, 380), seconds: 0.26f); else Scenery.Shut = null;
 	}
 
-	public override void _EnterTree() => Told.Flew += Took;
+	public override void _EnterTree()
+	{
+		Told.Flew += Took;
+		// (whoever had it before has only just let go of it)
+		if (IsInstanceValid(_set)) { _set.Visible = true; _set.ProcessMode = ProcessModeEnum.Inherit; }
+	}
 	private void Took(Told t, Vector2 from)
 	{
 		if (_slip is not { } slip || !IsInstanceValid(slip) || !slip.Theirs(t)) return;
@@ -277,6 +282,7 @@ public partial class CounterScreen : Control
 		if (price > 0 && Shop != null) Shop.Sell(c, 0, id[5..], price, Rung);
 		else if (cash != 0 && Shop != null) Shop.Coins(c, 0.15f, cash, cash > 0, Rung);
 		else till.Clear();
+		if (_set is Premises behind) behind.Answered(c, s.Id, id);
 		if (Shop is { } shop)
 		{
 			if (id == "chair") shop.GivenTheChair();

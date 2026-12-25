@@ -31,11 +31,13 @@ public readonly record struct Told(Stat Stat, string Who, double Amount)
 public static partial class Rehearsal
 {
 	private static bool _done;
+	private static YearMain? _main;
 	/// <summary>Reads <c>--motion all|less|none</c>; with <c>--driver</c> and without it, nothing moves. <c>--act "1:Enter;2.5:press NEXT"</c> has somebody play it, for the film.</summary>
 	public static void Begin(Node on)
 	{
 		if (_done) return;
 		_done = true;
+		_main = on as YearMain;
 		var args = OS.GetCmdlineUserArgs();
 		string? Arg(string name) { for (var i = 0; i < args.Length - 1; i++) if (args[i] == name) return args[i + 1]; return null; }
 		if (Arg("--motion") is { } m) Motion.Now = m switch { "none" => Motion.Level.None, "less" => Motion.Level.Less, _ => Motion.Level.All };
@@ -47,7 +49,7 @@ public static partial class Rehearsal
 
 	/// <summary>
 	/// Plays the game from a list, so that it can be filmed: <c>SECONDS:WHAT</c>, separated by semicolons, where WHAT is
-	/// <c>press WORDS</c> (a button by some of its words), <c>key NAME</c>, <c>down NAME</c>, <c>up NAME</c>, <c>type LETTERS</c>, <c>hold X,Y</c>, <c>let X,Y</c>, <c>move X,Y</c>, or <c>click X,Y</c>.
+	/// <c>press WORDS</c> (a button by some of its words), <c>key NAME</c>, <c>down NAME</c>, <c>up NAME</c>, <c>type LETTERS</c>, <c>hold X,Y</c>, <c>let X,Y</c>, <c>move X,Y</c>, <c>visit SCENE</c> (goes behind that door, whatever month it is), or <c>click X,Y</c>.
 	/// </summary>
 	private sealed partial class Actor : Node
 	{
@@ -68,6 +70,7 @@ public static partial class Rehearsal
 		{
 			var word = what.Split(' ')[0]; var rest = what[Math.Min(what.Length, word.Length + 1)..];
 			void Key(string n, bool down) { var k = OS.FindKeycodeFromString(n); Input.ParseInputEvent(new InputEventKey { Keycode = k, PhysicalKeycode = k, Pressed = down }); }
+			if (word == "visit") { if (_main is { } m && IsInstanceValid(m)) { m.G.S.Visiting = rest; m.Show(); } return; }
 			void Move(Vector2 at) => Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = Vector2.One });
 			void Mouse(Vector2 at, bool down) { Move(at); Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = at, GlobalPosition = at, ButtonMask = down ? MouseButtonMask.Left : 0 }); }
 			switch (word)

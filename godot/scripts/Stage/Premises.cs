@@ -44,7 +44,8 @@ public partial class Premises : StageSet
 		var wall = Plane(Depth.Wall);
 		if (door.Id == "grady") { Room(wall); return; }
 		if (door.Id == "feeney") Feeney(wall);
-		wall.AddChild(new Hung(door.Name.ToUpperInvariant()));
+		wall.AddChild(new Hung(door.Name.ToUpperInvariant(), door.Id == "ship"));
+		if (Built) return;
 		var v = Kit.Column(0);
 		v.AddChild(Kit.Wood(door.Street, 21, HorizontalAlignment.Center));
 		v.AddChild(Kit.Italic(door.Is, 18, HorizontalAlignment.Center));
@@ -74,7 +75,7 @@ public partial class Premises : StageSet
 			c.PivotOffset = new Vector2(w / 2, 0);
 			wall.AddChild(c); _curtains.Add(c);
 		}
-		wall.AddChild(Cutout.Stand("wc_bottle_syrup_plain", 60, new Vector2(1040, 167), 1, 2));
+		wall.AddChild(_shelf = Cutout.Stand("wc_bottle_syrup_plain", 60, new Vector2(1040, 167), 1, 2));
 		// the beds come forward of the dark, as whoever's speaking does
 		var front = Plane(Depth.Front);
 		void One(float x, float y, float w, int i)
@@ -95,9 +96,21 @@ public partial class Premises : StageSet
 	/// <summary>How awake they are. At nothing, nothing in the room moves but the curtain.</summary>
 	private void Wake(float life)
 	{
-		_loud = life;
+		_loud = life; _roused = -1;
+		if (_shelf != null) { _shelf.Modulate = Colors.White; _shelf.Position = new Vector2(_shelf.Position.X, 107); }
 		foreach (var (pic, _, _) in _eleven) { pic.Texture = Cutout.Art(life > 0.5f ? "infant_up_awake" : "infant_up_asleep"); Cutout.Life(pic, life); }
 	}
+
+	private TextureRect? _shelf;
+	private int _roused = -1;
+	/// <summary>So many of them are awake, whatever the rest are.</summary>
+	private void Rouse(int n)
+	{
+		_roused = n;
+		for (var i = 0; i < _eleven.Count; i++) if (Awake(i)) { _eleven[i].Pic.Texture = Cutout.Art("infant_up_awake"); Cutout.Life(_eleven[i].Pic, 1); }
+	}
+	/// <summary>(It isn't the first in the bed who's the first to wake.)</summary>
+	private bool Awake(int i) => (i * 4 + 8) % 11 < _roused;
 
 	// ---------- Mr. Feeney's: it's your own shop, the other way round, and everything in it's slightly better oiled ----------
 
@@ -136,6 +149,7 @@ public partial class Premises : StageSet
 		Lamps(hour is < 6 or > 19 ? 0.5f : 0.2f, new Vector4(690, 90, 760, 0.95f), new Vector4(230, 330, 420, 0.7f));
 		Paper = hour is < 6 or > 19 ? new Color("f3e8d2") : new Color("f7f3ea");
 		Kit.Clear(_crowdOn); _crowd.Clear();
+		if (Built && _door.Id != "grady") { Crowd(g, s, how, life); return 0.12f; }
 		var cuts = People.GetValueOrDefault(_door.Id, Array.Empty<string>());
 		for (var i = cuts.Length - 1; i >= 0; i--)
 		{
@@ -163,6 +177,11 @@ public partial class Premises : StageSet
 	public override void _Process(double delta)
 	{
 		base._Process(delta);
+		if (Motion.Boils && !Cues.Held)
+		{
+			_since += (float)Math.Min(delta, 0.1);
+			foreach (var go in _goes) go(_since);
+		}
 		if (Motion.Now == Motion.Level.None || _eleven.Count == 0) return;
 		_t += delta;
 		var t = (float)_t;
@@ -170,7 +189,7 @@ public partial class Premises : StageSet
 		for (var i = 0; i < _eleven.Count; i++)
 		{
 			var (pic, turn, at) = _eleven[i];
-			var k = _loud;
+			var k = _roused > 0 && Awake(i) ? 1 : _loud;
 			// each has a beat of its own, and at nothing there's none
 			pic.RotationDegrees = turn * (1 + 2.6f * k * MathF.Sin(t * (3.1f + i * 0.37f) + i * 1.9f));
 			pic.Position = at - new Vector2(0, k > 0.5f ? 7 * k * Math.Abs(MathF.Sin(t * (2.3f + i * 0.29f) + i)) + new[] { 2f, 9, 1, 6, 11, 4 }[i % 6] * k : 0);
@@ -180,9 +199,14 @@ public partial class Premises : StageSet
 	/// <summary>A board on two chains, with somebody else's name on it.</summary>
 	private sealed partial class Hung : Prop
 	{
-		private readonly string _name;
-		public Hung(string name) => _name = name;
-		public override void _Draw() => Board(this, new Rect2(446, 74, 488, 68), _name, 32);
+		private readonly string _name; private readonly bool _posts;
+		public Hung(string name, bool posts) { _name = name; _posts = posts; }
+		public override void _Draw()
+		{
+			// (there's nothing to hang it from, out of doors)
+			if (_posts) foreach (var x in new[] { 470f, 896 }) { DrawRect(new Rect2(x, 66, 14, 400), Print.Ink); DrawLine(new Vector2(x + 4, 70), new Vector2(x + 4, 460), new Color(Print.Paper, 0.6f), 1.4f); }
+			Board(this, new Rect2(446, 74, 488, 68), _name, 32);
+		}
 	}
 
 	/// <summary>A painted board, for a wall.</summary>

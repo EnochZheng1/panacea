@@ -740,14 +740,15 @@ public partial class Shop : StageSet
 	}
 
 	/// <summary>Mr. Bradford's clock, which is wrong. The pendulum doesn't know.</summary>
-	private sealed partial class Clock : Control
+	internal sealed partial class Clock : Control
 	{
 		private readonly Pendulum _p = new();
-		public Clock()
+		public Clock(Vector2? at = null)
 		{
+			var p = at ?? new Vector2(1138, 112);
 			MouseFilter = MouseFilterEnum.Ignore;
-			AddChild(Cutout.Pic("shop_clock", 1138, 112, 54, 1, 1, 0.1f));
-			_p.Position = new Vector2(1165, 145);
+			AddChild(Cutout.Pic("shop_clock", p.X, p.Y, 54, 1, 1, 0.1f));
+			_p.Position = p + new Vector2(27, 33);
 			AddChild(_p);
 		}
 		public float Swing { set => _p.At = 9 * MathF.Sin(value * 3.1f); }

@@ -40,11 +40,23 @@ public sealed partial class Game
     {
         var all = effects.Select((e, i) => (e, i)).OrderBy(x => Place(x.e.Kind)).ThenBy(x => x.i).Select(x => ChipOf(x.e)).Where(c => c.Text.Length > 0).ToList();
         if (most == 0 || all.Count <= most) return all;
-        var over = all.Skip(most - 1).ToList();
-        // nobody's hurt in the small print
-        if (over.Any(c => c.Look == ChipLook.Hurts)) { all = all.OrderBy(c => c.Look == ChipLook.Hurts ? 0 : 1).ToList(); over = all.Skip(most - 1).ToList(); }
-        return all.Take(most - 1).Append(new Chip("", F($"and {Count(over.Count)} more"), ChipLook.Certain, string.Join(T("; "), over.Select(c => c.Text)))).ToList();
+        // what can best be spared goes into the last one; what matters most is never in the small print
+        var over = all.Select((c, i) => (c, i)).OrderBy(x => Matters(x.c)).ThenByDescending(x => x.i).Take(all.Count - most + 1).Select(x => x.c).ToHashSet();
+        return all.Where(c => !over.Contains(c)).Append(new Chip("", F($"and {Count(over.Count)} more"), ChipLook.Certain, string.Join(T("; "), all.Where(over.Contains).Select(c => c.Text)))).ToList();
     }
+
+    /// <summary>How much somebody would mind not having been told: whoever's hurt by it, and whatever the choice is really about, come before what can be read off the strip.</summary>
+    private static int Matters(Chip c) => c.Look == ChipLook.Hurts ? 9 : c.Of switch
+    {
+        { Kind: Stat.Costs or Stat.Body or Stat.Ward or Stat.Verdict or Stat.Fit } => 8,
+        { Kind: Stat.Till or Stat.Leaves or Stat.Away } => 7,
+        { Kind: Stat.Name or Stat.Talk or Stat.Walkins or Stat.Door or Stat.Still or Stat.Goal } => 6,
+        { Kind: Stat.Trust or Stat.Habit or Stat.Debt } => 5,
+        { Kind: Stat.Line or Stat.Asks } => 3,
+        { Kind: Stat.Later } => 2,
+        { Kind: Stat.News or Stat.Kept or Stat.Nothing } => 1,
+        _ => 4,
+    };
 
     /// <summary>What a choice does, in the words of its tickets, for whoever has it read out.</summary>
     public string Spoken(IEnumerable<Effect> effects) => string.Join(T("; "), Chips(effects).Select(c => (c.Text.Length > 0 && c.Text[0] is '+' or '−' ? c.Icon : "") switch { "rosette" => F($"good name {c.Text}"), "speech" => F($"talk {c.Text}"), "heart" => F($"trust {c.Text}"), _ => c.Text }));
@@ -140,7 +152,7 @@ public sealed partial class Game
             case Stat.Shuts: return Of("", n == 1 ? T("puts one thing away") : F($"puts {Count(n)} things away"));
             case Stat.Truth: return a > 0 ? Of("", T("so")) : Of("", T("not so"), T("It’ll be kept."), true);
             case Stat.Verdict:
-                return e.Why switch { "named" => Of("speech", T("they’ll find against you"), T("At the month’s end."), true), "cleared" => Of("speech", T("they’ll find nothing"), T("At the month’s end.")), "lawyer" => Of("speech", T("they’ll find nothing, if you say nothing")), _ => Of("speech", T("he’ll be back")) };
+                return e.Why switch { "named" => Of("speech", T("they’ll find against you"), "", true), "cleared" => Of("speech", T("they’ll find nothing")), "lawyer" => Of("speech", T("they’ll find nothing, if you say nothing")), _ => Of("speech", T("he’ll be back")) };
             case Stat.Death: return Of("grave", T("somebody has died of it"), "", true);
             case Stat.Later: return Of("flag", T("will come up again"), T("Somebody will remember it."));
             case Stat.Kept: return Of("flag", T("it’ll be kept"), T("It’s a thing that could be told of you, at the end."));

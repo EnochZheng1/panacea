@@ -233,6 +233,8 @@
   },
   {
     "id": "k3",
+    "ails": "A foot, under a hogshead",
+    "state": "on the one foot",
     "who": "kraus",
     "when": "month>=5 & month<=8 & !f.hurt",
     "stage": "He comes in backward, on one foot, and sits down on your barrel.",
@@ -253,6 +255,8 @@
   },
   {
     "id": "k4",
+    "ails": "A foot that healed crooked",
+    "state": "leaning on things",
     "who": "kraus",
     "when": "month>=7 & f.stood & kraus.habit<7",
     "stage": "He leans on things now: the door, the counter, the scales.",

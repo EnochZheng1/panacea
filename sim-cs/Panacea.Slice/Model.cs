@@ -152,6 +152,8 @@ public sealed class MonthBook
     public int PutByEnd { get; set; }
     public long HeadingEnd => Goal?.Heading ?? 0;
     public BigGoal? Goal { get; set; }
+    /// <summary>The bar before that one, with its stamp on, if there's been one.</summary>
+    public BigGoal? Filled { get; set; }
     /// <summary>How many of the sums that changed hands had been written down by then.</summary>
     internal int PettyEnd { get; set; }
     /// <summary>By post: letters that came, boxes that went, what was in the envelopes, what the stamps cost; how many had written before, and how many who had didn't.</summary>
@@ -212,6 +214,9 @@ public sealed class State
     /// <summary>When a flag was set, and what was on the card that did it; and the pictures that have led the page.</summary>
     internal Dictionary<string, (int Month, string Card)> Since { get; } = new(StringComparer.Ordinal);
     internal List<(int Month, string Cut)> Leads { get; } = new();
+    /// <summary>What Mr. Tuttle has written on the note in all, whatever has come off it since; and the last thing that was said of how it's going, and of which bar.</summary>
+    internal int Noted { get; set; } = Game.StartDebt;
+    internal (string Bar, Pace Pace) Course { get; set; } = ("", Pace.None);
 
     // ---------- from 1886 ----------
 

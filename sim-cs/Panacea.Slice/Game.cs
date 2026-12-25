@@ -4,8 +4,8 @@ using static Panacea.Slice.Lang;
 
 namespace Panacea.Slice;
 
-/// <summary>One thing the player can do for the person at the counter.</summary>
-public sealed record Option(string Id, string Label, string Note, string? Remedy, bool Ask, string Warning);
+/// <summary>One thing the player can do for the person at the counter. Shut, if there isn't the money for it: it's shown in its place, with why, and can't be chosen.</summary>
+public sealed record Option(string Id, string Label, string Note, string? Remedy, bool Ask, string Warning, string? Shut = null);
 
 /// <summary>
 /// 1885, in twelve editions. The whole of the rules, with no screen in it: every method is something
@@ -191,7 +191,7 @@ public sealed partial class Game
 
     private string Fill(string text, Remedy? r)
     {
-        var t = text.Replace("{dr}", Doctor).Replace("{DR}", Doctor.ToUpperInvariant()).Replace("{putby}", Money(S.PutBy)).Replace("{debt}", Money(S.Debt)).Replace("{cash}", Money(S.Cash));
+        var t = text.Replace("{dr}", Doctor).Replace("{DR}", Doctor.ToUpperInvariant()).Replace("{putby}", Money(S.PutBy)).Replace("{debt}", Money(S.Debt)).Replace("{cash}", Money(S.Cash)).Replace("{rent}", Money(S.Rent)).Replace("{newrent}", Money(S.Rent + 750));
         if (r != null) t = t.Replace("{remedy}", r.Name);
         if (S.Month >= First87) t = Later(t);
         return t.Replace("{panacea}", S.Remedies[0].Name);
@@ -207,8 +207,10 @@ public sealed partial class Game
         if (s.Sell)
             foreach (var r in S.Remedies.Where(r => r.Made && !r.Powder))
                 list.Add(new Option("sell:" + r.Id, F($"Sell {Him(s)} the {Short(r)}"), SaleNote(s.Who, r, s.Sex), r.Id, false, ""));
-        foreach (var c in s.Choices.Where(c => Holds(c.When)))
+        foreach (var c in s.Choices)
         {
+            var shut = Short(c);
+            if (shut == null && !Holds(c.When)) continue;
             var warn = "";
             if (c.Ask)
             {
@@ -217,9 +219,45 @@ public sealed partial class Game
             }
             // a door more than the boy can get round to is still worth having, but it's as well to know
             if (Year == 1886 && c.Do.Any(d => d.StartsWith("door ", StringComparison.Ordinal)) && Served >= S.Reach) warn = F($"The boy goes to {Count(S.Reach)} already, and that’s all he can do.");
-            list.Add(new Option(c.Id, Fill(c.Label), Fill(c.Note), null, c.Ask, warn));
+            list.Add(new Option(c.Id, Fill(c.Label), Fill(c.Note), null, c.Ask, warn, shut));
         }
+        // whoever has come has to be given something to press
+        // (the cheapest, if there's nothing else, and the till can owe itself the rest)
+        if (list.Count > 0 && list.All(o => o.Shut != null) && s.Choices.Where(c => Holds(c.When)).MinBy(Price) is { } least) list = list.Select(o => o.Id == least.Id ? o with { Shut = null } : o).ToList();
         return list;
+    }
+
+    /// <summary>What would be left to pay, to have done with Mr. Tuttle.</summary>
+    private int PayOff => S.Debt;
+
+    /// <summary>Why something can't be paid for: null, if it can, or if it isn't only the money. "Seventy dollars. You’ve $65.33."</summary>
+    private string? Short(ChoiceDef c)
+    {
+        if (Rules < 2 || Year > 1887) return null;
+        static bool Money1(string name) => name is "cash" or "f.canpay";
+        var wants = 0;
+        if (!Holds(c.When))
+        {
+            // some way of its being so but for the till
+            foreach (var or in c.When!.Split('|'))
+            {
+                var terms = or.Split('&').Select(t => t.Trim()).ToList();
+                if (terms.Any(t => !Money1(Conditions.Names(t).First()) && !Conditions.Holds(t, Value)) || terms.Any(t => t is "!f.canpay")) continue;
+                foreach (var t in terms.Where(t => !Conditions.Holds(t, Value))) wants = Math.Max(wants, t.StartsWith("cash>=", StringComparison.Ordinal) ? (int)(double.Parse(t[6..], Inv) * 100) : t == "f.canpay" ? PayOff : 0);
+            }
+            if (wants == 0) return null;
+        }
+        wants = Math.Max(wants, Price(c));
+        return wants > 0 && S.Cash < wants ? F($"{(wants % 100 != 0 ? Money(wants) : wants == 100 ? T("One dollar") : F($"{Cap(Count(wants / 100))} dollars"))}. You’ve {(S.Cash > 0 ? Money(S.Cash) : T("nothing"))}.") : null;
+    }
+
+    /// <summary>What a choice takes out of the till, there and then.</summary>
+    private int Price(ChoiceDef c)
+    {
+        var sum = 0;
+        foreach (var w in c.Do.Select(e => e.Split(' ')))
+            sum += w[0] switch { "cash" => -(int)double.Parse(w[1], Inv), "pay" => Math.Min((int)double.Parse(w[1], Inv), PayOff), "payall" => PayOff, _ => 0 };
+        return Math.Max(0, sum);
     }
 
     private string? LastWaiting() => S.Queue.Skip(S.At + 1).Select(q => C.SceneBy[q]).LastOrDefault(x => !x.Must)?.Who;
@@ -262,7 +300,7 @@ public sealed partial class Game
     public bool Choose(string id)
     {
         var s = Scene;
-        if (s == null || Options().All(o => o.Id != id)) return false;
+        if (s == null || Options().All(o => o.Id != id || o.Shut != null)) return false;
         Log("choose", id);
         Reply = null; Taken = null; LeftQueue = null; RightStamp = null;
         var had = _other;
@@ -529,7 +567,7 @@ public sealed partial class Game
             case "news": if (!S.News.Contains(w[1])) S.News.Add(w[1]); break;
             case "gone": P(w[1]).Gone = true; break;
             case "feeney": _toFeeney.Add(w[1]); break;
-            case "verdict": _verdict = w[1]; break;
+            case "verdict": _verdict = w[1]; if (Rules > 1) Verdict(); break;
             case "slot": Slot(w[1]); break;
             case "death": S.Deaths.Add(new Death(S.Month, null, T(effect[6..]), "bottle", "mothers")); break;
             case "door": D(w[1]).Open = true; break;

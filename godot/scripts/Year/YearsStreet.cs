@@ -11,6 +11,7 @@ namespace Year1885;
 /// <summary>The pictures that were cut for the last years: godot/art/years draws them.</summary>
 public static class YearsArt
 {
+	public static bool Has(string name) => ResourceLoader.Exists($"res://assets/art/years/{name}.png");
 	public static Texture2D Of(string name) => GD.Load<Texture2D>($"res://assets/art/years/{name}.png");
 	/// <summary>A piece at a place, as wide as it was drawn unless it's said how wide.</summary>
 	public static TextureRect Pic(string name, float x, float y, float w = 0, float tone = 1, float halo = 0, float life = 0.1f, bool flip = false)

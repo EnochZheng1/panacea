@@ -42,6 +42,8 @@ public partial class EndScreen : Control
 	{
 		if (_left != null && IsInstanceValid(_left)) _left.QueueFree();
 		_left = null;
+		if (_glass != null && IsInstanceValid(_glass)) _glass.QueueFree();
+		_glass = null;
 		if (_shop != null && IsInstanceValid(_shop)) _shop.Rest();
 		_shop = null;
 	}
@@ -60,7 +62,7 @@ public partial class EndScreen : Control
 		shop.Evening(G);
 		shop.Hang(G.Last == "sell" ? T("DRUGS") : G.Last == "shut" ? T("HATS") : null);
 		// (it's the January after)
-		shop.Street!.Set(G.Last == "label" ? Weather.Of("snow") : Weather.Of("rain"));
+		shop.Street!.Set(G.Last == "label" ? new Weather(Sky.Snow, 0.22f, 0.2f) : new Weather(Sky.Rain, 0.3f, 0.3f));
 		shop.Street.Lies(G.Last == "label" ? 24 : 0);
 		shop.Street.Busy(1);
 		_left = new Control { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
@@ -113,9 +115,32 @@ public partial class EndScreen : Control
 		c.Sound(t + 0.3f, "lamp_out", at: 940);
 		c.At(t + 0.34f, () => { if (IsInstanceValid(shop)) Out(); });
 		// and whoever's owed it goes by, and stops, and looks in
-		c.At(t + 1.1f, () => { if (IsInstanceValid(shop) && _shop == shop) shop.Street!.Pass(Owed(), false, 7.5f, stops: true); });
+		// (it's lighter out there than it was, once there's nothing lit in here)
+		c.At(t + 0.5f, () => { if (IsInstanceValid(shop) && _shop == shop) shop.Street!.Dark(0.5f, false); });
+		c.At(t + 1.1f, () => { if (IsInstanceValid(shop) && _shop == shop) LooksIn(shop, Owed()); });
 		c.Go();
 	}
+
+	/// <summary>Somebody comes along the pavement, and stops, with the lamp on them, and looks in; and there's nobody there; and they go on.</summary>
+	private void LooksIn(Shop shop, string who)
+	{
+		var glass = new Control { Position = Street.WindowAt, Size = new Vector2(384, 336), ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
+		shop.Plane(Depth.Street).AddChild(glass);
+		_glass = glass;
+		var right = who is not ("wc_lady" or "wc_lady_c");
+		var p = new Puppet(who, 268, new Vector2(-90, 374), 0.86f) { Halo = 2.5f };
+		glass.AddChild(p);
+		p.Step += () => Sfx.Play(G.Last == "label" ? "steps_snow" : Heard.Feet(who), -9, at: 220);
+		void Then(float s, Action a) { var c = Cues.On(glass); c.Idle = true; c.At(s, a).Go(); }
+		p.Walk(new Vector2(176, 374), 268, 3.4f, () =>
+		{
+			p.Look(new Vector2(right ? 0.8f : -0.8f, 0.2f));
+			Then(1.5f, () => p.Look(new Vector2(0, 0.6f)));
+			Then(2.6f, () => p.React(who is "wc_death" or "wc_kraus_old" or "wc_philadelphia" ? Mood.Thanks : Mood.Sad));
+			Then(4.4f, () => p.Walk(new Vector2(490, 374), 268, 3.8f, glass.QueueFree));
+		});
+	}
+	private Control? _glass;
 
 	/// <summary>How long each thing is that's said, in letters.</summary>
 	private static List<int> Sentences(string s)
@@ -298,14 +323,18 @@ public partial class EndCurtain : Control
 }
 
 /// <summary>
-/// Everybody, on one page, with a few words to each. They're alive: they come on one after another, from whichever side is nearer, and stand there.
+/// Everybody, on one page, with a few words to each. They're alive: they come on one after another, from whichever side is nearer, and stand
+/// there, and shift from one foot to the other. What's become of somebody is to be seen in how much of that they do.
 /// </summary>
 public partial class EndCall : Control
 {
 	public sealed record One(string Cut, string Head, string Says, Body Body);
-	private readonly List<Puppet> _on = new();
+
+	/// <summary>Somebody as high as a finger, cut out in one piece and stood up.</summary>
+	private sealed class Figure { public TextureRect Pic = null!; public Vector2 Feet; public float Life, Lean, Hop, Phase, Bow; public bool Going; }
+	private readonly List<Figure> _on = new();
 	private readonly RandomNumberGenerator _rng = new();
-	private double _next = 2;
+	private double _next = 2, _t;
 
 	/// <param name="top">Where they begin, down the page.</param>
 	/// <param name="high">How much of it there is for them.</param>
@@ -318,6 +347,7 @@ public partial class EndCall : Control
 		var rows = (int)Math.Ceiling(all.Count / 3.0);
 		var h = Math.Min(most, high / Math.Max(1, rows));
 		var c = Cues.On(this);
+		var words = new List<Control>();
 		for (var i = 0; i < all.Count; i++)
 		{
 			var one = all[i];
@@ -326,43 +356,59 @@ public partial class EndCall : Control
 			v.Alignment = BoxContainer.AlignmentMode.Center;
 			v.AddChild(Kit.Wood(one.Head, 17));
 			v.AddChild(Kit.Roman(one.Says, 18));
-			AddChild(Kit.At(v, x + 78, y, 316, h - 10));
-			var tall = h - 18;
-			var feet = new Vector2(x + 36, y + h - 12);
-			if (one.Cut == "wc_gravestone")
-			{
-				// nothing comes on for them. It's there
-				var stone = Kit.Picture(one.Cut, tall * 0.86f);
-				AddChild(Kit.At(stone, x, y + h - 12 - tall * 0.86f, 72, tall * 0.86f));
-				continue;
-			}
-			var p = new Puppet(one.Cut, tall, feet) { Halo = 1.6f, Life = one.Body.Life, Lids = one.Body.Lids };
+			words.Add(v);
+			AddChild(Kit.At(v, x + 82, y, 314, h - 10));
 			// (whoever's broad is brought down to the place there is)
-			if (p.Size.X > 86) p.Tall = tall * 86 / p.Size.X;
-			AddChild(p);
-			_on.Add(p);
-			if (Motion.Now == Motion.Level.None) continue;
+			var t = YearsArt.Has("call_" + one.Cut) ? YearsArt.Of("call_" + one.Cut) : Print.Cut(one.Cut) ?? Print.Cut("wc_clerk")!;
+			var k = Math.Min(Math.Min(150, h - 14) / t.GetHeight(), 88f / t.GetWidth());
+			var pic = TitleArt.Hang(t, 0, 0, t.GetWidth() * k, 1, 0, 0);
+			pic.PivotOffset = new Vector2(pic.Size.X / 2, pic.Size.Y);
+			AddChild(pic);
+			var stone = one.Cut == "wc_gravestone";
+			var f = new Figure { Pic = pic, Feet = new Vector2(x + 36, y + h - 10), Life = stone ? 0 : one.Body.Life, Phase = _rng.Randf() * 6 };
+			_on.Add(f);
+			Put(f);
+			// nothing comes on for the dead. It's there
+			if (stone || Motion.Now == Motion.Level.None) continue;
 			var left = i % 3 == 0 || i % 3 == 1 && i / 3 % 2 == 0;
-			p.Walk(new Vector2(left ? -70 : 1350, feet.Y), p.Tall, 0);
+			var home = f.Feet; var from = new Vector2(left ? -60 : 1340, home.Y);
+			f.Feet = from; Put(f);
 			v.Modulate = Colors.Transparent;
-			var t = 0.1f + i * 0.13f;
-			c.Walk(t, p, feet, p.Tall, 0.55f + Math.Abs(feet.X - (left ? 0 : 1280)) / 900f, () => { p.Left = false; p.Look(new Vector2(0.4f, 0)); });
-			c.Over(t + 0.5f, 0.3f, f => v.Modulate = new Color(1, 1, 1, f), Ease.Even);
-			if (i % 2 == 0) c.Sound(t + 0.1f, "shuffle", -4, at: left ? 200 : 1080);
+			var at = 0.1f + i * 0.13f;
+			var takes = (0.5f + Math.Abs(home.X - from.X) / 1000f) * Math.Clamp(one.Body.Walk / 0.75f, 0.9f, 1.4f);
+			var paces = Math.Max(3, MathF.Round(Math.Abs(home.X - from.X) / 34));
+			c.At(at, () => f.Going = true);
+			c.Over(at, takes, g => { f.Feet = from.Lerp(home, g); var s = MathF.Sin(g * paces * MathF.PI); f.Hop = 5 * Math.Abs(s); f.Lean = 4 * s; if (g >= 1) { f.Going = false; f.Hop = f.Lean = 0; } Put(f); });
+			c.Over(at + takes * 0.7f, 0.3f, g => v.Modulate = new Color(1, 1, 1, g), Ease.Even);
+			if (i % 2 == 0) c.Sound(at + 0.1f, "shuffle", -4, at: left ? 200 : 1080);
 		}
-		if (Motion.Now != Motion.Level.None) Ready += () => c.Go(); else c.QueueFree();
+		// (the words are over whoever goes past in front of them)
+		foreach (var w in words) MoveChild(w, -1);
+		if (Motion.Now != Motion.Level.None) Ready += () => c.Go();
+	}
+
+	private void Put(Figure f)
+	{
+		var t = (float)_t;
+		var breath = f.Going ? 0 : f.Life * MathF.Sin(t * 1.9f + f.Phase);
+		f.Pic.Position = f.Feet - f.Pic.PivotOffset - new Vector2(0, f.Hop);
+		f.Pic.Scale = new Vector2(1, 1 + 0.009f * breath);
+		f.Pic.RotationDegrees = f.Lean + (f.Going ? 0 : 0.8f * f.Life * MathF.Sin(t * 0.8f + f.Phase) + f.Bow);
 	}
 
 	public override void _Process(double delta)
 	{
+		if (Motion.Now == Motion.Level.None) return;
+		var dt = (float)Math.Min(delta, 0.1);
+		_t += dt;
+		foreach (var f in _on) { if (f.Life <= 0) continue; f.Bow = Mathf.MoveToward(f.Bow, 0, dt * 9); if (!f.Going) f.Hop = Mathf.MoveToward(f.Hop, 0, dt * 30); Put(f); }
+		_next -= dt;
+		if (_next > 0 || Cues.Busy) return;
 		// one or other of them does something about it, now and then
-		if (Motion.Now == Motion.Level.None || Cues.Busy || _on.Count == 0) return;
-		_next -= delta;
-		if (_next > 0) return;
-		_next = _rng.RandfRange(1.2f, 3);
-		var p = _on[(int)(_rng.Randi() % (uint)_on.Count)];
-		if (p.Life < 0.5f) return;
-		if (_rng.Randf() < 0.4f) p.React(_rng.Randf() < 0.5f ? Mood.Bow : Mood.Thanks); else p.Look(new Vector2(_rng.RandfRange(-1, 1), -0.2f));
+		_next = _rng.RandfRange(0.8f, 2);
+		var one = _on[(int)(_rng.Randi() % (uint)_on.Count)];
+		if (one.Life < 0.5f) return;
+		if (_rng.Randf() < 0.5f) one.Bow = 7; else one.Hop = 4;
 	}
 }
 

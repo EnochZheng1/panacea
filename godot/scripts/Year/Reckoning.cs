@@ -96,7 +96,7 @@ public partial class ReckoningScreen : Control
 			var def = G.C.Cast.First(c => c.Name == f.Head);
 			var alive = G.P(def.Id).Alive;
 			var row = Kit.Row(14);
-			var cut = def.Id == "thomas" ? (alive && G.P("thomas").Harm < 2 && G.P("thomas").Strong < 2 ? "wc_mother_walk" : "wc_mother_b") : def.Id == "ellsworth" && !G.P("thomas").Alive ? "wc_seamstress_b" : def.Cut;
+			var cut = def.Id is "thomas" or "ellsworth" ? Kit.Ellsworth(G) : def.Cut;
 			var pic = Kit.Picture(cut, 128);
 			pic.CustomMinimumSize = new Vector2(84, 128);
 			pic.Modulate = new Color(1, 1, 1, alive ? 1 : 0.28f);
@@ -154,7 +154,7 @@ public partial class ReckoningScreen : Control
 		sheet.AddChild(Kit.At(v, 190, 40, 900));
 		// the people who came in, those who are gone in gray
 		var x = 340f;
-		foreach (var (id, cut) in new[] { ("kraus", "wc_kraus"), ("bradford", "wc_widow"), ("ellsworth", !G.P("thomas").Alive ? "wc_seamstress_b" : G.P("thomas").Harm < 2 && G.P("thomas").Strong < 2 ? "wc_mother_walk" : "wc_mother"), ("marino", "wc_seamstress"), ("pell", "wc_clerk") })
+		foreach (var (id, cut) in new[] { ("kraus", "wc_kraus"), ("bradford", "wc_widow"), ("ellsworth", Kit.Ellsworth(G)), ("marino", "wc_seamstress"), ("pell", "wc_clerk") })
 		{
 			sheet.AddChild(Kit.Figure(cut, 196, new Vector2(x, 594), G.P(id).Alive ? 1f : 0.24f));
 			x += 150;

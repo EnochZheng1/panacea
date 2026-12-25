@@ -123,6 +123,8 @@ ASSETS = {
     # 1885: people as they are when nobody is selling them anything
     'wc_mother_awake': ('WIDE AWAKE.', 'And so is everybody else in the house.', 600, 1000, PAPER),
     'wc_mother_walk': ('MASTER THOMAS.', 'He goes to the green.', 600, 1000, PAPER),
+    'wc_ellsworth': ('MRS. ELLSWORTH.', 'She holds it as if she had.', 600, 1000, PAPER),
+    'wc_ellsworth_quiet': ('AN ANGEL.', 'None of us was ever so quiet.', 600, 1000, PAPER),
     'wc_widow_chair': ('THE CHAIR.', 'It is only a chair.', 600, 1000, PAPER),
     # 1886: the people behind the doors
     'wc_girl': ('THE LITTLE SISTER.', 'First in arithmetic. The coat is for next year.', 600, 1000, PAPER),

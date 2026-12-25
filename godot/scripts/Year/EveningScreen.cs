@@ -35,6 +35,7 @@ public partial class EveningScreen : Control
 		AddChild(_bench);
 		_prompter = new Prompter { Away = () => main.HasCard, Digit = Press, Cards = () => _bench.GetChildren().OfType<Button>() };
 		AddChild(_prompter);
+		AddChild(new Settling(main, 0.45));
 		Say(T("The evening"), T("The boy’s gone home, and there’s oil in the one lamp. You’ve time for one thing."));
 		var cards = Deal();
 		var c = Cues.On(this);
@@ -59,7 +60,7 @@ public partial class EveningScreen : Control
 	private static string Picture(Game g, EveningCard c) => c.Id switch
 	{
 		"order" => "stage:crate", "bills" => "prop_gazette", "wash" => "prop_bottle_empty", "bed" => "prop_clock",
-		_ => c.Who == "thomas" ? "wc_mother_walk" : c.Who == "ellsworth" ? Kit.Ellsworth(g) : g.C.CastBy[c.Who].Cut,
+		_ => c.Who is "thomas" or "ellsworth" ? Kit.Ellsworth(g) : g.C.CastBy[c.Who].Cut,
 	};
 
 	private List<Control> Deal()

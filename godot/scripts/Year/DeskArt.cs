@@ -97,12 +97,16 @@ internal static class DeskArt
 	public static Label Said(string text) => new() { Text = text, SelfModulate = Colors.Transparent, MouseFilter = Control.MouseFilterEnum.Ignore };
 }
 
-/// <summary>A column of type that nobody has to read: words of all lengths, in paragraphs, as they look from where you're standing.</summary>
+/// <summary>A column of type that nobody has to read: words of all lengths, in paragraphs, as they look from where you're standing. It may be only half set.</summary>
 internal sealed partial class DeskGreek : Prop
 {
 	private readonly int _seed;
 	private readonly float _ink;
+	private int _set = int.MaxValue;
 	public DeskGreek(int seed, float ink = 0.2f) { _seed = seed; _ink = ink; ClipContents = true; }
+
+	/// <summary>How many words of it have been set.</summary>
+	public int Words { get => _set; set { _set = value; QueueRedraw(); } }
 
 	public override void _Draw()
 	{
@@ -110,6 +114,7 @@ internal sealed partial class DeskGreek : Prop
 		var ink = new Color(Print.Ink, _ink);
 		var left = 0;
 		var first = true;
+		var n = 0;
 		for (var y = 1f; y < Size.Y; y += 11.5f)
 		{
 			if (left == 0) { left = rng.Next(3, 9); first = true; }
@@ -122,9 +127,40 @@ internal sealed partial class DeskGreek : Prop
 				var w = Math.Min(end - x, 7 + 30 * (float)rng.NextDouble());
 				// (a full line is spaced out to the edge)
 				if (left > 0 && end - x - w < 12) w = end - x;
+				if (n++ >= _set) return;
 				DrawRect(new Rect2(x, y, w, 5), ink);
 				x += w + 4.5f;
 			}
 		}
+	}
+}
+
+/// <summary>
+/// The light that a page lies in, from the lamp on the compositor's case and from one that's hung over the notice on a long cord. It trembles, and
+/// swings, and so does the dark in the corners; but it's never dark on a word that's there to be read.
+/// </summary>
+internal sealed partial class DeskLight : ColorRect
+{
+	private double _t = 1;
+	/// <summary>The words, and how near it may come to them.</summary>
+	public Vector4[] Holes { get; } = new Vector4[10];
+	public DeskLight(Vector2 size)
+	{
+		Size = size;
+		MouseFilter = MouseFilterEnum.Ignore;
+		Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://assets/art/desk/page.gdshader") };
+		this.Tell("wob", Cutout.Wobble); this.Tell("size", size);
+	}
+
+	public override void _Process(double delta)
+	{
+		_t += delta;
+		if (_t < (Motion.Boils ? 1 / 12.0 : 0.2)) return;
+		_t = 0;
+		var now = Motion.Boils ? Time.GetTicksMsec() / 1000f : 0;
+		var swing = Motion.Boils ? MathF.Sin(now * 1.35f) : 0;
+		var gust = Motion.Boils ? 1 + 0.05f * MathF.Sin(now * 5.1f) + 0.04f * MathF.Sin(now * 8.3f + 1) + 0.03f * MathF.Sin(now * 13.7f) : 1;
+		this.Tell("lamps", new[] { new Vector4(4, 560, 300 * gust, 1), new Vector4(372 + 62 * swing, 210 - 6 * Math.Abs(swing), 500 + 14 * gust, 1), Vector4.Zero });
+		this.Tell("holes", Holes);
 	}
 }

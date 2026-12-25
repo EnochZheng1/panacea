@@ -199,7 +199,7 @@ public partial class TitleStage : Control
 			if (known && (!p!.Alive || p.Gone)) continue;
 			var now = who switch
 			{
-				"ellsworth" when g.Year > 1885 || !g.P("thomas").Alive => Kit.Ellsworth(g),
+				"ellsworth" => Kit.Ellsworth(g),
 				"kraus" when g.Year >= 1893 => "wc_kraus_old",
 				"pell" when g.Year >= 1893 => "wc_pell_old",
 				"marino" when g.Year >= 1893 => "wc_filomena_grown",

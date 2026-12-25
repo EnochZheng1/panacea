@@ -26,6 +26,8 @@ public partial class CopyDesk : Control
 	private readonly Control _air = new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 	private readonly DeskPage _page;
 	private readonly DeskPencil _pencil = new();
+	private readonly DeskPrinter _printer = new();
+	private readonly DeskMouse _mouse = new();
 	private readonly TextureRect[] _quoins = new TextureRect[4];
 	private readonly DeskCase _case;
 	private readonly DeskPanel _panel;
@@ -39,6 +41,8 @@ public partial class CopyDesk : Control
 	private DeskCopy _copy;
 	private int _tab;
 	private bool _asked;
+	private string _line = "", _note = "";
+	private Control? _on;
 	private ulong _pickedAt;
 	private string _pickedId = "";
 	private float _jolt = 9, _lock = 9;
@@ -50,7 +54,9 @@ public partial class CopyDesk : Control
 		_main = main;
 		MouseFilter = MouseFilterEnum.Ignore;
 		LargePrint.NoFit(this);
-		var size = Enumerable.Range(0, G.SizesNow.Length).LastOrDefault(i => i < 2 && G.CanAfford(i));
+		// the size that was taken last time, or the nearest to it that the till will stretch to
+		var last = G.S.Ads.LastOrDefault(a => (a.Month > Game.Last86) == Post);
+		var size = Enumerable.Range(0, G.SizesNow.Length).LastOrDefault(i => i <= (last?.Size ?? 1) && G.CanAfford(i));
 		_copy = new DeskCopy(Post ? G.Mailed.Id : "panacea", null, null, null, size);
 		// what was in the frame is still there after a visit to the back room
 		if (main.Desk is { } d && d.Month == G.S.Month)
@@ -66,15 +72,21 @@ public partial class CopyDesk : Control
 
 		// ---------- the page, in its iron ----------
 		AddChild(_form);
-		_page = new DeskPage(G, 800 - PageY + 6, 640) { Position = new Vector2(PageX, PageY) };
+		_page = new DeskPage(G, 800 - PageY, 640, lit: true) { Position = new Vector2(PageX, PageY) };
 		_form.AddChild(_page);
 		_page.AddChild(_pencil);
 		_form.AddChild(DeskArt.Pic("chase_side", PageX - 22, PageY - 2, 24, 1.6f));
 		_form.AddChild(DeskArt.Pic("chase_side", PageX + DeskPage.W - 2, PageY - 2, 24, 1.6f));
 		_form.AddChild(DeskArt.Pic("chase_top", PageX - 20, PageY - 22, 800, 1.6f));
+		_form.AddChild(DeskArt.Pic("chase_top", PageX - 20, 780, 800, 1.6f));
 		for (var i = 0; i < 2; i++)
 			for (var k = 0; k < 2; k++)
 				_form.AddChild(_quoins[i * 2 + k] = DeskArt.Pic(k == 0 ? "quoin_a" : "quoin_b", PageX + DeskPage.W - 16, 214 + i * 330, 16, 1.2f));
+		// whoever's setting the rest of it, and whoever's waiting for him to go home
+		_form.AddChild(_mouse);
+		_form.AddChild(_printer);
+		_printer.Position = new Vector2(-4, 474);
+		_printer.Another += _page.Another;
 		// pointing at a place in the notice pulls out the drawer that fills it
 		for (var i = 0; i < 3; i++) { var n = i; var hand = new Spot(() => _page.Notice!.At(Kinds[n])); hand.Hit += () => Drawer(n, false); _page.AddChild(hand); }
 
@@ -90,7 +102,7 @@ public partial class CopyDesk : Control
 			var id = made[i].Id;
 			var b = new DeskTab(Called(made[i]), bt, false);
 			b.Pressed += () => { if (_copy.Remedy == id) return; Sfx.Play("slip"); _copy = _copy with { Remedy = id }; Settle(); };
-			_side.AddChild(Kit.At(b, X + i * (bw + 8), 62, bw, 26));
+			_side.AddChild(Kit.At(b, X + i * (bw + 8), 60, bw, 25));
 			_bottles.Add((id, b));
 		}
 		string[] names = { T("A HEADLINE"), T("A PROMISE"), T("THEIR WORDS") };
@@ -99,14 +111,18 @@ public partial class CopyDesk : Control
 			var t = i;
 			var b = _tabs[i] = new DeskTab(names[i], DeskTab.Common(names, 138, true), true);
 			b.Pressed += () => Drawer(t, true);
-			_side.AddChild(Kit.At(b, X + i * 145, 92, 138, 29));
+			_side.AddChild(Kit.At(b, X + i * 145, 89, 138, 27));
+			b.Pointed += Point;
 		}
 		var rows = Post ? 2 : 1;
-		var high = Post ? 46f : 62f;
-		const float panelY = 426;
+		var high = Post ? 46f : 61f;
+		const float panelY = 448;
 		var sizeY = panelY - 6 - rows * high - (rows - 1) * 5;
-		_side.AddChild(_case = new DeskCase(new Rect2(X, 125, W, sizeY - 6 - 125), Post));
+		_side.AddChild(_case = new DeskCase(new Rect2(X, 120, W, sizeY - 6 - 120), Post));
 		_case.Picked += Pick;
+		_case.Pointed += Point;
+		// (asked of the rules, with whatever headline there is: it's the promise that does it)
+		_case.Talk = s => s.Kind == "claim" && G.Lines("headline").FirstOrDefault() is { } any && G.ForecastCopy(new Copy(_copy.Remedy, any.Id, s.Id, null, 0)).FirstOrDefault(e => e.Kind == Stat.Talk && e.Amount > 0) is { } e ? G.ChipOf(e).Text : "";
 		_case.Over = () => _tabs[_tab];
 		_case.Below = () => _sizes[_copy.Size];
 		float[] ws = Post ? new[] { 211f, 211f, 211f, 211f } : new[] { 126f, 128f, 162f };
@@ -118,16 +134,18 @@ public partial class CopyDesk : Control
 			b.Pressed += () => { if (_copy.Size == n) return; Sfx.Play("quoin"); _lock = 0; _copy = _copy with { Size = n }; Settle(); };
 			_side.AddChild(Post ? Kit.At(b, X + i % 2 * 217, sizeY + i / 2 * (high + 5), ws[i], high) : Kit.At(b, sx, sizeY, ws[i], high));
 			sx += ws[i] + 6;
+			b.Pointed += Point;
 			_sizes.Add(b);
 		}
-		_side.AddChild(_panel = new DeskPanel(new Rect2(X, panelY, W, 210), Post));
+		_side.AddChild(_panel = new DeskPanel(new Rect2(X, panelY, W, 210), Post, Weather.For(G.S.Month, G.Seed)));
+		_panel.Pointed += says => { _note = says; Line(); };
 		_says = Kit.Italic("", 18, color: Print.Paper);
 		_side.AddChild(_says);
 
 		// ---------- the lever ----------
-		_go = Kit.Lever(T("SEND TO PRESS ☞"), W, 52, () => { if (_copy.Whole is { } c && G.CanPrint(c)) Send(c); }, 25);
+		_go = Kit.Lever(T("SEND TO PRESS ☞"), W, 47, () => { if (_copy.Whole is { } c && G.CanPrint(c)) Send(c); }, 25);
 		_go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.78f));
-		_side.AddChild(Kit.At(_go, X, 694, W, 52));
+		_side.AddChild(Kit.At(_go, X, 712, W, 47));
 		_why = Kit.Italic("", 18, HorizontalAlignment.Center, Print.Paper);
 		_why.MouseFilter = MouseFilterEnum.Ignore;
 		_go.AddChild(_why);
@@ -149,7 +167,7 @@ public partial class CopyDesk : Control
 		ring.ExpandMarginLeft = ring.ExpandMarginRight = ring.ExpandMarginTop = ring.ExpandMarginBottom = 4;
 		b.AddThemeStyleboxOverride("focus", ring);
 		b.Pressed += pressed;
-		_side.AddChild(Kit.At(b, x, 754, w, 34));
+		_side.AddChild(Kit.At(b, x, 765, w, 30));
 		return b;
 	}
 
@@ -217,6 +235,8 @@ public partial class CopyDesk : Control
 		}
 		_copy = _copy.With(kind, id);
 		notice.Hole(kind);
+		// (what they make of it is what's to be read now, and not what's to be said about the slug)
+		(_on, _note) = (null, "");
 		// the rules have it already; the page and the crowd have it when it's home
 		Settle(false, kind);
 		void Home()
@@ -224,6 +244,8 @@ public partial class CopyDesk : Control
 			if (_copy.Of(kind) != id) return;
 			notice.Home(kind);
 			_jolt = 0;
+			_printer.Notice(new Vector2(1, -0.7f));
+			_mouse.Start();
 			Sfx.Play("slug", 0, 0.03f, title.Length < 18 ? 1.1f : title.Length > 32 ? 0.9f : 1);
 			Told(kind);
 		}
@@ -258,6 +280,7 @@ public partial class CopyDesk : Control
 	{
 		if (_asked) { Send(null); return; }
 		_asked = true;
+		_printer.Notice(new Vector2(0.2f, -0.1f), 2.4f);
 		Said(false);
 	}
 
@@ -271,6 +294,38 @@ public partial class CopyDesk : Control
 		Case();
 		_ = coming;
 		Said(now);
+	}
+
+	/// <summary>
+	/// The one line for whatever there is to say: what the proprietor knows about them, or what's wanted next; and, while something's under the
+	/// hand, what there is to say about that. It's always here, so that it never lies over a thing that could be chosen.
+	/// </summary>
+	private void Line()
+	{
+		_says.Text = _note.Length > 0 ? _note : _line;
+		DeskArt.Fit(_says, W - 4, 48, LargePrint.Pick(18, 19, 20), 14);
+		_says.Position = new Vector2(X + 2, _panel.Position.Y + _panel.Size.Y + 4);
+	}
+
+	private void Point(DeskButton b, bool on)
+	{
+		if (!on && _on != b) return;
+		_on = on ? b : null;
+		_note = on ? Of(b) : "";
+		Line();
+	}
+
+	/// <summary>As much of it as goes on two lines, the most to the purpose first.</summary>
+	private static string Of(DeskButton b)
+	{
+		var says = "";
+		foreach (var n in b.Notes)
+		{
+			var more = says.Length == 0 ? n : says + Space + n;
+			if (says.Length > 0 && DeskArt.Set(more, Print.FellIt, LargePrint.Pick(17, 18, 19), W - 4).Lines > 2) break;
+			says = more;
+		}
+		return says;
 	}
 
 	private void Marks()
@@ -288,7 +343,7 @@ public partial class CopyDesk : Control
 		// the panel
 		var none = G.DeskFor(_copy.Remedy, null, null, null, _copy.Size);
 		var means = Post ? T("With nothing in the papers, hardly anybody writes who hasn’t written before. It costs nothing.") : none.Says + Space + T("No talk, and nothing to pay.");
-		if (_asked) _panel.Set(none with { BackWords = "" }, means + "\n" + T("Press it again, if that’s what you mean."), now);
+		if (_asked) _panel.Set(none with { BackWords = "" }, means + Space + T("Press it again, if that’s what you mean."), now);
 		else if (!some) _panel.Set(none with { BackWords = "" }, Post ? T("Nobody has heard of you out there. That’s what a headline’s for.") : none.Says, now);
 		else _panel.Set(d, "", now);
 		_none.Text = _asked ? T("PRINT NOTHING ☞") : _noneWas;
@@ -300,9 +355,9 @@ public partial class CopyDesk : Control
 			: d.Whole ? d.Says
 			: _copy.Head == null ? !some && hint != null && Panacea.UI.Settings.Suggestions ? $"☞ {hint.Say}{Space}{hint.Why}" : T("Lift a headline into the frame. It says whom the notice is for.")
 			: T("Now a promise. It is the part they believe.");
-		_says.Text = line;
-		DeskArt.Fit(_says, W - 4, 48, LargePrint.Pick(18, 19, 20), 15);
-		_says.Position = new Vector2(X + 2, _panel.Position.Y + _panel.Size.Y + 5);
+		_line = line;
+		if (_on is DeskButton under) _note = Of(under);
+		Line();
 
 		// the lever says why it's shut
 		var shut = _copy.Whole == null || !G.CanPrint(_copy.Whole);
@@ -311,16 +366,17 @@ public partial class CopyDesk : Control
 		_go.Disabled = shut;
 		_why.Visible = shut;
 		_why.Text = d.Shut ?? "";
-		_go.AddThemeFontSizeOverride("font_size", shut ? 17 : 25);
+		_go.AddThemeFontSizeOverride("font_size", shut ? 16 : 25);
 		var box = Print.Box(Print.Ink, new Color(Print.Paper, 0.7f), 2, 2);
-		box.ContentMarginBottom = 24;
+		box.ContentMarginBottom = 22;
 		_go.AddThemeStyleboxOverride("disabled", box);
-		if (shut) { DeskArt.Fit(_why, W - 20, 24, LargePrint.Pick(18, 19, 20), 14); _why.Position = new Vector2(10, 24); _why.Size = new Vector2(W - 20, 24); }
+		if (shut) { DeskArt.Fit(_why, W - 20, 24, LargePrint.Pick(18, 19, 20), 14); _why.Position = new Vector2(10, 21); _why.Size = new Vector2(W - 20, 24); }
 
 		// and what it is, in pencil, on the proof
-		string Of(string kind) => _copy.Of(kind) is { } id && G.Slugs(kind, _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size).FirstOrDefault(s => s.Id == id) is { } s ? s.Chips.FirstOrDefault(c => c.Of?.Kind == Stat.Truth && c.Of.Amount <= 0)?.Note ?? "" : "";
-		var amiss = new[] { "claim", "headline", "quote" }.Select(Of).FirstOrDefault(s => s.Length > 0) ?? "";
+		string Amiss(string kind) => _copy.Of(kind) is { } id && G.Slugs(kind, _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size).FirstOrDefault(s => s.Id == id) is { } s ? s.Chips.FirstOrDefault(c => c.Of?.Kind == Stat.Truth && c.Of.Amount <= 0)?.Note ?? "" : "";
+		var amiss = new[] { "claim", "headline", "quote" }.Select(Amiss).FirstOrDefault(s => s.Length > 0) ?? "";
 		_pencil.Set(amiss, d.Whole && d.AllSo, _page.Notice!.Will, now);
+		_page.Written(amiss.Length > 0 ? 64 : d.Whole && d.AllSo ? 50 : 0);
 		SoundCues.Puff(G, _copy.Claim, _copy.Size);
 	}
 

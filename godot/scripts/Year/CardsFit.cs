@@ -49,10 +49,10 @@ public partial class CardsFit : Control
 					if (g.Scene is not { } s) return;
 					var options = g.Options();
 					shapes[$"{options.Count(o => o.Remedy != null)} to sell, {options.Count(o => o.Remedy == null)} more"] = shapes.GetValueOrDefault($"{options.Count(o => o.Remedy != null)} to sell, {options.Count(o => o.Remedy == null)} more") + 1;
-					foreach (var (o, r) in CardLay.Of(options))
+					foreach (var (o, r) in CardLay.Of(options, o => g.Chips(g.Forecast(o.Id))))
 					{
 						var narrow = r.Size.X < 260;
-						Try(s.Id + "." + o.Id, o.Label, o.Note, o.Warning, o.Remedy == null ? null : "wc_bottle_syrup", r.Size.X, r.Size.Y, narrow ? 19 : 20, g.Chips(g.Forecast(o.Id)), CardLay.Rows(o, r));
+						Try($"{kind} fits{seed} {g.S.Month}:{g.S.Phase.ToString().ToLowerInvariant()}:{s.Id}.{o.Id}", o.Label, o.Note, o.Warning, o.Remedy == null ? null : "wc_bottle_syrup", r.Size.X, r.Size.Y, narrow ? 19 : 20, g.Chips(g.Forecast(o.Id)), CardLay.Rows(o, r));
 					}
 				}, to: 1906);
 		GD.Print($"HUD {n} cards from {steps} steps: {bad} hadn’t room, {folded} put a ticket away");

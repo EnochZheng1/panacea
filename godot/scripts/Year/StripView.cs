@@ -87,7 +87,7 @@ public partial class StripView : Control
 		Lay(now);
 		_date.Turn(now.Date, 1);
 		_under.Turn(now.Under, 1);
-		_goal.Move(now.Goal);
+		_goal.Move(now.Goal, Filled);
 		foreach (var (c, cell) in _cells.Zip(now.Cells)) c.Move(cell);
 	}
 
@@ -97,6 +97,10 @@ public partial class StripView : Control
 		if (_cells.FirstOrDefault(c => c.Id == id) is { } cell) { cell.Move(cell.Now with { Value = to, Figure = Figure(id, to, cell.Now.Figure) }); }
 	}
 	public void Roll(BigGoal goal) => _goal.Move(goal);
+	/// <summary>Which bar is up.</summary>
+	public string Goal => _goal.Kind;
+	/// <summary>The bar of one kind that has its stamp on, if it has.</summary>
+	private BigGoal? Filled(string kind) => _main.Game_?.Bars().LastOrDefault(b => b.Kind == kind && b.Stamp.Length > 0);
 
 	private static string Figure(string id, double v, string was) => id switch
 	{
@@ -178,7 +182,7 @@ public partial class StripView : Control
 			_flying--;
 			if (Held) return;
 			var now = g.StripNow();
-			_goal.Move(now.Goal);
+			_goal.Move(now.Goal, Filled);
 			var id = Id(t.Stat);
 			for (var i = 0; i < _cells.Count && i < now.Cells.Count; i++) if (now.Cells[i].Id == id) _cells[i].Move(now.Cells[i]);
 			Sound(t);
@@ -254,7 +258,7 @@ public partial class StripView : Control
 		};
 	}
 	/// <summary>Another game: nothing in it has ever moved, as far as anybody has been told.</summary>
-	public void Forget(bool all) { if (all) { _known.Clear(); _now = null; } _note.Away(); _banner.Away(); }
+	public void Forget(bool all) { if (all) { _known.Clear(); _now = null; _goal.Forget(); } _note.Away(); _banner.Away(); }
 	/// <summary>It has never been set: a game that was put away in the middle of a page.</summary>
 	public bool Fresh => _now == null;
 
@@ -532,31 +536,49 @@ public partial class StripView : Control
 			_word.Put(6 + _wide - word - 2, 2, word + 2, 25, 18);
 		}
 
+		// what's to take its place, when it has been looked at, and for how long that is; and what the bell has been rung for
+		private BigGoal? _next;
+		private float _look;
+		private readonly HashSet<string> _rung = new();
+		public string Kind => _g?.Kind ?? "";
+		public void Forget() { _next = null; _g = null; _stamp = ""; _rung.Clear(); }
+
+		/// <summary>It's filled, and has its stamp on: nobody waits for that, and nothing that's pressed takes it off sooner.</summary>
+		private bool Looking(BigGoal g)
+		{
+			if (_next == null) return false;
+			if (g.Kind == _next.Kind && g.Cost == _next.Cost) { _next = g; return true; }
+			_next = null;
+			return false;
+		}
+
 		public void Set(BigGoal g)
 		{
-			var fresh = _g == null;
+			if (Motion.S(1) > 0 && Looking(g)) return;
+			_next = null;
 			_g = g; _f = 1; _count = 1; _stamped = 1; _stamp = g.Stamp;
 			(_b, _l, _m) = ((float)g.Black, (float)g.Lined, (float)g.MarkAt);
 			Lines();
 			_short.Set(g.Short); _word.Set(g.Word);
 			QueueRedraw();
-			_ = fresh;
 		}
 
-		public void Move(BigGoal g)
+		public void Move(BigGoal g, Func<string, BigGoal?>? filled = null)
 		{
 			if (_g == null || Motion.S(1) <= 0) { Set(g); return; }
-			if (g == _g) return;
+			if (Looking(g) || g == _g) return;
+			// one bar gives way to the next: it's filled first, and stamped, and there's time to see it
+			if (g.Kind != _g.Kind && filled?.Invoke(_g.Kind) is { } full) { _next = g; _look = 1.9f; g = full; }
 			var was = _g;
 			_g = g;
 			Lines();
-			_short.Turn(g.Short, g.Have + g.Done >= was.Have + was.Done ? -1 : 1);
+			_short.Turn(g.Short, g.Kind == was.Kind && g.Have + g.Done >= was.Have + was.Done ? -1 : 1);
 			_word.Turn(g.Word, 1);
 			(_b0, _l0, _m0) = (_b, _l, _m);
 			_f = 0;
-			if (g.Stamp.Length > 0 && g.Stamp != _stamp) { _stamped = 0; Sfx.Play("goal"); Music.Sting("goal", 0, -10); }
+			if (g.Stamp.Length > 0 && g.Stamp != _stamp) { _stamped = 0; if (_rung.Add(g.Kind + g.Cost + g.Stamp)) { Sfx.Play("goal"); Music.Sting("goal", 0, -10); } else Sfx.Play("stamp"); }
 			_stamp = g.Stamp;
-			if (g.MarkAt > 0 && was.MarkAt > 0 && was.Black + was.Lined < was.MarkAt && g.Black + g.Lined >= g.MarkAt) Sfx.Play("mark");
+			if (g.Kind == was.Kind && g.MarkAt > 0 && was.MarkAt > 0 && was.Black + was.Lined < was.MarkAt && g.Black + g.Lined >= g.MarkAt) Sfx.Play("mark");
 		}
 
 		/// <summary>The first time: every sum in it, and the bar, part of the way up.</summary>
@@ -572,6 +594,7 @@ public partial class StripView : Control
 		public override void _Process(double delta)
 		{
 			base._Process(delta);
+			if (_next != null && (_look -= (float)delta) <= 0) { var n = _next; _next = null; Move(n); }
 			if (_stamped < 1) { _stamped = Math.Min(1, _stamped + (float)delta / Math.Max(0.01f, Motion.S(0.3f))); QueueRedraw(); }
 			if (_f >= 1 || _g == null) return;
 			_f = Math.Min(1, _f + (float)delta / Math.Max(0.01f, Motion.S(0.5f)));

@@ -11,7 +11,7 @@ namespace Year1885;
 /// <summary>
 /// What the month came to: a slip over the paper, once it's been read. Whoever came in walks on, a few at a time, and is counted; the till is
 /// added up; whatever moved says why; and the bar of what the year is for runs on from where it was. The strip follows it, figure by figure.
-/// It has all happened already, and a press puts all of it at its end; the next one goes on.
+/// It has all happened already, and a press puts all of it at its end; and it's another one, begun once it has all been there a moment, that goes on.
 /// </summary>
 public partial class MonthCard : Control
 {
@@ -31,7 +31,9 @@ public partial class MonthCard : Control
 	private readonly Bars _bars;
 	private readonly List<TickLine> _ticks = new();
 	private readonly List<Control> _last = new();
-	private double _done = -9;
+	private Settling? _settled;
+	private ulong _came;
+	private bool _meant;
 	private Game G => _main.G;
 
 	/// <summary>One of the kinds of people who came in: how many, what they were, and some of them.</summary>
@@ -67,23 +69,41 @@ public partial class MonthCard : Control
 		var y = Foot + 10;
 		var word = Kit.Wood(_s.Now.Word, 19, HorizontalAlignment.Right, wrap: false);
 		var ww = Wide(Print.Rye, _s.Now.Word, 19) + 8;
-		Put(Kit.Wood(_s.Now.Title, Fit(Print.Rye, _s.Now.Title, 20, W - 60 - ww), wrap: false), C1, y, W - 48 - ww, 28);
+		var title = Kit.Wood(_s.Now.Title, Fit(Print.Rye, _s.Now.Title, 20, W - 60 - ww), wrap: false);
+		Put(title, C1, y, W - 48 - ww, 28);
 		Put(word, X + W - 24 - ww, y, ww, 28);
 		_last.Add(word);
 		_bar = new GoalBar(_s.Was, _s.Now);
 		Put(_bar, C1, y + 32, W - 48, 36);
+		// (what was filled in the month is stamped first, and gives way to what's wanted next)
+		if (_s.Filled is { } f)
+		{
+			var before = G.S.Books.LastOrDefault(b => b.Month < G.S.Month)?.Goal is { } g && g.Kind == f.Kind ? g : f with { Done = 0, Have = Math.Min(Game.StartCash, f.Cost), Stamp = "" };
+			_filled = new GoalBar(before, f);
+			Put(_filled, C1, y + 32, W - 48, 36);
+			_filledTitle = Kit.Wood(f.Title, Fit(Print.Rye, f.Title, 20, W - 60), wrap: false);
+			Put(_filledTitle, C1, y, W - 48, 28);
+			_next.Add(_bar); _next.Add(title);
+		}
 		y += _s.Now.Cost > 0 ? 70 : 32;
 		var line = Kit.Italic(_s.GoalLine, Fit(Print.FellIt, _s.GoalLine, 21, W - 50), wrap: false);
 		Put(line, C1, y, W - 48, 28);
 		_last.Add(line);
+		if (_s.Now.MarkAt > 0 && Wide(Print.FellIt, _s.GoalLine, 21) + MarkSays.Wide < W - 80) { var says = new MarkSays(); Put(says, X + W - 24 - MarkSays.Wide, y, MarkSays.Wide, 28); _last.Add(says); }
 		y += 29;
-		for (var i = 0; i < _s.List.Count; i++)
+		var ticked = _s.List.Select(a => (a.Title, a.Lost)).ToList();
+		if (_s.Filled is { } full) ticked.Insert(0, (full.Title, false));
+		var tp = 21;
+		while (tp > 15 && ticked.Sum(k => Wide(Print.Fell, k.Title, tp) + 60) > W - 48) tp--;
+		var tx = C1;
+		foreach (var (what, lost) in ticked)
 		{
-			var t = new TickLine(_s.List[i], (W - 48) / Math.Max(2, _s.List.Count) - 16);
-			Put(t, C1 + i * (W - 48) / Math.Max(2, _s.List.Count), y, t.Wide, 26);
+			var t = new TickLine(what, lost, tp);
+			Put(t, tx, y, t.Wide, 26);
 			_ticks.Add(t);
+			tx += Math.Max(t.Wide + 24, ticked.Count < 3 ? (W - 48) / 2 : 0);
 		}
-		if (_s.List.Count > 0) y += 28;
+		if (ticked.Count > 0) y += 28;
 		_rule = y + 5;
 
 		// one line of advice, for the one that's coming
@@ -104,10 +124,16 @@ public partial class MonthCard : Control
 		_on = Kit.Lever(on, 346, 64, Go, Fit(Print.Rye, on, 23, 316));
 		_on.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 7, 0));
 		Put(_on, X + W - 370, Math.Min(Y + H - 78, _rule + 12), 346, 64);
-		AddChild(new Prompter { Away = () => main.HasCard, Next = _on });
+		// (holding on isn't enough to go past it: what it came to is for reading)
+		_on.ButtonDown += () => _meant = _settled is { Done: true };
+		Settling.Not(_on);
+		AddChild(new Prompter { Away = () => main.HasCard });
 		YearMain.Start(_on);
 	}
 	private readonly float _rule;
+	private readonly GoalBar? _filled;
+	private readonly Label? _filledTitle;
+	private readonly List<Control> _next = new();
 
 	/// <summary>What doesn't go into its column, if there's anything: for the test of every month there is.</summary>
 	public string? Spills => _total + 52 > Foot + 2 ? $"who came in, to {_total + 52 - Foot:0} below" : _why > Foot + 3 ? $"what moved, to {_why - Foot:0} below" : _sum + 40 + 23 * Math.Min(2, _s.After.Count) > Foot ? "the till" : null;
@@ -216,12 +242,22 @@ public partial class MonthCard : Control
 	private void Why()
 	{
 		const float wide = 334;
-		var most = 4;
-		float High(int each) => _s.Moved.Sum(m => 27 + 9 + Reasons(m, each).Sum(r => Lines(r.Why) * 21f + 1));
-		while (most > 1 && High(most) > Foot - Head - 32) most--;
+		// all of the reasons, if they go in, closer together and a point or two smaller if need be; and if they still don't, the
+		// smallest that there is of them, on whichever figure, is put with the other things
+		var named = _s.Moved.Select(m => m.Reasons.Count).ToArray();
+		var (px, gap) = (19, 9);
+		float High(int i) => 25 + gap + Reasons(_s.Moved[i], named[i]).Sum(r => Lines(r.Why, px) * (px + 2f) + 1);
+		bool Over() => Enumerable.Range(0, named.Length).Sum(High) - gap > Foot - Head - 32;
+		if (Over()) gap = 5;
+		while (Over() && px > LargePrint.Pick(17, 18, 19)) px--;
+		// (the first time it's two of them, or there'd be no fewer lines than there were)
+		int Left(int i) => Math.Max(1, named[i] - (named[i] == _s.Moved[i].Reasons.Count ? 2 : 1));
+		double Loss(int i) => Math.Abs(_s.Moved[i].Reasons[Left(i)].By) * (_s.Moved[i].Stat switch { Stat.Regulars => 0.4, Stat.Trust => 2, _ => 1 });
+		while (Over() && Enumerable.Range(0, named.Length).Where(n => named[n] > 1 && _s.Moved[n].Reasons.Count > 2).OrderBy(Loss).ThenByDescending(High).FirstOrDefault(-1) is >= 0 and var least) named[least] = Left(least);
 		var y = Head + 30;
-		foreach (var m in _s.Moved)
+		for (var i = 0; i < named.Length; i++)
 		{
+			var m = _s.Moved[i];
 			var all = new List<Control>();
 			var icon = m.Stat switch { Stat.Name => "rosette", Stat.Talk => "speech", Stat.Regulars => "heads", Stat.Trust => "heart", Stat.Death => "grave", _ => "tick" };
 			var pic = new Control { MouseFilter = MouseFilterEnum.Ignore };
@@ -233,24 +269,30 @@ public partial class MonthCard : Control
 			Put(fig, C3 + wide - 100, y - 2, 100, 26); all.Add(fig);
 			var top = y;
 			y += 25;
-			foreach (var r in Reasons(m, most))
+			foreach (var r in Reasons(m, named[i]))
 			{
-				var lines = Lines(r.Why);
-				var why = Kit.Italic(r.Why, 19);
+				var lines = Lines(r.Why, px);
+				var why = Kit.Italic(r.Why, px);
 				why.AddThemeConstantOverride("line_spacing", -5);
-				Put(why, C3 + 27, y, wide - 27 - 44, lines * 21 + 4); all.Add(why);
-				if (r.Figure.Length > 0) { var by = Kit.Roman(r.Figure, 19, HorizontalAlignment.Right, wrap: false); Put(by, C3 + wide - 60, y, 60, 24); all.Add(by); }
-				y += lines * 21 + 1;
+				Put(why, C3 + 27, y, wide - 27 - 44, lines * (px + 2) + 4); all.Add(why);
+				if (r.Figure.Length > 0) { var by = Kit.Roman(r.Figure, px, HorizontalAlignment.Right, wrap: false); Put(by, C3 + wide - 60, y, 60, 24); all.Add(by); }
+				y += lines * (px + 2) + 1;
 			}
-			y += 9;
+			y += gap;
 			_moved.Add((m, all, top));
 		}
-		_why = y - 9;
+		_why = y - gap;
 		if (_s.Moved.Count == 0) { var none = Kit.Italic(T("Nothing did."), 20); Put(none, C3, y, wide, 26); }
 	}
 
-	private static List<Reason> Reasons(Moved m, int each) => m.Reasons.Count <= each ? m.Reasons : m.Reasons.Take(each - 1).Append(new Reason(T("and other things"), 0, "")).ToList();
-	private static int Lines(string why) => Math.Min(3, Broken(why, 19, 334 - 27 - 44));
+	/// <summary>The largest of them, by name; and whatever they leave over, in one.</summary>
+	private static List<Reason> Reasons(Moved m, int named)
+	{
+		if (m.Reasons.Count <= named) return m.Reasons;
+		var rest = m.Reasons.Skip(named).Sum(r => r.By);
+		return m.Reasons.Take(named).Append(new Reason(T("and other things"), rest, rest == 0 ? "" : m.Stat == Stat.Trust ? Game.Halves(rest) : (rest < 0 ? "−" : "+") + Math.Abs(rest))).ToList();
+	}
+	private static int Lines(string why, int px) => Math.Min(3, Broken(why, px, 334 - 27 - 44));
 	private static int Broken(string text, int px, float w) => Kit.Lines(text, Print.FellIt, px, w);
 
 	// ---------- the show ----------
@@ -311,10 +353,21 @@ public partial class MonthCard : Control
 
 		// and the bar runs on
 		t = Math.Max(t + 0.05f, 2f);
+		if (_filled is { } done && _filledTitle is { } its)
+		{
+			foreach (var c in _next) c.Modulate = Colors.Transparent;
+			show.Over(t, 0.5f, f => done.At = f, Ease.Both);
+			// (if it was filled over the counter the strip has said so, and gone on)
+			show.At(t + 0.3f, () => { if (strip.Goal != _s.Now.Kind) strip.Roll(_s.Filled!); });
+			show.Sound(t + 0.46f, "goal");
+			show.Over(t + 1.25f, 0.2f, f => { foreach (var c in new Control[] { done, its }) c.Modulate = new Color(1, 1, 1, 1 - f); foreach (var c in _next) c.Modulate = new Color(1, 1, 1, f); });
+			t += 1.4f;
+		}
 		show.Over(t, 0.5f, f => _bar.At = f, Ease.Both);
 		show.At(t + 0.3f, () => strip.Roll(_s.Now));
 		if (_s.Was.Black + _s.Was.Lined < _s.Was.MarkAt && _s.Now.MarkAt > 0 && _s.Now.Black + _s.Now.Lined >= _s.Now.MarkAt) show.Sound(t + 0.45f, "mark");
-		In(t + 0.35f, _last.Take(2), 0.2f);
+		var first = _last.Take(_last.Any(l => l is MarkSays) ? 3 : 2).ToList();
+		In(t + 0.35f, first, 0.2f);
 		t += 0.45f;
 		foreach (var k in _ticks)
 		{
@@ -322,26 +375,27 @@ public partial class MonthCard : Control
 			show.Sound(t, k.Lost ? "struck_out" : "stamp");
 			t += 0.18f;
 		}
-		In(t + 0.05f, _last.Skip(2), 0.25f);
+		In(t + 0.05f, _last.Skip(first.Count), 0.25f);
 		show.At(t + 0.3f, () =>
 		{
 			// from here on the strip's as it stands
 			strip.Held = false;
 			strip.Move(G.StripNow());
-			_done = Time.GetTicksMsec() / 1000.0;
+			// (whoever pressed to see the end of it hasn't seen it yet)
+			AddChild(_settled = new Settling(_main, Time.GetTicksMsec() - _came < 1000 * Motion.S(t + 0.25f) ? 0.6 : 0.25, _on));
 		});
+		_came = Time.GetTicksMsec();
 		show.Go();
-		if (Motion.S(1) <= 0) _done = -9;
 	}
 
 	private float _ruleA, _ruleB;
 	private void QueueAll() { foreach (var p in _slip.GetChildren().OfType<Paper>()) p.QueueRedraw(); }
 
-	/// <summary>The first press finishes it. The next goes on.</summary>
+	/// <summary>The first press finishes it. One that's begun after that goes on.</summary>
 	private void Go()
 	{
 		if (Cues.Busy) { Cues.FinishAll(); return; }
-		if (Time.GetTicksMsec() / 1000.0 - _done < 0.2) return;
+		if (!_meant) return;
 		_main.Strip.Held = false;
 		_then();
 	}
@@ -351,7 +405,7 @@ public partial class MonthCard : Control
 	/// <summary>The slip itself, and its rules.</summary>
 	private sealed partial class Paper : Control
 	{
-		public Paper() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsPreset(LayoutPreset.FullRect); Size = new Vector2(1280, 800); }
+		public Paper() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsPreset(LayoutPreset.FullRect); }
 		public override void _Draw()
 		{
 			var c = GetParent().GetParent<MonthCard>();
@@ -396,7 +450,7 @@ public partial class MonthCard : Control
 			_tall = tall; _lost = c.Lost;
 			var each = c.Id switch { "barrow" => 36, "letters" or "boxes" => 60, "named" => 1, _ => 7 };
 			var n = Math.Clamp((int)Math.Round(c.Count / (double)each), 1, 9);
-			var known = c.Id == "named" ? g.S.Sales.Where(s => s.Month == g.S.Month).Select(s => g.C.CastBy.TryGetValue(s.Person, out var p) ? p.Id == "thomas" ? "wc_mother" : p.Cut : "wc_clerk_b").Distinct().ToList() : new List<string>();
+			var known = c.Id == "named" ? g.S.Sales.Where(s => s.Month == g.S.Month).Select(s => g.C.CastBy.TryGetValue(s.Person, out var p) ? p.Id is "thomas" or "ellsworth" ? Kit.Ellsworth(g) : p.Cut : "wc_clerk_b").Distinct().ToList() : new List<string>();
 			for (var i = 0; i < n; i++)
 			{
 				var cut = c.Id switch { "barrow" => "stage:crate", "letters" => "wc_sack", "boxes" => "wc_powders", "named" => known.ElementAtOrDefault(i) ?? "", _ => Crowd[(i * 3 + c.Id.Length + g.S.Month) % Crowd.Length] };
@@ -482,19 +536,19 @@ public partial class MonthCard : Control
 	/// <summary>Something on the list that was ticked, or struck out, in the month.</summary>
 	private sealed partial class TickLine : Control
 	{
-		private readonly Ambition _a;
+		private readonly string _what;
 		private readonly int _px;
 		private float _in;
 		public float Wide { get; }
-		public bool Lost => _a.Lost;
+		public bool Lost { get; }
 		public float In { set { _in = value; QueueRedraw(); } }
-		public TickLine(Ambition a, float wide) { _a = a; Wide = wide; _px = Fit(Print.Fell, a.Title, 21, wide - 36); MouseFilter = MouseFilterEnum.Ignore; }
+		public TickLine(string what, bool lost, int px) { (_what, Lost, _px) = (what, lost, px); Wide = MonthCard.Wide(Print.Fell, what, px) + 36; MouseFilter = MouseFilterEnum.Ignore; }
 		public override void _Draw()
 		{
 			if (_in <= 0) return;
 			DrawRect(new Rect2(1, 3, 19, 19), Print.Ink, false, 2);
-			DrawString(Print.Fell, new Vector2(30, 20), _a.Title, HorizontalAlignment.Left, -1, _px, Print.Ink);
-			if (_a.Lost) DrawLine(new Vector2(-4, 13), new Vector2(-4 + (MonthCard.Wide(Print.Fell, _a.Title, _px) + 40) * _in, 11), Print.Ink, 2.6f, true);
+			DrawString(Print.Fell, new Vector2(30, 20), _what, HorizontalAlignment.Left, -1, _px, Print.Ink);
+			if (Lost) DrawLine(new Vector2(-4, 13), new Vector2(-4 + (Wide + 4) * _in, 11), Print.Ink, 2.6f, true);
 			else Icon.Tick(this, new Vector2(2, -4), 25, Print.Ink, _in);
 		}
 	}

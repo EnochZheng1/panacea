@@ -173,7 +173,7 @@
     "head": "THE MOTHER ALSO",
     "deck": "It Was the Same Label.",
     "body": "Mrs. Prudence Ellsworth, whose infant son was reported in these columns, has been buried beside him. She was nineteen. A neighbor says she had told everyone that she was sleeping better.",
-    "cut": "wc_seamstress_b"
+    "cut": "wc_ellsworth"
   },
   {
     "id": "death_ellsworth_feeney",
@@ -181,7 +181,7 @@
     "head": "THE MOTHER ALSO",
     "deck": "She Was Nineteen.",
     "body": "Mrs. Prudence Ellsworth, whose infant son was reported in these columns, has been buried beside him. There was a bottle of Feeney’s cordial. A neighbor says she had been to ask for something to make her sleep.",
-    "cut": "wc_seamstress_b"
+    "cut": "wc_ellsworth"
   },
   {
     "id": "death_pell_bottle",

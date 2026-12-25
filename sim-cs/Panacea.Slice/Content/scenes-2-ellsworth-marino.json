@@ -76,7 +76,7 @@
         "reply": "“Two,” she says at once. She has been counting them. She will go on counting them."
       }
     ],
-    "cut": "wc_seamstress_b"
+    "cut": "wc_ellsworth"
   },
   {
     "id": "e_dead2",
@@ -104,7 +104,7 @@
         "reply": "They don’t say anything. After a time the old hand is over the young one, and the clock strikes something."
       }
     ],
-    "cut": "wc_seamstress_b"
+    "cut": "wc_ellsworth"
   },
   {
     "id": "e_warn",
@@ -131,7 +131,7 @@
         "reply": "“You’ve a shelf of it,” says Mrs. Ellsworth. Then she sees your face, and goes home without asking the other question."
       }
     ],
-    "cut": "wc_mother"
+    "cut": "wc_ellsworth_quiet"
   },
   {
     "id": "e_warn2",
@@ -142,7 +142,7 @@
     "must": true,
     "sell": true,
     "sellReply": "“He’ll sleep now,” she says. He is asleep now.",
-    "cut": "wc_mother",
+    "cut": "wc_ellsworth_quiet",
     "choices": [
       {
         "id": "stop",
@@ -169,7 +169,7 @@
     "must": true,
     "sell": true,
     "sellReply": "She thanks you twice.",
-    "cut": "wc_mother",
+    "cut": "wc_ellsworth_quiet",
     "choices": [
       {
         "id": "stop",
@@ -213,7 +213,7 @@
         "reply": "Her face goes, a little. Not for him. For the six hours."
       }
     ],
-    "cut": "wc_mother"
+    "cut": "wc_ellsworth_quiet"
   },
   {
     "id": "e_strong2",
@@ -239,7 +239,7 @@
         "reply": "“In the baby’s one?” says Mrs. Ellsworth. It has gone quiet on the step."
       }
     ],
-    "cut": "wc_mother"
+    "cut": "wc_ellsworth_quiet"
   },
   {
     "id": "e_mild",

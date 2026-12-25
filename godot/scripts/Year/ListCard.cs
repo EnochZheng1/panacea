@@ -46,7 +46,7 @@ public partial class ListCard : Control
 		var at = new Rect2(X + Pad, Y + 76, W - 2 * Pad, H - 76 - 76);
 		switch (leaf)
 		{
-			case 0: _leaf.AddChild(new ListLeaf(G.Big(), G.Ambitions(), at, T("And, if you’d like"))); break;
+			case 0: _leaf.AddChild(new ListLeaf(G.Big(), G.Ambitions(), at, T("And, if you’d like"), past: G.Bars().SkipLast(1))); break;
 			case 1: Figures(at); break;
 			default: Month(at); break;
 		}
@@ -194,6 +194,7 @@ public partial class ListLeaf : Control
 	private readonly Rect2 _at;
 	private readonly List<(Ambition A, float Y, Label Title)> _rows = new();
 	private readonly List<(string Group, float Y)> _groups = new();
+	private readonly List<(BigGoal Goal, float Y)> _past = new();
 	private readonly float[] _done;
 	private readonly float _bar;
 	private float _in, _stamp;
@@ -203,7 +204,8 @@ public partial class ListLeaf : Control
 	public float Foot { get; }
 
 	/// <param name="slow">Seconds to each of the six; nought, and they're all there at once, or nearly.</param>
-	public ListLeaf(BigGoal big, List<Ambition> six, Rect2 at, string and, float slow = 0)
+	/// <param name="past">What was wanted before that, and has been got: it stays over it, with its stamp on.</param>
+	public ListLeaf(BigGoal big, List<Ambition> six, Rect2 at, string and, float slow = 0, IEnumerable<BigGoal>? past = null)
 	{
 		(_big, _six, _at) = (big, six, at);
 		MouseFilter = MouseFilterEnum.Ignore;
@@ -211,6 +213,12 @@ public partial class ListLeaf : Control
 		_done = new float[six.Count];
 		_slow = slow;
 		var x = at.Position.X; var y = at.Position.Y; var w = at.Size.X;
+		foreach (var p in past ?? Enumerable.Empty<BigGoal>())
+		{
+			AddChild(Kit.At(Kit.Wood(p.Title, 19, wrap: false), x + 36, y, w - 200, 26));
+			_past.Add((p, y));
+			y += 38;
+		}
 		var word = big.Stamp.Length > 0 ? "" : big.Word;
 		var ww = Print.Rye.GetStringSize(word, HorizontalAlignment.Left, -1, 18).X + 6;
 		var px = 23;
@@ -225,6 +233,7 @@ public partial class ListLeaf : Control
 			AddChild(Kit.At(l, x, y, w, 24));
 			l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 			var lines = Kit.Lines(big.Line, Print.FellIt, 20, w);
+			if (big.MarkAt > 0 && Print.FellIt.GetStringSize(big.Line, HorizontalAlignment.Left, -1, 20).X + MarkSays.Wide < w - 24) AddChild(Kit.At(new MarkSays(), x + w - MarkSays.Wide, y, MarkSays.Wide, 26));
 			y += 24 * lines + 8;
 		}
 		if (and.Length > 0) { AddChild(Kit.At(Kit.Wood(and, 21, wrap: false), x, y, w, 28)); y += 32; }
@@ -275,6 +284,13 @@ public partial class ListLeaf : Control
 	{
 		float x = _at.Position.X, w = _at.Size.X;
 		if (_bar > 0) Icon.Bar(this, new Rect2(x, _bar, w, 21), (float)_big.Black * _in, (float)_big.Lined * _in, (float)_big.MarkAt);
+		foreach (var (p, y) in _past)
+		{
+			DrawRect(new Rect2(x + 1, y + 2, 22, 22), Print.Ink, false, 2);
+			Icon.Tick(this, new Vector2(x + 2, y - 3), 28, Print.Ink, _in);
+			var says = Print.Rye.GetStringSize(p.Stamp, HorizontalAlignment.Left, -1, 17).X + 17 * 1.4f;
+			Stamp(this, new Vector2(x + w - says / 2 - 6, y + 13), p.Stamp, 17, 1);
+		}
 		foreach (var (name, y) in _groups)
 		{
 			DrawString(Print.Rye, new Vector2(x, y + 20), name, HorizontalAlignment.Left, -1, 15, Print.Ink);
@@ -319,6 +335,20 @@ public partial class ListLeaf : Control
 	}
 }
 
+/// <summary>What the mark on a bar is, for whoever hasn't pointed at it.</summary>
+public partial class MarkSays : Control
+{
+	private const int Px = 18;
+	private static string Says => T("where it ought to be by now");
+	public static float Wide => MathF.Ceiling(Print.FellIt.GetStringSize(Says, HorizontalAlignment.Left, -1, Px).X) + 20;
+	public MarkSays() => MouseFilter = MouseFilterEnum.Ignore;
+	public override void _Draw()
+	{
+		DrawColoredPolygon(new[] { new Vector2(0, 19), new Vector2(14, 19), new Vector2(7, 9) }, Print.Ink);
+		DrawString(Print.FellIt, new Vector2(20, 20), Says, HorizontalAlignment.Left, -1, Px, Print.Ink);
+	}
+}
+
 /// <summary>What a year was for, and what came of it, on its last day: a card over whatever comes next, gone through one thing at a time.</summary>
 public partial class TallyCard : Control
 {
@@ -349,20 +379,26 @@ public partial class TallyCard : Control
 		_on = Kit.Lever(on, 440, 54, Go, 22);
 		_on.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0));
 		AddChild(Kit.At(_on, X + W / 2 - 220, Y + H - 72, 440, 54));
+		Settling.Not(_on);
 		YearMain.Start(_on);
 	}
+	private Settling? _settled;
 
 	public override void _Ready()
 	{
 		_line.Modulate = Colors.Transparent;
+		// (it comes up by itself, over whatever was being looked for: whoever's still tapping hasn't seen it)
+		AddChild(new Settling(null));
 		var c = Cues.On(this);
 		c.Over(_leaf.Ends + 0.1f, 0.4f, f => _line.Modulate = new Color(1, 1, 1, f), Ease.Even);
+		c.At(_leaf.Ends + 0.5f, () => AddChild(_settled = new Settling(null, 0.6, _on)));
 		c.Go();
 	}
 
 	private void Go()
 	{
 		if (Cues.Busy) { Cues.FinishAll(); return; }
+		if (_settled is not { Done: true }) return;
 		QueueFree();
 		_then();
 	}

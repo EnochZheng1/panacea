@@ -233,8 +233,17 @@ internal sealed partial class DeskPage : Control
 	private readonly float _h;
 	public DeskNotice? Notice { get; }
 	private readonly Control _right = new() { MouseFilter = MouseFilterEnum.Ignore };
-	private readonly DeskGreek _under = new(11), _beside = new(12);
+	private readonly DeskGreek _under, _beside;
+	/// <summary>A word more of whatever's under the notice.</summary>
+	public void Another() { if (_under.Words < 900) _under.Words++; }
 	private float _slid;
+	private readonly DeskLight? _light;
+	private readonly Rect2[] _words = new Rect2[2];
+	private readonly Vector4[] _holes = new Vector4[10];
+	private void Hole(int i, float x, float y, float right, float foot) { _holes[i] = new Vector4(x, y, right, foot); if (_light != null) _holes.CopyTo(_light.Holes, 0); }
+	/// <summary>How far down under the notice something has been written.</summary>
+	public float Remark { get; set; }
+	public void Written(float high) { Remark = high; Slide(); }
 
 	/// <summary>The papers that the notice goes to when it is for people who will never see the shop: the top one of the pile.</summary>
 	private static readonly string[] Country = { N("THE LOUP CITY LANTERN"), N("THE ALTOONA PLAIN TALKER"), N("THE CHILLICOTHE WEEKLY EAGLE"), N("THE PAINTED POST TIMES") };
@@ -248,8 +257,12 @@ internal sealed partial class DeskPage : Control
 	};
 
 	/// <summary><paramref name="month"/> is the month that it's for, and <paramref name="space"/> whether there's a notice in it at all.</summary>
-	public DeskPage(Game g, float high, float most, bool space = true)
+	public DeskPage(Game g, float high, float most, bool space = true, bool lit = false)
 	{
+		DeskGreek Type(int seed) => new(seed);
+		(_under, _beside) = (Type(11), Type(12));
+		// (what's under the notice is still being set)
+		if (lit) _under.Words = 46;
 		_h = high;
 		Size = CustomMinimumSize = new Vector2(W, high);
 		ClipContents = true;
@@ -274,7 +287,9 @@ internal sealed partial class DeskPage : Control
 			on.AddChild(Put(l, x, top, w, 24));
 			return l;
 		}
+		Hole(0, 0, 0, W, 60);
 		Head(this, post ? T("HOGS AND CORN.") : T("DEATHS."), 18, y, 170, 18);
+		var from = y;
 		y += 30;
 		foreach (var d in g.S.Deaths.Where(d => !post && d.Month == g.S.Month - g.Step).Take(5))
 		{
@@ -284,18 +299,22 @@ internal sealed partial class DeskPage : Control
 			Put(l, 18, y, 170, tall);
 			y += tall + 5;
 		}
+		Hole(1, 26, from, 180, y - 6);
 		var some = Math.Max(46, 214 - y);
-		AddChild(Put(new DeskGreek(3), 18, y + 3, 170, some));
+		AddChild(Put(Type(3), 18, y + 3, 170, some));
 		y += some + 14;
-		Head(this, T("PERSONAL."), 18, y, 170, 18);
-		AddChild(Put(new DeskGreek(4), 18, y + 30, 170, _h - y - 30));
+		// (in a bad month there's no room for it over the compositor's hat)
+		var personal = !lit || y < 372;
+		if (personal) { Head(this, T("PERSONAL."), 18, y, 170, 18); Hole(2, 40, y, 168, y + 24); y += 30; }
+		AddChild(Put(Type(4), 18, y, 170, _h - y));
 
 		// the right
 		AddChild(Put(_right, 566, 0, 176, _h));
 		var ry = DeskNotice.Top;
 		Head(_right, post ? T("AT THE GRANGE.") : T("CORONER’S COURT."), 0, ry, 176, 17);
+		_words[0] = new Rect2(576, ry, 156, 24);
 		ry += 30;
-		_right.AddChild(Put(new DeskGreek(5), 0, ry + 3, 176, 104));
+		_right.AddChild(Put(Type(5), 0, ry + 3, 176, 104));
 		ry += 118;
 		var rival = Kit.Roman(post ? T(Local[at]) : g.Monthly("feeney"), 17, HorizontalAlignment.Center);
 		_right.AddChild(rival);
@@ -303,10 +322,12 @@ internal sealed partial class DeskPage : Control
 		_right.AddChild(Put(Trap(), 0, ry, 176, rh + 18));
 		_right.MoveChild(rival, -1);
 		Put(rival, 10, ry + 9, 156, rh);
+		_words[1] = new Rect2(566, ry, 176, rh + 18);
 		ry += rh + 30;
-		_right.AddChild(Put(new DeskGreek(6), 0, ry, 176, _h - ry));
+		_right.AddChild(Put(Type(6), 0, ry, 176, _h - ry));
 
 		AddChild(_under); AddChild(_beside);
+		if (lit) AddChild(_light = new DeskLight(Size));
 		if (space) { AddChild(Notice = new DeskNotice(g, most)); Notice.Moved += Slide; }
 		else
 		{
@@ -345,6 +366,9 @@ internal sealed partial class DeskPage : Control
 		var over = Math.Max(0, f.End.X - 554);
 		_slid = over > 6 ? Math.Max(0, (f.End.Y + 12 - DeskNotice.Top) * Math.Min(1, over / 120)) : 0;
 		_right.Position = new Vector2(566, _slid);
+		for (var i = 0; i < 2; i++) { var r = _words[i]; Hole(3 + i, r.Position.X, r.Position.Y + _slid, r.End.X, r.End.Y + _slid); }
+		Hole(5, f.Position.X, f.Position.Y, f.End.X, f.End.Y);
+		if (Remark > 0) Hole(6, 230, f.End.Y, 530, f.End.Y + Remark); else Hole(6, 0, 0, 0, 0);
 		var side = 554 - f.End.X - 10;
 		_beside.Visible = side > 24;
 		if (side > 24) Put(_beside, f.End.X + 10, DeskNotice.Top + 2, side, f.Size.Y);

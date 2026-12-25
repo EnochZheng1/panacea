@@ -458,17 +458,27 @@
   ]
  },
  "e86_girl": {
+  "cut": "wc_mother_cry",
   "cues": [
    "baby_cries:before_door"
   ]
  },
+ "e86_small": {
+  "cut": "wc_ellsworth_quiet"
+ },
+ "e86_small2": {
+  "cut": "wc_ellsworth_quiet"
+ },
  "e86_quiet": {
+  "cut": "wc_ellsworth_quiet",
   "life_child": 0.0
  },
  "e86_quiet2": {
+  "cut": "wc_mother_cry",
   "life_child": 0.0
  },
  "e86_quiet3": {
+  "cut": "wc_mother_awake",
   "life_child": 0.0
  },
  "e86_yours": {
@@ -681,6 +691,7 @@
   ]
  },
  "e87_slow": {
+  "cut": "wc_mother_walk",
   "cues": [
    "child_first"
   ],

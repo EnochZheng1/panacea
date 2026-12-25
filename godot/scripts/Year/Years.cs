@@ -76,12 +76,16 @@ public partial class LedgerScreen : Control
 		c.At(t, pen.Away);
 		_seen = rows.Count;
 		_said = rows[^1].Remark;
-		// what the last figure is, once, in the hand of whoever sent it back
+		// what the last figure is, once, in the hand of whoever sent it back. (It's laid where nothing has been written.)
 		if (rows.Take(from).All(r => r.Back == 0) && rows.FindIndex(from, r => r.Back > 0) is >= 0 and var first)
 		{
-			var back = new YearsReturned { Position = new Vector2(1062, 388) };
-			AddChild(back);
-			back.Lands(c, 0.9f + (first - from) * each + each);
+			var y = rows.Count <= YearsPage.Lines ? 388f : 420 + 30.6f * (rows.Count - YearsPage.Lines + 1);
+			if (y < 640)
+			{
+				var back = new YearsReturned { Position = new Vector2(1062, y) };
+				AddChild(back);
+				back.Lands(c, 0.9f + (first - from) * each + each);
+			}
 		}
 		var visit = G.S.Visiting != null;
 		var on = Kit.Lever(visit ? F($"{G.Year}. SOMEBODY’S HERE ☞") : G.Year >= 1905 ? T("1906 ☞") : T("GO ON ☞"), 440, 58, () => { if (visit) _main.Visit(); else if (G.On()) _main.Show(); }, 23, sound: "crank");

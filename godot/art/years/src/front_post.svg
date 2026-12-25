@@ -62,13 +62,16 @@
 <path class="k" d="M0,0 h340 v5 h-340 Z" />
 <path class="k" d="M4,24 h332 v5 h-332 Z" />
 <path class="ln" d="M4,5 V24 M336,5 V24" stroke-width="2.4" />
-<path class="k" d="M14,36 h196 v66 h-196 Z" />
-<path class="cut" d="M29,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M44,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M59,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M74,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M89,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M104,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M119,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M134,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M149,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M164,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M179,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M194,38 V100" stroke-width="1.1" opacity="0.7"/>
-<path class="cut" d="M16,52 H208 M16,86 H208" stroke-width="2.6" />
-<path class="k" d="M232,34 h46 v78 h-46 Z" />
-<path class="cut" d="M237,39 h36 v26 h-36 Z M237,70 h36 v36 h-36 Z" stroke-width="1.4" />
-<path class="p" d="M290,40 h38 v40 h-38 Z" /><path class="ln" d="M290,40 h38 v40 h-38 Z" stroke-width="2.2" />
-<path class="k" d="M295,52 h28 v7 h-28 Z" />
-<path class="ln" d="M297,66 h24 M299,72 h18" stroke-width="1.4" />
-<path class="k" d="M222,108 h66 v4 h-66 Z" />
+<path class="k" d="M14,36 h124 v66 h-124 Z" />
+<path class="cut" d="M28,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M42,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M56,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M70,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M84,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M98,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M112,38 V100" stroke-width="1.1" opacity="0.7"/>
+<path class="cut" d="M16,52 H136 M16,86 H136" stroke-width="2.6" />
+<path class="k" d="M258,36 h68 v66 h-68 Z" />
+<path class="cut" d="M272,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M286,38 V100" stroke-width="1.1" opacity="0.7"/><path class="cut" d="M300,38 V100" stroke-width="1.1" opacity="0.7"/>
+<path class="cut" d="M260,52 H324 M260,86 H324" stroke-width="2.6" />
+<path class="k" d="M150,32 h48 v80 h-48 Z" />
+<path class="cut" d="M156,38 h36 v28 h-36 Z M156,72 h36 v34 h-36 Z" stroke-width="1.4" />
+<path class="p" d="M208,40 h40 v42 h-40 Z" /><path class="ln" d="M208,40 h40 v42 h-40 Z" stroke-width="2.2" />
+<path class="k" d="M214,53 h28 v7 h-28 Z" />
+<path class="ln" d="M216,67 h24 M218,73 h18" stroke-width="1.4" />
+<path class="k" d="M144,108 h60 v4 h-60 Z" />
 </g></svg>

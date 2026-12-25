@@ -31,10 +31,11 @@ def front(name, how):
     o.append(rect(-0, 0, W, 5)); o.append(rect(4, 24, W - 8, 5)); o.append(line(f'M4,5 V24 M{W-4},5 V24', 2.4))
     if how == 'post':
         # the counter's gone: there's no going in. A shutter where the window was, and a slot
-        o.append(rect(14, 36, 196, 66)); o.append(''.join(line(f'M{14+i*15},38 V100', 1.1, 'cut', 'opacity="0.7"') for i in range(1, 13))); o.append(line('M16,52 H208 M16,86 H208', 2.6, 'cut'))
-        o.append(rect(232, 34, 46, 78)); o.append(line('M237,39 h36 v26 h-36 Z M237,70 h36 v36 h-36 Z', 1.4, 'cut'))
-        o.append(box(290, 40, 38, 40, 2.2)); o.append(rect(295, 52, 28, 7)); o.append(line('M297,66 h24 M299,72 h18', 1.4))
-        o.append(rect(222, 108, 66, 4))
+        for x, w in ((14, 124), (258, 68)):
+            o.append(rect(x, 36, w, 66)); o.append(''.join(line(f'M{x+i*14},38 V100', 1.1, 'cut', 'opacity="0.7"') for i in range(1, int(w // 14)))); o.append(line(f'M{x+2},52 H{x+w-2} M{x+2},86 H{x+w-2}', 2.6, 'cut'))
+        o.append(rect(150, 32, 48, 80)); o.append(line('M156,38 h36 v28 h-36 Z M156,72 h36 v34 h-36 Z', 1.4, 'cut'))
+        o.append(box(208, 40, 40, 42, 2.2)); o.append(rect(214, 53, 28, 7)); o.append(line('M216,67 h24 M218,73 h18', 1.4))
+        o.append(rect(144, 108, 60, 4))
     else:
         # the door in the middle, a window at each side
         for x, w in ((14, 128), (206, 120)):

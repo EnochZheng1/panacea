@@ -11,8 +11,8 @@ subprocess.run([sys.executable, '-B', os.path.join(HERE, 'years.py')], check=Tru
 names = sys.argv[1:] or sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(HERE, 'src', '*.svg')))
 os.makedirs(OUT, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(['node', os.path.join(ROOT, 'tools', 'render_stage.mjs'), os.path.join(tmp, 'a', 'b'), *('../../years/src/' + n for n in names)], check=True)
-    for n in names:
+    subprocess.run(['node', os.path.join(ROOT, 'tools', 'render_stage.mjs'), os.path.join(tmp, 'a', 'b'), *('../../years/src/' + n for n in names if n != "small")], check=True)
+    for n in (m for m in names if m != "small"):
         px = np.asarray(Image.open(os.path.join(tmp, 'years', 'src', n + '.png')).convert('RGBA')).copy()
         px[px[..., 3] < 6] = 0; px[..., 3][px[..., 3] > 249] = 255
         Image.fromarray(px, 'RGBA').quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(OUT, n + '.png'), optimize=True)
@@ -20,3 +20,30 @@ with tempfile.TemporaryDirectory() as tmp:
         if not os.path.exists(imp):
             with open(imp, 'w') as f: f.write(IMPORT % n)
         print(n, os.path.getsize(os.path.join(OUT, n + '.png')) // 1024, 'KB')
+
+# The people in the street are an inch high: a figure drawn to be a foot high is all speckle at that size. So they're brought down here, once,
+# with the rim of paper that they were cut out with.
+from PIL import ImageFilter, ImageChops
+SMALL = {n: 172 for n in ('wc_widow_b wc_longshoreman_b wc_mother_b wc_oldman_b wc_seamstress_c wc_boy wc_clerk_b wc_widow_c wc_driver wc_mother_c wc_oldman_c wc_lady_c wc_newcomer '
+    'wc_seamstress_b wc_carpenter wc_longshoreman_c wc_shopgirl wc_kraus wc_kraus_old wc_girl wc_lucia_grown wc_mother_walk wc_thomas_grown wc_clerk wc_pell_old wc_widow wc_seamstress wc_filomena_grown').split()}
+SMALL.update(wc_sack=84, wc_horsecar=230)
+for n, high in SMALL.items():
+    if sys.argv[1:] and 'small' not in sys.argv[1:]: break
+    im = Image.open(os.path.join(ROOT, 'assets', 'art', 'cuts', n + '.png')).convert('RGBA')
+    a = np.asarray(im).astype(float); a[..., :3] *= a[..., 3:] / 255
+    pm = Image.merge('RGBA', [Image.fromarray(a[..., k].round().astype('uint8')) for k in range(4)])
+    pm = pm.resize((round(im.width * high / im.height), high), Image.BOX if False else Image.LANCZOS)
+    pad = 5; big = Image.new('RGBA', (pm.width + 2 * pad, pm.height + 2 * pad)); big.paste(pm, (pad, pad))
+    b = np.asarray(big).astype(float); al = b[..., 3:] / 255
+    rgb = np.where(al > .01, b[..., :3] / np.maximum(al, .01), 0)
+    # a little more ink than the reducing left it with
+    rgb = np.clip((rgb - 128) * 1.35 + 118, 0, 255)
+    rim = Image.fromarray(b[..., 3].astype('uint8')).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(.7)); r = np.asarray(rim).astype(float)[..., None] / 255
+    paper = np.array([239, 236, 228.])
+    out = paper * (1 - al) + rgb * al
+    px = np.concatenate([out, np.maximum(r, al) * 255], -1).round().clip(0, 255).astype('uint8')
+    to = 'small_' + n
+    Image.fromarray(px, 'RGBA').quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(OUT, to + '.png'), optimize=True)
+    imp = os.path.join(OUT, to + '.png.import')
+    if not os.path.exists(imp):
+        with open(imp, 'w') as f: f.write(IMPORT % to)

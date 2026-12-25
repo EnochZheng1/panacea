@@ -8,56 +8,6 @@ using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
-/// <summary>1888 to 1905: a ledger, a line to a year, and now and then a year with somebody in it.</summary>
-public partial class LedgerScreen : Control
-{
-	private readonly YearMain _main;
-	private static int _seen;
-	private Game G => _main.G;
-	public static void Forget() => _seen = 0;
-
-	public LedgerScreen(YearMain main)
-	{
-		_main = main;
-		MouseFilter = MouseFilterEnum.Ignore;
-		var L = HorizontalAlignment.Left; var R = HorizontalAlignment.Right;
-		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		AddChild(new LedgerPaper { Position = new Vector2(24, 64), Size = new Vector2(1232, 660), First = 104, Step = 31.5f, MouseFilter = MouseFilterEnum.Ignore });
-		AddChild(Kit.At(Kit.Wood(G.Fill(T("Dr. {dr}")), 30, HorizontalAlignment.Center, wrap: false), 24, 68, 1232));
-		// the columns
-		(float X, float W, HorizontalAlignment A, string Name)[] cols = { (52, 70, L, ""), (120, 150, R, T("Boxes")), (278, 150, R, T("Dollars")), (436, 110, R, T("Papers")), (556, 110, R, T("Returned")), (700, 540, L, "") };
-		foreach (var c in cols) if (c.Name.Length > 0) AddChild(Kit.At(Kit.Italic(c.Name, 19, c.A, wrap: false), c.X, 112, c.W));
-		var y = 142f;
-		if (_seen > G.Ledger.Count) _seen = 0;
-		var delay = 0.15f;
-		for (var i = 0; i < G.Ledger.Count; i++)
-		{
-			var l = G.Ledger[i];
-			var row = Kit.At(new Control { MouseFilter = MouseFilterEnum.Ignore }, 0, y, 1280, 32);
-			// somebody asked what the last figure was, and it was put in smaller type
-			var tiny = l.Year >= 1903;
-			var cells = new (string Text, int Size)[] { (l.Year.ToString(), 22), (l.Boxes.ToString("#,0"), 21), ("$" + l.Dollars.ToString("#,0"), 21), (l.Papers.ToString("#,0"), 21), (l.Back.ToString("#,0"), tiny ? 14 : 21), (l.Remark, 20) };
-			for (var k = 0; k < cells.Length; k++) row.AddChild(Kit.At(k == 0 ? Kit.Wood(cells[k].Text, 19, wrap: false) : k == 5 ? Kit.Italic(cells[k].Text, cells[k].Size, wrap: false) : Kit.Roman(cells[k].Text, cells[k].Size, R, wrap: false), cols[k].X, tiny && k == 4 ? 6 : 0, cols[k].W));
-			AddChild(row);
-			if (i >= _seen)
-			{
-				row.Modulate = new Color(1, 1, 1, 0);
-				var tw = row.CreateTween();
-				tw.TweenInterval(delay);
-				tw.TweenProperty(row, "modulate:a", 1f, 0.3f);
-				Sfx.After(delay, "pen", -4);
-				delay += 0.55f;
-			}
-			y += 31.5f;
-		}
-		_seen = G.Ledger.Count;
-		var visit = G.S.Visiting != null;
-		var on = Kit.Lever(visit ? F($"{G.Year}. SOMEBODY’S HERE ☞") : G.Year >= 1905 ? T("1906 ☞") : T("GO ON ☞"), 440, 58, () => { if (visit) _main.Visit(); else if (G.On()) _main.Show(); }, 23, sound: "crank");
-		AddChild(Kit.At(on, 816, 734, 440, 54));
-		YearMain.Start(on);
-	}
-}
-
 /// <summary>Ruled paper.</summary>
 public partial class LedgerPaper : Control
 {

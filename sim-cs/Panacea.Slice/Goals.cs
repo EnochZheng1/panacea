@@ -258,7 +258,7 @@ public sealed partial class Game
                 int looked = went.Count(d => d.Looks > 0), free = new[] { S.Bought.Contains("milk"), S.Bought.Contains("doctor"), S.Flags.Contains("lucia_learns"), S.Flags.Contains("goal_ward") && S.Flags.Contains("goal_done") }.Count(b => b);
                 return
                 [
-                    Reach("dozens", Trades, T("Forty dozen a month by the barrow"), F($"The most so far is {Count((int)Most(b => b.Round / 24.0))}."), Most(b => b.Round / 24.0), 40),
+                    Reach("dozens", Trades, T("Forty dozen a month by the barrow"), F($"The most so far is {Count((int)Most(b => b.Round / 24.0))} dozen."), Most(b => b.Round / 24.0), 40),
                     Reach("doors", Trades, T("Five doors"), F($"{Cap(Count(went.Count))} so far."), went.Count, 5),
                     Truth("true86", 4),
                     Hold("behind", Plainly, T("Three doors looked behind, and nobody dead behind any"), F($"{Cap(Count(looked))} looked behind."), worst == null ? "" : F($"{C.DoorBy[worst.Id].Name}: {worst.Dead}."), worst == null, looked, 3),
@@ -275,7 +275,7 @@ public sealed partial class Game
                     Reach("letters", Trades, T("Eight hundred letters in a quarter"), F($"The most so far is {Count((int)letters)}."), letters, 800),
                     Hold("till", Trades, T("Five hundred dollars in the till"), F($"There’s {Cents(S.Cash)}."), "", true, S.Cash / 100.0, 500),
                     Truth("true87", 3),
-                    Hold("returned", Plainly, T("Fewer than ten sent back"), F($"{Cap(Count(Back))} so far."), F($"{Cap(Count(Back))} so far."), Back < 10, 1, 1),
+                    Hold("returned", Plainly, T("Fewer than ten sent back"), F($"{Cap(Count(Back))} sent back so far."), F($"{Cap(Count(Back))} sent back so far."), Back < 10, 1, 1),
                     Reach("hand", Folk, T("Ten letters answered by hand"), F($"{Cap(Count(hand))} so far. An evening each."), hand, 10),
                     Reach("eased", Folk, T("Three hundred people the better for it"), F($"About {Count(S.Eased)}, going by what they had."), S.Eased, 300),
                 ];

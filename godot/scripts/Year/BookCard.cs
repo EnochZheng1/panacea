@@ -76,6 +76,11 @@ public partial class BookCard : Control
 		var by1 = g.S.Petty.Where(p => Game.YearOf(p.Month) == g.Year).ToList();
 		if (by1.Count > 0) money.AddChild(Kit.Wood(T("By hand"), 20));
 		foreach (var p in by1.TakeLast(18)) money.AddChild(Kit.Roman(F($"{Abbr(p.Month)} {(p.Who.Length == 0 ? "" : p.Who.TrimEnd('.', '。') + Dot + Space)}{p.What.TrimEnd('.', '。')}{Dot} {(p.Cents > 0 ? "+" : "")}{Game.Money(p.Cents)}."), 17));
+		if (g.Nights.Count > 0 && g.Year == 1885)
+		{
+			money.AddChild(Kit.Wood(T("Of an evening"), 20));
+			foreach (var (month, did) in g.Nights) money.AddChild(Kit.Roman($"{Abbr(month)} {did}", 17));
+		}
 		cols.AddChild(money);
 		var people = Kit.Column(5);
 		people.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -85,8 +90,8 @@ public partial class BookCard : Control
 			var p = g.P(c.Id);
 			var here = loose.Where(s => s.Person == c.Id).ToList();
 			int all = p.Bottles + here.Count, strong = p.Strong + here.Count(s => s.Opiate > 0);
-			if (all == 0) continue;
-			people.AddChild(Kit.Roman(F($"{c.Name}: {Game.Count(all)} bottle{(all == 1 ? "" : "s")}{(strong == 0 ? "" : strong == all ? T(", with opium") : F($", {Game.Count(strong)} with opium"))}.") + (p.Alive ? "" : Space + T("Dead.")), 18));
+			if (all == 0 && g.Between(c.Id).Count == 0) continue;
+			people.AddChild(new Known(g, c.Id, (all == 0 ? T("None of yours.") : F($"{Game.Cap(Game.Count(all))} bottle{(all == 1 ? "" : "s")}{(strong == 0 ? "" : strong == all ? T(", with opium") : F($", {Game.Count(strong)} with opium"))}.")) + (p.Alive ? "" : Space + T("Dead."))));
 		}
 		if (g.S.Sales.Count == 0) people.AddChild(Kit.Italic(g.From > 1885 ? T("It’s mostly what they said. He doesn’t seem to have sold them much.") : T("Nobody yet."), 19));
 		// Miss Haviland's count, when there's nobody on this side of the street in it
@@ -119,6 +124,46 @@ public partial class BookCard : Control
 		center.AddChild(Kit.Slip(v, 5, 24, Kit.White));
 		AddChild(center);
 		YearMain.Start(shut);
+	}
+
+	/// <summary>Somebody the shop knows: how far they trust you, how they are, what they've had, and the last things that have passed between you.</summary>
+	private sealed partial class Known : VBoxContainer
+	{
+		public Known(Game g, string who, string had)
+		{
+			AddThemeConstantOverride("separation", 0);
+			MouseFilter = MouseFilterEnum.Ignore;
+			var card = g.CardOf(who);
+			var head = new Control { CustomMinimumSize = new Vector2(0, 25), MouseFilter = MouseFilterEnum.Ignore };
+			head.AddChild(Kit.At(Kit.Wood(g.Plain(who), 17, wrap: false), 0, 0, 220, 25));
+			var alive = g.P(who).Alive;
+			head.Draw += () =>
+			{
+				if (!alive) { Icon.Draw(head, "grave", new Vector2(228, 3), 18, Print.Ink, Kit.White); return; }
+				// (a child trusts everybody, and it's his mother who comes in)
+				if (who != "thomas") for (var i = 0; i < 5; i++) Icon.Heart(head, new Vector2(228 + i * 20, 4), 16, Print.Ink, Kit.White, Math.Clamp(card.Hearts + (card.Half ? 0.5f : 0) - i, 0, 1));
+				for (var i = 0; i < 4 && card.Is.Length > 0 && card.Body == who; i++) { var r = new Rect2(346 + i * 17, 6, 12, 12); head.DrawRect(r, Print.Ink, i < card.Boxes, i < card.Boxes ? -1 : 1.8f); }
+				if (card.BodyWord.Length > 0 && card.Body == who) head.DrawString(Print.FellIt, new Vector2(420, 19), card.BodyWord, HorizontalAlignment.Left, 120, 17, Print.Ink);
+			};
+			AddChild(head);
+			AddChild(Kit.Italic(had + (alive && card.Body == who && card.Needs.Length > 0 ? Space + card.Needs : ""), 17));
+			foreach (var c in g.Between(who).Take(2))
+			{
+				// (his name's over it already)
+				var name = g.Plain(who) + T(": ");
+				var why = c.Why.StartsWith(name, StringComparison.Ordinal) ? Game.Cap(c.Why[name.Length..]) : c.Why;
+				var row = Kit.Row(10);
+				var month = Kit.Italic(Abbr(c.Month), 17, wrap: false);
+				month.CustomMinimumSize = new Vector2(62, 0);
+				row.AddChild(month);
+				row.AddChild(Kit.Roman(why, 17));
+				var by = Kit.Wood(Game.Halves(c.Amount), 15, HorizontalAlignment.Right, wrap: false);
+				by.CustomMinimumSize = new Vector2(44, 0);
+				row.AddChild(by);
+				AddChild(row);
+			}
+			AddChild(new Control { CustomMinimumSize = new Vector2(0, 5), MouseFilter = MouseFilterEnum.Ignore });
+		}
 	}
 
 	private static bool _years;

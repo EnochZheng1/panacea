@@ -32,7 +32,8 @@ public partial class PersonSlip : Control
 		// the pointer finds the note, and nothing else stops at it
 		MouseFilter = MouseFilterEnum.Stop;
 		LargePrint.NoFit(this);
-		Size = CustomMinimumSize = new Vector2(wide, card.Known ? At.Size.Y : 58);
+		// (whoever doesn't buy has only the two lines, and so has a stranger)
+		Size = CustomMinimumSize = new Vector2(wide, card.Known && (card.Is.Length > 0 || card.Needs.Length > 0) ? At.Size.Y : 58);
 		_low = !card.Known;
 		Label Line(FontFile font, int size, float x, float top, float w) { var l = Print.Label("", font, size, wrap: false); l.MouseFilter = MouseFilterEnum.Ignore; l.Position = new Vector2(x, top); l.Size = new Vector2(w, 24); l.ClipText = true; AddChild(l); return l; }
 		_what = Line(Print.Rye, 17, 12, 4, wide - 20);

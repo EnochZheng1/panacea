@@ -272,26 +272,33 @@ public partial class LabelScreen : Control
 		// what can be said, and how loudly
 		const float X = 600, W = 656;
 		var head = Kit.Column(6);
-		head.AddChild(Kit.Wood(T("The label"), 26, color: Print.Paper));
-		head.AddChild(Kit.Italic(T("From the first of January it’ll have to say what’s in it. The law says what you must put. It doesn’t say how large."), 21, color: Print.Paper));
+		head.AddThemeConstantOverride("separation", 0);
+		head.AddChild(Kit.Wood(T("The label"), 24, color: Print.Paper));
+		head.AddChild(Kit.Italic(T("From the first of January it’ll have to say what’s in it. The law says what you must put. It doesn’t say how large."), 19, color: Print.Paper));
 		AddChild(Kit.At(head, X, 62, W));
 		var sizes = new (string Id, string Name)[] { ("small", T("AS SMALL AS THEY ALLOW")), ("plain", T("SO THAT IT CAN BE READ")), ("large", T("AS LARGE AS THE NAME")) };
 		for (var i = 0; i < 3; i++)
 		{
 			var id = sizes[i].Id;
-			var b = Slug(sizes[i].Name, id == _size, 14, () => { _size = id; Draw("size" + id); });
-			AddChild(Kit.At(b, X + i * 220, 158, 212, 42));
+			var b = Slug(sizes[i].Name + "\n" + Game.LabelReads(id), id == _size, 13, () => { _size = id; Draw("size" + id); });
+			AddChild(Kit.At(b, X + i * 220, 152, 212, 52));
 			if (focus == "size" + id) grab = b;
 		}
-		var y = 208f;
+		var y = 212f;
 		AddChild(Kit.At(Kit.Wood(T("And one line more, for yourself"), 20, color: Print.Paper), X, y, W));
 		y += 30;
 		var step = Math.Min(44f, 312f / Math.Max(1, lines.Count));
 		foreach (var l in lines)
 		{
 			var id = l.Id;
-			var b = Slug(G.Fill(l.Text), id == _line, 16, () => { _line = id; Draw("line" + id); });
+			var b = Slug(G.Fill(l.Text), id == _line, Wide(l.Text) > 48 ? 14 : 16, () => { _line = id; Draw("line" + id); });
 			b.Alignment = HorizontalAlignment.Left;
+			// whether it's so, of what's in the bottle now
+			var so = new Tickets(new[] { G.LabelTruth(id) }, 200);
+			so.Position = new Vector2(W - so.Wide - 7, (step - 5 - Tickets.High) / 2);
+			b.AddChild(so);
+			foreach (var st in new[] { "normal", "hover", "pressed", "hover_pressed" }) { var face = (StyleBoxFlat)b.GetThemeStylebox(st).Duplicate(); face.ContentMarginRight = so.Wide + 16; b.AddThemeStyleboxOverride(st, face); }
+			b.SetMeta("card", G.Fill(l.Text) + " | " + G.LabelTruth(id).Text);
 			AddChild(Kit.At(b, X, y, W, step - 5));
 			if (focus == "line" + id) grab = b;
 			y += step;
@@ -320,7 +327,7 @@ public partial class LabelScreen : Control
 		go.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
 		go.AddThemeStyleboxOverride("disabled", Print.Box(Print.Ink, new Color(Print.Paper, 0.5f), 2, 8));
 		AddChild(Kit.At(go, X, 640, 322, 142));
-		var sell = Kit.Choice(T("Sell the name"), F($"To Philadelphia, for ${G.NameWorth:#,0}. They’d write it."), 322, 88, () => Ask("sell"), titleSize: 17);
+		var sell = Kit.Choice(T("Sell the name"), F($"To Philadelphia, for ${G.NameWorth:#,0}. They’d write it."), 322, 88, () => Ask("sell"), titleSize: 17, chips: new[] { new Chip("coin", Game.Signed(G.NameWorth * 100), ChipLook.Certain, "") });
 		var shut = Kit.Choice(T("Put up the shutters"), T("Then there’d be nothing to say."), 322, 64, () => Ask("shut"), titleSize: 17);
 		AddChild(Kit.At(sell, X + 334, 630, 322, 88));
 		AddChild(Kit.At(shut, X + 334, 722, 322, 64));

@@ -62,7 +62,7 @@ public partial class Tickets : Control
 	private static bool Pictured(Chip c) => c.Icon.Length > 0;
 
 	/// <summary>Sets them in rows, a short one at the end of whichever row has room for it; and if that isn't room enough, puts the last of them away under one that says how many.</summary>
-	private static List<(Chip, Rect2)> Pack(IReadOnlyList<Chip> chips, float width, int rows)
+	private static List<(Chip, Rect2)> Pack(IReadOnlyList<Chip> chips, float width, int rows, bool sorted = false)
 	{
 		if (Try(chips, width, rows) is { } all) return all;
 		// a fold that's there already is opened, and made again
@@ -70,11 +70,12 @@ public partial class Tickets : Control
 		{
 			var over = chips.Skip(keep).ToList();
 			// (nobody's hurt in the small print)
-			if (over.Any(c => c.Look == ChipLook.Hurts) && chips.Any(c => c.Look != ChipLook.Hurts) && chips.Take(keep).Any(c => c.Look != ChipLook.Hurts))
-				return Pack(chips.OrderBy(c => c.Look == ChipLook.Hurts ? 0 : 1).ToList(), width, rows);
+			if (!sorted && over.Any(c => c.Look == ChipLook.Hurts) && chips.Any(c => c.Look != ChipLook.Hurts) && chips.Take(keep).Any(c => c.Look != ChipLook.Hurts))
+				return Pack(chips.OrderBy(c => c.Look == ChipLook.Hurts ? 0 : c.Icon == "coin" ? 1 : 2).ToList(), width, rows, true);
 			var n = over.Sum(c => Away(c)?.Length ?? 1);
 			var fold = new Chip("", F($"and {Game.Count(n)} more"), ChipLook.Certain, string.Join(T("; "), over.Select(c => Away(c) is { } f ? c.Note : c.Text)));
-			if (Try(chips.Take(keep).Append(fold).ToList(), width, rows) is { } set) return set;
+			foreach (var one in new[] { fold, fold with { Text = "…" } })
+				if (Try(chips.Take(keep).Append(one).ToList(), width, rows) is { } set) return set;
 		}
 		return Try(chips.Take(1).ToList(), width, rows) ?? new();
 	}

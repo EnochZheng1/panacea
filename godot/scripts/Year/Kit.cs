@@ -145,7 +145,7 @@ public static class Kit
 		b.Pressed += pressed;
 		if (chips != null)
 		{
-			if (Tickets.Notes(chips) is { Length: > 0 } says) KeyboardAid.Note(b, says);
+			if (Tickets.Notes(chips) is { Length: > 0 } says) { KeyboardAid.Note(b, says); b.SetMeta("key_head", true); }
 			// two taps on a glass, once, over whatever somebody mightn't wake from
 			if (chips.Any(c => c.Look == ChipLook.Hurts && c.Icon == "figure"))
 			{
@@ -294,7 +294,9 @@ public partial class CardFace : Control
 	{
 		var px = _size;
 		float W(int p) => _title.GetThemeFont("font").GetStringSize(_title.Text, HorizontalAlignment.Left, -1, p).X;
-		while (px > 15 && W(px) + _tickets.Wide + 31 > _w) px--;
+		// (clear of whatever's in the corner)
+		var right = _w + Math.Min(-11, OffsetRight);
+		while (px > 15 && W(px) + _tickets.Wide + 20 > right) px--;
 		TitleSize = px;
 		_title.AutowrapMode = TextServer.AutowrapMode.Off;
 		_title.AddThemeFontSizeOverride("font_size", px);
@@ -302,11 +304,11 @@ public partial class CardFace : Control
 		NoteSize = LargePrint.Pick(18, 18, 19);
 		_b = Tall(_note, _w - 24, NoteSize);
 		while (_b + foot + 12 > _h && NoteSize > 16) _b = Tall(_note, _w - 24, --NoteSize);
-		Fits = _b + foot + 8 <= _h && W(px) + _tickets.Wide + 28 <= _w;
+		Fits = _b + foot + 8 <= _h && W(px) + _tickets.Wide + 17 <= right;
 		var y = Math.Max(4, (_h - foot - _b - (_b > 0 ? 1 : 0)) / 2);
 		_title.Position = new Vector2(12, y + (foot - 26) / 2); _title.Size = new Vector2(_w - 24 - _tickets.Wide, 26);
 		_title.VerticalAlignment = VerticalAlignment.Center;
-		_tickets.Position = new Vector2(_w - 11 - _tickets.Wide, y);
+		_tickets.Position = new Vector2(right - _tickets.Wide, y);
 		_note.Position = new Vector2(12, y + foot); _note.Size = new Vector2(_w - 24, _b);
 		QueueRedraw();
 	}

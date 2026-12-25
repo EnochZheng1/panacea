@@ -115,6 +115,9 @@ public partial class PostDecember : Control
 		var rows = Math.Max(1, b.Count);
 		var rh = Math.Min(70f, 548f / rows);
 		Control? grab = null;
+		var told = Kit.At(new Control { MouseFilter = MouseFilterEnum.Ignore }, 40, 724, 780, 28);
+		AddChild(told);
+		told.AddChild(Kit.At(Kit.Italic(T("To write to them all is a stamp each: to say what was in it, and to leave it off."), 18, wrap: false), 0, 0, 780, 26));
 		for (var i = 0; i < b.Count; i++)
 		{
 			var k = i;
@@ -136,6 +139,19 @@ public partial class PostDecember : Control
 				var over = way == "write" && !on && G.S.Cash + G.S.PutBy + sum - (_what[k] == "sell" ? x.Cents : 0) - Game.ToWrite(x) < 0;
 				c.Disabled = over;
 				c.Pressed += () => { _what[k] = way; List(k + way); };
+				// what it would do is under the list, for whichever's in hand
+				var chips = G.Chips(G.ForecastBundle(k, way));
+				c.SetMeta("card", text + " | " + Tickets.Spoken(chips));
+				void Says()
+				{
+					Kit.Clear(told);
+					told.AddChild(Kit.At(Kit.Wood(x.Word.Length == 0 ? T("THE REST") : T(x.Word), 17, wrap: false), 0, 2, 150, 26));
+					var row = new Tickets(chips, 600);
+					row.Position = new Vector2(Print.Rye.GetStringSize(x.Word.Length == 0 ? T("THE REST") : T(x.Word), HorizontalAlignment.Left, -1, 17).X + 14, 0);
+					told.AddChild(row);
+				}
+				c.MouseEntered += Says;
+				c.FocusEntered += Says;
 				float[] at = { 322, 480, 602, 724 };
 				float[] wide = { 152, 116, 116, 246 };
 				AddChild(Kit.At(c, at[j], y + 6, wide[j], rh - 18));
@@ -144,9 +160,8 @@ public partial class PostDecember : Control
 			y += rh;
 		}
 		var foot = Kit.Column(2);
-		foot.AddChild(Kit.Italic(T("To write to them all is a stamp each: to say what was in it, and to leave it off."), 18));
 		foot.AddChild(Kit.Roman(sum >= 0 ? F($"In the till, {Game.Money(G.S.Cash)}, and {Game.Money(sum)} from Mr. Cope.") : F($"In the till, {Game.Money(G.S.Cash)}. The stamps are {Game.Money(-sum)}.") , 20));
-		AddChild(Kit.At(foot, 40, 726, 760));
+		AddChild(Kit.At(foot, 40, 756, 760));
 		var go = Kit.Lever(T("THAT’S THE LOT ☞"), 400, 60, () => { if (G.TheList(_what)) { _main.Save(); Sfx.Play(_what.Contains("burn") ? "slam" : "coin", -4f); Fates(); } }, 23);
 		Ring(go);
 		AddChild(Kit.At(go, 836, 726, 400, 60));

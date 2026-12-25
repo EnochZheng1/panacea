@@ -246,9 +246,9 @@ public partial class RoundScreen : Control
 		var small = G.PriceAt(d, "syrup");
 		// what they ask for is not the same once they have somebody to do without it
 		var asks = d.Closed != null && G.Holds(d.Closed) && G.C.Copy.TryGetValue("asks:" + d.Id, out var now) ? now[0] : d.Asks;
-		// (what goes by the month, and for how much, is on the tickets of whatever could go)
+		// (what it would bring in is on the tickets of whatever could go; how much goes is the same for all of them, and is said here)
 		var could = G.S.Remedies.Any(r => r.Made && (x.Remedy == r.Id || G.Refusal(d.Id, r.Id) == null));
-		v.AddChild(Kit.Roman(x.Left || could ? asks : F($"{asks} Takes {Game.Count(x.Dozens)} dozen a month, at {whole}c. a bottle{(small < whole ? F($", or {small}c. for the small one") : "")}."), 18));
+		v.AddChild(Kit.Roman(x.Left ? asks : could ? F($"{asks} Takes {Game.Count(x.Dozens)} dozen a month.") : F($"{asks} Takes {Game.Count(x.Dozens)} dozen a month, at {whole}c. a bottle{(small < whole ? F($", or {small}c. for the small one") : "")}."), 18));
 		if (x.Shut) { v.AddChild(Kit.Italic(T("You have shut this door."), 19)); return; }
 		if (x.Left) v.AddChild(Kit.Italic(G.C.Copy["left"][0], 18));
 		else if (G.WhyMoved(d.Id) is { Length: > 0 } why && x.Remedy != null) v.AddChild(Kit.Italic(why, 18));
@@ -266,7 +266,7 @@ public partial class RoundScreen : Control
 			// what was said to somebody, and what they'll make of a bottle with nothing in it
 			var word = no == null && !on ? G.Word(d.Id, rid) : null;
 			var note = no ?? (on && spoiled ? T("It goes there, and it comes back. It clears nothing.") : on ? T("Goes there now.") : word ?? (d.Felt && !Game.IsFelt(r) ? G.C.Copy["unfelt"][0] : ""));
-			var chips = no == null && !(on && spoiled) ? G.Chips(G.ForecastSend(d.Id, rid)) : new List<Chip>();
+			var chips = no == null && !(on && spoiled) ? G.Chips(G.ForecastSend(d.Id, rid).Where(e => e.Kind != Stat.Still)) : new List<Chip>();
 			var one = new Tickets(chips, W - 36 - Print.Rye.GetStringSize(F($"The {G.Short(r)}"), HorizontalAlignment.Left, -1, 16).X, 2).Rows;
 			var tall2 = (one > 1 ? 66f : 42) + (note.Length == 0 ? 0 : Wide(note) > 52 ? 42 : 22);
 			var b = Kit.Choice(F($"The {G.Short(r)}"), note, W, tall2, () => { if (!on && G.Send(d.Id, rid)) { Sfx.Play("slam", -12f); _main.Save(); Draw("send:" + rid); } }, titleSize: 18, chips: chips, rows: 2);

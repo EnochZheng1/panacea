@@ -353,7 +353,7 @@ public partial class KeyboardAid : CanvasLayer
 		var hintOnly = owner is ScrollContainer && owner.TooltipText.Length == 0 && !owner.HasMeta("key_note");
 		if (text.Length == 0 || waited < 350 || hintOnly && waited > 8000) { _slip.Visible = false; return; }
 		// (how to put the notes away is said under the first few, and under any long one)
-		var broken = Break(text, Print.Fell, LargePrint.Size(15), owner!.HasMeta("key_head") ? 470 : Mathf.Min(view.X - 80, LargePrint.Size(15) * 44f));
+		var broken = Break(text, Print.Fell, LargePrint.Size(15), owner!.HasMeta("key_head") ? 428 : Mathf.Min(view.X - 80, LargePrint.Size(15) * 44f));
 		if (text != _counted) { _counted = text; _notes++; }
 		Set(broken, foot: _notes <= 4 || broken.Count(ch => ch == '\n') >= 2);
 		{
@@ -364,8 +364,8 @@ public partial class KeyboardAid : CanvasLayer
 			var head = new Rect2(x, Head, size);
 			// (clear of the whole of the control in hand, not only the part of it that is marked: the
 			// counter's note stands clear of every card, whichever regular is in hand)
-			// (a card on the counter: its note's over the shelves, clear of the other cards, and of whoever's there)
-			if (owner!.HasMeta("key_head") && rect!.Value.Position.Y > 540) { _slip.Position = new Vector2(Mathf.Max(436, x), Head); _slip.Visible = true; return; }
+			// (a card on the counter: its note’s over the shelves, clear of the other cards, of whoever’s there, and of the lamp and the bell)
+			if (owner!.HasMeta("key_head") && rect!.Value.Position.Y > 540) { _slip.Position = new Vector2(446, Head); _slip.Visible = true; return; }
 			var mark = (owner!.GetGlobalTransform() * new Rect2(Vector2.Zero, owner.Size)).Grow(10);
 			float Covered(Rect2 a) => a.Intersects(mark) ? a.Intersection(mark).Area : 0f;
 			_slip.Position = (Covered(foot) <= Covered(head) ? foot : head).Position;

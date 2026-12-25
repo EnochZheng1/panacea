@@ -102,6 +102,8 @@ public sealed class Ad
     /// <summary>Whether what was in the bottle did ease a cough.</summary>
     public bool Eased { get; init; }
     public int Readers { get; set; }
+    /// <summary>What the copy desk said that it would bring.</summary>
+    public int Guess { get; init; }
     public int Dead { get; set; }
 }
 
@@ -139,6 +141,8 @@ public sealed class MonthBook
     /// <summary>Of the bottles, those that went to somebody with a name; and how many of those were the right one.</summary>
     public int Named { get; set; }
     public int Right { get; set; }
+    /// <summary>What brought in the most of those who were passing, in the player's words; empty, if it was only the street.</summary>
+    public string PassingWhy { get; set; } = "";
     /// <summary>How things stood when the book was shut: the strip's figures, and the year's goal.</summary>
     public double NameEnd { get; set; }
     public double TalkEnd { get; set; }
@@ -205,6 +209,9 @@ public sealed class State
     internal Dictionary<string, int> Ticked { get; } = new(StringComparer.Ordinal);
     /// <summary>And what can't be, any more.</summary>
     internal Dictionary<string, int> Missed { get; } = new(StringComparer.Ordinal);
+    /// <summary>When a flag was set, and what was on the card that did it; and the pictures that have led the page.</summary>
+    internal Dictionary<string, (int Month, string Card)> Since { get; } = new(StringComparer.Ordinal);
+    internal List<(int Month, string Cut)> Leads { get; } = new();
 
     // ---------- from 1886 ----------
 

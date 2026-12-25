@@ -331,6 +331,7 @@
   {
     "id": "b1b",
     "who": "bradford",
+    "cut": "wc_widow_chair",
     "follow": true,
     "do": ["trust bradford 1", "line q_better"],
     "text": "“He mended clocks. He said they only wanted company. I’ve one of his that’s never told the right time, and he’d never let me have it seen to.” She has sat down. “Do you know, it’s better for having been sat down.”",

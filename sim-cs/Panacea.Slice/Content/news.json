@@ -343,7 +343,7 @@
     "weight": 39,
     "head": "A BABY TAKEN TO THE WINDOW",
     "body": "An infant in Baxter street, dosed since the New Year with a cordial, has begun crying at all hours. The family is overjoyed.",
-    "cut": "wc_mother_awake"
+    "cut": "wc_mother_cry"
   },
   {
     "id": "coal",
@@ -351,7 +351,7 @@
     "head": "NINE PANS IN ONE COURT",
     "deck": "And No New Crape.",
     "body": "There is a court off Mulberry street where nobody has lost a child since they began to boil the milk. Somebody paid for the coal. The other courts would like to know who it was, and whether he has any more.",
-    "cut": "wc_mother_awake"
+    "cut": "stage:stove"
   },
   {
     "id": "steps",
@@ -382,7 +382,7 @@
     "head": "WHAT IS IN HIS WINDOW?",
     "deck": "It Isn’t Bottles.",
     "body": "Dr. {dr} has taken the bottles out of his window, and put in nineteen cards, crooked, which say BOIL THE MILK. The grocers have complained. The undertaker, who is a fair man, says that he has noticed it.",
-    "cut": "wc_mother_awake"
+    "cut": "stage:window"
   },
   {
     "id": "number",

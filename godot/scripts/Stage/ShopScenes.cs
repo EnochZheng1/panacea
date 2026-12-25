@@ -119,7 +119,7 @@ public partial class Shop
 		Street!.Set(_sky); Street.Lies(32); Street.Busy(9); Street.OnTheStep(Array.Empty<string>());
 		_calendar.Month = 1; _calendar.Ring = false; _flag.Visible = false; _clock.Visible = false; _muntins.Visible = true;
 		_fire.Visible = true; _flowers.Visible = false; _steam2.Visible = false; _electric = false; _ajar = 0;
-		foreach (var c in _stills.GetChildren().Where(c => c.HasMeta("extra"))) c.QueueFree();
+		Kit.Clear(_pots);
 		if (_chair != null) _chair.Visible = false;
 		Kit.Clear(_hung);
 		Hang(null);
@@ -170,7 +170,7 @@ public partial class Shop
 	public void Hang(string? board)
 	{
 		var stock = board == null;
-		_shelf.Visible = _sills.Visible = stock;
+		_shelf.Visible = _sills.Visible = _stills.Visible = _pots.Visible = stock;
 		if (_sign != null) _sign.Visible = stock;
 		_board?.QueueFree(); _board = null;
 		if (board != null) Plane(Depth.Wall).AddChild(_board = new Hanging(board));

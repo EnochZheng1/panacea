@@ -225,9 +225,15 @@ public partial class YearMain : Control
 
 	private void Set(Control c)
 	{
-		Kit.Clear(_screen);
-		c.SetAnchorsPreset(LayoutPreset.FullRect);
-		_screen.AddChild(c);
+		// one place gives way to the next as the scenery does in a theatre, where it has been built; everything else is simply there
+		var was = _screen.GetChildCount() > 0 ? _screen.GetChild(_screen.GetChildCount() - 1).GetType().Name : "";
+		var how = (was, c.GetType().Name) switch
+		{
+			("BackRoom", "CounterScreen") or ("CounterScreen", "BackRoom") or ("CounterScreen", "CopyDesk") or ("CopyDesk", "BackRoom") or ("BackRoom", "CopyDesk") => Scenery.Change.Flats,
+			("FrontPage", "CounterScreen") => Scenery.Change.Fold,
+			_ => Scenery.Change.Cut,
+		};
+		Scenery.To(_screen, c, how);
 	}
 
 	/// <summary>Whether there's something to decide where the game is now: if there is, the strip's up.</summary>

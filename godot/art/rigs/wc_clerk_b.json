@@ -1,0 +1,19 @@
+{
+  "feet": [300, 866],
+  "pieces": [
+    {"id": "shadow", "items": "0"},
+    {"id": "legs", "items": "1-3", "pivot": [300, 850]},
+    {"id": "torso", "items": "4-15", "pivot": [300, 644]},
+    {"id": "head", "items": "16-20,30-33", "pivot": [300, 326], "parent": "torso"},
+    {"id": "eyes", "items": "25-27", "parent": "head"},
+    {"id": "pupils", "items": "53/0-1", "parent": "head"},
+    {"id": "brows", "items": "28", "parent": "head"},
+    {"id": "mouth", "items": "35", "parent": "head"},
+    {"id": "face", "items": "29,34,53/2", "parent": "head"},
+    {"id": "hat", "items": "21-24", "pivot": [300, 212], "parent": "head"},
+    {"id": "arm_r", "items": "45-52,53/3", "pivot": [349, 396], "parent": "torso", "hand": [339, 504]},
+    {"id": "arm_l", "items": "36-44", "pivot": [251, 394], "parent": "torso", "hand": [240, 543]}
+  ],
+  "eyes": [{"at": [278.4, 246.4], "w": 36, "h": 26.8, "line": 0}, {"at": [321.6, 246.4], "w": 36, "h": 26.8, "line": 0}, {"at": [278.9, 249], "w": 27.9, "h": 18.5}, {"at": [321.2, 249], "w": 27.9, "h": 18.5}],
+  "mouth": {"at": [300, 306], "w": 22}
+}

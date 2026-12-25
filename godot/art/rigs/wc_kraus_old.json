@@ -1,0 +1,18 @@
+{
+  "feet": [300, 866],
+  "pieces": [
+    { "id": "shadow", "items": "1" },
+    { "id": "legs", "items": "2-5", "pivot": [300, 850] },
+    { "id": "torso", "items": "6-24", "pivot": [300, 660] },
+    { "id": "arm_l", "items": "25,26,29,30", "pivot": [200, 428], "parent": "torso", "hand": [206, 694] },
+    { "id": "arm_r", "items": "27,28,31-33", "pivot": [400, 428], "parent": "torso", "hand": [410, 672] },
+    { "id": "head", "items": "34-36,38-42", "pivot": [300, 356], "parent": "torso" },
+    { "id": "brows", "items": "43/0", "parent": "head" },
+    { "id": "eyes", "items": "43/1,43/2,43/4-8,43/10-12", "parent": "head" },
+    { "id": "pupils", "items": "43/3,43/9", "parent": "head" },
+    { "id": "face", "items": "37,43/13-17,43/21", "parent": "head" },
+    { "id": "stache", "items": "43/18-20", "parent": "head" }
+  ],
+  "eyes": [{ "at": [276, 289.6], "w": 29, "h": 11 }, { "at": [324, 289.6], "w": 29, "h": 11 }],
+  "mouth": { "at": [300, 346], "w": 28, "under": "stache" }
+}

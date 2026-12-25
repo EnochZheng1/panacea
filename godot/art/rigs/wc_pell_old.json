@@ -1,0 +1,24 @@
+{
+  "feet": [300, 866],
+  "pieces": [
+    { "id": "shadow", "items": "0" },
+    { "id": "legs", "items": "1-6", "pivot": [300, 850] },
+    { "id": "torso", "items": "7-19", "pivot": [300, 680] },
+    { "id": "coat", "parent": "torso", "draw": [{ "d": "M244,534 L262,534 L292,600 L300,604 L308,600 L338,531 L353,531 L353,566 C350,600 330,609 300,609 C270,609 250,600 244,566 Z", "class": "g2" }] },
+    { "id": "lapels", "items": "20-31", "parent": "torso" },
+    { "id": "arm_l", "items": "65,66", "pivot": [232, 448], "parent": "torso", "hand": [232, 642] },
+    { "id": "arm_r", "items": "67,68", "pivot": [368, 448], "parent": "torso", "hand": [368, 628] },
+    { "id": "held", "items": "69,72-75", "parent": "arm_r" },
+    { "id": "hand_l", "items": "70", "parent": "arm_l" },
+    { "id": "hand_r", "items": "71", "parent": "arm_r" },
+    { "id": "head", "items": "32-49", "pivot": [300, 358], "parent": "torso" },
+    { "id": "brows", "items": "59", "parent": "head" },
+    { "id": "eyes", "items": "50,51,53", "parent": "head" },
+    { "id": "pupils", "items": "52", "parent": "head" },
+    { "id": "glasses", "items": "54-58", "parent": "head" },
+    { "id": "face", "items": "60,63,64", "parent": "head" },
+    { "id": "mouth", "items": "61,62", "parent": "head" }
+  ],
+  "eyes": [{ "at": [274, 272], "w": 32, "h": 12 }, { "at": [326, 272], "w": 32, "h": 12 }],
+  "mouth": { "at": [300, 326], "w": 34 }
+}

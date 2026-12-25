@@ -1,0 +1,20 @@
+{
+  "feet": [300, 866],
+  "pieces": [
+    { "id": "shadow", "items": "0" },
+    { "id": "legs", "items": "1-7", "pivot": [300, 850] },
+    { "id": "neck", "parent": "torso", "draw": [ {"tag": "path", "d": "M242,290 L358,290 L369,372 L374,412 L226,412 L231,372 Z", "fill": "#efece4"} ] },
+    { "id": "torso", "items": "8", "pivot": [300, 530], "draw": [
+        {"tag": "path", "d": "M240,398 C216,398 202,412 192,440 L226,440 Z", "fill": "#141212"},
+        {"tag": "path", "d": "M360,398 C384,398 398,412 408,440 L377,440 Z", "fill": "#141212"} ] },
+    { "id": "head", "items": "9-14", "pivot": [300, 372], "parent": "torso" },
+    { "id": "hair", "items": "15,16", "parent": "head" },
+    { "id": "eyes", "items": "17,18", "parent": "head" },
+    { "id": "brows", "items": "19", "parent": "head" },
+    { "id": "face", "items": "20", "parent": "head" },
+    { "id": "mouth", "items": "21", "parent": "head" },
+    { "id": "baby", "items": "22-28,35", "pivot": [270, 460], "parent": "torso" },
+    { "id": "arm_l", "items": "29-34,36", "pivot": [366, 398], "parent": "torso", "hand": [390, 338] }
+  ],
+  "mouth": {"at": [300, 307], "w": 24}
+}

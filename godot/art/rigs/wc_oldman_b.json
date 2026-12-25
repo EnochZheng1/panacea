@@ -1,0 +1,18 @@
+{
+  "feet": [300, 866],
+  "pieces": [
+    {"id": "shadow", "items": "0"},
+    {"id": "legs", "items": "1,2", "pivot": [300, 850]},
+    {"id": "torso", "items": "3-10,33-36", "pivot": [300, 660]},
+    {"id": "head", "items": "11-13,18-20", "pivot": [300, 388], "parent": "torso"},
+    {"id": "eyes", "items": "24", "parent": "head"},
+    {"id": "pupils", "items": "22,23", "parent": "head"},
+    {"id": "brows", "items": "26", "parent": "head"},
+    {"id": "stache", "items": "21", "parent": "head", "draw": [{"tag": "path", "class": "p", "d": "M278,352 C288,344 296,346 300,352 C304,346 312,344 322,352 C316,362 306,360 300,356 C294,360 284,362 278,352 Z", "transform": "matrix(1.12,0,0,0.985,-36,13)"}, {"tag": "path", "class": "ln", "d": "M278,352 C288,344 296,346 300,352 C304,346 312,344 322,352 C316,362 306,360 300,356 C294,360 284,362 278,352 Z", "stroke-width": "2", "transform": "matrix(1.12,0,0,0.985,-36,13)", "vector-effect": "non-scaling-stroke"}]},
+    {"id": "face", "items": "25,27", "parent": "head"},
+    {"id": "hat", "items": "14-17", "pivot": [300, 264], "parent": "head"},
+    {"id": "arm_r", "items": "28-32", "pivot": [372, 427], "parent": "torso", "hand": [397, 521]}
+  ],
+  "eyes": [{"at": [280, 321], "w": 25, "h": 14, "line": 2.6}, {"at": [320, 321], "w": 25, "h": 14, "line": 2.6}],
+  "mouth": {"at": [300, 376.5], "w": 26, "under": "stache"}
+}

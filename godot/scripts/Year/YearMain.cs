@@ -79,6 +79,7 @@ public partial class YearMain : Control
 		AddChild(_screen);
 		_over = new Control { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(_over);
+		if (Arg("--puppets", "") is { Length: > 0 } cast) { _screen.AddChild(new PuppetShow(cast)); return; }
 		_seed = Arg("--year-seed", "");
 		if (Arg("--year-play", "") is { Length: > 0 } kind)
 		{

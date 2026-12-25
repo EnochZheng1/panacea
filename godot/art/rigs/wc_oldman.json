@@ -1,0 +1,18 @@
+{
+  "feet": [300, 866],
+  "pieces": [
+    {"id": "shadow", "items": "0"},
+    {"id": "legs", "items": "1,2", "pivot": [300, 850]},
+    {"id": "neck", "parent": "head", "draw": [{"tag": "path", "class": "p", "d": "M250,340 L350,340 L344,384 L322,404 L278,404 L256,384 Z"}]},
+    {"id": "torso", "items": "3-9,30-33", "pivot": [300, 660]},
+    {"id": "head", "items": "10-16", "pivot": [300, 380], "parent": "torso"},
+    {"id": "eyes", "items": "17,18", "parent": "head"},
+    {"id": "pupils", "items": "20,21", "parent": "head"},
+    {"id": "brows", "items": "22", "parent": "head"},
+    {"id": "mouth", "items": "24", "parent": "head"},
+    {"id": "face", "items": "19,23", "parent": "head"},
+    {"id": "arm_r", "items": "25-29", "pivot": [364, 420], "parent": "torso", "hand": [387, 516]}
+  ],
+  "eyes": [{"at": [282, 312], "w": 15, "h": 12, "line": 2.6}, {"at": [318, 312], "w": 15, "h": 12, "line": 2.6}],
+  "mouth": {"at": [300, 360], "w": 24}
+}

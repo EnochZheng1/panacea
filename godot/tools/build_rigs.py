@@ -144,7 +144,7 @@ def build(name, tmp):
 
 def draw(rig, sheet, pose, how=None, size=(400, 600), view=None, ground=(214, 200, 168)):
     """One pose, as Puppet.cs would draw it. pose: piece -> (dx, dy, degrees). how: 'lids' 0..1, 'mouth' (mouth, open1, open2, mouth_sad),
-    'held' whether there's a bottle. view: the part of the drawing to show. The ground is tinted, so that a hole can be seen."""
+    'held' whether there's a bottle, 'ill' whether it's a cough. view: the part of the drawing to show. The ground is tinted, so that a hole can be seen."""
     s, how = rig['scale'], how or {}
     by = {p['id']: p for p in rig['pieces']}
 
@@ -162,14 +162,15 @@ def draw(rig, sheet, pose, how=None, size=(400, 600), view=None, ground=(214, 20
     x0, y0, x1, y1 = view or (lambda x, y, w, h: (x - h * 0.35, y - 30, x + h * 0.35, y + h + 10))((rig['box'][0] + rig['box'][2]) / 2, rig['box'][1], 0, rig['box'][3] - rig['box'][1])
     k = min(size[0] / (x1 - x0), size[1] / (y1 - y0))
     out = Image.new('RGBA', size, ground + (255,))
-    lids, held = how.get('lids', 0), how.get('held', False)
+    lids = how.get('lids', 0)
+    now = {'held': 'held' if how.get('held') else 'empty', 'ill': 'ill' if how.get('ill') else 'well'}
     mouth = how.get('mouth', 'mouth')
     if mouth not in by:
         mouth = 'mouth'
     for p in rig['pieces']:
         i, when = p['id'], p.get('when', 'held' if p['id'] == 'bottle' else None)
         lid = 'lids' if lids > 0.92 or 'half' not in by else 'half'
-        if i in ('lids', 'half') and (lids <= 0.08 or i != lid) or i in ('mouth', 'open1', 'open2', 'mouth_sad') and i != mouth or when == 'held' and not held or when == 'empty' and held:
+        if i in ('lids', 'half') and (lids <= 0.08 or i != lid) or i in ('mouth', 'open1', 'open2', 'mouth_sad') and i != mouth or when and when != now['ill' if when in ('ill', 'well') else 'held']:
             continue
         x, y, w, h = p['uv']
         ay = p['at'][1]
@@ -204,7 +205,7 @@ def look(name, rig, sheet):
         return {'arm_l': (0, 0, up), 'arm_r': (0, 0, -up), 'fore_l': (0, 0, bend), 'fore_r': (0, 0, -bend), **more}
     poses = [('at rest', {}, {}),
              ('with a bottle', {}, {'held': 1}),
-             ('heavy lids', {'head': (0, 0, 3)}, {'lids': 0.5}),
+             ('heavy lids, or a cough', {'head': (0, 0, 3)}, {'lids': 0.5, 'ill': 1}),
              ('talks, right', {'arm_r': (0, 0, -9), 'fore_r': (0, 0, -58), 'head': (0, 0, 2)}, {'mouth': 'open1'}),
              ('talks, left', {'arm_l': (0, 0, 9), 'fore_l': (0, 0, 58), 'head': (0, 0, -2)}, {'mouth': 'open2'}),
              ('takes it', {'arm_r': (0, 0, -8), 'fore_r': (0, 0, -26)}, {'held': 1}),

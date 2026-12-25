@@ -430,6 +430,8 @@ public static class VoiceSynth
 			{
 				var secs = c.Quiet / ((opens < 0 || ci > final ? told : between) * MathF.Sqrt(pace / 1.45f) * (tones ? 0.4f : 1));
 				var from = Now();
+				// (the mark that shut the last quotation goes with it: left till later, it held back everything after it)
+				for (var i = c.QuietFrom - 1; i >= 0 && at[i] < 0; i--) at[i] = from;
 				for (int i = c.QuietFrom, n = 0; i < text.Length && n < c.Quiet; i++) { if (at[i] >= 0) continue; at[i] = from + secs * n / c.Quiet; n++; }
 				var f = Still(); f.St = 0; t.Add(secs, _ => f);
 			}

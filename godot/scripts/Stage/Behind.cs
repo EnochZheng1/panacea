@@ -29,10 +29,21 @@ public partial class Premises
 	{
 		var p = new Puppet(cut, tall, feet, tone, left) { Halo = 2.5f, Life = life, Lids = lids ?? Droop(life), TalksWith = false };
 		on.AddChild(p); _crowd.Add(p);
+		// (a crowd's worked by one man, who gets round to each of them twenty times a second)
+		if (Motion.Now != Motion.Level.None) { p._Process(0.02); p.SetProcess(false); }
 		return p;
 	}
 
 	private static TextureRect Put(Control on, string art, float x, float y, float w, float tone = 1, float halo = 2, bool flip = false) { var r = Cutout.Pic(art, x, y, w, tone, halo, 0.1f, flip); on.AddChild(r); return r; }
+
+	private int _turn; private float _owed;
+	private void Work(float dt)
+	{
+		_owed = Mathf.Lerp(_owed <= 0 ? dt : _owed, dt, 0.1f);
+		var by = Math.Clamp((int)(0.05f / Math.Max(0.004f, _owed)), 1, 5);
+		_turn = (_turn + 1) % by;
+		for (var i = _turn; i < _crowd.Count; i += by) if (IsInstanceValid(_crowd[i])) _crowd[i]._Process(_owed * by);
+	}
 
 	/// <summary>The same thing in a good many places: a bottle in front of each of them.</summary>
 	private sealed partial class Laid : Prop

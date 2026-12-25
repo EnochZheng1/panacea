@@ -37,6 +37,13 @@ public partial class Premises : StageSet
 	}
 	private string Lang_ { get; } = Lang.Code;
 
+	/// <summary>One doesn't go twice in a month. The wall's taken down, and everybody in front of it goes home, unless somebody has come straight back in.</summary>
+	public override void Rest()
+	{
+		base.Rest();
+		Callable.From(() => { if (IsInstanceValid(this) && !Visible) { if (_the == this) _the = null; QueueFree(); } }).CallDeferred();
+	}
+
 	private Premises(DoorDef door, Game g) : base("door_" + door.Id)
 	{
 		_door = door;
@@ -177,6 +184,7 @@ public partial class Premises : StageSet
 	public override void _Process(double delta)
 	{
 		base._Process(delta);
+		if (Motion.Now != Motion.Level.None && !Cues.Held && Built) Work((float)delta);
 		if (Motion.Boils && !Cues.Held)
 		{
 			_since += (float)Math.Min(delta, 0.1);

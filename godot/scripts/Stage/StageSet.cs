@@ -79,7 +79,7 @@ public partial class StageSet : Control
 	}
 
 	/// <summary>Another screen is on: it's there still, and nothing in it moves.</summary>
-	public void Rest() { Visible = false; ProcessMode = ProcessModeEnum.Disabled; }
+	public virtual void Rest() { Visible = false; ProcessMode = ProcessModeEnum.Disabled; }
 	/// <summary>The screen that's in front of it. When one takes over from another, the last one only goes after the next has come, and isn't to take the set with it.</summary>
 	public Node? User { get; set; }
 	public void Rest(Node by) { if (User == null || User == by) Rest(); }

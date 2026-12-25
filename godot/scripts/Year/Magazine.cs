@@ -148,7 +148,7 @@ public partial class MagazineScreen : Control
 		var c = Cues.On(this);
 		const float slap = 0.42f;
 		c.Over(0.14f, slap - 0.14f, f => { cover.Position = home + new Vector2(120 * (1 - f), -900 * (1 - f)); cover.Scale = Vector2.One * (1.3f - 0.3f * f); cover.RotationDegrees = -11 * (1 - f) - 1.4f * f; }, Ease.In);
-		c.Sound(slap, "paper_lands", 3);
+		c.Sound(slap, "paper_lands", 3).Sound(slap, "slam", -4, 1.45f, 0);
 		c.At(slap, () =>
 		{
 			foreach (var bed in Sfx.Places) Sfx.StopLoop("bed_" + bed, 0.02f);

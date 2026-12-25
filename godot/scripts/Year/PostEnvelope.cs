@@ -40,8 +40,8 @@ public partial class Envelope : Button
 		var place = Kit.Italic(l.Place, 17, color: new Color(Print.Ink, 0.86f), wrap: false);
 		var hand = place.GetThemeFont("font"); var high = LargePrint.Size(17);
 		while (high > 12 && hand.GetStringSize(l.Place, HorizontalAlignment.Left, -1, high).X > 172 - black) high--;
-		LargePrint.NoFit(place);
-		place.AddThemeFontSizeOverride("font_size", high);
+		// (once the type has been made larger for whoever wants it larger: a town still can't be longer than its envelope)
+		place.Ready += () => Callable.From(() => place.AddThemeFontSizeOverride("font_size", high)).CallDeferred();
 		AddChild(Kit.At(place, 12 + black, 6 + black, 180));
 		// under the stamp, or by itself in the corner
 		if (l.Corner.Length > 0) AddChild(Kit.At(Kit.Italic(l.Corner, Wide(l.Corner) < 5 ? 26 : 18, HorizontalAlignment.Right, wrap: false), 132, Wide(l.Corner) < 5 ? 122 : 134, 146));

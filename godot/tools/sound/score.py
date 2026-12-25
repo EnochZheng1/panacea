@@ -13,14 +13,20 @@ accompaniments (p.waltz, p.stride, p.pad).
 
 Everything is played as somebody would: a little early and late, louder in the middle of a phrase, by a fixed seed. Loops are
 played twice over and the second time is kept, so that whatever is still ringing at the end is ringing at the beginning.
-Nothing here is needed at run time.
+A line that only has to go along with the tune (a fiddle's long notes, an organ's chords) can be left to p.line and p.pad, which
+look for the smoothest one that has no parallels with the parts it's given and doesn't rub against them.
+
+build(piece, ...) plays all of it, sets every stem to its place in the mix, writes assets/music/PIECE-STEM[-state].ogg and says
+what it measured. Nothing here is needed at run time.
 """
+import tempfile
 import os, re, struct, subprocess, sys, wave
 import numpy as np
 
 SR = 44100
 SF2 = os.environ.get('SF2', '/usr/share/sounds/sf2/FluidR3_GM.sf2')
-TPB = 960
+TPB = 1000
+WHISTLE, TREMOLO, BASSOON, OBOE, HARP, TINKLE = 78, 44, 70, 68, 46, 112
 PIANO, HONKY, MUSICBOX, REED, ACCORDION, BANJO, FIDDLE, PIZZ, VIOLIN, CELLO, BASS, CORNET, TROMBONE, TUBA, CLARINET, FLUTE, PICCOLO, GLOCK, XYLO, BELLS, WOODBLOCK, TIMPANI, OCARINA = 0, 3, 10, 20, 21, 105, 110, 45, 40, 42, 43, 56, 57, 58, 71, 73, 72, 9, 13, 14, 115, 47, 79
 STEP = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 
@@ -31,7 +37,7 @@ def pitch(name):
     return 12 * (int(m[3]) + 1) + STEP[m[1]] + {'#': 1, 'b': -1, '': 0}[m[2]]
 
 
-CHORDS = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11), 'm6': (0, 3, 7, 9), '6': (0, 4, 7, 9), 'dim': (0, 3, 6), 'dim7': (0, 3, 6, 9), 'aug': (0, 4, 8), 'sus': (0, 5, 7), '7sus': (0, 5, 7, 10)}
+CHORDS = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11), 'm6': (0, 3, 7, 9), '6': (0, 4, 7, 9), 'dim': (0, 3, 6), 'dim7': (0, 3, 6, 9), 'aug': (0, 4, 8), 'sus': (0, 5, 7), '7sus': (0, 5, 7, 10), 'm7b5': (0, 3, 6, 10), 'add9': (0, 2, 4, 7), '7b9': (0, 1, 4, 7, 10)}
 
 
 def chord(name):
@@ -96,24 +102,27 @@ class Piece:
             if best is None or c < best[0]: best = (c, v)
         return best[1]
 
-    def waltz(s, part, low=45, near=57, rest=(), thin=()):
+    def waltz(s, part, low=45, near=57, rest=(), thin=(), bars=None, vel=0):
+        """Bass, chord, chord. thin: bass and one chord; rest: only the bass. bars: from, to (counted from 0)."""
         p = s.parts[part]
         for i, h in enumerate(s.harmony):
+            if bars and not bars[0] <= i < bars[1]: continue
             pcs, b = chord(h[0])
             bass = min((x for x in range(low - 9, low + 8) if x % 12 == b), key=lambda x: abs(x - low))
-            p.notes.append(Note(i * 3, 1.0 if i not in thin else 2.7, bass, p.vel + 6))
+            p.notes.append(Note(i * 3, 1.0 if i not in thin else 2.7, bass, p.vel + vel + 6))
             if i in rest: continue
             v = s._voice(pcs, near)
             for beat in ((1, 2) if i not in thin else (1,)):
                 if beat == 2 and len(h) > 1: v = s._voice(chord(h[1])[0], near)
-                for q in v: p.notes.append(Note(i * 3 + beat, .72, q, p.vel - (8 if beat == 1 else 12)))
+                for q in v: p.notes.append(Note(i * 3 + beat, .72, q, p.vel + vel - (8 if beat == 1 else 12)))
             near = int(round(.7 * near + .3 * np.mean(v)))
         p.at = s.bars * s.meter
 
-    def beat(s, part, pattern, low=43, near=57):
+    def beat(s, part, pattern, low=43, near=57, bars=None, vel=0):
         """Any other accompaniment: for each bar, (beat, what, how long); what is b the bass, f its fifth, c the chord, or 1 2 3 one note of it."""
         p = s.parts[part]
         for i, h in enumerate(s.harmony):
+            if bars and not bars[0] <= i < bars[1]: continue
             for at, what, long in pattern:
                 pcs, b = chord(h[min(len(h) - 1, int(at * len(h) / s.meter))])
                 v = s._voice(pcs, near)
@@ -121,9 +130,73 @@ class Piece:
                     want = b if what == 'b' or (pcs[0] + 7) % 12 not in pcs else (pcs[0] + 7) % 12 if b == pcs[0] else pcs[0]
                     ns = [min((x for x in range(low - 9, low + 8) if x % 12 == want), key=lambda x: abs(x - low + (4 if what == 'f' else 0)))]
                 else: ns = v if what == 'c' else [v[int(what) - 1]]
-                for q in ns: p.notes.append(Note(i * s.meter + at, long, q, p.vel + (6 if what == 'b' else 0)))
+                for q in ns: p.notes.append(Note(i * s.meter + at, long, q, p.vel + vel + (6 if what == 'b' else 0)))
             near = int(round(.7 * near + .3 * np.mean(s._voice(chord(h[0])[0], near))))
         p.at = s.bars * s.meter
+
+    # ---------- lines that go along with another ----------
+
+    def chord_at(s, t):
+        h = s.harmony[int(t // s.meter) % s.bars]; b = t % s.meter
+        return h[min(len(h) - 1, int(b * len(h) / s.meter + 1e-9))]
+
+    def line(s, part, lo, hi, against=(), bars=None, slots=None, vel=0, hold=3, start=None, rest=(), sevenths=True):
+        """One line of chord notes between lo and hi, the smoothest there is. against: parts it mustn't rub on or run parallel with.
+        slots: the lengths of its notes in a bar (default one), or a list of those to be taken in turn. hold: how many the same may be tied."""
+        p = s.parts[part]; lo, hi = (pitch(x) if isinstance(x, str) else x for x in (lo, hi)); a, b = bars or (0, s.bars)
+        turn = slots if slots and isinstance(slots[0], (list, tuple)) else [slots or [s.meter]]
+        at = []
+        for i in range(a, b):
+            t = i * s.meter
+            for d in turn[(i - a) % len(turn)]:
+                if i not in rest: at.append((t, d))
+                t += d
+        others = [n for q in against for n in s.parts[q].notes]
+        def near(t, d): return [n for n in others if n.t < t + d - .05 and n.t + n.d > t + .05]
+        def top(q, t):
+            c = [n for n in s.parts[q].notes if n.t <= t + .01 < n.t + n.d]; return max((n.p for n in c), default=None)
+        cost = []; mid = (lo + hi) / 2
+        for t, d in at:
+            pcs, bass = chord(s.chord_at(t)); c = {}
+            for x in range(lo, hi + 1):
+                k = x % 12
+                if k not in pcs: continue
+                w = .012 * (x - mid) ** 2 + (.8 if len(pcs) > 3 and k == pcs[3] else 0) + (9 if len(pcs) > 3 and k == pcs[3] and not sevenths else 0)
+                for n in near(t, d):
+                    lap = min(t + d, n.t + n.d) - max(t, n.t); i = abs(n.p - x) % 12
+                    if i in (1, 11): w += 5 * min(1, lap)
+                    elif i == 0: w += (1.4 if n.p == x else .5) * min(1, lap)
+                    elif i in (2, 10): w += .5 * min(1, lap)
+                    elif i in (3, 4, 8, 9): w -= .25 * min(1, lap)
+                c[x] = w
+            cost.append(c)
+        if start: cost[0] = {k: v + 3 * abs(k - pitch(start)) for k, v in cost[0].items()}
+        best = [{x: (w, None) for x, w in cost[0].items()}]
+        for i in range(1, len(at)):
+            t, t0 = at[i][0], at[i - 1][0]; tops = [(top(q, t0), top(q, t)) for q in against]; now = {}
+            for x, w in cost[i].items():
+                for y, (w0, _) in best[-1].items():
+                    j = abs(x - y); m = (.7 if j == 0 else 0 if j <= 2 else .5 if j <= 4 else 1.4 if j <= 7 else 6)
+                    for u, v in tops:
+                        if u and v and x != y and u != v and (u - y) % 12 == (v - x) % 12 and (v - x) % 12 in (0, 7): m += 7
+                    if x not in now or w0 + m + w < now[x][0]: now[x] = (w0 + m + w, y)
+            best.append(now)
+        x = min(best[-1], key=lambda k: best[-1][k][0]); got = []
+        for i in range(len(at) - 1, -1, -1): got.append(x); x = best[i][x][1]
+        got.reverse(); same = 0
+        for i, ((t, d), x) in enumerate(zip(at, got)):
+            if p.notes and i and got[i - 1] == x and same < hold - 1 and abs(at[i - 1][0] + at[i - 1][1] - t) < 1e-6: p.notes[-1].d += d; same += 1; continue
+            p.notes.append(Note(t, d * 1.03, x, p.vel + vel)); same = 0
+        return got
+
+    def pad(s, part, lo, hi, against=(), voices=2, **k):
+        """So many of them, each keeping out of the way of the last: an organ's hand. part, part2 and part3 are made to hold them."""
+        done = list(against)
+        for v in range(voices):
+            q = part if v == 0 else f'{part}{v + 1}'
+            if q not in s.parts:
+                b = s.parts[part]; s.parts[q] = Part(q, b.stem, b.sound, b.vel, b.pan, b.loose, b.swell)
+            s.line(q, lo, hi, against=done, **k); done.append(q)
 
     # ---------- putting it into seconds ----------
 
@@ -134,11 +207,14 @@ class Piece:
         u = (b / s.meter % s.phrase) / s.phrase
         slow = 1 - s.rubato * np.sin(np.pi * u) + s.rubato * 1.6 * np.maximum(0, u - .82) / .18
         t = np.concatenate([[0], np.cumsum((slow[1:] + slow[:-1]) / 2 * np.diff(b))])
-        t *= total * 60 / s.bpm / t[-1]
+        t *= s.samples / SR / t[-1]
         return lambda x: np.interp(np.mod(x, total), b, t) + np.floor(np.asarray(x) / total) * t[-1], t[-1]
 
     @property
-    def samples(s): return int(round(s.bars * s.meter * 60 / s.bpm * SR))
+    def samples(s):
+        # fluidsynth begins a note at a whole block of 64 samples and a whole millisecond. In a loop of so many of both (.64 s of them), the
+        # second time through is the first to the last sample, and what's still sounding at the end meets itself at the beginning
+        whole = 64 * 441; return max(1, int(round(s.bars * s.meter * 60 / s.bpm * SR / whole))) * whole
 
 
 # ---------- how far the piano has gone out ----------
@@ -146,14 +222,15 @@ class Piece:
 class Tuning:
     """What nobody has paid to have seen to. level 0: tuned last spring. 1: a year ago. 2: not since."""
     def __init__(s, level=0, sour=(69,), seed=7):
+        # (3: the pieces that have only two states have this for their second, between the one and the other)
         s.level = level; r = np.random.default_rng(seed)
-        sd = (1.5, 7, 15)[level]
+        sd = (1.5, 7, 15, 10)[level]
         s.cents = {p: float(np.clip(r.normal(0, sd), -2.2 * sd, 2.2 * sd)) for p in range(128)}
         # it goes flat, on the whole, and more in the middle, where it's played
-        for p in range(128): s.cents[p] -= (0, 3, 8)[level] * np.exp(-((p - 64) / 14) ** 2)
-        for p in sour: s.cents[p] = (0, -16, -34)[level]
+        for p in range(128): s.cents[p] -= (0, 3, 8, 5)[level] * np.exp(-((p - 64) / 14) ** 2)
+        for p in sour: s.cents[p] = (0, -16, -34, -24)[level]
         # the two strings of one note, against each other
-        s.beat = {p: abs(float(r.normal((0, 5, 11)[level], (0.4, 2, 4)[level]))) for p in range(128)}
+        s.beat = {p: abs(float(r.normal((0, 5, 11, 7.5)[level], (0.4, 2, 4, 3)[level]))) for p in range(128)}
         s.sour = set(sour)
 
 
@@ -172,7 +249,9 @@ def midi(piece, parts, passes, tuning, path):
             for n in p.notes:
                 u = (n.t / piece.meter % piece.phrase) / piece.phrase
                 v = n.v * (1 + p.swell * (np.sin(np.pi * min(1, u * 1.1)) - .55)) + q.normal(0, 2.2)
-                t0 = clock(n.t + k * piece.bars * piece.meter) + float(np.clip(q.normal(0, p.loose), -2 * p.loose, 2 * p.loose)); t1 = clock(n.t + n.d + k * piece.bars * piece.meter)
+                early = float(np.clip(q.normal(0, p.loose), -2 * p.loose, 2 * p.loose))
+                # (nobody is early on the first note of it, or the loop would begin with the end of an attack)
+                t0 = clock(n.t + k * piece.bars * piece.meter) + (abs(early) if n.t < .1 else early); t1 = clock(n.t + n.d + k * piece.bars * piece.meter)
                 todo.append((max(0, t0), t1, n.p, int(np.clip(v, 8, 122)), p))
     todo.sort(key=lambda x: x[0])
     for t0, t1, p, v, part in todo:
@@ -180,7 +259,7 @@ def midi(piece, parts, passes, tuning, path):
         out = tuning.cents[p] if piano else 0
         strings = [(out, v)]
         if piano and tuning.level: strings = [(out - tuning.beat[p] / 2, int(v * .8)), (out + tuning.beat[p] / 2, int(v * .72))]
-        if piano and tuning.level == 2 and p in tuning.sour: strings = [(a, int(b * .8)) for a, b in strings]
+        if piano and tuning.level >= 2 and p in tuning.sour: strings = [(a, int(b * .8)) for a, b in strings]
         for cents, vv in strings:
             c = min(chans, key=lambda c: (free[c] > t0, free[c]))
             if prog.get(c) != (part.sound, part.pan):
@@ -189,7 +268,7 @@ def midi(piece, parts, passes, tuning, path):
             ev += [(t0 - .003, 1, bytes([0xE0 | c, b & 127, b >> 7])), (t0, 2, bytes([0x90 | c, p, max(1, vv)])), (max(t1, t0 + .05), 1, bytes([0x80 | c, p, 0]))]
             free[c] = t1 + .35
     ev.sort(key=lambda e: (e[0], e[1]))
-    tick = lambda t: int(round(max(0, t) * TPB * 2))            # 120 to the minute: 1920 ticks to a second
+    tick = lambda t: int(round(max(0, t) * TPB * 2))            # 120 to the minute: 2000 ticks to a second
     body = b'\x00\xff\x51\x03' + (500000).to_bytes(3, 'big'); last = 0
     def var(n):
         o = [n & 127]; n >>= 7
@@ -236,18 +315,20 @@ def room(x, seconds=.55, wet=.16, dark=3200, seed=3):
     return (1 - wet) * x + wet * y
 
 
+# (FluidR3's clarinet and cornet are all third harmonic: this is one across a room, that can be lived with)
+MELLOW = [(20, -40), (60, -14), (110, -2), (250, 0), (800, 0), (1300, -5), (2000, -9), (3500, -13), (6000, -20), (9000, -30), (16000, -50)]
 UPSTAIRS = [(20, -40), (60, -14), (110, -2), (250, 0), (900, 0), (1800, -2.5), (3200, -4), (6000, -8), (9000, -18), (16000, -50)]
 
 
-def render(piece, out, stems=None, level=0, curve=UPSTAIRS, wet=.16, width=.6, gain=1., loop=True):
+def render(piece, out, stems=None, level=0, curve=UPSTAIRS, wet=.16, width=.6, gain=1., loop=True, sour=(69,)):
     """Every stem of a piece, all exactly as long as each other. Returns {stem: samples}."""
-    os.makedirs(out, exist_ok=True); tune = Tuning(level); res = {}
+    os.makedirs(out, exist_ok=True); tune = Tuning(level, sour); res = {}
     names = stems or list(dict.fromkeys(p.stem for p in piece.parts.values()))
     for s in names:
         parts = [p for p in piece.parts.values() if p.stem == s]
         m = f'{out}/{piece.name}-{s}-{level}.mid'
         midi(piece, parts, 2 if loop else 1, tune, m)
-        x = play(m); n = piece.samples
+        x = play(m); os.remove(m); n = piece.samples
         x = np.pad(x[:(2 if loop else 1) * n + 2 * SR], ((0, max(0, (2 if loop else 1) * n + 2 * SR - len(x))), (0, 0)))
         mid = x.mean(1, keepdims=True); x = mid + width * (x - mid)
         y = room(shape(x, curve), wet=wet)
@@ -277,7 +358,7 @@ def record(x, seed=1906, worn=1.):
 
 def loudness(x):
     """LUFS, by ffmpeg."""
-    w = '/tmp/_loud%d.wav' % os.getpid(); save(x, w)
+    w = tempfile.gettempdir() + '/_loud%d.wav' % os.getpid(); save(x, w)
     r = subprocess.run(['ffmpeg', '-nostats', '-i', w, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; os.remove(w)
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
 
@@ -286,7 +367,8 @@ def loudness(x):
 
 def proofread(piece, tune, bass=None):
     """What a teacher would ring in pencil: wrong notes on the beat, the same fifths twice, jumps, the compass."""
-    say = []; notes = sorted(piece.parts[tune].notes, key=lambda n: n.t)
+    say = []; notes = sorted(piece.parts[tune].notes, key=lambda n: (n.t, -n.p))
+    notes = [n for k, n in enumerate(notes) if k == 0 or n.t - notes[k - 1].t > .02]            # (the top of it, where it's in octaves)
     on = off = 0; jumps = []
     for a, b in zip(notes, notes[1:]):
         if abs(b.p - a.p) > 9: jumps.append((int(a.t // piece.meter) + 1, b.p - a.p))
@@ -311,3 +393,69 @@ def proofread(piece, tune, bass=None):
     print(f'{piece.name}: {piece.bars} bars, {piece.samples / SR:.2f} s; the tune is in the harmony {on / (on + off):.0%} of the time, from {min(n.p for n in notes)} to {max(n.p for n in notes)}, jumps over a sixth at bars {jumps}')
     for x in say: print('  ', x)
     return say
+
+
+def clashes(piece, parts, least=.42):
+    """Where two of the parts that are heard together rub: a semitone or its inversions, for longer than a passing note (in seconds), that the chord hasn't asked for."""
+    out = []; ns = [(q, n) for q in parts for n in piece.parts[q].notes]; ns.sort(key=lambda x: x[1].t)
+    for i, (q, a) in enumerate(ns):
+        for w, b in ns[i + 1:]:
+            if b.t >= a.t + a.d - .05: break
+            if q == w: continue
+            lap = (min(a.t + a.d, b.t + b.d) - b.t) * 60 / piece.bpm
+            if abs(a.p - b.p) % 12 not in (1, 11) or lap < least: continue
+            pcs, bass = chord(piece.chord_at(b.t + .01)); pcs = set(pcs) | {bass}
+            if a.p % 12 in pcs and b.p % 12 in pcs: continue
+            out.append(f'bar {int(b.t // piece.meter) + 1}: {q} {a.p} against {w} {b.p} for {lap:.1f} s')
+    return out
+
+
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/music')
+db = lambda x: 10 ** (x / 20)
+
+def bands(x):
+    n = 8192; m = x.mean(1); m = np.pad(m, (0, max(0, n - len(m)))); w = np.lib.stride_tricks.sliding_window_view(m, n)[::n // 2] * np.hanning(n); P = (np.abs(np.fft.rfft(w)) ** 2).mean(0); f = np.fft.rfftfreq(n, 1 / SR)
+    return [10 * np.log10(P[(f >= a) & (f < b)].sum() / P.sum() + 1e-9) for a, b in ((20, 120), (120, 300), (300, 1000), (1000, 3400), (3400, 16000))]
+
+
+def build(piece, levels, tune, bass, heard, states=(), mono=(), together=None, target=-20., loop=True, curves={}, wets={}, widths={}, after=None, sour=(69,), q=1, one=False, out=None, note=''):
+    """All of a piece into assets/music. levels: each stem's loudness while it sounds, in LU beside the tune. states: the stems that are the piano upstairs, played again
+    out of tune (written as -0 and -1). heard: what's heard when nobody's talking: that's set to target, and everything else goes with it.
+    one: a single file, of everything. after: something done to each stem's sound. Says what it found, and doesn't write what's wrong."""
+    out = out or os.environ.get('OUT', ASSETS); os.makedirs(out, exist_ok=True); tmp = tempfile.mkdtemp()
+    for a in piece.parts.values(): assert a.at == 0 or abs(a.at - piece.bars * piece.meter) < 1e-6, f'{piece.name}/{a.name} is {a.at / piece.meter} bars, not {piece.bars}'
+    ringed = proofread(piece, tune, bass) if tune else []
+    on = together or [p.name for p in piece.parts.values() if p.stem in heard]
+    rub = clashes(piece, on)
+    for x in rub: print('   rubs:', x)
+    got = {}
+    for lv in (0, 3) if states else (0,):
+        for s in [s for s in levels if lv == 0 or s in states]:
+            x = render(piece, tmp, [s], level=lv, loop=loop, sour=sour, curve=curves.get(s, UPSTAIRS), wet=wets.get(s, .16), width=widths.get(s, .6))[s]
+            if after: x = after(s, x)
+            if s in mono: x = np.repeat(x.mean(1, keepdims=True), 2, 1)
+            got[s + ('' if s not in states else '-0' if lv == 0 else '-1')] = x * db(-24 + levels[s] - loudness(x * 2)) * 2
+    first = lambda s: s + '-0' if s in states else s
+    up = db(target - loudness(sum(got[first(s)] for s in heard)))
+    size = 0; lens = set(); files = {}
+    if one: files[piece.name] = (sum(got.values()), False)
+    else:
+        for n, x in got.items(): files[f'{piece.name}-{n}'] = (x, n.split('-')[0] in mono)
+    for n, (x, m) in files.items(): size += save(x * up, f'{out}/{n}.ogg', q=q, mono=m)
+    # read back from what's shipped
+    back = {}
+    for n in files:
+        ch = int(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=channels', '-of', 'csv=p=0', f'{out}/{n}.ogg'], capture_output=True, text=True).stdout)
+        y = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{out}/{n}.ogg', '-f', 'f32le', '-ar', str(SR), '-'], capture_output=True).stdout, '<f4').reshape(-1, ch).astype(float)
+        back[n] = np.repeat(y, 2, 1) if ch == 1 else y; lens.add(len(y))
+    all_ = back[piece.name] if one else sum(back[f'{piece.name}-{first(s)}'] for s in heard)
+    m = all_.mean(1); j = np.concatenate([m[-SR // 2:], m[:SR // 2]]); rms = lambda y: 10 * np.log10((y ** 2).mean() + 1e-12)
+    bump = np.abs(np.diff(np.diff(j)))[SR // 2 - 40:SR // 2 + 40].max() / np.abs(np.diff(np.diff(m))).max()
+    say = f'   {len(m) / SR:.1f} s, {size / 1e6:.2f} MB, samples {sorted(lens)}; nobody talking {loudness(all_):.1f} LUFS, peak {20 * np.log10(np.abs(all_).max()):.1f}'
+    if loop: say += f'; at the join {rms(j[:SR // 2]):.0f} | {rms(j[SR // 2:]):.0f} dB, {bump:.2f} of the sharpest attack in it'
+    print(say); print('   dB of it under 120, 300, 1k, 3.4k, above: ' + ' '.join(f'{v:.0f}' for v in bands(all_)))
+    if not one:
+        L = {n: loudness(y) for n, y in back.items()}; print('   ' + ', '.join(f'{n[len(piece.name) + 1:]} {v:.1f}' for n, v in L.items()))
+    if note: print('   ' + note)
+    assert len(lens) == 1, 'the stems are not of one length'
+    return dict(ringed=ringed, rubs=rub, back=back, piece=piece)

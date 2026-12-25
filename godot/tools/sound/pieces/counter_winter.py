@@ -11,7 +11,7 @@ bed and tune are made three times over, as the piano goes out of tune.
 """
 import os, sys
 import numpy as np
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from score import *
 
 p = Piece('counter_winter', meter=3, bpm=92, rubato=.035)
@@ -81,7 +81,7 @@ p.write('cello', '''
   r:3 | r:3 | r:3 | Bb3:3_ | A3:3 | r:3 | r:3 | r:3 | r:3 | r:3 | r:3 | Bb3:3_ | A3:3 | Bb3:3_ | A3:3_ | D3:3 | r:3 | r:3 | Bb2:3_ | A2:3 ''')
 
 if __name__ == '__main__':
-    out = sys.argv[1]
+    out = os.environ.get('OUT', ASSETS)
     if proofread(p, 'right', 'left') and '--strict' in sys.argv: sys.exit(1)
     size = {}
     gain = dict(bed=1.5, tune=1.5, frost=.55, fair=.9, shade=.8)

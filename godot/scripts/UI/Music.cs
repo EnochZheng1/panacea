@@ -33,6 +33,16 @@ public partial class Music : Node
 	private static readonly Dictionary<string, string[]> Pieces = new()
 	{
 		["counter_winter"] = new[] { "bed+", "tune+", "frost", "fair", "shade" },
+		["counter_spring"] = new[] { "bed+", "tune+", "window", "fair", "shade" },
+		["counter_summer"] = new[] { "bed", "tune", "fair", "shade" },
+		["counter_autumn"] = new[] { "bed+", "tune+", "rain", "fair", "shade" },
+		["counter_december"] = new[] { "bed+", "right_note", "?wrong_note", "sleigh", "fair", "shade" },
+		["back_room"] = new[] { "bed", "tune", "glass", "?opium", "?coca" },
+		["copy_desk"] = new[] { "bed", "tune", "?puff" },
+		["round"] = new[] { "bed", "tune", "?weiss", "?dispensary", "?kehoe", "?cars", "?grady", "?store", "?ship", "?feeney" },
+		["post"] = new[] { "bed", "tune", "?sack", "?rack" },
+		["lamp"] = new[] { "bed", "tune" },
+		["reckoning"] = new[] { "bed", "tune" },
 	};
 	/// <summary>Everything that can be asked for by name, for the test that it's there.</summary>
 	public static IEnumerable<string> Files(string piece) => !Pieces.TryGetValue(piece, out var stems)

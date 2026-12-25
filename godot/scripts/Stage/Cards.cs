@@ -24,7 +24,7 @@ public static class Cards
 			var n = i;
 			if (Motion.Now != Motion.Level.None) { card.Position = from; card.SetMeta("dealt", ulong.MaxValue); }
 			card.PivotOffset = card.Size / 2;
-			c.Sound(t + i * 0.06f, "card", -9, 0.94f + n * 0.05f);
+			c.Sound(t + i * 0.06f, "deal", 0, 1 + n * 0.04f, 0.01f, home.X + card.Size.X / 2);
 			c.Over(t + i * 0.06f, 0.16f, f =>
 			{
 				if (!GodotObject.IsInstanceValid(card)) return;
@@ -91,11 +91,12 @@ public partial class Prompter : Node
 
 	public override void _Input(InputEvent e)
 	{
+		// (the menu, the list, the notes and the Book are always to be had: G, H, ? and Esc aren't for this)
 		if (Away?.Invoke() == true) { Let(); return; }
 		if (e is InputEventKey k)
 		{
 			if (!k.Pressed) { if (Runs(k.Keycode)) Let(); return; }
-			if (k.Echo || k.Keycode is Key.Shift or Key.Ctrl or Key.Alt or Key.Meta or Key.Capslock or Key.Escape or Key.Print || k.Keycode is >= Key.F1 and <= Key.F35 || k.AltPressed || k.CtrlPressed || k.MetaPressed) return;
+			if (k.Echo || k.Keycode is Key.Shift or Key.Ctrl or Key.Alt or Key.Meta or Key.Capslock or Key.Escape or Key.Print or Key.G or Key.H or Key.Question or Key.Slash || k.Keycode is >= Key.F1 and <= Key.F35 || k.AltPressed || k.CtrlPressed || k.MetaPressed) return;
 			var dealt = Cards?.Invoke().Any(Year1885.Cards.Ready) == true;
 			var n = k.Keycode is >= Key.Key1 and <= Key.Key9 ? k.Keycode - Key.Key0 : k.Keycode is >= Key.Kp1 and <= Key.Kp9 ? k.Keycode - Key.Kp0 : 0;
 			if (n > 0 && Digit != null)
@@ -131,6 +132,7 @@ public partial class Prompter : Node
 	public override void _Process(double delta)
 	{
 		_ended += delta;
+		Year1885.Cues.Held = Away?.Invoke() == true;
 		if (Next != _nextWas) { _nextWas = Next; _nextSince = Time.GetTicksMsec(); }
 		if (!_down || !Hurries) return;
 		_held += delta;
@@ -139,5 +141,5 @@ public partial class Prompter : Node
 		if (Next is { } n && IsInstanceValid(n) && n.IsInsideTree() && !Cues.Busy && Time.GetTicksMsec() - _nextSince > 90) { Next = null; n.EmitSignal(BaseButton.SignalName.Pressed); }
 	}
 
-	public override void _ExitTree() => Motion.Rush = 1;
+	public override void _ExitTree() { Motion.Rush = 1; Year1885.Cues.Held = false; }
 }

@@ -44,7 +44,20 @@ public partial class CounterScreen : Control
 		if (G.S.At == 0 && G.CanMix) Morning(); else Serve();
 	}
 
-	public override void _ExitTree() { if (IsInstanceValid(_set)) _set.Rest(); }
+	public override void _EnterTree() => Told.Flew += Took;
+	private void Took(Told t, Vector2 from)
+	{
+		if (_slip is not { } slip || !IsInstanceValid(slip) || !slip.Theirs(t)) return;
+		if (Motion.Now == Motion.Level.None) { slip.Take(t, G); return; }
+		var chip = G.ChipOf(new Effect(t.Stat, "", t.Amount));
+		if (t.Stat != Stat.Trust) { slip.Take(t, G); return; }
+		var flier = new FlyingTicket(chip);
+		_over.AddChild(flier);
+		var to = slip.Of(t.Stat);
+		Cues.On(this).Over(0, 0.35f, f => flier.Fly(from, to, f), Ease.Both).At(0.35f, () => { flier.QueueFree(); if (IsInstanceValid(slip)) slip.Take(t, G); }).Go();
+	}
+
+	public override void _ExitTree() { Told.Flew -= Took; if (IsInstanceValid(_set)) _set.Rest(); }
 
 	/// <summary>The door the proprietor has gone round to; null in his own shop.</summary>
 	private DoorDef? Out => G.S.Visiting != null && G.C.SceneBy[G.S.Visiting].Door is { } d ? G.C.DoorBy[d] : null;
@@ -52,10 +65,16 @@ public partial class CounterScreen : Control
 	/// <summary>What's painted over the counter at the very end, when it isn't his any more.</summary>
 	private string? Board => G.S.Phase != Phase.Reader ? null : G.Last == "sell" ? T("DRUGS") : G.Last == "shut" ? T("HATS") : null;
 
+	/// <summary>There's no strip along the top (it's the last reader): what it would say is said here and there.</summary>
+	private bool Bare => !_main.Strip.Visible;
+	private PersonSlip? _slip;
+
 	/// <summary>The top of the page, until there's a strip to put there: the menu, the Book, and what day it is.</summary>
 	private void Band(string under)
 	{
 		_band?.QueueFree();
+		_band = null;
+		if (!Bare) return;
 		AddChild(_band = new Control { AnchorRight = 1, MouseFilter = MouseFilterEnum.Ignore });
 		_band.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 1280, 56));
 		_band.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 0, 53, 1280, 3));
@@ -87,9 +106,18 @@ public partial class CounterScreen : Control
 		foreach (var r in G.S.Remedies.Where(r => !r.Made && !r.Powder && !late))
 			news.Add(r.Id == "syrup" ? T("The boy has washed out a crate of small bottles. The mothers ask for something in a small bottle. Some of them have been buying the tall one.") : T("There is a crate of square bottles in the back. They would do for bitters."));
 		if (G.S.Month == 1) news.Add(T("None of them has been in before. None of them knows what is in the bottle."));
-		if (!late && G.Trade() is { Length: > 0 } trade) news.Add(trade);
-		if (!late) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") + (G.S.Month >= 10 ? Space + T("He comes on the twenty-fourth. December’s takings aren’t counted until the thirty-first.") : "") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
-		_words.AddChild(new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("Before you open"), news));
+		// (until there's a strip to say it)
+		if (!late && Bare) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
+		var slate = new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("This month"), news, late ? Array.Empty<Hint>() : G.ThisMonth);
+		_words.AddChild(slate);
+		// a leaf comes off the calendar, and the slate's let down
+		if (_when != null && _when != G.When && G.S.Month > 1)
+		{
+			var leaf = Cues.On(this);
+			slate.Down(leaf, Scenery.TearLeaf(_over, leaf, _when, G.When));
+			leaf.Go();
+		}
+		_when = G.When;
 
 		var open = Kit.Lever(T("UNBOLT THE DOOR ☞"), 408, 92, Unbolt, 28);
 		_bench.AddChild(Kit.At(open, 846, 628, 408, 92));
@@ -106,6 +134,9 @@ public partial class CounterScreen : Control
 		_prompter.Next = open;
 		YearMain.Start(open);
 	}
+
+	/// <summary>The month that it was, the last time that a morning was seen.</summary>
+	private static string? _when;
 
 	private void Unbolt()
 	{
@@ -132,6 +163,7 @@ public partial class CounterScreen : Control
 		_talk?.Fold();
 		foreach (var old in _words.GetChildren().OfType<Control>().Where(w => w is not Talk and not Slate)) old.QueueFree();
 		Cards.Sweep(_bench);
+		var again = Shop?.Caller is { } at && s.Follow && at.Who == s.Who;
 		var there = Shop?.NextUp(c, s, how, waiting) ?? ((Premises)_set).Meet(G, s, how);
 		var who = Shop != null ? Shop.Caller : ((Premises)_set).Keeper;
 		if (Guest.Nobody(cut))
@@ -142,62 +174,40 @@ public partial class CounterScreen : Control
 			c.Over(0, 0.22f, f => { frame.Position = new Vector2(34 - 420 * (1 - f), 214); frame.RotationDegrees = -4 * (1 - f); });
 			who = null;
 		}
-		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null) { Quick = who?.Body.Quick ?? 1 };
+		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null, keep: Out != null, because: G.Because(s));
 		_words.AddChild(talk);
+		if (!Bare && !Guest.Nobody(cut)) { _slip = new PersonSlip(G.CardOf(s.Who)); _words.AddChild(_slip); _slip.Drop(c, Math.Max(0, there - 0.3f)); }
 		// their name is up before they've quite got there, but they aren't to walk behind it
 		var up = Math.Max(0, there - 0.24f);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(up, () => { talk.Visible = true; talk.Unfold(); }); }
 		// (a very long speech covers whoever's waiting)
 		c.At(up, () => Shop?.Dim(talk.Broad));
-		Direct(c, there, how, s);
-		c.At(there + 0.05f, () => talk.Say());
-		_set.PushIn(1, 0.5f);
-		if (s.Text.Length > 300) c.At(there + 0.3f, () => _set.PushIn(1.035f, 5, new Vector2(300, 300)));
+		Shop?.Direct(c, there, how);
+		if (s.Id == "t4") Shop?.Outside(G.Options().Any(o => o.Id == "beg") ? 7 : G.Options().Any(o => o.Id == "beg2") ? 4 : 0);
+		// a cough is let finish before they talk; the cards don't wait for it
+		var may = Heard.Arrive(c, Shop?.CameIn ?? 0, there, s, again, (t, seconds) => { if (who != null) Shop?.Coughs(c, t, seconds, who); });
+		c.At(may, () => talk.Say());
 		var cards = Bench(G.Options());
 		Cards.Deal(c, there + 0.15f, cards);
 		c.Go();
 	}
 
-	/// <summary>What their own stage line has them do, once they're there.</summary>
-	private void Direct(Cues c, float there, Staging how, SceneDef s) => Shop?.Direct(c, there, how);
-
 	private List<Control> Bench(List<Option> options)
 	{
 		var cards = new List<Control>();
-		var sells = options.Where(o => o.Remedy != null).ToList();
-		var rest = options.Where(o => o.Remedy == null).ToList();
-		const float top = 572, tall = 206, gap = 12, left = 26, right = 1254;
 		void Put(Option o, float x, float y, float w, float h)
 		{
 			var r = o.Remedy == null ? null : G.Remedy(o.Remedy);
 			var cut = o.Remedy switch { null => null, "syrup" => "wc_bottle_syrup", "bitters" => "wc_bottle_bitters", _ => "wc_bottle_panacea" };
-			var note = o.Note;
-			if (YearMain.Figures && r != null) note += Space + F($"({r.Price}c.; clears {r.Price - G.CostOf(r)}c.; {r.Pours.GetValueOrDefault("laudanum") switch { 0 => T("no opium"), 1 => T("opium 1 pour"), var n => F($"opium {n} pours") }})");
 			Button b = null!;
-			b = Kit.Choice(o.Label, note, w, h, () => Pick(o.Id, b), cut, o.Warning, w < 260 ? 19 : 20);
+			var narrow = w < 260;
+			b = Kit.Choice(o.Label, o.Note, w, h, () => Pick(o.Id, b), cut, o.Warning, narrow ? 19 : 20, G.Chips(G.Forecast(o.Id)), CardLay.Rows(o, new Rect2(x, y, w, h)));
 			// its number, in the corner: that key takes it
 			if (options.Count > 1 && b.GetChildOrNull<Control>(0) is { } row) { row.OffsetRight = -34; b.AddChild(new Numeral(cards.Count + 1) { Position = new Vector2(w - 26, 6) }); }
 			_bench.AddChild(Kit.At(b, x, y, w, h));
 			cards.Add(b);
 		}
-		// one thing to be done takes the middle of the bench, under what was said
-		if (options.Count == 1) Put(options[0], 440, 586, 500, 170);
-		else
-		{
-			// the shelf to the left, upright cards; what else could be done to the right, in rows
-			var sw = sells.Count == 0 ? 0 : sells.Count == 1 ? 300f : sells.Count == 2 ? 252f : 226f;
-			var x = left;
-			foreach (var o in sells) { Put(o, x, top, sw, tall); x += sw + gap; }
-			if (rest.Count > 0)
-			{
-				var w = right - x;
-				var cols = rest.Count <= 1 ? 1 : sells.Count == 0 && rest.Count == 3 ? 3 : sells.Count == 0 || rest.Count > 2 ? 2 : 1;
-				var rows = (int)Math.Ceiling(rest.Count / (double)cols);
-				var cw = (w - gap * (cols - 1)) / cols;
-				var ch = (tall - gap * (rows - 1)) / rows;
-				for (var i = 0; i < rest.Count; i++) Put(rest[i], x + i % cols * (cw + gap), top + i / cols * (ch + gap), cw, ch);
-			}
-		}
+		foreach (var (o, at) in CardLay.Of(options)) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
 		if (cards.Count > 0) YearMain.Start(cards[0]);
 		return cards;
 	}
@@ -212,53 +222,64 @@ public partial class CounterScreen : Control
 		// the press that finished their sentence wasn't an answer to it
 		if (!Cards.Ready(card) || card.GetParent() != _bench || G.Scene is not { } s) return;
 		_out = G.S.Visiting != null;
-		var was = Told.Was.Now(G, s.Who);
+		var mark = G.S.Changes.Count;
+		var (cash, trust) = (G.S.Cash, G.S.People.TryGetValue(s.Who, out var p) ? p.Trust : 0);
 		var price = id.StartsWith("sell:") ? G.Remedy(id[5..])!.Price : 0;
+		// (whatever was still in the air belongs to the one before)
+		Cues.FinishAll();
+		var chips = G.Chips(G.Foresee(id).All);
 		if (!G.Choose(id)) return;
 		_main.Save();
-		Cues.FinishAll();
-		Sfx.Play("thock", -8f);
-		if (price == 0) Sfx.Play("slip", -10f);
+		Sfx.Play("card");
 		// an answered question goes straight on; anything else is let lie a moment
-		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(was, s, 0.05f); Serve(); return; }
-		Answer(s, id, price, was, card);
+		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(Told.Since(G, mark), 0.05f); Serve(); return; }
+		Answer(s, id, price, G.S.Cash - cash, trust, Told.Since(G, mark), card, chips);
 	}
 
-	/// <summary>Lets whoever keeps the figures know what has changed.</summary>
-	private void Say(Told.Was was, SceneDef s, float at)
+	/// <summary>Lets whoever keeps the figures know what has moved: one after another, from whoever it was over.</summary>
+	private void Say(IEnumerable<Told> moved, float at)
 	{
-		var changed = was.Since(G, s.Who).ToList();
-		if (changed.Count == 0) return;
-		var from = Shop?.Caller is { } who && IsInstanceValid(who.P) ? who.P.Mouth : new Vector2(300, 320);
 		var c = Cues.On(this);
-		for (var i = 0; i < changed.Count; i++) { var t = changed[i]; c.At(at + i * 0.09f, () => Told.Send(t, from)); }
+		foreach (var t in moved) { c.At(at, () => Told.Send(t, From)); at += 0.09f; }
 		c.Go();
 	}
+	private Vector2 From => (Shop != null ? Shop.Caller : ((Premises)_set).Keeper) is { } who && IsInstanceValid(who.P) ? who.P.Mouth : new Vector2(300, 320);
 
-	private void Answer(SceneDef s, string id, int price, Told.Was was, Control card)
+	private void Answer(SceneDef s, string id, int price, int cash, int trust, List<Told> moved, Control card, List<Chip> chips)
 	{
 		var c = Cues.On(this);
 		Cards.Sweep(_bench, card);
 		_talk?.Fold();
 		var guest = Shop != null ? Shop.Caller : ((Premises)_set).Keeper;
-		var notes = new List<Label>();
-		if (price > 0) notes.Add(Kit.Wood(F($"{Game.Money(price)}, in the till."), 19, HorizontalAlignment.Right));
+		var notes = new List<Control>();
+		// (they're what there is to look at: it's read over their heads)
+		var ward = Shop != null && s.Id == "t4" && id == "beg";
 		if (G.LeftQueue is { } left) notes.Add(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
+		// what did happen, till the next of them
+		if (chips.Count > 0) notes.Add(new Tickets(chips, 452, 2));
 		var say = Math.Min(0.25f, price > 0 ? 0.25f : 0.1f);
-		var talk = _talk = new Talk(Guest.NameOf(G, s), "", G.Reply ?? "", guest?.P, notes) { Quick = guest?.Body.Quick ?? 1 };
+		var talk = _talk = new Talk(G.Reply is { Length: > 0 } ? Guest.NameOf(G, s) : "", "", G.Reply ?? "", ward || G.Reply is not { Length: > 0 } ? null : guest?.P, notes, wide: ward, top: ward ? 64 : Talk.Hang, foot: ward ? 252 : Talk.Foot);
 		_words.AddChild(talk);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(say, () => { talk.Visible = true; talk.Unfold(); }); }
-		c.At(say, () => Shop?.Dim(talk.Broad));
+		c.At(say, () => Shop?.Dim(talk.Broad && !ward));
 		c.At(say + 0.12f, () => talk.Say());
-		var cash = G.S.Cash - was.Cash;
-		if (price > 0) Shop?.Sell(c, 0, id[5..], price);
-		else if (cash != 0) Shop?.Coins(c, 0.15f, cash, cash > 0);
-		var mood = Staging.Of(s.Id).React is { } r && Enum.TryParse<Mood>(r, true, out var told) ? told : Body.Feels(G, s.Who, id, was.Trust, price > 0 ? 0 : cash);
+		// the till's figure goes when the till rings, so that it's the coins that do it; the rest of them after
+		var till = moved.Where(t => t.Stat == Stat.Till).ToList();
+		void Rung() { foreach (var t in till) Told.Send(t, new Vector2(1196, 440)); }
+		if (price > 0 && Shop != null) Shop.Sell(c, 0, id[5..], price, Rung);
+		else if (cash != 0 && Shop != null) Shop.Coins(c, 0.15f, cash, cash > 0, Rung);
+		else till.Clear();
+		if (Shop is { } shop)
+		{
+			if (id == "chair") shop.GivenTheChair();
+			if (s.Id == "e_shoes" && id == "kneel") shop.ThreeSteps(c, 0.5f);
+			if (ward) shop.TheWardPays(c, 0.7f, (int)Math.Abs(moved.Where(t => t.Stat == Stat.Debt).Sum(t => t.Amount)), by => Told.Send(new Told(Stat.Debt, "", by), new Vector2(480, 552)));
+		}
+		var mood = Staging.Of(s.Id).React is { } r && Enum.TryParse<Mood>(r, true, out var told) ? told : Body.Feels(G, s.Who, id, trust, price > 0 ? 0 : cash);
 		if (guest != null) c.At(price > 0 ? 0.78f : 0.2f, () => { if (IsInstanceValid(guest.P)) guest.P.React(mood); });
-		if (G.LeftQueue is { } off) Shop?.WalksOut(c, price > 0 ? 0.9f : 0.35f, off);
-		_set.PushIn(1, 0.6f);
+		if (G.LeftQueue is { } off) { Shop?.WalksOut(c, price > 0 ? 0.9f : 0.35f, off); c.Sound(2.1f, "feeney", at: 1100); }
 		c.Go();
-		Say(was, s, 0.7f);
+		Say(moved.Except(till), 0.78f);
 		if (G.Taken is { Kind: "quote" or "headline" or "claim" } line)
 		{
 			var t = Kit.Column(6);
@@ -269,7 +290,7 @@ public partial class CounterScreen : Control
 			if (Motion.Now != Motion.Level.None)
 			{
 				var tray = new Vector2(32, 606); t.Modulate = Colors.Transparent;
-				talk.Finished += () => { if (IsInstanceValid(t) && t.IsInsideTree()) Cues.On(t).At(0, () => t.Modulate = Colors.White).Over(0, 0.26f, f => { t.Position = tray + new Vector2(420 * (1 - f), -250 * (1 - f)); t.RotationDegrees = -5 * (1 - f); }, Ease.In).Sound(0.25f, "slug", -8).Go(); };
+				talk.Finished += () => { if (IsInstanceValid(t) && t.IsInsideTree()) Cues.On(t).At(0, () => t.Modulate = Colors.White).Over(0, 0.26f, f => { t.Position = tray + new Vector2(420 * (1 - f), -250 * (1 - f)); t.RotationDegrees = -5 * (1 - f); }, Ease.In).Sound(0.1f, "taken_down", at: 300).Go(); };
 			}
 		}
 		var more = G.Scene != null;
@@ -300,37 +321,46 @@ public partial class CounterScreen : Control
 	}
 }
 
-/// <summary>What there is to know before the door's unbolted, chalked on the slate.</summary>
+/// <summary>What there is to know before the door's unbolted, chalked on the slate: anything new, and what might be done this month, each with its box, and why.</summary>
 public partial class Slate : Control
 {
 	private readonly Label _head;
-	private readonly List<Label> _lines = new();
+	/// <summary>Lines, in order: what's said, whether it's a reason (smaller, and under the last), and whether it has a box, and a tick in it.</summary>
+	private readonly List<(Label Say, bool Why, bool Box, bool Met)> _lines = new();
 	private Rect2 _r;
 
-	public Slate(string head, IEnumerable<string> news)
+	public Slate(string head, IEnumerable<string> news, IEnumerable<Hint> hints)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsPreset(LayoutPreset.FullRect);
 		LargePrint.NoFit(this);
 		AddChild(_head = Kit.Wood(head, LargePrint.Pick(25, 27, 29), color: Print.Paper));
-		foreach (var n in news) { var l = Kit.Roman(n, 21, color: new Color("f6f2e8")); _lines.Add(l); AddChild(l); }
+		void Add(Label l, bool why = false, bool box = false, bool met = false) { _lines.Add((l, why, box, met)); AddChild(l); l.MouseFilter = MouseFilterEnum.Ignore; }
+		foreach (var n in news) Add(Kit.Roman(n, 20, color: new Color("f6f2e8")));
+		foreach (var h in hints.Where(h => h.Say.Length > 0))
+		{
+			Add(Kit.Roman(h.Say, 21, color: Kit.White), box: true, met: h.Met);
+			if (h.Why.Length > 0) Add(Kit.Italic(h.Why, 18, color: new Color(Print.Paper, 0.9f)), why: true);
+		}
 	}
 
 	public override void _Ready()
 	{
-		const float left = 458, wide = 464, foot = 520;
+		const float left = 458, wide = 464, foot = 524, inset = 30;
 		foreach (var size in LargePrint.Pick(new[] { 21, 20, 19, 18, 17 }, new[] { 24, 22, 21, 20, 19, 18 }, new[] { 26, 24, 22, 21, 20, 19 }))
 		{
-			float Tall(Label l, int s) { l.AddThemeFontSizeOverride("font_size", s); l.Size = new Vector2(wide, 8); return l.GetLineCount() * (l.GetLineHeight() - 2) + 4; }
-			var heads = Tall(_head, LargePrint.Pick(25, 27, 29));
-			var each = _lines.Select(l => Tall(l, size)).ToList();
-			var high = heads + 6 + each.Sum() + 8 * each.Count + 12;
-			if (foot - high < 92 && size > 17) continue;
-			var y = Math.Min(foot - high, 246);
-			_r = new Rect2(left - 26, y - 18, wide + 52, high + 30);
+			float Tall(Label l, int s, float w) { l.AddThemeFontSizeOverride("font_size", s); l.Size = new Vector2(w, 8); return l.GetLineCount() * (l.GetLineHeight() - 2) + 3; }
+			float In(int i) => _lines[i].Box || _lines[i].Why ? inset : 0;
+			var heads = Tall(_head, LargePrint.Pick(25, 27, 29), wide);
+			var each = Enumerable.Range(0, _lines.Count).Select(i => Tall(_lines[i].Say, _lines[i].Why ? Math.Max(LargePrint.Pick(17, 18, 19), size - 2) : size, wide - In(i))).ToList();
+			float Gap(int i) => _lines[i].Why ? 0 : 8;
+			var high = heads + each.Sum() + Enumerable.Range(0, _lines.Count).Sum(Gap) + 6;
+			if (foot - high < 82 && size > LargePrint.Pick(17, 18, 19)) continue;
+			var y = Math.Min(foot - 12 - high, 240);
+			_r = new Rect2(left - 26, y - 18, wide + 52, high + 32);
 			_head.Position = new Vector2(left, y); _head.Size = new Vector2(wide, heads);
-			y += heads + 6;
-			for (var i = 0; i < _lines.Count; i++) { _lines[i].Position = new Vector2(left, y); _lines[i].Size = new Vector2(wide, each[i]); y += each[i] + 8; }
+			y += heads;
+			for (var i = 0; i < _lines.Count; i++) { y += Gap(i); _lines[i].Say.Position = new Vector2(left + In(i), y); _lines[i].Say.Size = new Vector2(wide - In(i), each[i]); y += each[i]; }
 			break;
 		}
 		QueueRedraw();
@@ -345,6 +375,23 @@ public partial class Slate : Control
 		DrawRect(_r.Grow(-2.5f), Print.Paper);
 		DrawRect(_r.Grow(-10), Print.Ink);
 		for (var i = 0; i < 4; i++) DrawCircle(new Vector2(i % 2 == 0 ? _r.Position.X + 6.5f : _r.End.X - 6.5f, i < 2 ? _r.Position.Y + 6.5f : _r.End.Y - 6.5f), 1.8f, Print.Ink);
+		foreach (var (say, _, box, met) in _lines)
+		{
+			if (!box) continue;
+			// a box, in chalk
+			var at = say.Position + new Vector2(-27, 6);
+			var chalk = new Color(Print.Paper, 0.92f);
+			DrawPolyline(new[] { at, at + new Vector2(15.4f, 0.8f), at + new Vector2(15, 16), at + new Vector2(-0.6f, 15.2f), at + new Vector2(0, -1) }, chalk, 1.8f, true);
+			if (met) DrawPolyline(new[] { at + new Vector2(3, 7), at + new Vector2(7, 13), at + new Vector2(18, -4) }, chalk, 2.6f, true);
+		}
+	}
+
+	/// <summary>Let down on its hooks, at a time in a list.</summary>
+	public void Down(Cues c, float t)
+	{
+		if (t <= 0) return;
+		Position = new Vector2(0, -560);
+		c.Over(t, 0.2f, f => Position = new Vector2(0, -560 * (1 - f)), Ease.Back);
 	}
 
 	/// <summary>Taken down off its hooks.</summary>

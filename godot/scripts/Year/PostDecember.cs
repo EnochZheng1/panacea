@@ -43,11 +43,11 @@ public partial class PostDecember : Control
 		var enough = G.S.Cash >= wants;
 		var most = Math.Min(G.S.Cash, wants);
 		void On() { if (G.Pairs.Count > 0) Pairs(0); else List(null); }
-		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 130, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); On(); }, titleSize: 24);
-		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 130, On, titleSize: 24);
+		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 140, () => { G.PutBy(most); Sfx.Play("coin", -2f); _main.Save(); On(); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
+		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 140, On, titleSize: 24, chips: new List<Chip>());
 		Ring(pay, 5); Ring(keep, 5);
-		AddChild(Kit.At(pay, 250, 420, 380, 130));
-		AddChild(Kit.At(keep, 650, 420, 380, 130));
+		AddChild(Kit.At(pay, 250, 420, 380, 140));
+		AddChild(Kit.At(keep, 650, 420, 380, 140));
 		YearMain.Start(pay);
 	}
 
@@ -56,11 +56,11 @@ public partial class PostDecember : Control
 	{
 		Kit.Clear(this);
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		AddChild(Kit.At(Kit.Wood(T("WHAT THEY ASKED, AND WHAT THEY HAD"), 30, HorizontalAlignment.Center, Print.Paper, wrap: false), 40, 14, 1200));
-		AddChild(Kit.At(Kit.Italic(from == 0 ? T("The thirty-first of December, 1887. You’ve the sack out, and you lay some of them side by side. The rack had answered these.") : T("There are these, as well."), 20, HorizontalAlignment.Center, Print.Paper), 140, 58, 1000));
+		AddChild(Kit.At(Kit.Wood(T("WHAT THEY ASKED, AND WHAT THEY HAD"), 30, HorizontalAlignment.Center, Print.Paper, wrap: false), 40, 62, 1200));
+		AddChild(Kit.At(Kit.Italic(from == 0 ? T("The thirty-first of December, 1887. You’ve the sack out, and you lay some of them side by side. The rack had answered these.") : T("There are these, as well."), 20, HorizontalAlignment.Center, Print.Paper), 140, 102, 1000));
 		var two = G.Pairs.Skip(from).Take(2).ToList();
-		var h = two.Count == 1 ? 360f : 296f;
-		var y = two.Count == 1 ? 190f : 98f;
+		var h = two.Count == 1 ? 360f : 290f;
+		var y = two.Count == 1 ? 206f : 138f;
 		foreach (var p in two)
 		{
 			var l = p.Letter;
@@ -102,8 +102,8 @@ public partial class PostDecember : Control
 		var v = Kit.Column(6);
 		v.AddChild(Kit.Wood(T("What’s to be done with them"), 30));
 		v.AddChild(Kit.Roman(F($"The boy has tied them up, by the word. There are {Game.Count(b.Sum(x => x.Count))} letters. Mr. Cope, of Newark, buys them. He sells them on to whoever has something for that. The worse they are, the more he gives."), 20));
-		AddChild(Kit.At(v, 40, 16, 900));
-		var y = 128f;
+		AddChild(Kit.At(v, 40, 62, 900));
+		var y = 172f;
 		var rows = Math.Max(1, b.Count);
 		var rh = Math.Min(70f, 548f / rows);
 		Control? grab = null;
@@ -155,6 +155,7 @@ public partial class PostDecember : Control
 
 	private void Fates()
 	{
+		_main.Strips(false);
 		Kit.Clear(this);
 		AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
 		AddChild(Kit.At(Kit.Wood(T("The people who wrote"), 32), 48, 12, 900));

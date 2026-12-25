@@ -47,7 +47,9 @@ public partial class Shop : StageSet
 	private readonly RandomNumberGenerator _rng = new();
 
 	private double _t, _rang = 99, _slammed = 99, _shaken = 99, _flick = 5, _ear = 99, _up = 99;
-	private float _open, _ajar, _slam = 1, _way = 1;
+	private float _open, _ajar, _slam = 1, _way;
+	/// <summary>Somebody's standing in it.</summary>
+	private bool _held;
 	private double _shift = 6;
 
 	private static Control Layer() => new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
@@ -60,6 +62,8 @@ public partial class Shop : StageSet
 	// ---------- it's put up once ----------
 
 	private static Shop? _the;
+	/// <summary>Whether there's one, and it's what is to be seen.</summary>
+	public static bool Up => _the != null && IsInstanceValid(_the) && _the.Visible;
 
 	/// <summary>The shop behind the game's screens, put up if there isn't one, and shown.</summary>
 	public static Shop For(YearMain main)
@@ -85,33 +89,34 @@ public partial class Shop : StageSet
 
 		var wall = Plane(Depth.Wall);
 		wall.AddChild(_panes);
-		wall.AddChild(Cutout.Pic("shop_wall", -20, 0, 1320, 1, 0, 0.4f));
-		wall.AddChild(_muntins = Cutout.Pic("shop_muntins", 40, 82, 384, 1, 0, 0.4f));
+		wall.AddChild(Cutout.Pic("shop_wall", -20, 0, 1320, 1, 0, 0.1f));
+		wall.AddChild(_muntins = Cutout.Pic("shop_muntins", 40, 82, 384, 1, 0, 0.1f));
 		wall.AddChild(_hung);
 		wall.AddChild(_sills);
-		for (var i = 0; i < 2; i++) wall.AddChild(Cutout.Pic("shop_shelf", 444, 126 + i * 74, 492, 1, 0, 0.4f));
+		for (var i = 0; i < 2; i++) wall.AddChild(Cutout.Pic("shop_shelf", 444, 126 + i * 74, 492, 1, 0, 0.1f));
 		wall.AddChild(_shelf);
 		wall.AddChild(_calendar);
 		wall.AddChild(_clock);
 		// the door hangs on its left
-		wall.AddChild(_leaf = Cutout.Pic("shop_door", 976, 129, 136, 1, 0, 0.4f));
+		wall.AddChild(_leaf = Cutout.Pic("shop_door", 976, 129, 136, 1, 0, 0.1f));
 		_blind = new Blind(102, 192) { Position = new Vector2(17, 16), Down = 0, Visible = false };
 		_leaf.AddChild(_blind);
 		_leaf.AddChild(Cutout.Pic("bolt_plate", 60, 210, 74, 1, 0, 0));
 		_leaf.AddChild(_bolt = Cutout.Pic("bolt", 74, 214, 56, 1, 0, 0));
-		_bell = Cutout.Pic("shop_bell", 1046, 82, 62, 1, 1, 0.4f);
+		_bell = Cutout.Pic("shop_bell", 1046, 82, 62, 1, 1, 0.1f);
 		_bell.PivotOffset = new Vector2(4, 4);
 		wall.AddChild(_bell);
 		wall.AddChild(_bits);
 		wall.AddChild(_left);
-		_lampPic = Cutout.Pic("shop_lamp", 904, 58, 80, 1, 1.5f, 0.4f);
+		_lampPic = Cutout.Pic("shop_lamp", 904, 58, 80, 1, 1.5f, 0.1f);
 		_lampPic.PivotOffset = new Vector2(40, 0);
 
 		var room = Plane(Depth.Room);
-		room.AddChild(_stove = Cutout.Pic("shop_stove", 1164, 40, 120, 1, 2, 0.4f));
+		room.AddChild(_stove = Cutout.Pic("shop_stove", 1164, 40, 120, 1, 2, 0.1f));
 		room.AddChild(_fire = new Fire(new Rect2(1205, 393, 38, 24), 5));
-		room.AddChild(_flowers = Cutout.Pic("flowers", 1200, 270, 46, 1, 2, 0.6f));
+		room.AddChild(_flowers = Cutout.Pic("flowers", 1200, 270, 46, 1, 2, 0.1f));
 		room.AddChild(_queueOn);
+		room.AddChild(_things2);
 		// it's hung over the floor, in front of the wall, and lit from inside
 		Plane(Depth.Dark).AddChild(_lampPic);
 		HangFlame(_lampPic, new Vector2(40, 78));
@@ -120,7 +125,7 @@ public partial class Shop : StageSet
 		var counter = Plane(Depth.Counter);
 		counter.AddChild(_stills);
 		_stills.AddChild(_steam2); _steam2.Visible = false;
-		_stills.AddChild(Cutout.Pic("still", -52, 356, 214, 1, 3.5f, 0.4f));
+		_stills.AddChild(Cutout.Pic("still", -52, 356, 214, 1, 3.5f, 0.1f));
 		_steam.Position = new Vector2(24, 366);
 		_stills.AddChild(_steam);
 		counter.AddChild(Cutout.Pic("shop_counter", -20, 538, 1320, 1, 0, 0));
@@ -133,8 +138,8 @@ public partial class Shop : StageSet
 		counter.AddChild(_moving);
 		_flag.Position = new Vector2(1196, 439);
 		counter.AddChild(_flag);
-		counter.AddChild(_till = Cutout.Pic("till", 1132, 440, 128, 1, 3, 0.4f));
-		counter.AddChild(_drawer = Cutout.Pic("till_drawer", 1152, 511, 88, 1, 0, 0.4f));
+		counter.AddChild(_till = Cutout.Pic("till", 1132, 440, 128, 1, 3, 0.1f));
+		counter.AddChild(_drawer = Cutout.Pic("till_drawer", 1152, 511, 88, 1, 0, 0.1f));
 	}
 
 	// ---------- dressing it ----------
@@ -142,10 +147,17 @@ public partial class Shop : StageSet
 	/// <summary>Another game, or none: nobody who was in it is.</summary>
 	private void Empty()
 	{
+		Shut = _night = false;
+		// (some of them may not have come in yet)
+		foreach (var q in _queue) if (IsInstanceValid(q.P) && !q.P.IsInsideTree()) q.P.Free();
 		Kit.Clear(_queueOn); _queue.Clear(); _death = null;
-		if (Caller != null) { Caller.P.QueueFree(); Caller = null; }
+		if (Caller != null) { if (IsInstanceValid(Caller.P)) { if (Caller.P.IsInsideTree()) Caller.P.QueueFree(); else Caller.P.Free(); } Caller = null; }
 		Kit.Clear(Plane(Depth.Front));
 		Kit.Clear(_moving); _bought = null;
+		_held = _stays = false;
+		foreach (var w in _ward) if (IsInstanceValid(w)) w.QueueFree();
+		_ward.Clear(); _down.Clear(); Kit.Clear(_things);
+		if (_sitter != null) Unseat();
 		Kit.Clear(Street!.Doorway);
 	}
 
@@ -160,22 +172,22 @@ public partial class Shop : StageSet
 			_sky = Weather.For(MonthOf(g), g.Seed);
 			var m = Weather.Season(MonthOf(g));
 			_electric = g.Year == 1906;
-			_sign?.QueueFree();
-			_panes.AddChild(_sign = new Lettering(g.Fill(T("DR. {dr}")).ToUpperInvariant(), T("the Green Bottle")) { Position = new Vector2(40, 96) });
 			// (it's on the glass: over the street, under the bars)
-			_panes.GetParent().MoveChild(_panes, 1);
+			Letter(g.Fill(T("DR. {dr}")).ToUpperInvariant());
 			var warm = m is >= 5 and <= 9;
 			_fire.Visible = !warm; _flowers.Visible = warm;
 			_ajar = _sky.Sky == Sky.Heat ? 1 : 0;
 			_open = Math.Max(_open, _ajar);
-			_calendar.Month = m; 
+			_calendar.Month = m;
+			// the day he's coming is ringed, from October
+			_calendar.Ring = g.Year == 1885 && m >= 10 && g.S.Debt > 0;
 			Street!.People(About(g), Weather.StableHash(g.Seed) + g.S.Month);
 			Kit.Clear(_hung);
 			switch (m)
 			{
-				case 12: _hung.AddChild(Cutout.Pic("wreath", 196, 92, 72, 1, 2, 0.4f)); break;
-				case 7: _hung.AddChild(Cutout.Pic("flags", 150, 366, 160, 1, 2, 0.6f)); break;
-				case 10 or 11: _hung.AddChild(Cutout.Stand("pumpkin", 42, new Vector2(350, 430), 1, 2, 0.4f)); break;
+				case 12: _hung.AddChild(Cutout.Pic("wreath", 197, 164, 70, 1, 2, 0.1f)); break;
+				case 7: _hung.AddChild(Cutout.Pic("flags", 150, 366, 160, 1, 2, 0.1f)); break;
+				case 10 or 11: _hung.AddChild(Cutout.Stand("pumpkin", 42, new Vector2(350, 430), 1, 2, 0.1f)); break;
 			}
 		}
 		var plate = g.S.Flags.Contains("plate") || g.Year == 1906;
@@ -183,6 +195,7 @@ public partial class Shop : StageSet
 		_clock.Visible = g.S.Flags.Contains("clock_shop") || g.S.Flags.Contains(g.Year < 1888 ? "clock" : "z_clock");
 		var busy = 17f * (plate || g.S.Flags.Contains("boards") ? 2 : 1) * (g.S.Talk > 45 ? 0.6f : 1);
 		Street!.Busy(busy);
+		Seat(g);
 		var now = $"{g.S.Month}|{plate}|{g.S.Bought.Count}|{string.Join(",", g.S.Remedies.Select(r => r.Made))}|{g.S.Flags.Contains("sign")}";
 		if (now == _dressed) return;
 		_dressed = now;
@@ -191,7 +204,7 @@ public partial class Shop : StageSet
 		foreach (var c in _stills.GetChildren().Where(c => c.HasMeta("extra"))) c.QueueFree();
 		for (var i = 1; i < pots; i++)
 		{
-			var pot = Cutout.Pic("still", -52 + 50 * i, 356 - 56 * i, 214 - 16 * i, 0.86f - 0.12f * i, 3, 0.4f);
+			var pot = Cutout.Pic("still", -52 + 50 * i, 356 - 56 * i, 214 - 16 * i, 0.86f - 0.12f * i, 3, 0.1f);
 			pot.SetMeta("extra", true);
 			_stills.AddChild(pot);
 			_stills.MoveChild(pot, 0);
@@ -241,7 +254,7 @@ public partial class Shop : StageSet
 			_bays[i].Pic?.QueueFree();
 			_bays[i] = (null, want[i] ?? "");
 			if (want[i] == null) continue;
-			var b = Cutout.Stand(Plain(want[i]), Small(want[i]), AtBay(i), 1, 1, 0.4f);
+			var b = Cutout.Stand(Plain(want[i]), Small(want[i]), AtBay(i), 1, 1, 0.1f);
 			_shelf.AddChild(b);
 			_bays[i].Pic = b;
 		}
@@ -249,7 +262,7 @@ public partial class Shop : StageSet
 		Kit.Clear(_sills);
 		var row = new[] { 66f, 400f, 98f, 370f, 128f, 340f };
 		var n = Math.Min(6, kinds.Count * 2 * (g.S.Flags.Contains("plate") ? 2 : 1));
-		for (var i = 0; i < n; i++) { var k = kinds[(i / 2) % kinds.Count]; _sills.AddChild(Cutout.Stand(Plain(k), Small(k) * 0.97f, new Vector2(row[i], 427), 0.92f, 2.5f, 0.4f)); }
+		for (var i = 0; i < n; i++) { var k = kinds[(i / 2) % kinds.Count]; _sills.AddChild(Cutout.Stand(Plain(k), Small(k) * 0.97f, new Vector2(row[i], 427), 0.92f, 2.5f, 0.1f)); }
 	}
 
 	/// <summary>The hour, and the weather, for whoever is at the counter.</summary>
@@ -268,20 +281,23 @@ public partial class Shop : StageSet
 	private void DoorOpens(bool bell = true)
 	{
 		_way = 1;
-		Sfx.Play("door_open", -12f);
-		if (bell) { _rang = 0; Sfx.Play("door_bell", -8f); _ear = 0; }
+		Sfx.Play("door_open");
+		if (_sky.Snowing) Sfx.Play("door_gust");
+		// the first of the morning is let ring; after that it's only the bell
+		if (bell) { _rang = 0; Sfx.Play("door_bell", _bells++ == 0 ? 0 : -4); _ear = 0; }
 		if (Street is { } && _sky.Snowing) _bits.Throw(12, new Vector2(1090, 300), new Vector2(930, 420), 120);
 	}
 	private void DoorShuts(float hard = 1)
 	{
 		_way = 0; _slam = hard;
-		Sfx.Play(hard > 1.5f ? "slam" : "door_shut", hard > 1.5f ? -12f : -13f);
+		Sfx.Play("door_shut", hard > 1.5f ? 4 : 0, pitch: hard > 1.5f ? 0.85f : 1);
 		_slammed = 0; _shaken = 0;
 		if (hard > 1.5f) Knock(3);
 	}
 
 	/// <summary>The bell over the door goes.</summary>
-	public void Bell() { _rang = 0; Sfx.Play("door_bell", -8f); }
+	public void Bell() { _rang = 0; Sfx.Play("door_bell", -4); }
+	private int _bells;
 
 	// ---------- people ----------
 
@@ -300,16 +316,17 @@ public partial class Shop : StageSet
 		var how = Staging.Of(s.Id);
 		var b = Body.Of(g, s.Who);
 		if (how.Life is { } l) b = b with { Life = l, Lids = Math.Max(b.Lids, l < 0.8f ? 0.3f : 0) };
-		var p = new Puppet(cut, 300, Sill, tone) { Halo = halo, Life = b.Life, Lids = b.Lids, Tremor = Motion.Boils ? b.Tremor : 0 };
+		var p = new Puppet(Guest.OnFoot(cut), 300, Sill, tone) { Halo = halo, Life = b.Life, Lids = b.Lids, Tremor = Motion.Boils ? b.Tremor : 0 };
 		var one = new Guest { Scene = s.Id, Who = s.Who, Cut = cut, P = p, Body = b, NextCough = _rng.RandfRange(3, 8), Phase = _rng.Randf() * 6 };
-		p.Step += () => { if (Visible) Sfx.Play("step", -17f, 0.08f, one.Tread); };
+		p.Step += () => { if (Visible) Sfx.Play(_sky.Snowing && p.GetParent() == Street!.Doorway ? "steps_snow" : Heard.Feet(cut), Math.Min(0, (p.Tall - 456) / 40)); };
 		return one;
 	}
 
 	/// <summary>The places by the door, for so many: where, how near, and whether there's room for all of them inside.</summary>
-	private static (float X, float Tone, float Y)[] Places(int n)
+	private (float X, float Tone, float Y)[] Places(int n)
 	{
-		var x = n <= 3 ? new[] { 1006f, 1100, 1196 } : n == 4 ? new[] { 1002f, 1084, 1166, 1240 } : new[] { 1000f, 1064, 1128, 1190, 1246 };
+		// (with somebody in the chair by the stove, they stand over to the left of it)
+		var x = _sitter != null ? n <= 3 ? new[] { 992f, 1066, 1134 } : n == 4 ? new[] { 984f, 1040, 1094, 1146 } : new[] { 980f, 1024, 1068, 1110, 1150 } : n <= 3 ? new[] { 1006f, 1100, 1196 } : n == 4 ? new[] { 1002f, 1084, 1166, 1240 } : new[] { 1000f, 1064, 1128, 1190, 1246 };
 		return x.Select((v, i) => (v, Math.Max(0.5f, 0.84f - i * 0.08f), 522f - i % 2 * 5)).ToArray();
 	}
 
@@ -330,14 +347,25 @@ public partial class Shop : StageSet
 		var g = _g!;
 		var cut = Guest.CutOf(g, s);
 		Hour(g, how);
-		if (Caller is { } same && (same.Scene == s.Id || s.Follow && same.Who == s.Who && same.Cut == cut)) { same.Scene = s.Id; Line(c, 0, waiting, false); return 0.1f; }
+		CameIn = 0;
+		if (Caller is { } same && (same.Scene == s.Id || s.Follow && same.Who == s.Who))
+		{
+			// the same person, going on: they may have sat down
+			same.Scene = s.Id;
+			if (same.Cut != cut) { same.Cut = cut; SitDown(c, 0, same); }
+			Line(c, 0, waiting, false);
+			return 0.1f;
+		}
 		var gone = Caller;
 		Caller = null;
-		if (gone != null) Leave(c, 0, gone);
+		// the flag on the till goes down for the next of them
+		_flagDown = true;
+		if (gone != null) { if (_stays && gone.Who == "bradford") ToTheChair(c, 0, gone); else Leave(c, 0, gone); }
+		_stays = false;
 		if (Guest.Nobody(cut)) { Line(c, 0.2f, waiting, false); return 0.2f; }
 
 		var one = _queue.FirstOrDefault(q => q.Scene == s.Id);
-		var (feet, tall) = Guest.At(cut);
+		var (feet, tall) = Guest.At(Guest.OnFoot(cut));
 		var front = Plane(Depth.Front);
 		var morning = one == null && _queue.Count == 0 && gone == null;
 		var t = 0.05f;
@@ -346,12 +374,26 @@ public partial class Shop : StageSet
 		if (morning && g.S.At > 0 && g.S.Visiting == null) how = how with { Enter = "there" };
 		if (one != null) { _queue.Remove(one); }
 		else one = Make(s, 1, 4.5f);
+		if (_sitter != null && s.Who == "bradford") { Put(one.P, _queueOn, ByTheStove, Guest.Back("wc_widow")); Unseat(); }
+		one.P.TalksWith = false;
+		if (how.Hold is { } held) one.P.Hold(Held(held), held is "clock" or "bottle_empty" or "bottle_half" ? 96 : held is "bag" or "carpetbag" or "parcel" ? 66 : 74, true);
 		Caller = one;
 		var seconds = one.Body.Walk * Guest.Pace(how.Gait);
 		var shy = how.StopShort ?? one.Body.Short;
 		var stop = feet + new Vector2(shy, 0);
 
 		if (how.Enter == "there") { Put(one.P, front, stop, tall); Forward(one); there = 0.05f; }
+		else if (how.Enter is "doorway" or "peek" && one.P.GetParent() != _queueOn)
+		{
+			// no farther than the door; or only a head, round it
+			c.At(0.1f, () => DoorOpens(how.Bell));
+			c.At(0.14f, () => Put(one.P, Street!.Doorway, how.Enter == "peek" ? new Vector2(166, 392) : Sill - Street.DoorAt + new Vector2(-96, 6), Guest.Out(cut)));
+			if (how.Enter == "peek") c.Over(0.14f, 0.3f, f => { one.P.PivotOffset = new Vector2(one.P.Size.X / 2, one.P.Size.Y); one.P.RotationDegrees = -19 * f; }, Ease.Back);
+			else c.Walk(0.14f, one.P, Sill - Street.DoorAt + new Vector2(0, 8), Guest.Out(cut) * 1.1f, 0.34f);
+			_held = true;
+			Line(c, 0.3f, waiting, false);
+			return 0.5f;
+		}
 		else if (how.Enter is "mine" or "back_lane")
 		{
 			// from the back of the shop: they're on this side of it
@@ -374,6 +416,7 @@ public partial class Shop : StageSet
 			var seen = _unbolted; _unbolted = false;
 			if (!seen) c.At(t, () => Street!.Pass(cut, false, Motion.S(0.8f)));
 			var at = t + (seen ? 0.24f : 0.5f);
+			CameIn = at;
 			c.At(at, () => DoorOpens(how.Bell));
 			var fills = how.Gait == "fill" || how.Enter is "peek" or "doorway";
 			ThroughTheDoor(c, at + 0.05f, one, () => { });
@@ -382,6 +425,8 @@ public partial class Shop : StageSet
 			c.At(go, () => { Put(one.P, front, Sill + new Vector2(0, 8), Guest.Back(cut)); one.P.Tone = 1; one.P.Halo = 4.5f; });
 			c.Walk(go, one.P, stop, tall, seconds * 1.12f);
 			there = go + seconds * 1.12f;
+			// in backward, looking where he's been
+			if (how.Enter == "backward") c.At(go + 0.02f, () => one.P.Left = false);
 			c.At(go + 0.25f + waiting.Count * 0.24f, () => DoorShuts());
 			if (morning) { Line(c, go + 0.2f, waiting, true); Settle(c, there, one); return there; }
 		}
@@ -392,15 +437,24 @@ public partial class Shop : StageSet
 
 	private static void Forward(Guest one) { one.P.Left = false; one.P.Look(new Vector2(1, 0)); }
 
-	/// <summary>They come to a stand: they look at you.</summary>
-	private static void Settle(Cues c, float t, Guest one) => c.At(t, () => { if (IsInstanceValid(one.P)) Forward(one); });
+	/// <summary>They come to a stand: they look at you. Whoever's to have the chair sits down on it.</summary>
+	private static void Settle(Cues c, float t, Guest one) { c.At(t, () => { if (IsInstanceValid(one.P)) Forward(one); }); if (one.Cut != one.P.Cut) SitDown(c, t, one); }
+
+	/// <summary>The same person, sitting: they go down a little, and there's a chair under them.</summary>
+	private static void SitDown(Cues c, float t, Guest one)
+	{
+		var (feet, tall) = Guest.At(one.Cut);
+		c.Walk(t, one.P, one.P.Feet + new Vector2(0, 26), one.P.Tall, 0.12f);
+		c.At(t + 0.13f, () => { if (!IsInstanceValid(one.P)) return; one.P.Swap(one.Cut); one.P.Walk(feet, tall, 0); Forward(one); });
+		c.Sound(t + 0.12f, "chair", at: 240);
+	}
 
 	/// <summary>Those who are waiting close up, one after another, and the last of them last; whoever isn't here yet comes in.</summary>
 	private void Line(Cues c, float t, IReadOnlyList<SceneDef> waiting, bool arriving)
 	{
 		var g = _g!;
 		// there's room for five in here. The rest are on the step
-		var inside = waiting.Take(5).ToList();
+		var inside = waiting.Where(w => !(_sitter != null && w.Who == "bradford")).Take(5).ToList();
 		var places = Places(inside.Count);
 		foreach (var q in _queue.Where(q => inside.All(w => w.Id != q.Scene)).ToList()) { _queue.Remove(q); q.P.QueueFree(); }
 		var still = _queue.Count == 0 && !arriving;
@@ -428,7 +482,7 @@ public partial class Shop : StageSet
 			{
 				var one = q;
 				c.Walk(t + i * 0.09f, one.P, to, tall, 0.35f, () => one.P.Tone = tone);
-				if (i == 0) c.Sound(t, "shuffle", -12);
+				if (i == 0) c.Sound(t, "shuffle", at: 1100);
 			}
 			order.Add(q);
 		}
@@ -449,7 +503,7 @@ public partial class Shop : StageSet
 	/// <summary>He waits his turn, like anybody.</summary>
 	private void Stalk(Cues c, float t, int before, (float X, float Tone, float Y)[] places)
 	{
-		if (!_g!.Stalked) { _death?.QueueFree(); _death = null; return; }
+		if (_g is not { Stalked: true }) { _death?.QueueFree(); _death = null; return; }
 		var x = before == 0 ? 1100 : Math.Min(1244, places[before - 1].X + 72);
 		if (_death == null) { _death = new Puppet("wc_death", 330, new Vector2(x, 526), 0.46f) { Halo = 3, Life = 0.4f }; _queueOn.AddChild(_death); _queueOn.MoveChild(_death, 0); }
 		else c.Walk(t + 0.5f, _death, new Vector2(x, 526), 330, 0.6f);
@@ -462,6 +516,14 @@ public partial class Shop : StageSet
 		var p = one.P;
 		p.Talking = false;
 		if (!IsInstanceValid(p) || !p.IsInsideTree()) { p.QueueFree(); return; }
+		if (p.GetParent() == Street!.Doorway)
+		{
+			// he never came in
+			c.Walk(t, p, new Vector2(200, 392), p.Tall, 0.3f);
+			c.At(t + 0.3f, () => { p.QueueFree(); _held = false; DoorShuts(); });
+			return;
+		}
+		if (p.Cut != Guest.OnFoot(one.Cut)) c.At(t, () => { p.Swap(Guest.OnFoot(one.Cut)); p.Walk(Guest.At("wc_widow").Feet, Guest.At("wc_widow").Tall, 0); });
 		c.At(t, () => { Put(p, _queueOn, p.Feet, p.Tall, 0); p.Tone = 0.9f; p.Halo = 3; });
 		var bought = _bought != null;
 		if (bought) { TakeUp(c, t, one); t += 0.1f; }
@@ -473,7 +535,7 @@ public partial class Shop : StageSet
 	{
 		var p = one.P;
 		var left = _rng.Randf() < 0.55f;
-		c.At(at - 0.16f, () => DoorOpens());
+		c.At(at - 0.16f, () => { _held = false; DoorOpens(); });
 		c.At(at, () => { Put(p, Street!.Doorway, Sill - Street.DoorAt + new Vector2(0, 4), Guest.Out(one.Cut)); p.Tone = 0.78f; });
 		c.Walk(at, p, Sill - Street.DoorAt + new Vector2(left ? -130 : 150, 8), Guest.Out(one.Cut) * 0.97f, 0.36f);
 		c.At(at + 0.36f, () =>
@@ -511,7 +573,7 @@ public partial class Shop : StageSet
 		if (kind == "bitters") i = Enumerable.Range(0, 28).Where(n => _bays[n].Kind == kind && _bays[n].Pic != null).DefaultIfEmpty(-1).Min();
 		var from = i < 0 ? new Vector2(700, 133) : AtBay(i);
 		var small = Small(kind); var large = Large(kind);
-		var b = Cutout.Stand(Plain(kind), large, Landing, 1, 2, 0.4f);
+		var b = Cutout.Stand(Plain(kind), large, Landing, 1, 2, 0.1f);
 		b.Visible = false;
 		_moving.AddChild(b);
 		void Place(Vector2 foot, float tall, float lean)
@@ -523,9 +585,9 @@ public partial class Shop : StageSet
 		}
 		c.At(t, () => { b.Visible = true; if (i >= 0) { _bays[i].Pic?.QueueFree(); _bays[i] = (null, ""); } });
 		c.Over(t, 0.22f, f => { var at = from.Lerp(Landing, f); Place(at - new Vector2(0, 64 * MathF.Sin(f * MathF.PI) * (1 - f)), Mathf.Lerp(small, large, f), 16 * MathF.Sin(f * MathF.PI)); }, Ease.In);
-		c.Sound(t + 0.21f, "glass_down", -7);
+		c.Sound(t + 0.21f, "bottle_down", at: 520);
 		c.Over(t + 0.22f, 0.07f, f => Place(Landing - new Vector2(0, 4 * MathF.Sin(f * MathF.PI)), large, 0), Ease.Even);
-		c.Sound(t + 0.29f, "slide", -11);
+		c.Sound(t + 0.29f, "slide", at: 420);
 		c.Over(t + 0.29f, 0.24f, f => Place(Landing.Lerp(Given, f), large, -7 * MathF.Sin(f * MathF.PI)));
 		var who = Caller;
 		c.At(t + 0.5f, () => who?.P.Look(new Vector2(0.6f, 1)));
@@ -546,12 +608,12 @@ public partial class Shop : StageSet
 		c.Over(t, 0.14f, f =>
 		{
 			if (!IsInstanceValid(b)) return;
-			var hand = IsInstanceValid(who.P) ? who.P.HandAt(true) + new Vector2(0, 26) : Given;
+			var hand = IsInstanceValid(who.P) ? who.P.HandAt() + new Vector2(0, 26) : Given;
 			b.Scale = Vector2.One * Mathf.Lerp(1, 0.72f, f);
 			b.Position = Given.Lerp(hand, f) - new Vector2(0, 30 * MathF.Sin(f * MathF.PI)) - b.PivotOffset;
 			b.RotationDegrees = -8 * MathF.Sin(f * MathF.PI);
 		}, Ease.Both);
-		c.At(t + 0.14f, () => { b.QueueFree(); if (IsInstanceValid(who.P)) who.P.Hold("wc_bottle_" + (it.Kind is "syrup" or "bitters" ? it.Kind : "panacea"), large * 0.72f, true); });
+		c.At(t + 0.14f, () => { b.QueueFree(); if (IsInstanceValid(who.P)) who.P.Hold("wc_bottle_" + (it.Kind is "syrup" or "bitters" ? it.Kind : "panacea"), large * 0.72f); });
 	}
 
 	/// <summary>Money goes over the counter: to the till, or out of it.</summary>
@@ -562,7 +624,8 @@ public partial class Shop : StageSet
 		var big = sum >= 300;
 		var n = Math.Clamp(big ? sum / 100 : (int)Math.Ceiling(sum / 25f), 1, 7);
 		var near = new Vector2(372, 556); var far = new Vector2(1120, 556);
-		if (!toUs) { c.At(t, () => Ring("")); t += 0.12f; }
+		if (sum >= 100) c.Sound(t + (toUs ? 0 : 0.12f), sum > 1000 ? "nickels" : "coins");
+		if (!toUs) { c.Sound(t, "till_shut", at: 1196); c.At(t, () => { _flag.Visible = false; _rung = 0; rung?.Invoke(); }); t += 0.12f; }
 		for (var i = 0; i < n; i++)
 		{
 			var coin = new Coin(big) { Visible = false };
@@ -573,7 +636,7 @@ public partial class Shop : StageSet
 			c.At(at, () => coin.Visible = true);
 			if (!toUs) c.Over(at, 0.1f, f => { coin.Position = Drawer.Lerp(a, f) - new Vector2(0, 26 * MathF.Sin(f * MathF.PI)); });
 			c.Over(at + (toUs ? 0 : 0.1f), 0.3f, f => { coin.Position = a.Lerp(b, f); coin.Turn = f * 2.2f; }, toUs ? Ease.Both : Ease.Out);
-			c.Sound(at + 0.02f, "coin", -10, 1 + 0.06f * i);
+			if (sum < 100 && i < 3) c.Sound(at + 0.02f, "coin", 0, 1 + 0.06f * i, at: a.X);
 			if (toUs) c.Over(at + 0.3f, 0.12f, f => { coin.Position = b.Lerp(Drawer, f) - new Vector2(0, 34 * MathF.Sin(f * MathF.PI)); coin.Turn = 0.3f * f; }, Ease.Even);
 			else c.Over(at + 0.62f, 0.14f, f => coin.Position = b.Lerp(new Vector2(300, 600), f), Ease.In);
 			c.At(at + (toUs ? 0.42f : 0.78f), coin.QueueFree);
@@ -584,18 +647,16 @@ public partial class Shop : StageSet
 	/// <summary>The till: its drawer comes out, and the flag goes up, with a sum on it or without.</summary>
 	private void Ring(string sum)
 	{
-		Sfx.Play("till", -7f);
-		_flag.Sum = sum; _flag.Visible = true;
+		Sfx.Play("till");
+		_flag.Sum = sum; _flag.Visible = true; _flagDown = false;
 		_rung = 0;
 	}
 	private double _rung = 99;
+	private bool _flagDown;
+	private float _flagUp = 1;
 
 	/// <summary>How they take it.</summary>
 	public void React(Mood mood) { if (mood != Mood.None) Caller?.P.React(mood); }
-
-	/// <summary>A thing that's set down on the counter, or by the stove, and stays there till they've gone.</summary>
-	public void SetDown(Control thing) => _things.AddChild(thing);
-	public void ClearCounter() => Kit.Clear(_things);
 
 	// ---------- it goes on by itself ----------
 
@@ -608,8 +669,8 @@ public partial class Shop : StageSet
 		var still = Motion.Now == Motion.Level.None;
 		if (_sign != null) _sign.Ink = Lit && !_electric ? Print.Paper : new Color("3b3836");
 		// the door, and what it does to everything else
-		var to = Math.Max(_way, _ajar);
-		if (_way == 1 && still) { _way = 0; to = _ajar; }
+		if (_way == 1 && still) _way = 0;
+		var to = _held ? 1 : Math.Max(_way, _ajar);
 		_open = still ? to : Mathf.MoveToward(_open, to, dt * rush / 0.15f);
 		_leaf.Scale = new Vector2(1 - 0.8f * _open, 1);
 		if (still) return;
@@ -619,7 +680,9 @@ public partial class Shop : StageSet
 		_shelf.Position = _shaken < 0.35 && _shaken > -1.6 ? new Vector2(((int)(_t * 24) & 1) == 0 ? 0.9f : -0.9f, 0) : Vector2.Zero;
 		// the till's drawer, out and in; the flag, up
 		_drawer.Position = new Vector2(1152, 511 + 11 * (_rung < 0.08 ? (float)_rung / 0.08f : _rung < 0.75 ? 1 : Math.Max(0, 1 - ((float)_rung - 0.75f) / 0.15f)));
-		_flag.Position = new Vector2(1196, 439 + 26 * (1 - Cues.Eased(Math.Clamp((float)_rung / 0.14f, 0, 1), Ease.Back)));
+		_flagUp = _flagDown ? Math.Max(0, _flagUp - dt / 0.12f) : Cues.Eased(Math.Clamp((float)_rung / 0.14f, 0, 1), Ease.Back);
+		_flag.Position = new Vector2(1196, 439 + 28 * (1 - _flagUp));
+		if (_flagDown && _flagUp <= 0) _flag.Visible = false;
 		for (var i = 0; i < _shades.Count; i++)
 			if (IsInstanceValid(_shades[i])) { _shades[i].RotationDegrees = 1.4f * MathF.Sin((float)_t * 0.8f + i * 2) + (_t * 0.23 % 1 < 0.1 ? 0.8f * MathF.Sin((float)_t * 22) : 0); }
 		// the cat
@@ -656,10 +719,20 @@ public partial class Shop : StageSet
 		}
 	}
 
+	/// <summary>When the door was opened for whoever's at the counter now, in the list of their coming in.</summary>
+	public float CameIn { get; private set; }
+
+	/// <summary>Somebody coughs, for so long, at a time in a list; the bottles feel it, if it's Mr. Kraus.</summary>
+	public void Coughs(Cues c, float t, float seconds, Guest who)
+	{
+		for (var k = 0f; k < seconds - 0.3f; k += 1.1f) c.At(t + k, () => { if (IsInstanceValid(who.P)) who.P.React(Mood.Ill); if (who.Who == "kraus" && seconds > 1) _shaken = -0.9; });
+		who.NextCough = _rng.RandfRange(9, 16);
+	}
+
 	private void Cough(Guest q)
 	{
 		q.P.React(Mood.Ill);
-		Sfx.Play("cough", q == Caller ? -9f : -15f, 0.06f, q.Tread);
+		Heard.Utter(_rng.Randf() < 0.4f ? "coughs" : "cough", q, q == Caller ? -4 : -9);
 	}
 
 	/// <summary>Mr. Bradford's clock, which is wrong. The pendulum doesn't know.</summary>
@@ -669,7 +742,7 @@ public partial class Shop : StageSet
 		public Clock()
 		{
 			MouseFilter = MouseFilterEnum.Ignore;
-			AddChild(Cutout.Pic("shop_clock", 1138, 112, 54, 1, 1, 0.4f));
+			AddChild(Cutout.Pic("shop_clock", 1138, 112, 54, 1, 1, 0.1f));
 			_p.Position = new Vector2(1165, 145);
 			AddChild(_p);
 		}
@@ -694,16 +767,22 @@ public partial class Shop : StageSet
 	private sealed partial class Calendar : Control
 	{
 		private readonly Leaf _leaf = new();
-		public Calendar() { MouseFilter = MouseFilterEnum.Ignore; AddChild(Cutout.Pic("calendar", 1238, 150, 42, 1, 1, 0.3f)); _leaf.Position = new Vector2(1236, 149); AddChild(_leaf); }
+		public Calendar() { MouseFilter = MouseFilterEnum.Ignore; AddChild(Cutout.Pic("calendar", 1238, 150, 42, 1, 1, 0.1f)); _leaf.Position = new Vector2(1236, 149); AddChild(_leaf); }
 		public int Month { set => _leaf.Month = value; }
+		public bool Ring { set { _leaf.Ring = value; _leaf.QueueRedraw(); } }
 		private sealed partial class Leaf : Prop
 		{
 			private int _m = 1;
 			public int Month { set { _m = value; QueueRedraw(); } }
+			public bool Ring { get; set; }
 			public override void _Draw()
 			{
 				var s = Lang.Code == "zh" ? $"{_m}月" : new[] { "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC" }[_m - 1];
-				DrawString(Print.Rye, new Vector2(4, 41), s, HorizontalAlignment.Center, 38, 14, Print.Ink);
+				DrawString(Print.Rye, new Vector2(4, Ring ? 28 : 38), s, HorizontalAlignment.Center, 38, 14, Print.Ink);
+				if (!Ring) return;
+				DrawString(Print.Rye, new Vector2(4, 46), "24", HorizontalAlignment.Center, 38, 13, Print.Ink);
+				var loop = Enumerable.Range(0, 27).Select(i => i / 25f * MathF.Tau - 1.2f).Select((a, i) => new Vector2(23.5f + (12 + i * 0.05f) * MathF.Cos(a), 41.5f + (8.4f - i * 0.04f) * MathF.Sin(a))).ToArray();
+				DrawPolyline(loop, new Color(Print.Ink, 0.85f), 1.5f, true);
 			}
 		}
 	}

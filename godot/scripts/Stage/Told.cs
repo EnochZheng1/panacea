@@ -4,35 +4,26 @@ using System.Linq;
 using Godot;
 using Panacea.Slice;
 using Panacea.UI;
-using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
-/// <summary>Something that a choice has just done, and by how much: <c>cash</c> (in cents), <c>talk</c>, <c>name</c>, <c>trust</c>, <c>line</c>, <c>leaves</c>.</summary>
-public readonly record struct Told(string What, double By, string Words = "")
+/// <summary>Something that a choice has just moved: what, whose, and by how much, in that figure's own unit (cents, points). It's the messenger between the rules' own list of what has changed and whoever keeps the figures.</summary>
+public readonly record struct Told(Stat Stat, string Who, double Amount)
 {
-	/// <summary>
-	/// Said once for each thing that has changed, and where on the page it came from, at the moment that it should be seen to
-	/// go: whoever keeps the figures along the top has it fly there. Nobody need listen.
-	/// </summary>
+	/// <summary>At the moment that it should be seen to go, and from where on the page. Nobody need listen.</summary>
 	public static event Action<Told, Vector2>? Flew;
 	public static void Send(Told t, Vector2 from) => Flew?.Invoke(t, from);
 
-	/// <summary>The figures as they stood before.</summary>
-	public sealed record Was(int Cash, double Talk, double Name, int Trust, int Lines)
+	/// <summary>
+	/// What has moved since a mark in <c>S.Changes</c> (its length, before the press): one for each figure and person, added up, in the
+	/// order that they first moved; then a line to print, if there's one, and whoever wouldn't wait.
+	/// </summary>
+	public static List<Told> Since(Game g, int mark)
 	{
-		public static Was Now(Game g, string who) => new(g.S.Cash, g.S.Talk, g.S.GoodName, g.S.People.TryGetValue(who, out var p) ? p.Trust : 0, g.S.Lines.Count);
-		/// <summary>What's different now.</summary>
-		public IEnumerable<Told> Since(Game g, string who)
-		{
-			var n = Now(g, who);
-			if (n.Cash != Cash) yield return new("cash", n.Cash - Cash, (n.Cash > Cash ? "+" : "") + Game.Money(n.Cash - Cash));
-			if (Math.Abs(n.Talk - Talk) > 0.01) yield return new("talk", n.Talk - Talk);
-			if (Math.Abs(n.Name - Name) > 0.01) yield return new("name", n.Name - Name);
-			if (n.Trust != Trust) yield return new("trust", n.Trust - Trust);
-			if (n.Lines > Lines) yield return new("line", n.Lines - Lines);
-			if (g.LeftQueue != null) yield return new("leaves", -1, g.LeftQueue);
-		}
+		var all = g.S.Changes.Skip(mark).GroupBy(c => (c.Stat, c.Who)).Select(c => new Told(c.Key.Stat, c.Key.Who, c.Sum(x => x.Amount))).Where(t => Math.Abs(t.Amount) > 1e-6).ToList();
+		if (g.Taken is { } line && all.All(t => t.Stat != Stat.Line)) all.Add(new(Stat.Line, line.Id, 1));
+		if (g.LeftQueue is { } who && all.All(t => t.Stat != Stat.Leaves)) all.Add(new(Stat.Leaves, who, -1));
+		return all;
 	}
 }
 

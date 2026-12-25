@@ -142,7 +142,7 @@ public partial class TitleStage : Control
 		{
 			var p = new Puppet(cut, tall, new Vector2(x, Floor - (int)(x / 84) % 2 * 5), 0.96f) { Halo = 3.5f, Life = body.Life, Lids = body.Lids, Tremor = Motion.Boils ? body.Tremor : 0 };
 			var one = new One { Who = who, P = p, Body = body, Breath = new Puffs(9, 20) { Going = false }, NextBreath = _rng.RandfRange(0.5f, 4), NextCough = _rng.RandfRange(3, 9), Phase = _rng.Randf() * 6, Coughs = body.Coughs || of == null && who is "kraus" or "marino" };
-			p.Step += () => { if (_on) Sfx.Play(_cold ? "steps_snow" : "step", -14f, 0.08f); };
+			p.Step += () => { if (_on) Sfx.Play(_cold ? "steps_snow" : Heard.Feet(p.Cut), -8f, 0.08f); };
 			_people.Add(one);
 			_queue.AddChild(p);
 		}
@@ -348,7 +348,7 @@ public partial class TitleStage : Control
 		void Face() => p.Left = p.Cut.StartsWith("wc_lady", StringComparison.Ordinal) ? !toLeft : toLeft;
 		Face();
 		if (standing != null) return;
-		if (near) p.Step += () => { if (_on) Sfx.Play(_cold ? "steps_snow" : "step", -9f, 0.08f); };
+		if (near) p.Step += () => { if (_on) Sfx.Play(_cold ? "steps_snow" : Heard.Feet(p.Cut), -4f, 0.08f); };
 		p.Walk(to, 960 / (near ? _rng.RandfRange(128, 170) : _rng.RandfRange(30, 44)), () => { _passing.Remove(one); p.QueueFree(); });
 		Face();
 	}

@@ -14,8 +14,8 @@ public sealed record Bench(List<BodyLine> Bodies, List<GoodFor> Good, int Cost, 
 /// <summary>A line in the case: about how many it would bring, with what else is in the frame; its tickets; and its note.</summary>
 public sealed record Slug(string Id, string Kind, string Text, int About, string AboutWords, int Used, bool In, List<Chip> Chips, string Note);
 
-/// <summary>A size of notice: what it costs, about how many it'd bring, what's cleared on it by the month's end, and why it's shut, if it is.</summary>
-public sealed record SizeOf(int Size, string Name, int Cents, int About, int Clears, string Words, string Shut);
+/// <summary>A size of notice: what it costs, about how many it'd bring, what's cleared on it by the month's end, the sum in words, and why it's shut, if it is.</summary>
+public sealed record SizeOf(int Size, string Name, int Cents, int About, int Clears, string Words, string Sum, string Shut);
 
 /// <summary>The copy desk: what the notice will do as it stands, or why it can't go.</summary>
 public sealed record Desk(string Audience, int About, string Crowd, int Back, string BackWords, int Costs, int Brings, string Sum, int Belief, string BeliefWords, List<Chip> Why, bool Whole, bool AllSo, string So, List<Chip> Does, string Says, string? Shut);
@@ -66,13 +66,12 @@ public sealed partial class Game
         var strong = r.Has("laudanum") || r.Has("coca");
         var good = Troubled.Select(t => new GoodFor(t.Id, T(t.Name), Math.Clamp(Eases(t.Id, r) / t.Full, 0, 1), t.Mark / t.Full, !strong && Eases(t.Id, r) >= t.Mark, strong ? T("With opium or coca in it, it’s never the right one.") : T(t.Least))).ToList();
         var cost = r.Made ? CostOf(r) : 0;
-        var outlook = Foretell(null, r);
-        var expected = Year < 1887 ? outlook.Deaths : 0;
+        var (bottles, expected) = Foretell(null, r).By.GetValueOrDefault(r.Id);
         var audience = r.Id == "syrup" ? "mothers" : "everyone";
         double relief = Math.Min(0.26, Relief(audience, r) * 0.055), habit = Math.Min(0.26, r.Habit * 0.055);
         var again = r.Made ? (int)Math.Round(100 * Math.Max(0.1, Keeps(r, audience) - 0.12)) : 0;
         var why = !r.Made ? "" : habit > 0.08 && habit >= relief ? T("They can’t leave it off.") : relief * 100 >= 16 ? T("It does something for them.") : T("It doesn’t do much, and they notice.");
-        return new(bodies, good, cost, r.Price, r.Price - cost, !r.Made ? "" : F($"It costs {Cents(cost)} to fill, and sells for {Cents(r.Price)}. You clear {Cents(r.Price - cost)}."), expected, r.Made ? RiskWords(expected) : "", expected >= RiskyAt,
+        return new(bodies, good, cost, r.Price, r.Price - cost, !r.Made ? "" : F($"It costs {Cents(cost)} to fill, and sells for {Cents(r.Price)}. You clear {Cents(r.Price - cost)}."), expected, r.Made ? RiskOf(bottles, expected) : "", expected >= RiskyAt,
             again, r.Made ? F($"Of ten who try it, about {Count((int)Math.Round(again / 10.0))} come back.") : "", why);
     }
 
@@ -136,11 +135,11 @@ public sealed partial class Game
         var (name, cents, _) = SizesNow[size];
         var r = OnDesk(remedy);
         var shut = CanAfford(size) ? "" : F($"There’s {Money(S.Cash)} in the till.");
-        if (r == null) return new(size, T(name), cents, 0, 0, "", shut);
+        if (r == null) return new(size, T(name), cents, 0, 0, "", "", shut);
         var (audience, _, _, belief, _, _) = Weigh(r, headline == null ? null : C.LineBy[headline], claim == null ? null : C.LineBy[claim], quote == null ? null : C.LineBy[quote]);
         var n = Crowd(size, belief, audience);
         var clears = (int)Math.Round(n * Each(r, audience)) - cents;
-        return new(size, T(name), cents, Guess(n), clears, F($"about {Guess(n):#,0}"), shut);
+        return new(size, T(name), cents, Guess(n), clears, F($"about {Guess(n):#,0}"), F($"About {Cents(clears + cents)}, less {Cents(cents)}: {Signed(clears)}."), shut);
     }
 
     /// <summary>What the notice will do as it stands, with whatever's in the frame: a part of it, or the whole. Shut says why it can't go to press, if it can't.</summary>
@@ -253,7 +252,7 @@ public sealed partial class Game
         {
             "sell" => [new(Stat.Till, "", b.Cents), new(Stat.Kept, "list_sell", 1)],
             "write" => [new(Stat.Till, "", -ToWrite(b)), new(Stat.Kept, "list_write", 1)],
-            "burn" => [new(Stat.Nothing, "burn", 0, Sure.Certain, "burn", 1, T("They can’t be sold, then, or answered."))],
+            "burn" => [new(Stat.Nothing, "burn", 0, Sure.Certain, "burn")],
             _ => [new(Stat.Nothing, "keep", 0)],
         };
     }

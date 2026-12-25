@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Panacea.Slice;
@@ -25,7 +24,7 @@ public partial class Opening : Control
 	private readonly LineEdit _name;
 	private double _t, _nextLook = 1.5;
 
-	/// <summary>How long the board, the lamp and the flats take, over the back room, if nobody hurries them: for whatever is to come down after them.</summary>
+	/// <summary>How long the board, the lamp and the flats take, over the back room, if nobody hurries them: and then there's the strip, let down.</summary>
 	public const float Takes = 1.45f;
 
 	private static string Sign(string name) => T("DR. {dr}").Replace("{dr}", string.IsNullOrWhiteSpace(name) ? "" : Game.Clean(name)).ToUpperInvariant().Trim();
@@ -36,17 +35,12 @@ public partial class Opening : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		Rehearsal.Begin(main);
 
-		// ---- the shop: there's stock on the shelf, and nobody in it
-		var g = new Game("opening", "");
-		g.Mix("panacea", new Dictionary<string, int> { ["spirit"] = 2 });
+		// ---- the shop: there's stock on the shelf, and nobody in it, and nothing on the window yet
 		_set = new Shop();
 		AddChild(_set);
-		_set.Dress(g);
-		_set.Dawn(Array.Empty<SceneDef>());
+		_set.Vacant();
 		Night();
-		// (the shop's own lettering has a name on it already: it's this that's being painted)
 		var was = Print.Descendants<Lettering>(_set).First();
-		was.Visible = false;
 		_letters = new OpeningLetters(T("the Green Bottle"), Print.Paper) { Position = was.Position };
 		_set.Plane(Depth.Street).AddChild(new OpeningPainter(_letters));
 		was.GetParent().AddChild(_letters);
@@ -140,7 +134,7 @@ public partial class Opening : Control
 		paper.Position = home + from;
 		paper.RotationDegrees = askew;
 		c.Over(t, 0.2f, f => { if (!IsInstanceValid(paper)) return; paper.Position = home + from * (1 - f); paper.RotationDegrees = askew * (1 - f); }, Ease.Back);
-		c.Sound(t + 0.04f, "paper_lands", -6);
+		c.Sound(t + 0.04f, "paper_lands", -4);
 	}
 
 	/// <summary>The twenty-five dollars goes in the till, and the flag on it says so.</summary>
@@ -175,22 +169,29 @@ public partial class Opening : Control
 		var over = Off();
 		signed(name, year);
 		main.AddChild(over);
+		// the strip's let down when this goes up, and not behind it
+		var strip = main.Strip;
+		if (strip.Visible) { Cues.FinishAll(); main.MoveChild(over, strip.GetIndex()); strip.Position = new Vector2(0, -StripView.High - 6); }
+		Control? hand = null;
 		_letters.Say(Sign(main.G.Doctor)); _letters.Finish();
 		var board = new OpeningBoard(Sign(main.G.Doctor), T("the Green Bottle")) { Down = 0 };
 		over.AddChild(board);
 		var c = Cues.On(over);
+		// (whatever has the keyboard in there has it again when it can be seen)
+		c.At(0.02f, () => { hand = over.GetViewport().GuiGetFocusOwner(); hand?.ReleaseFocus(); });
 		// the papers are swept off
 		c.Over(0, 0.24f, f => { if (IsInstanceValid(_words)) { _words.Position = new Vector2(0, 600 * f); } }, Ease.In);
 		_ways.Visible = false;
-		c.Sound(0.1f, "match", -2);
+		c.Sound(0.1f, "match");
 		c.Over(0.1f, 0.34f, f => board.Down = f, Ease.Drop);
-		c.Sound(0.33f, "slam", -10, 1.25f);
+		c.Sound(0.33f, "slam", -8, 1.25f);
 		c.At(0.35f, () => { board.Swing(); _set.Knock(4); });
 		// it's lit, it gutters, and it's lit
 		c.At(0.46f, () => Lamp(0.7f)).At(0.52f, () => Lamp(0.15f)).At(0.6f, () => Lamp(1));
-		c.Sound(1.04f, "flats", -2);
+		c.Sound(1.04f, "flats");
+		c.At(1.16f, () => { if (strip.Visible) strip.Hang(main.G.StripNow()); });
 		c.Over(1.06f, Takes - 1.06f, f => { Apart(f); board.Position = new Vector2(640, -40 - 330 * f); _band.Position = new Vector2(0, -60 * f); }, Ease.Both);
-		c.At(Takes, over.QueueFree);
+		c.At(Takes, () => { if (hand != null && IsInstanceValid(hand) && hand.IsVisibleInTree() && over.GetViewport().GuiGetFocusOwner() == null) hand.GrabFocus(); over.QueueFree(); });
 		c.Go();
 	}
 

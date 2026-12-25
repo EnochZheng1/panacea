@@ -117,6 +117,8 @@ public partial class Puppet : Control
 			_k = value / _rig.Box.Size.Y;
 			Size = new Vector2(_rig.Box.Size.X * _k, value);
 			Halo = _halo;
+			// the tremble of the line is nine tenths of a point of the page, however large they're standing
+			_mat.SetShaderParameter("amount", 0.9f * _rig.Scale / _k);
 			Put();
 		}
 	}
@@ -193,6 +195,15 @@ public partial class Puppet : Control
 		if (_takes <= 0.01f) Arrive();
 	}
 	public void Walk(float x, float seconds, Action? then = null) => Walk(new Vector2(x, Feet.Y), _tall, seconds, then);
+
+	/// <summary>One piece of them, by itself, jumps by so much and comes down again: a child who's on his feet for the first time.</summary>
+	public void Hop(string piece, Vector2 by, float seconds, Action? then = null)
+	{
+		if (!_by.TryGetValue(piece, out var p) || Motion.S(seconds) <= 0.01f) { if (_by.TryGetValue(piece, out var q)) q.At += by / _k; then?.Invoke(); return; }
+		_hops.Add(new Hopping { Piece = p, By = by / _k * new Vector2(Left ? -1 : 1, 1), Takes = Motion.S(seconds), Then = then });
+	}
+	private sealed class Hopping { public Piece Piece = null!; public Vector2 By; public float Takes, Went; public Action? Then; }
+	private readonly List<Hopping> _hops = new();
 
 	/// <summary>Whatever they were on the way to, they're there.</summary>
 	public void Arrive()
@@ -334,6 +345,19 @@ public partial class Puppet : Control
 			Want(_heldLeft ? "fore_l" : "fore_r", 0, 0, _heldLeft ? 74 : -74);
 		}
 		if (Tremor > 0) { root += new Vector3(Tremor * MathF.Sin(t * 47) / _k * 0.5f, 0, 0); Want("head", Tremor * 0.4f * MathF.Sin(t * 39)); }
+		for (var i = _hops.Count - 1; i >= 0; i--)
+		{
+			var jump = _hops[i];
+			jump.Went = Math.Min(jump.Takes, jump.Went + dt);
+			var f = jump.Went / jump.Takes;
+			jump.Piece.Want += new Vector3(jump.By.X * f, jump.By.Y * f - 26 * MathF.Sin(f * MathF.PI), 9 * MathF.Sin(f * MathF.PI * 2));
+			if (f < 1) continue;
+			// (where it comes down is where it is from now on)
+			jump.Piece.At += jump.By; jump.Piece.Pivot += jump.By;
+			jump.Piece.Now -= new Vector3(jump.By.X, jump.By.Y, 0);
+			_hops.RemoveAt(i);
+			jump.Then?.Invoke();
+		}
 		root += Reaction(t);
 
 		// everything is on a spring, so that a head comes to rest after the shoulders do (in small steps, or a slow frame throws them)

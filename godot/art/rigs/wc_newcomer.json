@@ -7,7 +7,7 @@
     { "id": "arm_r", "items": "6,7,10/0,11,12,30-34", "pivot": [334, 436], "parent": "torso", "hand": [440, 588] },
     { "id": "arm_l", "items": "10/1,13,14", "pivot": [240, 438], "parent": "torso", "hand": [282, 538] },
     { "id": "collar", "items": "18-23", "parent": "torso" },
-    { "id": "bottle", "items": "24-29", "parent": "arm_l" },
+    { "id": "flask", "items": "24-29", "parent": "arm_l" },
     { "id": "head", "items": "35-41", "pivot": [285, 392], "parent": "torso", "draw": [{ "d": "M239,286 C237,262 256,246 285,246 C314,246 333,262 331,286 L321,286 L319,276 C310,270 300,268 285,268 C270,268 259,270 251,276 L249,286 Z", "class": "k" }] },
     { "id": "brows", "items": "48", "parent": "head" },
     { "id": "eyes", "items": "42,43,46,47", "parent": "head" },

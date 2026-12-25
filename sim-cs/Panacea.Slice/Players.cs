@@ -10,9 +10,10 @@ public static class Players
     public const string Reformer = "reformer";
 
     /// <summary>Plays to the end of a year: 1885, or 1886 when it goes <paramref name="on"/>, or whichever is given (1887; 1906). <paramref name="each"/> is called at every step, before the player acts.</summary>
-    public static Game Play(string kind, string seed, Action<Game>? each = null, bool on = false, string doctor = "Merriweather", int to = 0)
+    /// <param name="rules">1 to play it as the first beta did, all the way.</param>
+    public static Game Play(string kind, string seed, Action<Game>? each = null, bool on = false, string doctor = "Merriweather", int to = 0, int rules = Game.Latest)
     {
-        var g = new Game(seed, doctor);
+        var g = new Game(seed, doctor, rules: rules);
         var r = new Rng(seed + kind);
         var last = to > 0 ? to : on ? 1886 : 1885;
         for (var guard = 0; !(g.S.Phase == Phase.Closed && g.Year >= last) && guard < 2400; guard++)
@@ -28,7 +29,7 @@ public static class Players
                 // the last of the money, before the map comes out
                 Phase.Reckoning when g.Year == 1886 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
                 Phase.Reckoning when g.Year == 1886 => g.ShutDoors(kind is "greedy" or "ruthless" ? [] : g.S.Doors.Values.Where(d => d.Remedy != null && d.Dead > 0).Select(d => d.Id).ToList()),
-                Phase.Closed => g.NextYear(),
+                Phase.Closed => g.NextYear(rules),
                 Phase.Post => Post(g, kind, r),
                 Phase.Reckoning when g.Year == 1887 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
                 Phase.Reckoning when g.Year == 1887 => List(g, kind, r),

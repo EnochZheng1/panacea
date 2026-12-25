@@ -109,12 +109,14 @@ public sealed partial class Game
     // ---------- into the next year ----------
 
     /// <summary>The shop goes on into 1886, with everything 1885 did to it.</summary>
-    public bool NextYear()
+    /// <remarks>A shop that was opened in the first beta goes over to the rules of the day at the New Year, unless it's told not to.</remarks>
+    public bool NextYear(int rules = Latest)
     {
-        if (S.Phase == Phase.Closed && S.Month == Last86) return ToThePost();
-        if (S.Phase == Phase.Closed && S.Month == Last87) return ToTheYears();
-        if (S.Phase != Phase.Closed || S.Month != LastMonth) return false;
-        Log("year");
+        if (S.Phase != Phase.Closed || S.Month != LastMonth && S.Month != Last86 && S.Month != Last87) return false;
+        if (rules > 1) Log("year", rules.ToString(Inv)); else Log("year");
+        Rules = Math.Max(Rules, rules);
+        if (S.Month == Last86) return ToThePost();
+        if (S.Month == Last87) return ToTheYears();
         S.Flags.Add("art_" + Article!.Kind);
         S.Month = First86;
         S.News.Clear();
@@ -127,15 +129,15 @@ public sealed partial class Game
         if (S.Flags.Contains("lost"))
         {
             // Mr. Tuttle can't make it himself, and lets it back to the only man who can
-            S.Debt = 0;
+            Owe(-S.Debt, T("He has the shop"));
             if (S.Cash > 1500) S.Petty.Add(new Petty(S.Month, C.CastBy["tuttle"].Name, T("What was in the till"), 1500 - S.Cash, true));
-            S.Cash = Math.Min(S.Cash, 1500);
-            S.Rent += 700;
+            Till(Math.Min(S.Cash, 1500) - S.Cash, T("He has the shop"));
+            Costs(700, T("He has the shop"));
         }
         // an owner pays himself, and the boy
-        if (S.Flags.Contains("owns")) S.Rent -= 900;
+        if (S.Flags.Contains("owns")) Costs(-900, T("The house is yours"));
         S.Flags.Remove("short");
-        S.Talk *= 0.75;
+        Talk(S.Talk * 0.75, T("A new year"));
         Slot("syrup");
         Slot("bitters");
         NewLines();
@@ -252,7 +254,8 @@ public sealed partial class Game
         var b = Buys.FirstOrDefault(b => b.Id == id);
         if (S.Phase is not (Phase.Round or Phase.Post) || b == null || S.Cash < b.Cost) return false;
         Log("buy", id);
-        S.Cash -= b.Cost;
+        _why = b.Label;
+        Till(-b.Cost, _why);
         _other -= b.Cost;
         S.Petty.Add(new Petty(S.Month, "", b.Label, -b.Cost));
         S.Bought.Add(id);
@@ -277,11 +280,11 @@ public sealed partial class Game
         if (S.Phase is not (Phase.Round or Phase.Post) && !(S.Phase == Phase.Reckoning && Year is 1886 or 1887) || Goal == null || GoalDone || cents <= 0 || cents > S.Cash || S.Debt > 0) return false;
         Log("putby", cents.ToString(Inv));
         cents = Math.Min(cents, GoalCost - S.PutBy);
-        S.Cash -= cents;
+        Till(-cents, F($"Put by for {GoalName}"));
         S.PutBy += cents;
         S.Petty.Add(new Petty(S.Month, "", F($"Put by for {GoalName}"), -cents, true));
         // nobody pays rent on a house that he has bought
-        if (GoalDone && Goal == "house" && !S.Flags.Contains("goal2") && !S.Flags.Contains("owns")) S.Rent -= S.Flags.Contains("lost") ? 1600 : 900;
+        if (GoalDone && Goal == "house" && !S.Flags.Contains("goal2") && !S.Flags.Contains("owns")) Costs(S.Flags.Contains("lost") ? -1600 : -900, T("The house is yours"));
         if (GoalDone && Year == 1887) { S.News.Add((S.Flags.Contains("goal2") ? "goal2_" : "goal87_") + Goal); S.Flags.Add(S.Flags.Contains("goal2") ? "goal2_done" : "goal_done"); }
         else if (GoalDone) { S.Flags.Add("goal_done"); S.News.Add("goal_" + Goal + (Goal == "ward" && Value("babies86") >= 1 ? "_dead" : "")); }
         if (S.Phase == Phase.Reckoning) JudgeRound();
@@ -341,7 +344,7 @@ public sealed partial class Game
                 // it was said to somebody's face, and now the barrow has gone
                 S.Flags.Remove("word_" + def.Id);
                 S.Flags.Add("broke_" + def.Id);
-                S.GoodName = Math.Max(0, S.GoodName - 6);
+                Name(Math.Max(0, S.GoodName - 6), F($"You’d said that nothing more would go to {def.Name}"));
             }
             var n = sent * 12 * Step;
             var owed = n * PriceAt(def, d.Remedy);
@@ -357,19 +360,21 @@ public sealed partial class Game
             d.Proof = r.Pours.GetValueOrDefault("spirit");
             d.Coca = r.Has("coca");
             d.Felt = IsFelt(r);
-            if (def.Good > 0) S.GoodName = Math.Min(BestName, S.GoodName + def.Good);
-            // at the barn it is the waking that does it
-            var dose = Math.Max(r.Opiate, def.Needs == "coca" ? r.Pours.GetValueOrDefault("coca") : 0);
+            if (def.Good > 0) Name(Math.Min(BestName, S.GoodName + def.Good), def.Name);
+            var dose = DoseAt(def, r);
             if (dose >= 1)
             {
-                var per = (def.Audience == "mothers" ? 0.0050 : 0.0009) * Math.Pow(dose, 1.2) * def.Risk;
-                var dead = Math.Min(4, _rng.Round(n * per));
+                var dead = Math.Min(4, _rng.Round(n * PerAt(def, dose)));
                 d.Dead += dead;
-                if (dead > 0) { S.News.Add("behind_" + def.Id); S.Talk += dead; }
+                if (dead > 0) { S.News.Add("behind_" + def.Id); Talk(S.Talk + dead, F($"Behind {def.Name}")); }
             }
             Reorder(def, d, r);
         }
     }
+
+    /// <summary>What does it, behind a door: at the barn it is the waking.</summary>
+    private static double DoseAt(DoorDef def, Remedy r) => Math.Max(r.Opiate, def.Needs == "coca" ? r.Pours.GetValueOrDefault("coca") : 0);
+    private static double PerAt(DoorDef def, double dose) => (def.Audience == "mothers" ? 0.0050 : 0.0009) * Math.Pow(dose, 1.2) * def.Risk;
 
     /// <summary>Whoever is pleased wants more, and whoever isn't wants less, and either way there is a reason for it.</summary>
     private void Reorder(DoorDef def, Door d, Remedy r)

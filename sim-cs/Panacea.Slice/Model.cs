@@ -59,11 +59,11 @@ public sealed class Person
     public bool Alive { get; set; } = true;
     public bool Gone { get; set; }
     /// <summary>0 well; 1 heavy-eyed; 2 hard to wake; 3 the last warning; at <see cref="Limit"/> they die.</summary>
-    public int Harm { get; set; }
+    public int Harm { get; internal set; }
     public int Limit { get; set; } = 4;
     public double Tolerance { get; set; }
-    public double Habit { get; set; }
-    public int Trust { get; set; } = 3;
+    public double Habit { get; internal set; }
+    public int Trust { get; internal set; } = 3;
     /// <summary>Bottles they have had from the shop, and of those, bottles with opium in.</summary>
     public int Bottles { get; set; }
     public int Strong { get; set; }
@@ -81,6 +81,9 @@ public sealed class Person
 }
 
 public sealed record Sale(int Month, string Person, string Remedy, double Opiate, int Price);
+
+/// <summary>A bottle as it went over the counter: what was in it then, whatever has been put in the others since.</summary>
+public sealed record Handed(string Remedy, double Opiate, double Habit, int Price, int Cost);
 
 /// <summary>An advertisement as it was printed, and what came of it. Every one is kept.</summary>
 public sealed class Ad
@@ -133,6 +136,20 @@ public sealed class MonthBook
     public int Turned { get; set; }
     public int Passing => Math.Max(0, Bottles - FromNotice - CameBack);
     public int CashEnd { get; set; }
+    /// <summary>Of the bottles, those that went to somebody with a name; and how many of those were the right one.</summary>
+    public int Named { get; set; }
+    public int Right { get; set; }
+    /// <summary>How things stood when the book was shut: the strip's figures, and the year's goal.</summary>
+    public double NameEnd { get; set; }
+    public double TalkEnd { get; set; }
+    public int RegularsEnd { get; set; }
+    public int DeadEnd { get; set; }
+    public int DebtEnd { get; set; }
+    public int PutByEnd { get; set; }
+    public long HeadingEnd => Goal?.Heading ?? 0;
+    public BigGoal? Goal { get; set; }
+    /// <summary>How many of the sums that changed hands had been written down by then.</summary>
+    internal int PettyEnd { get; set; }
     /// <summary>By post: letters that came, boxes that went, what was in the envelopes, what the stamps cost; how many had written before, and how many who had didn't.</summary>
     public int Letters { get; set; }
     public int Boxes { get; set; }
@@ -147,11 +164,11 @@ public sealed class State
 {
     public int Month { get; set; } = 1;
     public Phase Phase { get; set; } = Phase.Mix;
-    public int Cash { get; set; }
-    public int Debt { get; set; }
+    public int Cash { get; internal set; }
+    public int Debt { get; internal set; }
     /// <summary>What the ward says against the shop, 0 to 100, and what it says for it.</summary>
-    public double Talk { get; set; }
-    public double GoodName { get; set; }
+    public double Talk { get; internal set; }
+    public double GoodName { get; internal set; }
     public List<Remedy> Remedies { get; } = new();
     public Dictionary<string, Person> People { get; } = new();
     public HashSet<string> Flags { get; } = new(StringComparer.Ordinal);
@@ -171,7 +188,7 @@ public sealed class State
     public List<string> Walked { get; } = new();
     public int Asked { get; set; }
     /// <summary>The rent and the boy, by the month, in cents.</summary>
-    public int Rent { get; set; } = Game.Rent;
+    public int Rent { get; internal set; } = Game.Rent;
     /// <summary>The opium in the bottle an inquest is about, whatever has been put in the bottle since.</summary>
     public double Evidence { get; set; }
     /// <summary>How often each story has been printed, and the month it last was.</summary>
@@ -180,6 +197,14 @@ public sealed class State
     /// <summary>News the counter made this month, for the paper.</summary>
     public List<string> News { get; } = new();
     public Dictionary<string, int> Owed { get; } = new();
+    /// <summary>What the counter has put in the till since the last book was shut.</summary>
+    public int TakenToday { get; internal set; }
+    /// <summary>Everything that has moved a figure, in the order that it did, and why.</summary>
+    public List<Change> Changes { get; } = new();
+    /// <summary>What has been ticked on the year's list, and the month that it was.</summary>
+    internal Dictionary<string, int> Ticked { get; } = new(StringComparer.Ordinal);
+    /// <summary>And what can't be, any more.</summary>
+    internal Dictionary<string, int> Missed { get; } = new(StringComparer.Ordinal);
 
     // ---------- from 1886 ----------
 

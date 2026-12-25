@@ -151,6 +151,20 @@ switch (args[1])
 		}
 		break;
 	}
+	case "regulars":
+	{
+		// the people one meets most, each with the first thing that they ever say, at the pace of the game: one after another, in one file
+		var c = Content.Load(); var g = new Game("lines", "Merriweather"); var pcm = new List<short>();
+		foreach (var id in new[] { "k1", "b1", "e1", "p1", "m1", "t1", "h1", "f1", "c1", "s_actress", "s_soldier", "s_voss", "v_weiss1", "v_kehoe1", "v_ship1", "n87_bunce" })
+		{
+			var x = c.SceneBy[id]; var v = VoiceCast.Of(x.Who, x.Name ?? c.CastBy[x.Who].Name, x.Cut, x.Sex ?? c.CastBy[x.Who].Sex);
+			var said = VoiceSynth.Say(g.Fill(x.Text), v, pace: 1.45f, most: 7, told: 1e6f, between: 200);
+			Console.WriteLine($"{pcm.Count / (double)VoiceSynth.Hz,6:0.0}s  {x.Name ?? c.CastBy[x.Who].Name}");
+			pcm.AddRange(said.Pcm[..Math.Min(said.Pcm.Length, (int)((said.To + 0.2f) * VoiceSynth.Hz))]); pcm.AddRange(new short[VoiceSynth.Hz * 9 / 10]);
+		}
+		Wav($"{root}/regulars.wav", pcm.ToArray());
+		break;
+	}
 	case "lines":
 	{
 		// everything that anybody ever says, in both languages, at the pace of the game: that each letter has its time, and how long it all takes

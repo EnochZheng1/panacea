@@ -59,7 +59,7 @@ public partial class ListCard : Control
 	/// <summary>The second leaf: every figure on the strip, in words; and how to read a ticket.</summary>
 	private void Figures(Rect2 at)
 	{
-		var v = Kit.Column(10);
+		var v = Kit.Column(7);
 		foreach (var (icon, figure, name, note) in G.FiguresNow())
 		{
 			var row = Kit.Row(14);
@@ -107,6 +107,22 @@ public partial class ListCard : Control
 			v.AddChild(new HintLine(o.From + T(": ") + o.Words, (o.Say.Length > 0 ? o.Say : o.Wants) + Space + F($"{Game.Cents(o.Price)} each."), o.Taken && o.Suits));
 		}
 		if (all.Count > 0) v.AddChild(Kit.Italic(T("Nothing here has to be done."), 20));
+		// and what it's all towards
+		if (G.Big() is { Cost: > 0 } big)
+		{
+			v.AddChild(new Control { CustomMinimumSize = new Vector2(0, 10), MouseFilter = MouseFilterEnum.Ignore });
+			v.AddChild(Print.Rule(1.4f, 0));
+			var row = Kit.Row(10);
+			var what = Kit.Wood(big.Title, 20, wrap: false);
+			what.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+			row.AddChild(what);
+			row.AddChild(Kit.Wood(big.Word, 17, HorizontalAlignment.Right, wrap: false));
+			v.AddChild(row);
+			var bar = new Control { CustomMinimumSize = new Vector2(0, 34), MouseFilter = MouseFilterEnum.Ignore };
+			bar.Draw += () => Icon.Bar(bar, new Rect2(0, 3, bar.Size.X, 20), (float)big.Black, (float)big.Lined, (float)big.MarkAt);
+			v.AddChild(bar);
+			v.AddChild(Kit.Italic(big.Note, 20));
+		}
 		Scroll(v, at);
 	}
 
@@ -136,6 +152,34 @@ public partial class HintLine : HBoxContainer
 		v.AddChild(Kit.Roman(say, size, color: ink));
 		if (why.Length > 0) v.AddChild(Kit.Italic(why, 20, color: ink));
 		AddChild(v);
+	}
+}
+
+/// <summary>The one of this month's suggestions that belongs to the screen that's up, on one line, with its box; why, for whoever points at it.</summary>
+public partial class HintHere : Control
+{
+	private readonly Hint _h;
+	private readonly bool _dark;
+	private readonly int _px;
+	public HintHere(Hint h, float wide, bool dark)
+	{
+		(_h, _dark) = (h, dark);
+		MouseFilter = MouseFilterEnum.Stop;
+		_px = 20;
+		float W() => Print.Fell.GetStringSize(h.Say, HorizontalAlignment.Left, -1, _px).X + 46;
+		while (_px > 15 && W() > wide) _px--;
+		CustomMinimumSize = Size = new Vector2(W(), 34);
+		KeyboardAid.Explain(this, h.Why);
+	}
+	/// <summary>The line for the screen that's up, if there's one to put up, and somebody wants them.</summary>
+	public static HintHere? Of(Game g, float wide, bool dark = false) => Panacea.UI.Settings.Suggestions && g.HintHere() is { Say.Length: > 0 } h ? new HintHere(h, wide, dark) : null;
+	public override void _Draw()
+	{
+		var ink = _dark ? Print.Paper : Print.Ink;
+		if (!_dark) { DrawRect(new Rect2(3, 4, Size.X, Size.Y), new Color(Print.Ink, 0.2f)); DrawRect(new Rect2(Vector2.Zero, Size), Kit.White); DrawRect(new Rect2(Vector2.Zero, Size).Grow(-1), Print.Ink, false, 2); }
+		DrawRect(new Rect2(10, 9, 16, 16), ink, false, 2);
+		if (_h.Met) Icon.Tick(this, new Vector2(11, 4), 20, ink);
+		DrawString(Print.Fell, new Vector2(35, 23), _h.Say, HorizontalAlignment.Left, -1, _px, ink);
 	}
 }
 
@@ -180,7 +224,7 @@ public partial class ListLeaf : Control
 			var l = Kit.Italic(big.Line, 20);
 			AddChild(Kit.At(l, x, y, w, 24));
 			l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-			var lines = Math.Max(1, (int)Math.Ceiling(Print.FellIt.GetStringSize(big.Line, HorizontalAlignment.Left, -1, 20).X / (w - 20)));
+			var lines = Kit.Lines(big.Line, Print.FellIt, 20, w);
 			y += 24 * lines + 8;
 		}
 		if (and.Length > 0) { AddChild(Kit.At(Kit.Wood(and, 21, wrap: false), x, y, w, 28)); y += 32; }
@@ -193,7 +237,7 @@ public partial class ListLeaf : Control
 			if (a.Group != group) { group = a.Group; _groups.Add((Game.GroupName(group), y)); y += 28; }
 			var t = Kit.Roman(a.Title, 22, wrap: false);
 			AddChild(Kit.At(t, x + 36, y - 1, w - 210, 28));
-			if (a.Line.Length > 0) AddChild(Kit.At(Kit.Italic(a.Line, 19, wrap: false), x + 36, y + 24, w - 40, 24));
+			if (a.Line.Length > 0 && !(slow > 0 && a.Done)) AddChild(Kit.At(Kit.Italic(a.Line, 19, wrap: false), x + 36, y + 24, w - 40, 24));
 			_rows.Add((a, y, t));
 			y += row;
 		}
@@ -257,7 +301,7 @@ public partial class ListLeaf : Control
 			DrawRect(bar, Print.Ink, false, 2);
 			if (a.Of > 0) DrawRect(new Rect2(bar.Position + new Vector2(2, 2), new Vector2(156 * (float)Math.Clamp(a.Now / a.Of, 0, 1) * _in, 8)), Print.Ink);
 		}
-		if (_big.Stamp.Length > 0 && _stamp > 0) Stamp(this, new Vector2(x + w / 2, _bar > 0 ? _bar + 10 : _at.Position.Y + 14), _big.Stamp, 30, _stamp);
+		if (_big.Stamp.Length > 0 && _stamp > 0) Stamp(this, new Vector2(x + w * 0.82f, _bar > 0 ? _bar + 4 : _at.Position.Y + 14), _big.Stamp, 28, _stamp);
 	}
 
 	/// <summary>What's stamped across something, on the day.</summary>
@@ -269,7 +313,7 @@ public partial class ListLeaf : Control
 		var ink = new Color(Print.Ink, Math.Min(1, f * 2));
 		on.DrawRect(new Rect2(-w / 2, -h / 2, w, h), new Color(Kit.White, Math.Min(1, f * 2)));
 		on.DrawRect(new Rect2(-w / 2, -h / 2, w, h), ink, false, 3.4f);
-		on.DrawRect(new Rect2(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12), ink, false, 1.2f);
+		if (px > 19) on.DrawRect(new Rect2(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12), ink, false, 1.2f);
 		on.DrawString(Print.Rye, new Vector2(-w / 2, px * 0.36f), words, HorizontalAlignment.Center, w, px, ink);
 		on.DrawSetTransform(Vector2.Zero);
 	}
@@ -283,15 +327,17 @@ public partial class TallyCard : Control
 	private readonly Button _on;
 	private readonly Action _then;
 
-	public TallyCard(Game g, int year, string on, Action then)
+	public TallyCard(Game g, int year, string on, Action then, bool strip = false)
 	{
 		var t = g.TallyOf(year);
 		_then = then;
-		MouseFilter = MouseFilterEnum.Stop;
+		// (a script that knows the first beta presses what's under it, and gets it)
+		MouseFilter = Rehearsal.Scripted ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
 		SetAnchorsPreset(LayoutPreset.FullRect);
 		LargePrint.NoFit(this);
-		AddChild(new ColorRect { Color = new Color(Print.Table, 0.82f), AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		const float X = 210, Y = 30, W = 860, H = 740;
+		AddChild(new ColorRect { Color = new Color(Print.Table, 0.82f), AnchorRight = 1, AnchorBottom = 1, OffsetTop = strip ? StripView.High : 0, MouseFilter = MouseFilterEnum.Ignore });
+		const float X = 210, W = 860;
+		float Y = strip ? StripView.High + 8 : 30, H = strip ? 728 : 740;
 		var card = new Panel { MouseFilter = MouseFilterEnum.Ignore };
 		card.AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, 5, 0));
 		AddChild(Kit.At(card, X, Y, W, H));

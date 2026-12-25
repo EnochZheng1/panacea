@@ -32,6 +32,8 @@ public static partial class Rehearsal
 {
 	private static bool _done;
 	private static YearMain? _main;
+	/// <summary>A script's playing it, by the words on the buttons, and nothing moves.</summary>
+	public static bool Scripted => Motion.Now == Motion.Level.None && OS.GetCmdlineUserArgs().Contains("--driver");
 	/// <summary>Reads <c>--motion all|less|none</c>; with <c>--driver</c> and without it, nothing moves. <c>--act "1:Enter;2.5:press NEXT"</c> has somebody play it, for the film.</summary>
 	public static void Begin(Node on)
 	{
@@ -86,7 +88,8 @@ public static partial class Rehearsal
 				case "press":
 					var b = Print.Descendants<Button>(GetTree().Root).LastOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b.HasMeta("card") ? b.GetMeta("card").AsString() : b.Text).Contains(rest, StringComparison.OrdinalIgnoreCase));
 					if (b == null) { GD.Print($"ACT: no button like {rest} at {_t:0.0}"); break; }
-					var at = b.GetGlobalRect().GetCenter();
+					// (as the window has it, which may be a small one)
+					var at = GetTree().Root.GetFinalTransform() * b.GetGlobalRect().GetCenter();
 					Mouse(at, true); Mouse(at, false);
 					break;
 				default: GD.Print("ACT: what's " + what); break;

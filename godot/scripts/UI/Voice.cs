@@ -28,7 +28,7 @@ public partial class Voice : Node
 	public static float Pace { get; set; } = 1.45f;
 	/// <summary>True while there's a line going on, whether or not it can be heard.</summary>
 	public static bool Speaking => _i?._line != null;
-	/// <summary>True as somebody opens their mouth, false when they've done: for the music, which gives way.</summary>
+	/// <summary>True as somebody opens their mouth, false when they've done: for the music, which gives way, if they can be heard.</summary>
 	public static event Action<bool>? Talking;
 	/// <summary>Seconds into the line, by the sound card; −1 when there's no line. (For a moment after its end it's still at its end, for whoever hasn't looked yet.)</summary>
 	public static float Now => _i == null ? -1 : _i._line != null ? (float)_i._t : _i._after > 0 ? _i._end : -1;
@@ -106,7 +106,7 @@ public partial class Voice : Node
 			_t = Math.Abs(at - _t) > 0.12 ? Math.Max(_t - passed, at) : Math.Max(_t - passed, _t + (at - _t) * 0.25);
 		}
 		// (the music has a third of a second to get out of the way)
-		if (!_told && _line.Syllables > 0 && _t >= _line.From - 0.3f) { _told = true; Talking?.Invoke(true); }
+		if (!_told && _aloud && _t >= _line.From - 0.3f) { _told = true; Talking?.Invoke(true); }
 		if (_told && _t >= _line.To) { _told = false; Talking?.Invoke(false); }
 		if (_line != null && _t >= _line.Seconds) (_end, _after, _line) = (_line.Seconds, 0.5, null);
 	}

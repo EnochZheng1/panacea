@@ -14,9 +14,11 @@ public partial class Tape : Node
 	private readonly AudioEffectRecord[] _tape = Buses.Select(_ => new AudioEffectRecord()).ToArray();
 	private readonly string _to;
 	private double _left;
+	private readonly double _all;
+	private int _said = -1;
 	private ulong _tick;
 
-	public Tape(string to, double seconds) => (_to, _left) = (to, seconds);
+	public Tape(string to, double seconds) => (_to, _left, _all) = (to, seconds, seconds);
 
 	public static void Attach(Node to)
 	{
@@ -37,6 +39,8 @@ public partial class Tape : Node
 		var tick = Time.GetTicksUsec();
 		_left -= OS.HasFeature("movie") ? delta : _tick == 0 ? 0 : (tick - _tick) / 1e6;
 		_tick = tick;
+		// (and what it was that was to be heard, every two seconds)
+		if ((int)(_left / 2) != _said) { _said = (int)(_left / 2); GD.Print($"TAPE {_all - _left:0} s: {Music.Now}{(Voice.Speaking ? "; somebody's talking" : "")}"); }
 		if (_left > 0) return;
 		for (var k = 0; k < Buses.Length; k++) { _tape[k].SetRecordingActive(false); _tape[k].GetRecording().SaveToWav($"{_to}/{Buses[k].ToLowerInvariant()}.wav"); }
 		GD.Print("TAPE written to " + _to);

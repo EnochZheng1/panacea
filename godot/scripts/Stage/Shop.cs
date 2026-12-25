@@ -316,7 +316,7 @@ public partial class Shop : StageSet
 		var b = Body.Of(g, s.Who);
 		if (how.Life is { } l) b = b with { Life = l, Lids = Math.Max(b.Lids, l < 0.8f ? 0.3f : 0) };
 		var p = new Puppet(Guest.OnFoot(cut), 300, Sill, tone) { Halo = halo, Life = b.Life, Lids = b.Lids, Tremor = Motion.Boils ? b.Tremor : 0 };
-		var one = new Guest { Scene = s.Id, Who = s.Who, Cut = cut, P = p, Body = b, NextCough = _rng.RandfRange(3, 8), Phase = _rng.Randf() * 6 };
+		var one = new Guest { Scene = s.Id, Who = s.Who, Cut = cut, P = p, Body = b, NextCough = _rng.RandfRange(12, 30), Phase = _rng.Randf() * 6 };
 		p.Step += () => { if (Visible) Sfx.Play(_sky.Snowing && p.GetParent() == Street!.Doorway ? "steps_snow" : Heard.Feet(cut), Math.Min(0, (p.Tall - 456) / 40)); };
 		return one;
 	}
@@ -706,7 +706,7 @@ public partial class Shop : StageSet
 			if (!q.Body.Coughs || p.Talking || busy) continue;
 			q.NextCough -= dt;
 			if (q.NextCough > 0) continue;
-			q.NextCough = _rng.RandfRange(6, 13);
+			q.NextCough = _rng.RandfRange(18, 40);       // (it can be heard now, and there may be two of them)
 			Cough(q);
 		}
 		_shift -= dt;
@@ -730,13 +730,13 @@ public partial class Shop : StageSet
 	public void Coughs(Cues c, float t, float seconds, Guest who)
 	{
 		for (var k = 0f; k < seconds - 0.3f; k += 1.1f) c.At(t + k, () => { if (IsInstanceValid(who.P)) who.P.React(Mood.Ill); if (who.Who == "kraus" && seconds > 1) _shaken = -0.9; });
-		who.NextCough = _rng.RandfRange(9, 16);
+		who.NextCough = _rng.RandfRange(25, 45);
 	}
 
 	private void Cough(Guest q)
 	{
 		q.P.React(Mood.Ill);
-		Heard.Utter(_rng.Randf() < 0.4f ? "coughs" : "cough", q, q == Caller ? -4 : -9);
+		Heard.Utter(_rng.Randf() < 0.25f ? "coughs" : "cough", q, q == Caller ? -6 : -11);
 	}
 
 	/// <summary>Mr. Bradford's clock, which is wrong. The pendulum doesn't know.</summary>

@@ -43,26 +43,29 @@ public partial class Notice : PanelContainer
 		{
 			v.AddChild(Print.Rule(1.4f, 0));
 			v.AddChild(Kit.Wood(r.Name.ToUpperInvariant(), S(20), C));
-			v.AddChild(Kit.Roman(g.Year == 1887 ? F($"{r.Price}c., by post. Tell the doctor everything.") : F($"{r.Price}c. At the sign of the green bottle."), S(17), C));
+			v.AddChild(Kit.Roman(Terms(g, r), S(17), C));
 		}
 		AddChild(v);
 	}
 
+	/// <summary>The picture in it. It's a stock cut, and it's nobody that anybody knows, except where the line is somebody's own.</summary>
 	public static string CutOf(string audience, string? headline, string? remedy) => headline switch
 	{
 		"h_hair" => "wc_oldman_b",
 		"h_funerals" => "wc_death",
 		"h_welcome" => "wc_proprietor",
-		"h_chest" => "wc_seamstress",
+		"h_chest" => "wc_seamstress_c",
 		"h_belt" => "wc_seamstress_b",
-		"h_boil" or "h_child" => "wc_mother_walk",
-		"h_summer" => "wc_mother_awake",
+		"h_child" or "h_two" => "wc_mother_walk",
+		"h_summer" or "h_boil" => "wc_mother_c",
 		"h_stand" => "wc_shopgirl",
 		"h_liberty" => "wc_liberty",
 		"h_bride" => "wc_lady",
 		"h_aunt" => "wc_lady_c",
-		"h_two" => "wc_mother_walk",
 		"h_exposed" or "h_plate" or "h_year" => "wc_proprietor",
-		_ => audience switch { "mothers" => "wc_mother", "workers" => "wc_longshoreman", "nerves" => "wc_clerk", "cough" => "wc_oldman", _ => WardMap.Cut(remedy ?? "panacea") },
+		_ => audience switch { "mothers" => "wc_mother_b", "workers" => "wc_longshoreman", "nerves" => "wc_clerk_b", "cough" => "wc_driver", _ => WardMap.Cut(remedy ?? "panacea") },
 	};
+
+	/// <summary>The line under the name: what it costs, and where it's to be had.</summary>
+	public static string Terms(Game g, Remedy r) => g.Year == 1887 ? F($"{r.Price}c., by post. Tell the doctor everything.") : F($"{r.Price}c. At the sign of the green bottle.");
 }

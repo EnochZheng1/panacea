@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Panacea.Slice;
@@ -7,16 +8,23 @@ using static Panacea.Slice.Lang;
 
 namespace Year1885;
 
-/// <summary>The page: what the month came to. One sheet, no scrolling, and the notice printed beside it.</summary>
+/// <summary>
+/// The page. One sheet, no scrolling, and the notice printed beside it; and whatever's in it because of something that the player did has a ring
+/// round it, in pencil. What the month came to is on a slip that comes down over it afterwards (<see cref="MonthCard"/>).
+/// </summary>
 public partial class FrontPage : Control
 {
+	private readonly Control _sheet;
+	private readonly List<(Control Round, float Out)> _mine = new();
+
 	public FrontPage(YearMain main)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		var g = main.G;
 		var p = g.Paper!;
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		var sheet = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 24, 12, 1232, 706);
+		var sheet = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 24, 64, 1232, 660);
+		_sheet = sheet;
 		sheet.AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		AddChild(sheet);
 		var C = HorizontalAlignment.Center;
@@ -34,7 +42,9 @@ public partial class FrontPage : Control
 		left.AddChild(Print.Rule(1.4f, 0));
 		foreach (var item in p.Items.Take(p.Dead.Count > 4 ? 1 : 2))
 		{
-			left.AddChild(Kit.Wood(item.Head.ToUpperInvariant(), 19, C));
+			var head = Kit.Wood(item.Head.ToUpperInvariant(), 19, C);
+			left.AddChild(head);
+			if (item.Mine) _mine.Add((head, 7));
 			left.AddChild(Kit.Roman(item.Body, 19));
 		}
 		var i = p.City.IndexOf(T(".—"), StringComparison.Ordinal);
@@ -47,53 +57,123 @@ public partial class FrontPage : Control
 			left.AddChild(Kit.Italic(g.Monthly("personal"), 20));
 		}
 		sheet.AddChild(Kit.At(left, 24, 72, 300));
-		sheet.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 338, 74, 2, 620));
+		sheet.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 338, 74, 2, 572));
 
 		// the lead
 		var mid = Kit.Column(8);
-		mid.AddChild(Kit.Wood(p.Head.ToUpperInvariant(), Wide(p.Head) > 30 ? 36 : 44, C));
+		var lead = Kit.Wood(p.Head.ToUpperInvariant(), Wide(p.Head) > 30 ? 36 : 44, C);
+		mid.AddChild(lead);
+		if (p.Mine) _mine.Add((lead, 5));
 		if (p.Deck.Length > 0) mid.AddChild(Kit.Italic(p.Deck, 23, C));
-		TextureRect? picture = null;
+		Control? picture = null;
 		if (p.Cut != null)
 		{
 			var frame = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
 			frame.AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, 3, 6));
-			picture = Kit.Picture(p.Cut, Wide(p.Head) > 34 ? 262 : 318);
+			var high = Wide(p.Head) > 34 ? 222 : 272;
+			picture = p.Cut.StartsWith("stage:", StringComparison.Ordinal) ? new Scenery_(p.Cut[6..], high) : Kit.Picture(p.Cut, high);
 			frame.AddChild(picture);
 			mid.AddChild(frame);
 		}
 		var body = Kit.Roman(p.Body, Wide(p.Body) > 300 ? 21 : 23);
 		mid.AddChild(body);
 		sheet.AddChild(Kit.At(mid, 358, 68, 502));
-		mid.Ready += () => Fit(mid, 622, picture, body);
-		left.Ready += () => Fit(left, 618, null);
-		sheet.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 876, 74, 2, 620));
+		mid.Ready += () => Fit(mid, 574, picture, body);
+		left.Ready += () => Fit(left, 570, null);
+		sheet.AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 876, 74, 2, 572));
 
 		// the notices
 		var right = Kit.Column(10);
-		if (p.Yours is { } ad) right.AddChild(new Notice(g, ad.Remedy, ad.Headline, ad.Claim, ad.Quote, 316, ad.Size == 0 ? 110 : (ad.Quote != null ? 190 : 230) - (ad.Size == 1 ? 40 : 0), ad.Size == 0 ? 0.74f : ad.Size == 1 ? 0.84f : 0.96f));
+		if (p.Yours is { } ad) right.AddChild(new Notice(g, ad.Remedy, ad.Headline, ad.Claim, ad.Quote, 316, ad.Size == 0 ? 106 : (ad.Quote != null ? 170 : 206) - (ad.Size == 1 ? 40 : 0), ad.Size == 0 ? 0.74f : ad.Size == 1 ? 0.84f : 0.96f));
 		else right.AddChild(Kit.Slip(Kit.Italic(T("This space was not taken."), 20, C), 2, 30));
 		var rival = Kit.Roman(p.Feeney, 18, C);
 		right.AddChild(Kit.Slip(rival, 3, 10));
 		sheet.AddChild(Kit.At(right, 892, 72, 316));
-		right.Ready += () => Fit(right, 622, (right.GetChild(0) as Notice)?.Cut, rival);
+		right.Ready += () => Fit(right, 574, (right.GetChild(0) as Notice)?.Cut, rival);
 
-		// the till, on the black
-		var till = Kit.Column(0);
-		// (a long line is set smaller, so that it stops short of the lever)
-		var pt = p.Till.Count > 2 ? 17 : 19;
-		float Long(int at) => p.Till.Max(l => Print.FellIt.GetStringSize(l, HorizontalAlignment.Left, -1, LargePrint.Size(at)).X);
-		while (pt > 14 && Long(pt) > 636) pt--;
-		foreach (var line in p.Till) till.AddChild(Kit.Italic(line, pt, color: Print.Paper, wrap: Long(pt) > 636));
-		var tl = main.TopLine("", dark: true);
-		tl.OffsetTop = 738; tl.OffsetLeft = 24; tl.OffsetRight = -1080;
-		AddChild(tl);
-		AddChild(Kit.At(till, 206, Long(pt) > 636 && p.Till.Count > 2 ? 716 : p.Till.Count > 2 || Long(pt) > 636 ? 722 : 732, 638));
-		var on = Kit.Lever(g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞", 400, 58, () => { main.Door = null; g.Turn(); main.Show(); Sfx.Play("leaf"); }, g.Step > 1 ? 18 : 21);
-		AddChild(Kit.At(on, 856, 730, 400, 58));
+		// what it came to is for the slip to say
+		var next = g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞";
+		void Turn() { Sfx.Play("leaf"); main.Strip.Held = false; main.Door = null; g.Turn(); main.Show(); }
+		var levers = new List<Button>();
+		void On()
+		{
+			if (_slip != null) return;
+			// (what's under the slip can't be pressed, and nobody's to think it can)
+			foreach (var b in levers) b.Visible = false;
+			// an evening first, if there's one; and to go to bed is only to turn the page
+			main.Sound("slip");
+			AddChild(_slip = new MonthCard(main, g.HasEvening ? T("SHUT UP FOR THE NIGHT ☞") : next, () => { if (g.HasEvening) main.ShowEvening(Turn); else Turn(); }));
+		}
+		var on = Kit.Lever(T("WHAT IT CAME TO ☞"), 400, 54, On, 23);
+		AddChild(Kit.At(on, 856, 734, 400, 54));
+		levers.Add(on);
 		YearMain.Start(on);
-		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.9f, "knell");
-		Sfx.Play("paper_lands");
+		// (a script that knows the first beta goes straight on, as it did)
+		if (Rehearsal.Scripted)
+		{
+			var past = Print.Button(next, 14);
+			past.Pressed += Turn;
+			AddChild(Kit.At(past, 24, 746, 330, 34));
+			levers.Add(past);
+		}
+		SoundCues.Page(g);
+	}
+
+	private MonthCard? _slip;
+
+	public override void _Ready()
+	{
+		if (Motion.S(1) <= 0) { Ring(1); return; }
+		// it's thrown down on the counter: the press lets go of it at just this size, and this much askew
+		_sheet.PivotOffset = _sheet.Size / 2;
+		var c = Cues.On(this);
+		c.Over(0, 0.3f, f => { _sheet.Scale = Vector2.One * (1.16f - 0.16f * f); _sheet.RotationDegrees = -3.4f * (1 - f); });
+		c.At(0.5f, () => Ring(0));
+		c.Go();
+	}
+
+	/// <summary>A pencil goes round whatever came of the player's own doing.</summary>
+	private void Ring(float now)
+	{
+		foreach (var (what, wide) in _mine) if (IsInstanceValid(what) && what.IsInsideTree()) _sheet.AddChild(new Pencil(what, wide, now));
+		_mine.Clear();
+	}
+
+	/// <summary>Once round something, with a soft pencil, a little past where it began.</summary>
+	private sealed partial class Pencil : Control
+	{
+		private readonly Control _of;
+		private readonly float _out;
+		private float _f;
+		private int _still;
+		public Pencil(Control of, float wide, float now) { _of = of; _out = wide; _f = now; MouseFilter = MouseFilterEnum.Ignore; }
+		public override void _Process(double delta)
+		{
+			// (the columns take a few frames to settle)
+			if (_f >= 1 && _still++ > 20) return;
+			_f = Math.Min(1, _f + (float)delta / Math.Max(0.01f, Motion.S(0.55f)));
+			QueueRedraw();
+		}
+		public override void _Draw()
+		{
+			if (!IsInstanceValid(_of) || !_of.IsInsideTree()) return;
+			var at = GetGlobalTransform().AffineInverse() * _of.GetGlobalRect().Position;
+			var r = new Rect2(at, _of.Size).Grow(_out);
+			var text = _of is Label l ? Math.Min(r.Size.X, Print.Rye.GetStringSize(l.Text, HorizontalAlignment.Left, -1, l.GetThemeFontSize("font_size")).X + 34) : r.Size.X;
+			var (cx, cy, rx, ry) = (r.GetCenter().X, r.GetCenter().Y, text / 2 + 2, r.Size.Y / 2 + 3);
+			var pts = new List<Vector2>();
+			for (var i = 0; i <= 80 * _f; i++)
+			{
+				var a = -2.3f + i / 80f * (MathF.Tau + 0.55f);
+				// not quite an oval, and it doesn't quite meet
+				var k = 1 + 0.05f * MathF.Sin(a * 2 + 0.7f) + 0.028f * i / 80f;
+				float Side(float v, float p) => MathF.Sign(v) * MathF.Pow(Math.Abs(v), p);
+				pts.Add(new Vector2(cx + rx * k * Side(MathF.Cos(a), 0.62f), cy + ry * k * Side(MathF.Sin(a), 0.74f)));
+			}
+			if (pts.Count < 2) return;
+			DrawPolyline(pts.ToArray(), new Color("4a4644", 0.62f), 2.6f, true);
+			DrawPolyline(pts.Select(p => p + new Vector2(0.8f, 0.7f)).ToArray(), new Color("4a4644", 0.3f), 1.2f, true);
+		}
 	}
 
 	/// <summary>Keeps a column on the sheet: the picture gives way first, and then the last of the small news.</summary>
@@ -125,5 +205,69 @@ public partial class FrontPage : Control
 	{
 		string Name(int on) => T(Game.MonthNames[Game.Of(g.S.Month + on)]).ToUpperInvariant();
 		return g.Step switch { 3 => T("THE NEXT QUARTER"), 2 => F($"ON TO {Name(1)} AND {Name(2)}"), _ => F($"ON TO {Name(1)}") };
+	}
+}
+
+/// <summary>A piece of the shop's own scenery, cut down to the size of a picture in the paper.</summary>
+public partial class Scenery_ : Control
+{
+	private readonly Rect2 _view;
+	private readonly List<(string Art, float X, float Y, float W)> _all;
+
+	public Scenery_(string name, float high)
+	{
+		MouseFilter = MouseFilterEnum.Ignore;
+		CustomMinimumSize = new Vector2(0, high);
+		ClipContents = true;
+		TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+		const string wall = "shop_wall", counter = "shop_counter";
+		// where the shop's own pieces stand on its own stage, and how much of that is in the picture
+		(_view, _all) = name switch
+		{
+			"door" => (new Rect2(886, 74, 330, 404), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("shop_door", 976, 129, 136), ("shop_bell", 1046, 82, 62), ("shop_lamp", 904, 58, 80) }),
+			"window" => (new Rect2(30, 74, 404, 366), new List<(string, float, float, float)> { ("street_far", 20, 120, 620), (wall, -20, 0, 1320), ("shop_muntins", 40, 82, 384) }),
+			"stove" => (new Rect2(1084, 60, 196, 440), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("shop_stove", 1164, 40, 120) }),
+			"till" => (new Rect2(1086, 420, 194, 150), new List<(string, float, float, float)> { (wall, -20, 0, 1320), (counter, -20, 538, 1320), ("till", 1132, 440, 128), ("till_drawer", 1152, 511, 88) }),
+			"still" => (new Rect2(-20, 350, 270, 232), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("still", -52, 356, 214), (counter, -20, 538, 1320) }),
+			"lamp" => (new Rect2(712, 50, 240, 180), new List<(string, float, float, float)> { (wall, -20, 0, 1320), ("shop_lamp", 792, 58, 80) }),
+			"beds" => (new Rect2(0, 0, 480, 250), new List<(string, float, float, float)> { ("bed_far_back", 6, 14, 470), ("bed_far_front", 6, 14, 470), ("bed_near_back", 76, 62, 330), ("bed_near_front", 76, 62, 330) }),
+			"press" => (new Rect2(60, 0, 680, 712), new List<(string, float, float, float)> { ("press_bed", 120, 470, 560), ("press_platen", 0, 236, 800), ("press_frame", 0, 0, 800), ("press_bar", 330, 330, 450) }),
+			_ => (new Rect2(-8, 0, 166, 130), new List<(string, float, float, float)> { ("infant_asleep", 38, 22, 78), ("cradle", 0, 10, 150) }),
+		};
+	}
+
+	public override void _Draw()
+	{
+		var k = Math.Min(Size.X / _view.Size.X, Size.Y / _view.Size.Y);
+		var from = new Vector2((Size.X - _view.Size.X * k) / 2, (Size.Y - _view.Size.Y * k) / 2);
+		var frame = new Rect2(from, _view.Size * k);
+		foreach (var (art, x, y, w) in _all)
+		{
+			if (!Cutout.Has(art)) continue;
+			var t = Cutout.Art(art);
+			var at = new Rect2(from + (new Vector2(x, y) - _view.Position) * k, new Vector2(w, w * t.GetHeight() / t.GetWidth()) * k);
+			// only as much of it as is in the picture
+			var on = at.Intersection(frame);
+			if (on.Size.X <= 0 || on.Size.Y <= 0) continue;
+			var s = new Vector2(t.GetWidth(), t.GetHeight()) / at.Size;
+			DrawTextureRectRegion(t, on, new Rect2((on.Position - at.Position) * s, on.Size * s));
+		}
+	}
+}
+
+/// <summary><c>--try-scenery</c>: every picture of that sort that the paper may ask for, side by side.</summary>
+public partial class SceneryShow : Control
+{
+	public SceneryShow()
+	{
+		SetAnchorsPreset(LayoutPreset.FullRect);
+		var i = 0;
+		foreach (var name in Edition.Scenery)
+		{
+			var (x, y) = (20 + i % 5 * 252, 70 + i / 5 * 360);
+			AddChild(Kit.At(Kit.Slip(new Scenery_(name, 272), 3, 6, Kit.White), x, y, 240, 290));
+			AddChild(Kit.At(Kit.Italic(name, 20, HorizontalAlignment.Center), x, y + 300, 240, 26));
+			i++;
+		}
 	}
 }

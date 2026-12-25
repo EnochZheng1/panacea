@@ -191,7 +191,7 @@ public partial class RoundScreen : Control
 		{
 			var x = G.D(d.Id);
 			var r = x.Remedy == null ? null : G.Remedy(x.Remedy);
-			var note = x.Shut ? T("shut") : x.Left ? T("has sent elsewhere") : r == null ? x.Back ? T("it came back") : x.Editions == 0 && !(d.Closed != null && G.Holds(d.Closed)) ? T("would like some") : T("nothing sent") : G.Spoiled(d) ? T("will be sent back") : F($"{x.Dozens} dozen, {Game.Signed(G.Worth(d.Id, r.Id))} a month") + (x.Moved > 0 ? " ▲" : x.Moved < 0 ? " ▼" : "");
+			var note = x.Shut ? T("shut") : x.Left ? T("has sent elsewhere") : r == null ? x.Back ? T("it came back") : x.Editions == 0 && !(d.Closed != null && G.Holds(d.Closed)) ? T("would like some") : T("nothing sent") : G.Spoiled(d) ? T("will be sent back") : (LargePrint.Level > 0 ? F($"{x.Dozens} dozen, {Game.Signed(G.Worth(d.Id, r.Id))}") : F($"{x.Dozens} dozen, {Game.Signed(G.Worth(d.Id, r.Id))} a month")) + (x.Moved > 0 ? " ▲" : x.Moved < 0 ? " ▼" : "");
 			var b = _map.Token(d.Name, note, WardMap.At(d), r != null, _door == d.Id, r == null ? null : WardMap.Cut(r.Id), () => Pick(d.Id), d.Id);
 			if (x.Moved != 0 && G.WhyMoved(d.Id) is { Length: > 0 } why) KeyboardAid.Note(b, why);
 			if (_door == d.Id) grab = b;
@@ -218,6 +218,8 @@ public partial class RoundScreen : Control
 		var ring = Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0);
 		on.AddThemeStyleboxOverride("focus", ring);
 		_panel.AddChild(Kit.At(on, X, 696, W, 54));
+		// (on the water, where there's nothing sent)
+		if (HintHere.Of(G, 560) is { } hint) { hint.Position = new Vector2(34, 742); _panel.AddChild(hint); }
 		var made = G.S.Remedies.ToList();
 		var bw = (W - 6 * (made.Count - 1)) / made.Count;
 		for (var i = 0; i < made.Count; i++)
@@ -283,9 +285,9 @@ public partial class RoundScreen : Control
 		var small = G.PriceAt(d, "syrup");
 		// what they ask for is not the same once they have somebody to do without it
 		var asks = d.Closed != null && G.Holds(d.Closed) && G.C.Copy.TryGetValue("asks:" + d.Id, out var now) ? now[0] : d.Asks;
-		// (what goes by the month, and for how much, is on the tickets of whatever could go)
+		// (what it would bring in is on the tickets of whatever could go; how much goes is the same for all of them, and is said here)
 		var could = G.S.Remedies.Any(r => r.Made && (x.Remedy == r.Id || G.Refusal(d.Id, r.Id) == null));
-		var says = Kit.Roman(x.Left || could ? asks : F($"{asks} Takes {Game.Count(x.Dozens)} dozen a month, at {whole}c. a bottle{(small < whole ? F($", or {small}c. for the small one") : "")}."), 18);
+		var says = Kit.Roman(x.Left ? asks : could ? F($"{asks} Takes {Game.Count(x.Dozens)} dozen a month.") : F($"{asks} Takes {Game.Count(x.Dozens)} dozen a month, at {whole}c. a bottle{(small < whole ? F($", or {small}c. for the small one") : "")}."), 18);
 		v.AddChild(says);
 		if (x.Shut) { v.AddChild(Kit.Italic(T("You have shut this door."), 19)); return; }
 		Label? because = null;
@@ -314,7 +316,7 @@ public partial class RoundScreen : Control
 			// where it's infants who'll have it, what it does to one
 			var infant = d.Audience == "mothers" && no == null ? Game.Does(r).Infant : "";
 			if (infant.Length > 0) note = on || note.Length == 0 ? infant : infant + Space + note;
-			var chips = no == null && !(on && spoiled) ? G.Chips(G.ForecastSend(d.Id, rid)) : new List<Chip>();
+			var chips = no == null && !(on && spoiled) ? G.Chips(G.ForecastSend(d.Id, rid).Where(e => e.Kind != Stat.Still)) : new List<Chip>();
 			var one = new Tickets(chips, W - 36 - Print.Rye.GetStringSize(F($"The {G.Short(r)}"), HorizontalAlignment.Left, -1, 16).X, 2).Rows;
 			var tall2 = (one > 1 ? 66f : 42) + (note.Length == 0 ? 0 : Wide(note) > 52 ? 42 : 22);
 			var b = Kit.Choice(F($"The {G.Short(r)}"), note, W, tall2, () =>
@@ -480,7 +482,15 @@ public partial class DecemberScreen : Control
 	{
 		_main = main;
 		MouseFilter = MouseFilterEnum.Ignore;
-		if (G.S.Phase == Phase.Closed) Last(); else if (G.Goal != null && !G.GoalDone && G.S.Debt == 0 && G.S.Cash >= 100) Till(); else Door(0);
+		if (G.S.Phase == Phase.Closed) Last(); else if (G.Goal != null && !G.GoalDone && G.S.Debt == 0 && G.S.Cash >= 100) Till(); else Tallied();
+	}
+
+	/// <summary>The map, and over it what the year was for, and what came of it.</summary>
+	private void Tallied()
+	{
+		// (nobody has taken up the lantern yet)
+		Door(0, still: true);
+		AddChild(new TallyCard(G, 1886, T("THE MAP ☞"), () => Door(0), strip: true));
 	}
 
 	/// <summary>December's takings come in after the last round, and there is still something to be done with them.</summary>
@@ -500,8 +510,8 @@ public partial class DecemberScreen : Control
 		AddChild(Kit.At(Kit.Slip(v, 4, 26, Kit.White), 446, 236, 780));
 		var enough = G.S.Cash >= wants;
 		var most = Math.Min(G.S.Cash, wants);
-		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 602, 150, () => { G.PutBy(most); Sfx.Play("nickels"); _main.Save(); Door(0); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
-		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 602, 150, () => Door(0), titleSize: 24, chips: new List<Chip>());
+		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 602, 150, () => { G.PutBy(most); Sfx.Play("nickels"); _main.Save(); Tallied(); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
+		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 602, 150, Tallied, titleSize: 24, chips: new List<Chip>());
 		foreach (var b in new[] { pay, keep }) b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
 		AddChild(Kit.At(pay, 32, 596, 602, 150));
 		AddChild(Kit.At(keep, 646, 596, 602, 150));
@@ -521,7 +531,7 @@ public partial class DecemberScreen : Control
 	}
 
 	/// <summary>From door to door, with a lantern: there's nothing to be seen of the ward but what it falls on, and a lamp in every door that you've sent to.</summary>
-	private void Door(int i)
+	private void Door(int i, bool still = false)
 	{
 		var all = G.Where;
 		var here = all[i];
@@ -570,7 +580,7 @@ public partial class DecemberScreen : Control
 			if (k % 2 == 1) c.Sound(0.5f + k * each, "chalk", -6, k % 4 == 1 ? 1 : 1.12f, at: 22 + to.X);
 		}
 		if (here.Dead > 0) c.Sound(0.75f + strokes * each, "knell");
-		c.Go();
+		if (still) c.QueueFree(); else c.Go();
 		var v = Kit.Column(12);
 		v.AddChild(Kit.Italic(i == 0 ? T("The thirty-first of December, 1886. You have the map out, on the counter.") : F($"{Game.Cap(Game.Count(i + 1))} of {Game.Count(all.Count)}."), 19));
 		v.AddChild(Print.Rule(2f, 0));

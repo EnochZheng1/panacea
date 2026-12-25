@@ -155,6 +155,9 @@ public partial class StripView : Control
 		for (var i = 0; i < _cells.Count; i++) { _cells[i].Put(x, wide[i]); x += wide[i]; }
 	}
 
+	/// <summary>What there isn't room for on it, if there's anything: for the test of every strip there is.</summary>
+	public string? Tight => _goal.Cut ? $"goal {_goal.Size.X:0}: {_now?.Goal.Short} / {_now?.Goal.Word}" : _cells.Count > 0 && _cells[^1].Position.X + _cells[^1].Size.X > 1279 ? $"ends at {_cells[^1].Position.X + _cells[^1].Size.X:0}" : _date.Position.X + _date.Wide(_now!.Date) > _goal.Position.X ? "date " + _now.Date : null;
+
 	/// <summary>Where a figure is on the page; null if it isn't on the strip.</summary>
 	public Vector2? Of(Stat stat) => Id(stat) is not { } id ? null : id == "goal" ? _goal.Position + new Vector2(_goal.Size.X * 0.5f, 34) : _cells.FirstOrDefault(c => c.Id == id) is { } c ? c.Position + new Vector2(30, 24) : null;
 	private static string? Id(Stat stat) => stat switch
@@ -190,6 +193,16 @@ public partial class StripView : Control
 		Cues.On(this).Over(0, 0.35f, f => flier.Fly(from, to, f), Ease.Both).At(0.35f, () => { flier.QueueFree(); Land(); }).Go();
 	}
 	private int _flying;
+
+	/// <summary>A ticket of somebody else's making, flown to a figure; and then whatever it does there.</summary>
+	public void Send(Stat stat, Chip chip, Vector2 from, Action land)
+	{
+		if (!Visible || Of(stat) is not { } to || Motion.S(1) <= 0) { land(); return; }
+		var flier = new FlyingTicket(chip);
+		_air.AddChild(flier);
+		flier.Fly(from, to, 0);
+		Cues.On(this).Over(0, 0.35f, f => flier.Fly(from, to, f), Ease.Both).At(0.35f, () => { flier.QueueFree(); land(); }).Go();
+	}
 
 	/// <summary>Everything that a press has done on some other screen than the counter, seen to be done: from wherever it was pressed.</summary>
 	public void Catch(IEnumerable<Told> all, Vector2 from)
@@ -251,9 +264,12 @@ public partial class StripView : Control
 		_note.Hang(at.Position.X, at.Size.X, words);
 	}
 
+	private bool _byKey;
+
 	/// <summary>The note under whatever's pointed at, or has the keyboard.</summary>
 	private void Note(Control? of)
 	{
+		_byKey = of != null && KeyboardAid.Keyboard && of.HasFocus();
 		if (of == null || _now == null) { _note.Put(null, "", "", 0); return; }
 		if (of is GoalCell) { _note.Put(of.Position.X, _now.Goal.Title, _now.Goal.Note, of.Size.X); return; }
 		var cell = (FigureCell)of;
@@ -265,6 +281,8 @@ public partial class StripView : Control
 	public override void _Input(InputEvent e)
 	{
 		if (!IsVisibleInTree()) return;
+		// (a note that the keyboard brought up is put away as soon as there's a hand on the mouse)
+		if (_byKey && e is InputEventMouseMotion { Relative: var by } && by.LengthSquared() > 0) Note(null);
 		if (e is InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true }) { _note.Pressed(); _banner.Pressed(); }
 		if (e is not InputEventKey { Pressed: true, Echo: false } k || k.CtrlPressed || k.AltPressed || k.MetaPressed || GetViewport().GuiGetFocusOwner() is LineEdit) return;
 		var leaf = k.Unicode == '?' || k.Keycode == Key.Question || k.Keycode == Key.Slash && k.ShiftPressed ? 1 : k.Keycode == Key.G ? 0 : k.Keycode == Key.H ? 2 : -1;
@@ -492,6 +510,8 @@ public partial class StripView : Control
 		private string _stamp = "";
 		private float _stamped = 1;
 
+		public bool Cut => _g != null && _short.Wide(_g.Short) + _word.Wide(_g.Word) + 6 > _wide || _g is { Cost: <= 0 } && Print.FellIt.GetStringSize(_g.Line, HorizontalAlignment.Left, -1, 19).X > _wide;
+
 		public GoalCell() { AddChild(_short); AddChild(_word); }
 
 		public void Put(float x, float w)
@@ -534,7 +554,7 @@ public partial class StripView : Control
 			_word.Turn(g.Word, 1);
 			(_b0, _l0, _m0) = (_b, _l, _m);
 			_f = 0;
-			if (g.Stamp.Length > 0 && g.Stamp != _stamp) { _stamped = 0; Sfx.Play("goal"); }
+			if (g.Stamp.Length > 0 && g.Stamp != _stamp) { _stamped = 0; Sfx.Play("goal"); Music.Sting("goal", 0, -10); }
 			_stamp = g.Stamp;
 			if (g.MarkAt > 0 && was.MarkAt > 0 && was.Black + was.Lined < was.MarkAt && g.Black + g.Lined >= g.MarkAt) Sfx.Play("mark");
 		}
@@ -574,7 +594,7 @@ public partial class StripView : Control
 			if (_stamp.Length == 0) return;
 			var w = Print.Rye.GetStringSize(_stamp, HorizontalAlignment.Left, -1, 19).X + 22;
 			var big = 1 + 0.9f * (1 - _stamped);
-			DrawSetTransform(new Vector2(6 + _wide / 2, 35), -0.045f, Vector2.One * big);
+			DrawSetTransform(new Vector2(6 + _wide * 0.62f, 34), -0.045f, Vector2.One * big);
 			DrawRect(new Rect2(-w / 2, -13, w, 26), Kit.White);
 			DrawRect(new Rect2(-w / 2, -13, w, 26), Print.Ink, false, 2.4f);
 			DrawRect(new Rect2(-w / 2 + 4, -9, w - 8, 18), Print.Ink, false, 0.9f);

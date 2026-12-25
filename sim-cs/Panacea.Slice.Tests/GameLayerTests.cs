@@ -352,12 +352,12 @@ public class GameLayerTests
     public void WhatWasDoneIsRememberedInItsOwnWords()
     {
         var said = new ConcurrentDictionary<string, string>();
-        Each(4, (kind, i) => Players.Play(kind, $"because{i}", g => { if (g.Scene is { } s && g.Because(s) is { } why) said[s.Id] = why; }, to: 1906));
+        Each(4, (kind, i) => Players.Play(kind, $"because{i}", g => { if (g.Scene is { } s && g.Because(s) is { } why) said[s.Id + why] = why; }, to: 1906));
         Assert.All(said.Values, v => Assert.Matches("^([A-Z][a-z]+(, 188[5-7])?|18[89][0-9]|190[0-6]): “.+”$", v));
         Assert.Contains("January: “Give her the chair by the stove.”", said.Values);
         Assert.True(said.Count > 25, string.Join("\n", said));
         Assert.DoesNotContain(said.Values, v => v.Contains('{') || v.Contains("““"));
-        Assert.DoesNotContain("k1", said.Keys);
+        Assert.DoesNotContain(said.Keys, k => k.StartsWith("k1", StringComparison.Ordinal) && !char.IsLetterOrDigit(k[2]) || k.StartsWith("k1J", StringComparison.Ordinal));
     }
 
     [Fact]

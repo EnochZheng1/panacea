@@ -31,7 +31,9 @@ public partial class PressRoom : Control
 		v.AddChild(_count);
 		AddChild(Kit.At(v, 140, 290, 1000));
 		Sfx.Play("lever");
-		Sfx.Loop("press_loop", -6f, 0.2f);
+		// (the press itself is the place: SoundCues.Place("press"))
+		Sfx.Run("sheet", 6, 0.4f, -4, 400, 900, after: 0.5f);
+		Sfx.After(1.2f, "newsboy", 0, 1100);
 		YearMain.Start(this);
 	}
 
@@ -51,10 +53,6 @@ public partial class PressRoom : Control
 	{
 		if (_over) return;
 		_over = true;
-		Sfx.StopLoop("press_loop", 0.4f);
-		Sfx.Play("slam", -4f);
 		Callable.From(_done).CallDeferred();
 	}
-
-	public override void _ExitTree() => Sfx.StopLoop("press_loop", 0.2f);
 }

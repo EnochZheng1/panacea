@@ -281,16 +281,19 @@ public partial class Shop : StageSet
 	private void DoorOpens(bool bell = true)
 	{
 		_way = 1;
-		Sfx.Play("door_open");
-		if (_sky.Snowing) Sfx.Play("door_gust");
+		Sfx.Play("door_open", at: 1160);
+		if (_sky.Snowing) Sfx.Play("door_gust", at: 1160);
+		// as much of the street as gets in with them
+		Sfx.Lift(9, 0.12f);
 		// the first of the morning is let ring; after that it's only the bell
-		if (bell) { _rang = 0; Sfx.Play("door_bell", _bells++ == 0 ? 0 : -4); _ear = 0; }
+		if (bell) { _rang = 0; Sfx.Play("door_bell", _bells++ == 0 ? 0 : -4, at: 1160); _ear = 0; }
 		if (Street is { } && _sky.Snowing) _bits.Throw(12, new Vector2(1090, 300), new Vector2(930, 420), 120);
 	}
 	private void DoorShuts(float hard = 1)
 	{
 		_way = 0; _slam = hard;
-		Sfx.Play("door_shut", hard > 1.5f ? 4 : 0, pitch: hard > 1.5f ? 0.85f : 1);
+		Sfx.Play("door_shut", hard > 1.5f ? 4 : 0, pitch: hard > 1.5f ? 0.85f : 1, at: 1160);
+		Sfx.Lift(0, 0.25f);
 		_slammed = 0; _shaken = 0;
 		if (hard > 1.5f) Knock(3);
 	}

@@ -104,7 +104,7 @@ public sealed partial class Game
     public string When => S.Phase == Phase.Reader ? "1907" : Year == 1906 ? T("June, 1906") : Year > 1887 ? $"{Year}" : Step == 1 ? F($"{MonthName}, 1885") : Step == 2 ? F($"{T(MonthNames[Of(S.Month) - 1])} and {MonthName}, {Year}") : F($"{T(MonthNames[Of(S.Month) - 2])} to {MonthName}, {Year}");
 
     /// <summary>What a bottle costs to fill, now that the glass is bought by the gross or isn't.</summary>
-    public int CostOf(Remedy r) => r.Cost - (S.Flags.Contains("glass") ? 2 : 0);
+    public int CostOf(Remedy r) => r.Cost - (S.Flags.Contains("glass") ? 2 : 0) - _washed;
 
     // ---------- into the next year ----------
 
@@ -254,7 +254,7 @@ public sealed partial class Game
         var b = Buys.FirstOrDefault(b => b.Id == id);
         if (S.Phase is not (Phase.Round or Phase.Post) || b == null || S.Cash < b.Cost) return false;
         Log("buy", id);
-        _why = b.Label;
+        _why = _card = b.Label;
         Till(-b.Cost, _why);
         _other -= b.Cost;
         S.Petty.Add(new Petty(S.Month, "", b.Label, -b.Cost));

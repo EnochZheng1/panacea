@@ -11,8 +11,8 @@ public sealed record Strip(string Date, string Under, BigGoal Goal, List<Cell> C
 /// <summary>Whoever's at the counter, or in the queue, as far as the shop knows. Lines that aren't there are empty.</summary>
 public sealed record PersonCard(string Who, string Body, string What, int Trust, int Hearts, bool Half, string TrustWord, bool Key, string Is, int Boxes, string BodyWord, string Needs, string Had, bool Known);
 
-/// <summary>One of the kinds of people who came in, and how many; Lost, if they went away again.</summary>
-public sealed record Came(string Id, string What, int Count, bool Lost);
+/// <summary>One of the kinds of people who came in, and how many; Lost, if they went away again; and Why, if there's something to say of them.</summary>
+public sealed record Came(string Id, string What, int Count, bool Lost, string Why = "");
 /// <summary>A line of the till, in cents, with its sign.</summary>
 public sealed record TillLine(string Id, string What, int Cents, string Figure);
 /// <summary>A month on the year's row of bars.</summary>
@@ -176,10 +176,11 @@ public sealed partial class Game
         int left = b.Bottles - b.Named, back = Math.Min(b.CameBack, left), read = Math.Min(b.FromNotice, left -= back);
         left -= read;
         var came = new List<Came>();
-        void Who(string id, string what, int n, bool lost = false) { if (n > 0) came.Add(new(id, what, n, lost)); }
+        void Who(string id, string what, int n, bool lost = false, string why = "") { if (n > 0) came.Add(new(id, what, n, lost, why)); }
         Who("back", T("had been before"), back);
-        Who("notice", T("had read the notice"), read);
-        Who("passing", T("were passing"), left);
+        // what was foretold is said again, now that it's known
+        Who("notice", T("had read the notice"), read, false, S.Ads.LastOrDefault(a => a.Month == b.Month) is { Guess: > 0 } ad ? F($"you’d have said {Count(ad.Guess)}") : "");
+        Who("passing", T("were passing"), left, false, b.PassingWhy);
         Who("named", T("by name"), b.Named);
         Who("barrow", F($"by the barrow, {Count(b.Round / 12)} dozen"), b.Round);
         Who("turned", T("were sent away"), b.Turned, true);
@@ -215,7 +216,8 @@ public sealed partial class Game
             if (rest != 0 && why.Count <= 3 && reasons.Count > 0) { reasons[0] = (reasons[0].Why, reasons[0].By + rest); rest = 0; }
             if (rest != 0) reasons.Add((T("and other things"), rest));
             if (a == z && reasons.Count == 0) return;
-            moved.Add(new(stat, name, a, z, Points(z - a), reasons.Select(g => new Reason(g.Why, g.By, Points(g.By))).ToList()));
+            string Said(int by) => stat == Stat.Trust ? Halves(by) : Points(by);
+            moved.Add(new(stat, name, a, z, Said(z - a), reasons.Select(g => new Reason(g.Why, g.By, Said(g.By))).ToList()));
         }
         Move(Stat.Name, T("Good name"), was?.NameEnd ?? 0, b.NameEnd);
         if (b.Month <= Last86 || Math.Round(b.TalkEnd) != Math.Round(was?.TalkEnd ?? 0)) Move(Stat.Talk, T("Talk"), was?.TalkEnd ?? 0, b.TalkEnd);
@@ -226,16 +228,13 @@ public sealed partial class Game
 
         var now = b.Goal!;
         var start = same?.Goal ?? now with { Done = 0, Have = b.Month <= LastMonth ? Math.Min(StartCash, now.Cost) : 0, Heading = 0 };
-        var by = now.By.Length == 0 || now.Pace is Pace.Done or Pace.Lost ? now.Line : BarSays(now);
+        var by = now.Cost == 0 || now.Pace is Pace.Done or Pace.Lost ? now.Line : book == S.Books.Count - 1 && Shut ? SumBy(now.ToFind) : F($"{Money((int)now.ToFind)} to find.");
         var ticks = Ambitions(YearOf(b.Month)).Where(a => S.Ticked.TryGetValue(a.Id, out var t) && t > (was?.Month ?? 0) && t <= b.Month || a.Lost && S.Missed.TryGetValue(a.Id, out var m) && m > (was?.Month ?? 0) && m <= b.Month).Take(3).ToList();
         var last = b.Month is LastMonth or Last86 or Last87;
         return new(F($"What {Months(b.Month)} came to"), came, b.Bottles, total, against, till, b.Net, b.Net >= 0 ? T("the better by") : T("the worse by"), after,
             S.Books.Where(x => YearOf(x.Month) == YearOf(b.Month) && x.Month <= b.Month).Select(x => new MonthBar(x.Month, T(MonthShort[Of(x.Month)]), x.Net)).ToList(),
             moved, start, now, by, ticks, last || b.Month != S.Month ? null : Tomorrow(), last ? "" : Months(b.Month + (b.Month < LastMonth ? 1 : b.Month < Last86 ? 2 : 3)));
     }
-
-    /// <summary>Where the money's going, in a line.</summary>
-    private string BarSays(BigGoal g) => g.Cost == 0 ? g.Line : F($"At this rate there’d be {Whole(g.Heading)} by {g.By}.");
 
     /// <summary>What will be put up first tomorrow morning, going by how things stand tonight.</summary>
     private Hint? Tomorrow()
@@ -251,7 +250,4 @@ public sealed partial class Game
         }
         finally { S.Month = month; S.Phase = phase; S.Lines.RemoveRange(lines, S.Lines.Count - lines); }
     }
-
-    /// <summary>Has the evening, or only the morning, to come: whether the lever goes to the shop at night.</summary>
-    public bool HasEvening => false;
 }

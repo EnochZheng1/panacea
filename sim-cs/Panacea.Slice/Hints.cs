@@ -114,7 +114,7 @@ public sealed partial class Game
         if (Year == 1887) Hints87(Add, month);
         // when there's nothing pressing, how the year is going
         Add("steady", 5, month > 1, () => big.Pace switch { Pace.Good => T("Go on as you are."), Pace.Done => T("Go on as you are. It’s paid for."), Pace.Close => T("A little more than last month would do it."), Pace.None => T("Go on as you are."), _ => T("Something will have to be different this month.") },
-            () => big.Pace switch { Pace.Done => T("What you take now is your own."), Pace.Good or Pace.None => F($"At this rate there’d be {Whole(big.Heading)} by then."), _ => F($"At this rate there’d be {Whole(big.Heading)} by then, and it wants {Cents(big.Cost)}.") }, null, Phase.Counter);
+            () => big.Pace switch { Pace.Done => T("What you take now is your own."), Pace.Good => F($"At this rate there’d be {Whole(big.Heading)} by then."), _ => big.Cost == 0 ? big.Line : SumBy(big.ToFind) }, null, Phase.Counter);
         return l.OrderByDescending(h => h.Rank).ToList();
     }
 

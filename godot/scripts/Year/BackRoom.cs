@@ -145,7 +145,6 @@ public partial class BackRoom : Control
 		_pouring = id; _run = 0; _next = Beat;
 		_jars[id].Tip(true);
 		Drop(id);
-		Sfx.Play(Dry(id) ? "crumble" : "pour", -9f, 0.03f, 0.92f + 0.035f * Total);
 	}
 
 	private void End()
@@ -153,7 +152,6 @@ public partial class BackRoom : Control
 		if (_pouring is not { } id) return;
 		_pouring = null;
 		_jars[id].Tip(false);
-		if (!Dry(id)) Sfx.After(0.2f, "drip", -14f);
 	}
 
 	/// <summary>Half an ounce more of it.</summary>
@@ -163,8 +161,9 @@ public partial class BackRoom : Control
 		_pours[id] = _pours.GetValueOrDefault(id) + 1;
 		_run++;
 		_stir = 1; _tiltV += Motion.Boils ? 2.2f : 0;
-		// a mark, and a note a little higher than the last
-		Sfx.Play("mark", -12f, 0, MathF.Pow(2, Total / 12f));
+		// each of them sounds like itself, and a little higher as the glass fills
+		Sfx.Play(id switch { "spirit" => "pour_spirit", "syrup" => "pour_syrup", "laudanum" => "pour_drops", "bitter" => "root", _ => "herb" }, 0, 0, MathF.Pow(2, Total / 24f));
+		if (Full) Sfx.Play("glass_full");
 		Count();
 		if (Full) End();
 	}
@@ -176,7 +175,7 @@ public partial class BackRoom : Control
 		if (n < 0 || _corked) return;
 		if (n == 0) _pours.Remove(id); else _pours[id] = n;
 		_stir = Math.Max(_stir, 0.5f); _tiltV -= Motion.Boils ? 1.2f : 0;
-		Sfx.Play("draw", -12f);
+		Sfx.Play("pour_back");
 		Count();
 	}
 
@@ -251,7 +250,7 @@ public partial class BackRoom : Control
 		End();
 		if (_corked || !_main.G.Mix(_r.Id, _pours)) return;
 		_corked = true;
-		Sfx.Play("ticket", -8f);
+		Sfx.Play("cork_in");
 		_done.Disabled = true;
 		_main.Save();
 		var c = Cues.On(this);
@@ -262,10 +261,9 @@ public partial class BackRoom : Control
 			var at = 0.14f + i * 0.05f;
 			var home = b.Position;
 			c.Over(at, 0.12f, f => { Cutout.Tone(b, 0.4f + 0.6f * f); b.Position = home - new Vector2(0, 9 * MathF.Sin(f * MathF.PI)); }, Ease.Even);
-			c.Sound(at + 0.02f, "cork", -9, 0.94f + 0.02f * i);
 		}
 		c.Over(0.26f, 0.36f, f => _water = 1 - f, Ease.Both);
-		c.Sound(0.64f, "slide", -10);
+		c.Sound(0.16f, "corks", at: 1000).Sound(0.64f, "slide", at: 700);
 		c.Over(0.62f, 0.3f, f => _row.Position = new Vector2(-1330 * f, 0), Ease.In);
 		c.At(0.92f, () => Callable.From(_then).CallDeferred());
 		c.Go();
@@ -326,7 +324,7 @@ public partial class BackRoom : Control
 			// the jar is as good to press as the +
 			var hand = new Grip { Position = at + new Vector2(4, 0), Size = new Vector2(150, 128) };
 			hand.Held += on => { if (on) { More.GrabFocus(); Down?.Invoke(); } else Up?.Invoke(); };
-			hand.MouseEntered += () => { _hot = true; Sfx.Play("tick", -16f, 0.15f); };
+			hand.MouseEntered += () => { _hot = true; Sfx.Play("tick", -8, 0.1f); };
 			hand.MouseExited += () => _hot = false;
 			AddChild(hand);
 			Pic = Cutout.Pic("jar_" + d.Id, _home.X, _home.Y, 116, 1, 3, 0.5f);

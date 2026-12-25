@@ -132,6 +132,7 @@ public partial class CounterScreen : Control
 		_talk?.Fold();
 		foreach (var old in _words.GetChildren().OfType<Control>().Where(w => w is not Talk and not Slate)) old.QueueFree();
 		Cards.Sweep(_bench);
+		var again = Shop?.Caller is { } at && s.Follow && at.Who == s.Who;
 		var there = Shop?.NextUp(c, s, how, waiting) ?? ((Premises)_set).Meet(G, s, how);
 		var who = Shop != null ? Shop.Caller : ((Premises)_set).Keeper;
 		if (Guest.Nobody(cut))
@@ -142,7 +143,7 @@ public partial class CounterScreen : Control
 			c.Over(0, 0.22f, f => { frame.Position = new Vector2(34 - 420 * (1 - f), 214); frame.RotationDegrees = -4 * (1 - f); });
 			who = null;
 		}
-		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null) { Quick = who?.Body.Quick ?? 1 };
+		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null);
 		_words.AddChild(talk);
 		// their name is up before they've quite got there, but they aren't to walk behind it
 		var up = Math.Max(0, there - 0.24f);
@@ -150,9 +151,9 @@ public partial class CounterScreen : Control
 		// (a very long speech covers whoever's waiting)
 		c.At(up, () => Shop?.Dim(talk.Broad));
 		Direct(c, there, how, s);
-		c.At(there + 0.05f, () => talk.Say());
-		_set.PushIn(1, 0.5f);
-		if (s.Text.Length > 300) c.At(there + 0.3f, () => _set.PushIn(1.035f, 5, new Vector2(300, 300)));
+		// a cough is let finish before they talk; the cards don't wait for it
+		var may = Heard.Arrive(c, Shop?.CameIn ?? 0, there, s, again, (t, seconds) => { if (who != null) Shop?.Coughs(c, t, seconds, who); });
+		c.At(may, () => talk.Say());
 		var cards = Bench(G.Options());
 		Cards.Deal(c, there + 0.15f, cards);
 		c.Go();
@@ -217,8 +218,7 @@ public partial class CounterScreen : Control
 		if (!G.Choose(id)) return;
 		_main.Save();
 		Cues.FinishAll();
-		Sfx.Play("thock", -8f);
-		if (price == 0) Sfx.Play("slip", -10f);
+		Sfx.Play("card");
 		// an answered question goes straight on; anything else is let lie a moment
 		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(was, s, 0.05f); Serve(); return; }
 		Answer(s, id, price, was, card);
@@ -241,11 +241,10 @@ public partial class CounterScreen : Control
 		Cards.Sweep(_bench, card);
 		_talk?.Fold();
 		var guest = Shop != null ? Shop.Caller : ((Premises)_set).Keeper;
-		var notes = new List<Label>();
-		if (price > 0) notes.Add(Kit.Wood(F($"{Game.Money(price)}, in the till."), 19, HorizontalAlignment.Right));
+		var notes = new List<Control>();
 		if (G.LeftQueue is { } left) notes.Add(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
 		var say = Math.Min(0.25f, price > 0 ? 0.25f : 0.1f);
-		var talk = _talk = new Talk(Guest.NameOf(G, s), "", G.Reply ?? "", guest?.P, notes) { Quick = guest?.Body.Quick ?? 1 };
+		var talk = _talk = new Talk(Guest.NameOf(G, s), "", G.Reply ?? "", guest?.P, notes);
 		_words.AddChild(talk);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(say, () => { talk.Visible = true; talk.Unfold(); }); }
 		c.At(say, () => Shop?.Dim(talk.Broad));
@@ -255,8 +254,7 @@ public partial class CounterScreen : Control
 		else if (cash != 0) Shop?.Coins(c, 0.15f, cash, cash > 0);
 		var mood = Staging.Of(s.Id).React is { } r && Enum.TryParse<Mood>(r, true, out var told) ? told : Body.Feels(G, s.Who, id, was.Trust, price > 0 ? 0 : cash);
 		if (guest != null) c.At(price > 0 ? 0.78f : 0.2f, () => { if (IsInstanceValid(guest.P)) guest.P.React(mood); });
-		if (G.LeftQueue is { } off) Shop?.WalksOut(c, price > 0 ? 0.9f : 0.35f, off);
-		_set.PushIn(1, 0.6f);
+		if (G.LeftQueue is { } off) { Shop?.WalksOut(c, price > 0 ? 0.9f : 0.35f, off); c.Sound(2.1f, "feeney", at: 1100); }
 		c.Go();
 		Say(was, s, 0.7f);
 		if (G.Taken is { Kind: "quote" or "headline" or "claim" } line)
@@ -269,7 +267,7 @@ public partial class CounterScreen : Control
 			if (Motion.Now != Motion.Level.None)
 			{
 				var tray = new Vector2(32, 606); t.Modulate = Colors.Transparent;
-				talk.Finished += () => { if (IsInstanceValid(t) && t.IsInsideTree()) Cues.On(t).At(0, () => t.Modulate = Colors.White).Over(0, 0.26f, f => { t.Position = tray + new Vector2(420 * (1 - f), -250 * (1 - f)); t.RotationDegrees = -5 * (1 - f); }, Ease.In).Sound(0.25f, "slug", -8).Go(); };
+				talk.Finished += () => { if (IsInstanceValid(t) && t.IsInsideTree()) Cues.On(t).At(0, () => t.Modulate = Colors.White).Over(0, 0.26f, f => { t.Position = tray + new Vector2(420 * (1 - f), -250 * (1 - f)); t.RotationDegrees = -5 * (1 - f); }, Ease.In).Sound(0.1f, "taken_down", at: 300).Go(); };
 			}
 		}
 		var more = G.Scene != null;

@@ -26,6 +26,7 @@ public sealed partial class Cues : Node
 		public bool Begun, Done;
 		public Action? End;
 		public bool SoundOnly;
+		public Func<float, bool>? Frame;
 	}
 
 	private static readonly List<Cues> Playing_ = new();
@@ -36,6 +37,8 @@ public sealed partial class Cues : Node
 	/// <summary>Everything that's going on that somebody might be waiting for the end of.</summary>
 	public static bool Busy => Playing_.Any(c => IsInstanceValid(c) && !c.Idle && c.Playing);
 	public static event Action? Finished;
+	/// <summary>True while there's a card over the table: everything stops where it is, and goes on when it's taken away.</summary>
+	public static bool Held { get; set; }
 
 	/// <summary>Puts everything that's playing at its last frame, in the order that it was begun.</summary>
 	public static void FinishAll()
@@ -72,8 +75,11 @@ public sealed partial class Cues : Node
 	/// <summary>Something that takes a while: <paramref name="draw"/> is called with 0 to 1.</summary>
 	public Cues Over(float t, float seconds, Action<float> draw, Ease ease = Ease.Out) { _all.Add(new Cue { T = t, Len = seconds, Draw = draw, How = ease }); return this; }
 
-	/// <summary>A noise. There's none when it's been skipped.</summary>
-	public Cues Sound(float t, string name, float db = 0, float pitch = 1, float jitter = 0.04f)
+	/// <summary>Something that has its own idea of how long it takes: it's asked every frame, with how long it has been, until it says that it's done. <paramref name="end"/> puts it at its end.</summary>
+	public Cues Until(float t, Func<float, bool> frame, Action end) { _all.Add(new Cue { T = t, Frame = frame, End = end }); return this; }
+
+	/// <summary>A noise, as loud as it was made unless it's to be softer than usual, and where it is across the page. There's none when it's been skipped.</summary>
+	public Cues Sound(float t, string name, float db = 0, float pitch = 1, float jitter = 0.04f, float at = 640)
 	{
 		_all.Add(new Cue { T = t, SoundOnly = true, Once = () => Sfx.Play(name, db, jitter, pitch) });
 		return this;
@@ -132,7 +138,7 @@ public sealed partial class Cues : Node
 
 	public override void _Process(double delta)
 	{
-		if (!_going || _over) return;
+		if (!_going || _over || Held && !Idle) return;
 		Step((float)Math.Min(delta, 0.1) * Math.Max(1, Motion.Rush) * (Motion.Now == Motion.Level.Less ? 2.5f : 1));
 	}
 
@@ -144,6 +150,13 @@ public sealed partial class Cues : Node
 			var c = _all[i];
 			if (c.Done || _t < c.T) continue;
 			if (!c.Begun) { c.Begun = true; c.Once?.Invoke(); }
+			if (c.Frame != null)
+			{
+				if (!c.Frame(_t - c.T) || c.Done) continue;
+				c.Done = true;
+				c.End?.Invoke();
+				continue;
+			}
 			var f = c.Len <= 0 ? 1 : Math.Min(1, (_t - c.T) / c.Len);
 			if (c.Done) continue;
 			c.Draw?.Invoke(Eased(f, c.How));

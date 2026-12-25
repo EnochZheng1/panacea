@@ -268,20 +268,23 @@ public partial class Shop : StageSet
 	private void DoorOpens(bool bell = true)
 	{
 		_way = 1;
-		Sfx.Play("door_open", -12f);
-		if (bell) { _rang = 0; Sfx.Play("door_bell", -8f); _ear = 0; }
+		Sfx.Play("door_open");
+		if (_sky.Snowing) Sfx.Play("door_gust");
+		// the first of the morning is let ring; after that it's only the bell
+		if (bell) { _rang = 0; Sfx.Play("door_bell", _bells++ == 0 ? 0 : -4); _ear = 0; }
 		if (Street is { } && _sky.Snowing) _bits.Throw(12, new Vector2(1090, 300), new Vector2(930, 420), 120);
 	}
 	private void DoorShuts(float hard = 1)
 	{
 		_way = 0; _slam = hard;
-		Sfx.Play(hard > 1.5f ? "slam" : "door_shut", hard > 1.5f ? -12f : -13f);
+		Sfx.Play("door_shut", hard > 1.5f ? 4 : 0, pitch: hard > 1.5f ? 0.85f : 1);
 		_slammed = 0; _shaken = 0;
 		if (hard > 1.5f) Knock(3);
 	}
 
 	/// <summary>The bell over the door goes.</summary>
-	public void Bell() { _rang = 0; Sfx.Play("door_bell", -8f); }
+	public void Bell() { _rang = 0; Sfx.Play("door_bell", -4); }
+	private int _bells;
 
 	// ---------- people ----------
 
@@ -302,7 +305,7 @@ public partial class Shop : StageSet
 		if (how.Life is { } l) b = b with { Life = l, Lids = Math.Max(b.Lids, l < 0.8f ? 0.3f : 0) };
 		var p = new Puppet(cut, 300, Sill, tone) { Halo = halo, Life = b.Life, Lids = b.Lids, Tremor = Motion.Boils ? b.Tremor : 0 };
 		var one = new Guest { Scene = s.Id, Who = s.Who, Cut = cut, P = p, Body = b, NextCough = _rng.RandfRange(3, 8), Phase = _rng.Randf() * 6 };
-		p.Step += () => { if (Visible) Sfx.Play("step", -17f, 0.08f, one.Tread); };
+		p.Step += () => { if (Visible) Sfx.Play(_sky.Snowing && p.GetParent() == Street!.Doorway ? "steps_snow" : Heard.Feet(cut), Math.Min(0, (p.Tall - 456) / 40)); };
 		return one;
 	}
 
@@ -330,6 +333,7 @@ public partial class Shop : StageSet
 		var g = _g!;
 		var cut = Guest.CutOf(g, s);
 		Hour(g, how);
+		CameIn = 0;
 		if (Caller is { } same && (same.Scene == s.Id || s.Follow && same.Who == s.Who && same.Cut == cut)) { same.Scene = s.Id; Line(c, 0, waiting, false); return 0.1f; }
 		var gone = Caller;
 		Caller = null;
@@ -374,6 +378,7 @@ public partial class Shop : StageSet
 			var seen = _unbolted; _unbolted = false;
 			if (!seen) c.At(t, () => Street!.Pass(cut, false, Motion.S(0.8f)));
 			var at = t + (seen ? 0.24f : 0.5f);
+			CameIn = at;
 			c.At(at, () => DoorOpens(how.Bell));
 			var fills = how.Gait == "fill" || how.Enter is "peek" or "doorway";
 			ThroughTheDoor(c, at + 0.05f, one, () => { });
@@ -428,7 +433,7 @@ public partial class Shop : StageSet
 			{
 				var one = q;
 				c.Walk(t + i * 0.09f, one.P, to, tall, 0.35f, () => one.P.Tone = tone);
-				if (i == 0) c.Sound(t, "shuffle", -12);
+				if (i == 0) c.Sound(t, "shuffle", at: 1100);
 			}
 			order.Add(q);
 		}
@@ -523,9 +528,9 @@ public partial class Shop : StageSet
 		}
 		c.At(t, () => { b.Visible = true; if (i >= 0) { _bays[i].Pic?.QueueFree(); _bays[i] = (null, ""); } });
 		c.Over(t, 0.22f, f => { var at = from.Lerp(Landing, f); Place(at - new Vector2(0, 64 * MathF.Sin(f * MathF.PI) * (1 - f)), Mathf.Lerp(small, large, f), 16 * MathF.Sin(f * MathF.PI)); }, Ease.In);
-		c.Sound(t + 0.21f, "glass_down", -7);
+		c.Sound(t + 0.21f, "bottle_down", at: 520);
 		c.Over(t + 0.22f, 0.07f, f => Place(Landing - new Vector2(0, 4 * MathF.Sin(f * MathF.PI)), large, 0), Ease.Even);
-		c.Sound(t + 0.29f, "slide", -11);
+		c.Sound(t + 0.29f, "slide", at: 420);
 		c.Over(t + 0.29f, 0.24f, f => Place(Landing.Lerp(Given, f), large, -7 * MathF.Sin(f * MathF.PI)));
 		var who = Caller;
 		c.At(t + 0.5f, () => who?.P.Look(new Vector2(0.6f, 1)));
@@ -562,7 +567,8 @@ public partial class Shop : StageSet
 		var big = sum >= 300;
 		var n = Math.Clamp(big ? sum / 100 : (int)Math.Ceiling(sum / 25f), 1, 7);
 		var near = new Vector2(372, 556); var far = new Vector2(1120, 556);
-		if (!toUs) { c.At(t, () => Ring("")); t += 0.12f; }
+		if (sum >= 100) c.Sound(t + (toUs ? 0 : 0.12f), sum > 1000 ? "nickels" : "coins");
+		if (!toUs) { c.Sound(t, "till_shut", at: 1196); c.At(t, () => { _flag.Visible = false; _rung = 0; }); t += 0.12f; }
 		for (var i = 0; i < n; i++)
 		{
 			var coin = new Coin(big) { Visible = false };
@@ -573,7 +579,7 @@ public partial class Shop : StageSet
 			c.At(at, () => coin.Visible = true);
 			if (!toUs) c.Over(at, 0.1f, f => { coin.Position = Drawer.Lerp(a, f) - new Vector2(0, 26 * MathF.Sin(f * MathF.PI)); });
 			c.Over(at + (toUs ? 0 : 0.1f), 0.3f, f => { coin.Position = a.Lerp(b, f); coin.Turn = f * 2.2f; }, toUs ? Ease.Both : Ease.Out);
-			c.Sound(at + 0.02f, "coin", -10, 1 + 0.06f * i);
+			if (sum < 100 && i < 3) c.Sound(at + 0.02f, "coin", 0, 1 + 0.06f * i, at: a.X);
 			if (toUs) c.Over(at + 0.3f, 0.12f, f => { coin.Position = b.Lerp(Drawer, f) - new Vector2(0, 34 * MathF.Sin(f * MathF.PI)); coin.Turn = 0.3f * f; }, Ease.Even);
 			else c.Over(at + 0.62f, 0.14f, f => coin.Position = b.Lerp(new Vector2(300, 600), f), Ease.In);
 			c.At(at + (toUs ? 0.42f : 0.78f), coin.QueueFree);
@@ -584,7 +590,7 @@ public partial class Shop : StageSet
 	/// <summary>The till: its drawer comes out, and the flag goes up, with a sum on it or without.</summary>
 	private void Ring(string sum)
 	{
-		Sfx.Play("till", -7f);
+		Sfx.Play("till");
 		_flag.Sum = sum; _flag.Visible = true;
 		_rung = 0;
 	}
@@ -656,10 +662,20 @@ public partial class Shop : StageSet
 		}
 	}
 
+	/// <summary>When the door was opened for whoever's at the counter now, in the list of their coming in.</summary>
+	public float CameIn { get; private set; }
+
+	/// <summary>Somebody coughs, for so long, at a time in a list; the bottles feel it, if it's Mr. Kraus.</summary>
+	public void Coughs(Cues c, float t, float seconds, Guest who)
+	{
+		for (var k = 0f; k < seconds - 0.3f; k += 1.1f) c.At(t + k, () => { if (IsInstanceValid(who.P)) who.P.React(Mood.Ill); if (who.Who == "kraus" && seconds > 1) _shaken = -0.9; });
+		who.NextCough = _rng.RandfRange(9, 16);
+	}
+
 	private void Cough(Guest q)
 	{
 		q.P.React(Mood.Ill);
-		Sfx.Play("cough", q == Caller ? -9f : -15f, 0.06f, q.Tread);
+		Heard.Utter(_rng.Randf() < 0.4f ? "coughs" : "cough", q, q == Caller ? -4 : -9);
 	}
 
 	/// <summary>Mr. Bradford's clock, which is wrong. The pendulum doesn't know.</summary>

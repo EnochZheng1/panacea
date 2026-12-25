@@ -46,6 +46,4 @@ public sealed class Guest
 
 	/// <summary>How they walk: how long it takes them, beside anybody else.</summary>
 	public static float Pace(string gait) => gait switch { "slow" => 1.4f, "stride" => 0.82f, "run" => 0.58f, "stroll" => 1.3f, "totter" => 1.7f, "march" => 0.95f, "sweep" => 1.1f, "towed" => 0.8f, "fill" => 1.1f, _ => 1 };
-	/// <summary>What their feet sound like.</summary>
-	public float Tread => Cut.Contains("kraus") || Cut.Contains("longshoreman") || Cut.Contains("policeman") || Cut.Contains("foreman") ? 0.78f : Cut.Contains("boy") || Cut.Contains("girl") ? 1.35f : Cut.Contains("lady") || Cut.Contains("mother") || Cut.Contains("seamstress") || Cut.Contains("widow") ? 1.16f : 1;
 }

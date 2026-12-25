@@ -44,8 +44,9 @@ public sealed record Staging(string Enter, string Gait, string? Hold, Weather? W
 /// <param name="Walk">How long they take to come up to the counter.</param>
 /// <param name="Short">How far off they stop: people who trust you come closer.</param>
 /// <param name="Coughs">Whether they've a cough, and it hasn't been eased.</param>
-/// <param name="Quick">How fast they talk.</param>
-public sealed record Body(float Life = 1, float Lids = 0, float Tremor = 0, float Sway = 0, float Walk = 0.75f, float Short = 0, bool Coughs = false, float Quick = 1)
+/// <param name="Had">Whether last month's bottle is still in them. This is the only place that it's asked.</param>
+/// <param name="Want">How badly they want for it, from 0 to 1, if it isn't.</param>
+public sealed record Body(float Life = 1, float Lids = 0, float Tremor = 0, float Sway = 0, float Walk = 0.75f, float Short = 0, bool Coughs = false, bool Had = false, float Want = 0)
 {
 	public static readonly Body Well = new();
 
@@ -63,13 +64,12 @@ public sealed record Body(float Life = 1, float Lids = 0, float Tremor = 0, floa
 		var last = p.LastRemedy == null ? null : g.Remedy(p.LastRemedy);
 		var tremor = p.Habit >= 3 && !had ? 1.4f : 0;
 		var sway = 0f;
-		var quick = harm switch { 0 => 1f, 1 => 0.92f, 2 => 0.8f, _ => 0.66f };
-		if (had && harm < 2 && last?.Has("coca") == true) { life = 1.6f; lids = 0; walk *= 0.75f; quick = 1.35f; }
+		if (had && harm < 2 && last?.Has("coca") == true) { life = 1.6f; lids = 0; walk *= 0.75f; }
 		else if (had && last?.Pours.GetValueOrDefault("spirit") >= 8) sway = 1.2f;
 		var eased = had && last != null && last.Sum(d => d.Cough) >= 3;
 		var coughs = c.Complaint is "cough" or "consumption" && !eased && !g.S.Flags.Contains(who + "_clean");
 		// (nobody's in a hurry to come near somebody they don't trust)
-		return new Body(life, lids, tremor, sway, walk, Math.Clamp(6 - p.Trust, 0, 6) / 6f * 70, coughs, quick);
+		return new Body(life, lids, tremor, sway, walk, Math.Clamp(6 - p.Trust, 0, 6) / 6f * 70, coughs, had, had ? 0 : Math.Clamp((float)(p.Habit - 3) / 5f, 0, 1));
 	}
 
 	/// <summary>How they take it, where the scene doesn't say.</summary>

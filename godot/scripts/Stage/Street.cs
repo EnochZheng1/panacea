@@ -236,7 +236,7 @@ public partial class Street : Control
 		((TextureRect)w.Item).FlipH = !left;
 		w.Speed = left ? -118 : 118;
 		w.Tall = 520;
-		Sfx.Play("horsecar", -14f);
+		Sfx.Play("hooves", -8);
 		Rumbled?.Invoke();
 	}
 

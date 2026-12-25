@@ -23,6 +23,7 @@ public partial class Shop
 		if (Shut) { Hush(); return; }
 		Empty();
 		Shut = true;
+		_bells = 0;
 		_flag.Visible = false;
 		_blind.Down = 1; _blind.Visible = true;
 		_bolt.Position = new Vector2(82, 214);
@@ -69,9 +70,9 @@ public partial class Shop
 		_ajar = _wasAjar;
 		_unbolted = true;
 		var c = Cues.On(this);
-		c.Sound(0, "bolt", -6);
+		c.Sound(0, "bolt", at: 1050);
 		c.Over(0, 0.12f, f => _bolt.Position = new Vector2(82 - 22 * f, 214));
-		c.Sound(0.1f, "blind", -8);
+		c.Sound(0.1f, "flats", 0, 1.2f, at: 1050);
 		c.Over(0.1f, 0.2f, f => { _blind.Down = 1 - f; if (f >= 1) _blind.Visible = false; }, Ease.In);
 		c.At(0.14f, () => { foreach (var s in _shades) s.QueueFree(); _shades.Clear(); });
 		c.At(0.16f, Street!.ComeIn);
@@ -122,11 +123,6 @@ public partial class Shop
 			var (what, arg) = (w[0], w.Length > 1 ? w[1] : "");
 			switch (what)
 			{
-				case "cough":
-					// before the door, or once he's in
-					if (arg == "before_door") c.Sound(0.1f, "cough", -14, one.Tread);
-					else { c.At(t, () => Cough(one)); t += 0.5f; }
-					break;
 				case "look":
 					var way = arg switch { "shelf" => new Vector2(1, -0.7f), "ceiling" => new Vector2(0.2f, -1), "floor" => new Vector2(0.2f, 1), "still" => new Vector2(-1, 0.5f), "door" => new Vector2(1, 0), "window" => new Vector2(-0.6f, -0.3f), "glove" => new Vector2(0.4f, 1), _ => Vector2.Zero };
 					c.At(t, () => p.Look(way)); t += 0.5f;

@@ -100,7 +100,7 @@ public partial class StageSet : Control
 		var night = Smooth(set - 0.2f, set + 0.8f, hour);
 		var early = 1 - Smooth(6.2f, 8f, hour);
 		dusk = Math.Max(dusk, early); night = Math.Max(night, early * 0.9f);
-		var gloom = sky.Sky is Sky.Rain or Sky.Fog or Sky.Blizzard ? 0.2f : sky.Snowing ? 0.14f : 0.1f;
+		var gloom = sky.Sky is Sky.Rain or Sky.Fog or Sky.Blizzard ? 0.12f : sky.Snowing ? 0.06f : 0.03f;
 		var room = Mathf.Lerp(Mathf.Lerp(gloom, 0.36f, dusk), 0.52f, night);
 		var outside = Mathf.Lerp(Mathf.Lerp(sky.Sky is Sky.Rain ? 0.12f : 0, 0.35f, dusk), 0.74f, night);
 		Lit = dusk > 0.45f || electric;

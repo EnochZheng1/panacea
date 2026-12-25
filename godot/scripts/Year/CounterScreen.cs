@@ -223,7 +223,7 @@ public partial class CounterScreen : Control
 			_bench.AddChild(Kit.At(b, x, y, w, h));
 			cards.Add(b);
 		}
-		foreach (var (o, at) in CardLay.Of(options)) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
+		foreach (var (o, at) in CardLay.Of(options, o => G.Chips(G.Forecast(o.Id)))) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
 		if (cards.Count > 0) YearMain.Start(cards[0]);
 		return cards;
 	}

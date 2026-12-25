@@ -365,7 +365,7 @@ public partial class KeyboardAid : CanvasLayer
 			// (clear of the whole of the control in hand, not only the part of it that is marked: the
 			// counter's note stands clear of every card, whichever regular is in hand)
 			// (a card on the counter: its note's over the shelves, clear of the other cards, and of whoever's there)
-			if (owner!.HasMeta("key_head")) { _slip.Position = new Vector2(Mathf.Max(436, x), Head); _slip.Visible = true; return; }
+			if (owner!.HasMeta("key_head") && rect!.Value.Position.Y > 540) { _slip.Position = new Vector2(Mathf.Max(436, x), Head); _slip.Visible = true; return; }
 			var mark = (owner!.GetGlobalTransform() * new Rect2(Vector2.Zero, owner.Size)).Grow(10);
 			float Covered(Rect2 a) => a.Intersects(mark) ? a.Intersection(mark).Area : 0f;
 			_slip.Position = (Covered(foot) <= Covered(head) ? foot : head).Position;

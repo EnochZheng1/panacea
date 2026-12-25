@@ -116,7 +116,7 @@ public partial class FrontPage : Control
 			AddChild(Kit.At(past, 24, 746, 330, 34));
 			levers.Add(past);
 		}
-		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.9f, "knell");
+		SoundCues.Page(g);
 	}
 
 	private MonthCard? _slip;
@@ -124,11 +124,10 @@ public partial class FrontPage : Control
 	public override void _Ready()
 	{
 		if (Motion.S(1) <= 0) { Ring(1); return; }
-		// it's thrown down on the counter
+		// it's thrown down on the counter: the press lets go of it at just this size, and this much askew
 		_sheet.PivotOffset = _sheet.Size / 2;
 		var c = Cues.On(this);
-		c.Over(0, 0.3f, f => { _sheet.Scale = Vector2.One * (1.16f - 0.16f * f); _sheet.RotationDegrees = -3.4f * (1 - f); _sheet.Modulate = new Color(1, 1, 1, Math.Min(1, f * 3)); });
-		c.Sound(0.1f, "paper_lands");
+		c.Over(0, 0.3f, f => { _sheet.Scale = Vector2.One * (1.16f - 0.16f * f); _sheet.RotationDegrees = -3.4f * (1 - f); });
 		c.At(0.5f, () => Ring(0));
 		c.Go();
 	}

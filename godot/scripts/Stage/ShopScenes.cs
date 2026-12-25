@@ -298,6 +298,7 @@ public partial class Shop
 		for (var i = 0; i < 3; i++) { c.At(t + i * 0.34f, () => { if (IsInstanceValid(p)) p.Hop("child", new Vector2(14, 0), 0.24f); }); c.Sound(t + i * 0.34f + 0.2f, "steps_boy", at: 320); }
 		c.At(t + 1.06f, () => { if (IsInstanceValid(p)) { p.Hop("child", new Vector2(12, 16), 0.2f); p.React(Mood.Glad); } });
 		c.At(t + 1.2f, () => Knock(2));
+		c.Utter(t + 1.35f, "coo", VoiceCast.ById("infant"), default);
 	}
 
 	// ---------- Christmas Eve ----------
@@ -345,6 +346,6 @@ public partial class Shop
 			}
 			c.At(t + 2.4f + i * 0.62f, () => counted(-owed / 5f));
 		}
-		for (var i = 0; i < 9; i++) c.Sound(t + 5.2f + i * 0.42f, "clock_stroke", -2, at: 1165);
+		for (var i = 0; i < 9; i++) c.Sound(t + 4.4f + i * 0.78f, "clock_stroke", -2, at: 1165);
 	}
 }

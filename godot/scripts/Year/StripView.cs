@@ -554,7 +554,7 @@ public partial class StripView : Control
 			_word.Turn(g.Word, 1);
 			(_b0, _l0, _m0) = (_b, _l, _m);
 			_f = 0;
-			if (g.Stamp.Length > 0 && g.Stamp != _stamp) { _stamped = 0; Sfx.Play("goal"); }
+			if (g.Stamp.Length > 0 && g.Stamp != _stamp) { _stamped = 0; Sfx.Play("goal"); Music.Sting("goal", 0, -10); }
 			_stamp = g.Stamp;
 			if (g.MarkAt > 0 && was.MarkAt > 0 && was.Black + was.Lined < was.MarkAt && g.Black + g.Lined >= g.MarkAt) Sfx.Play("mark");
 		}

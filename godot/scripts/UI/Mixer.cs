@@ -10,8 +10,8 @@ namespace Panacea.UI;
 public static class Mixer
 {
 	public const string Voices = "Voices", Music = "Music", Effects = "Effects", Beds = "Beds";
-	/// <summary>Where each stands when its setting is at 8 out of 10, in dB.</summary>
-	private const float VoicesAt = -2, MusicAt = -6, EffectsAt = 0, BedsAt = 0;
+	/// <summary>Where each stands when its setting is at 8 out of 10, in dB. (The places go through the effects, and are let down by as much as those are put up.)</summary>
+	private const float VoicesAt = -2, MusicAt = -6, EffectsAt = 3, BedsAt = -3;
 	private static AudioEffectLowPassFilter? _ceiling;
 	private static bool _built;
 

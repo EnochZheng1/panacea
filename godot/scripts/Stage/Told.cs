@@ -85,7 +85,8 @@ public static partial class Rehearsal
 				case "press":
 					var b = Print.Descendants<Button>(GetTree().Root).LastOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b.HasMeta("card") ? b.GetMeta("card").AsString() : b.Text).Contains(rest, StringComparison.OrdinalIgnoreCase));
 					if (b == null) { GD.Print($"ACT: no button like {rest} at {_t:0.0}"); break; }
-					var at = b.GetGlobalRect().GetCenter();
+					// (as the window has it, which may be a small one)
+					var at = GetTree().Root.GetFinalTransform() * b.GetGlobalRect().GetCenter();
 					Mouse(at, true); Mouse(at, false);
 					break;
 				default: GD.Print("ACT: what's " + what); break;

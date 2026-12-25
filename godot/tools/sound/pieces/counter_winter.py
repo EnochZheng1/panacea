@@ -90,6 +90,6 @@ if __name__ == '__main__':
         for s, x in render(p, out, ['bed', 'tune'] if level else None, level=level).items(): got[f'{p.name}-{s}' + (f'-{level}' if s in ('bed', 'tune') else '')] = (s, x * gain[s])
     # what is heard when nobody is talking is -20 LUFS in the files; the game turns the whole of the music down from there
     up = 10 ** ((-20 - loudness(sum(got[f'{p.name}-{s}'][1] for s in ('bed-0', 'tune-0', 'frost')))) / 20)
-    for n, (s, x) in got.items(): size[n] = save(x * up, f'{out}/{n}.ogg', q=2, mono=s in ('bed', 'tune', 'shade'))
+    for n, (s, x) in got.items(): size[n] = save(x * up, f'{out}/{n}.ogg', q=1, mono=s in ('bed', 'tune', 'shade'))
     for k, v in size.items(): print(f'  {k:28} {v / 1e6:.2f} MB')
     print(f'  all of it {sum(size.values()) / 1e6:.2f} MB; {p.samples} samples each; gain {20 * np.log10(up):.1f} dB')

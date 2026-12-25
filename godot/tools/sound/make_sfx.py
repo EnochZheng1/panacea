@@ -330,13 +330,14 @@ for n, l, f in (('shop_winter', -41, winter), ('shop_spring', -40, spring), ('sh
 
 # ---------------------------------------------------------------- writing them down
 
-OTHERS = [('FluidR3_GM.sf2', 'Frank Wen', 'MIT (docs/fluidr3-licence.txt)', 'https://packages.debian.org/fluid-soundfont-gm', 'all the music: every instrument')]
+OTHERS = [('FluidR3_GM.sf2', 'Frank Wen', 'MIT (docs/fluidr3-licence.txt)', 'https://packages.debian.org/fluid-soundfont-gm', 'all the music: every instrument'),
+          ('counter_december', 'Franz Gruber, 1818 (“Stille Nacht”)', 'public domain', '', 'the tune; the setting is ours')]
 
 def main():
     import wave
     out = os.environ.get('OUT', ASSETS); os.makedirs(out, exist_ok=True); names = sys.argv[1:] or list(S) + list(B); rows = []; by = {}
     def ogg(x, n, q=3):
-        w = f'{out}/{n}.wav'
+        w = f'{tempfile.gettempdir()}/panacea-{n}.wav'
         with wave.open(w, 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(x, -.89, .89) * 32767).round().astype('<i2').tobytes())
         subprocess.run(['oggenc', '-Q', '-q', str(q), '-o', f'{out}/{n}.ogg', w], check=True); os.remove(w); return os.path.getsize(f'{out}/{n}.ogg')
     from score import loudness

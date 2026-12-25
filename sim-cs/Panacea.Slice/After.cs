@@ -115,8 +115,9 @@ public sealed partial class Game
         x.Named.AddRange(mine.Where(d => d.Person != null).Select(d => d.Name));
         x.Named.AddRange(ToldOf.Select(f => f.Who));
         x.Named.AddRange(mine.Where(d => d.Person == null).Select(d => d.Name));
-        foreach (var d in S.Doors.Values.Where(d => d.Dead > 0)) x.Streets.Add(F($"{C.DoorBy[d.Id].Street}, {Count(d.Dead)}"));
-        foreach (var g in S.Far.Where(f => f.Who.Length == 0).GroupBy(f => f.Place).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)) x.Postmarks.Add(g.Count() == 1 ? g.Key : F($"{g.Key}, {Count(g.Count())}"));
+        // (the ":0" does nothing to the words, but it makes a key of its own of a place and its dead: Chinese wants a measure word there, and not in "The works, $700")
+        foreach (var d in S.Doors.Values.Where(d => d.Dead > 0)) x.Streets.Add(F($"{C.DoorBy[d.Id].Street}, {Count(d.Dead):0}"));
+        foreach (var g in S.Far.Where(f => f.Who.Length == 0).GroupBy(f => f.Place).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)) x.Postmarks.Add(g.Count() == 1 ? g.Key : F($"{g.Key}, {Count(g.Count()):0}"));
         x.Rest = _far;
         S.Flags.Add(mine.Count + S.Doors.Values.Sum(d => d.Dead) + FarDead > 0 ? "x_dead" : S.Ads.Any(a => a.Lie || a.QuoteLie) ? "x_liar" : "x_plain");
         string Full(string t) => t.Replace("{n}", Count((int)Math.Min(int.MaxValue, mine.Count + S.Doors.Values.Sum(d => d.Dead) + FarDead))).Replace("{Sold}", AllSold.ToString("#,0", Inv)).Replace("{lies}", Count(S.Ads.Count(a => a.Lie || a.QuoteLie)));

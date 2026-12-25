@@ -92,7 +92,16 @@ public partial class CounterScreen : Control
 		if (G.S.Month == 1) news.Add(T("None of them has been in before. None of them knows what is in the bottle."));
 		// (until there's a strip to say it)
 		if (!late && Bare) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
-		_words.AddChild(new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("This month"), news, late ? Array.Empty<Hint>() : G.ThisMonth));
+		var slate = new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("This month"), news, late ? Array.Empty<Hint>() : G.ThisMonth);
+		_words.AddChild(slate);
+		// a leaf comes off the calendar, and the slate's let down
+		if (_when != null && _when != G.When && G.S.Month > 1)
+		{
+			var leaf = Cues.On(this);
+			slate.Down(leaf, Scenery.TearLeaf(_over, leaf, _when, G.When));
+			leaf.Go();
+		}
+		_when = G.When;
 
 		var open = Kit.Lever(T("UNBOLT THE DOOR ☞"), 408, 92, Unbolt, 28);
 		_bench.AddChild(Kit.At(open, 846, 628, 408, 92));
@@ -109,6 +118,9 @@ public partial class CounterScreen : Control
 		_prompter.Next = open;
 		YearMain.Start(open);
 	}
+
+	/// <summary>The month that it was, the last time that a morning was seen.</summary>
+	private static string? _when;
 
 	private void Unbolt()
 	{
@@ -370,6 +382,14 @@ public partial class Slate : Control
 			DrawPolyline(new[] { at, at + new Vector2(15.4f, 0.8f), at + new Vector2(15, 16), at + new Vector2(-0.6f, 15.2f), at + new Vector2(0, -1) }, chalk, 1.8f, true);
 			if (met) DrawPolyline(new[] { at + new Vector2(3, 7), at + new Vector2(7, 13), at + new Vector2(18, -4) }, chalk, 2.6f, true);
 		}
+	}
+
+	/// <summary>Let down on its hooks, at a time in a list.</summary>
+	public void Down(Cues c, float t)
+	{
+		if (t <= 0) return;
+		Position = new Vector2(0, -560);
+		c.Over(t, 0.2f, f => Position = new Vector2(0, -560 * (1 - f)), Ease.Back);
 	}
 
 	/// <summary>Taken down off its hooks.</summary>

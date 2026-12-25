@@ -66,6 +66,7 @@ public partial class Street : Control
 	private sealed class Walker
 	{
 		public CanvasItem Item = null!;
+		public string Cut = "";
 		public Vector2 Feet;
 		public float Tall, Speed, Stride, T, StopAt = float.NaN, Stood;
 		public bool Gone;
@@ -135,7 +136,7 @@ public partial class Street : Control
 	public void People(IEnumerable<string> cuts, int seed)
 	{
 		var r = new Random(seed);
-		_pool = cuts.Concat(Anybody.OrderBy(_ => r.Next())).Distinct().Take(6).ToList();
+		_pool = cuts.Concat(Anybody.OrderBy(_ => r.Next())).Distinct().Take(8).ToList();
 	}
 
 	/// <summary>How many go by, near the window, in a minute.</summary>
@@ -223,7 +224,7 @@ public partial class Street : Control
 	{
 		var pic = Cutout.Stand(cut, tall, feet, tone, halo, 1);
 		on.AddChild(pic);
-		var w = new Walker { Item = pic, Feet = feet, Tall = tall };
+		var w = new Walker { Item = pic, Cut = cut, Feet = feet, Tall = tall };
 		_on.Add(w);
 		return w;
 	}
@@ -315,7 +316,9 @@ public partial class Street : Control
 
 	private string Next()
 	{
-		var from = _pool.Where(c => c != _last).ToList();
+		// (nobody's in two places at once)
+		var from = _pool.Where(c => c != _last && _on.All(w => w.Cut != c)).ToList();
+		if (from.Count == 0) from = _pool;
 		return _last = from[(int)(_rng.Randi() % (uint)from.Count)];
 	}
 

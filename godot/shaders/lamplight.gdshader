@@ -37,5 +37,6 @@ void fragment() {
 	d = clamp(d * (1.0 - lit), 0.0, 1.0);
 	float a = rule(p, vec2(-0.42, 0.907), 5.2, min(d * 1.15, 0.9));
 	a = max(a, rule(p, vec2(0.62, 0.785), 5.2, smoothstep(0.45, 1.0, d) * 0.8));
-	COLOR = vec4(ink, a * 0.92);
+	// by day it's only a breath of it: the lines go pale before they can go any thinner
+	COLOR = vec4(ink, a * 0.92 * mix(0.16, 1.0, smoothstep(0.03, 0.24, d)));
 }

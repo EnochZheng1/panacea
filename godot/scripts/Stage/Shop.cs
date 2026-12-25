@@ -355,6 +355,8 @@ public partial class Shop : StageSet
 		}
 		var gone = Caller;
 		Caller = null;
+		// the flag on the till goes down for the next of them
+		_flagDown = true;
 		if (gone != null) { if (_stays && gone.Who == "bradford") ToTheChair(c, 0, gone); else Leave(c, 0, gone); }
 		_stays = false;
 		if (Guest.Nobody(cut)) { Line(c, 0.2f, waiting, false); return 0.2f; }
@@ -603,12 +605,12 @@ public partial class Shop : StageSet
 		c.Over(t, 0.14f, f =>
 		{
 			if (!IsInstanceValid(b)) return;
-			var hand = IsInstanceValid(who.P) ? who.P.HandAt(true) + new Vector2(0, 26) : Given;
+			var hand = IsInstanceValid(who.P) ? who.P.HandAt() + new Vector2(0, 26) : Given;
 			b.Scale = Vector2.One * Mathf.Lerp(1, 0.72f, f);
 			b.Position = Given.Lerp(hand, f) - new Vector2(0, 30 * MathF.Sin(f * MathF.PI)) - b.PivotOffset;
 			b.RotationDegrees = -8 * MathF.Sin(f * MathF.PI);
 		}, Ease.Both);
-		c.At(t + 0.14f, () => { b.QueueFree(); if (IsInstanceValid(who.P)) who.P.Hold("wc_bottle_" + (it.Kind is "syrup" or "bitters" ? it.Kind : "panacea"), large * 0.72f, true); });
+		c.At(t + 0.14f, () => { b.QueueFree(); if (IsInstanceValid(who.P)) who.P.Hold("wc_bottle_" + (it.Kind is "syrup" or "bitters" ? it.Kind : "panacea"), large * 0.72f); });
 	}
 
 	/// <summary>Money goes over the counter: to the till, or out of it.</summary>
@@ -643,10 +645,12 @@ public partial class Shop : StageSet
 	private void Ring(string sum)
 	{
 		Sfx.Play("till");
-		_flag.Sum = sum; _flag.Visible = true;
+		_flag.Sum = sum; _flag.Visible = true; _flagDown = false;
 		_rung = 0;
 	}
 	private double _rung = 99;
+	private bool _flagDown;
+	private float _flagUp = 1;
 
 	/// <summary>How they take it.</summary>
 	public void React(Mood mood) { if (mood != Mood.None) Caller?.P.React(mood); }
@@ -673,7 +677,9 @@ public partial class Shop : StageSet
 		_shelf.Position = _shaken < 0.35 && _shaken > -1.6 ? new Vector2(((int)(_t * 24) & 1) == 0 ? 0.9f : -0.9f, 0) : Vector2.Zero;
 		// the till's drawer, out and in; the flag, up
 		_drawer.Position = new Vector2(1152, 511 + 11 * (_rung < 0.08 ? (float)_rung / 0.08f : _rung < 0.75 ? 1 : Math.Max(0, 1 - ((float)_rung - 0.75f) / 0.15f)));
-		_flag.Position = new Vector2(1196, 439 + 26 * (1 - Cues.Eased(Math.Clamp((float)_rung / 0.14f, 0, 1), Ease.Back)));
+		_flagUp = _flagDown ? Math.Max(0, _flagUp - dt / 0.12f) : Cues.Eased(Math.Clamp((float)_rung / 0.14f, 0, 1), Ease.Back);
+		_flag.Position = new Vector2(1196, 439 + 28 * (1 - _flagUp));
+		if (_flagDown && _flagUp <= 0) _flag.Visible = false;
 		for (var i = 0; i < _shades.Count; i++)
 			if (IsInstanceValid(_shades[i])) { _shades[i].RotationDegrees = 1.4f * MathF.Sin((float)_t * 0.8f + i * 2) + (_t * 0.23 % 1 < 0.1 ? 0.8f * MathF.Sin((float)_t * 22) : 0); }
 		// the cat

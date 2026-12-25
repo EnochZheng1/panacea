@@ -89,7 +89,7 @@ internal sealed partial class DeskSlug : DeskButton
 		_text.AddString(Title, Face, _size);
 		_small = LargePrint.Pick(16, 17, 19);
 		_num = DeskArt.Fit($"{s.About:#,0}", Print.Rye, Right - 12, 22, 13);
-		_line = _text.GetSize().Y + 1;
+		_line = _text.GetSize().Y;
 		
 		_tags.Clear();
 		foreach (var c in s.Chips)
@@ -118,7 +118,7 @@ internal sealed partial class DeskSlug : DeskButton
 			x += need;
 			dot = look == 0;
 		}
-		High = MathF.Ceiling(_line + y + _row + 7);
+		High = MathF.Ceiling(_line + y + _row + 6);
 		Size = CustomMinimumSize = new Vector2(_w, High);
 		SetMeta("card", string.Join(" | ", new[] { Title + (s.Used > 0 ? $"  ({s.Used})" : ""), s.AboutWords, string.Join("; ", s.Chips.Where(c => c.Text.Length > 0).Select(c => c.Icon == "speech" ? F($"talk {c.Text}") : c.Text)), s.Kind == "quote" ? s.Note : "" }.Where(x => x.Length > 0)));
 		var notes = (s.Kind == "quote" ? s.Note + Dot + "\n" : "") + Tickets.Notes(s.Chips.Where(c => c.Text != T("new"))) + (s.In ? "\n" + T("It’s in the frame. Press to lift it out.") : "");
@@ -241,10 +241,20 @@ internal sealed partial class DeskCase : Control
 			for (var i = 0; i < _all.Count; i++) _lie.MoveChild(_all[i], i);
 		}
 		var y = 0f;
-		foreach (var b in _all) { b.To = y; if (fresh || Motion.S(1) <= 0) b.Position = new Vector2(0, y); y += b.High + 3; }
-		_lie.CustomMinimumSize = new Vector2(Size.X - 22, Math.Max(0, y - 3));
+		foreach (var b in _all) { b.To = y; if (fresh || Motion.S(1) <= 0) b.Position = new Vector2(0, y); y += b.High + 2; }
+		_lie.CustomMinimumSize = new Vector2(Size.X - 22, Math.Max(0, y - 2));
 		_none.Visible = _all.Count == 0;
+		// up and down go along the case, whatever's in sight of it, and out at either end
+		for (var i = 0; i < _all.Count; i++)
+		{
+			_all[i].FocusNeighborTop = i > 0 ? _all[i - 1].GetPath() : Over?.Invoke()?.GetPath() ?? new NodePath();
+			_all[i].FocusNeighborBottom = i < _all.Count - 1 ? _all[i + 1].GetPath() : Below?.Invoke()?.GetPath() ?? new NodePath();
+			_all[i].FocusNeighborLeft = _all[i].FocusNeighborRight = _all[i].GetPath();
+		}
 	}
+	/// <summary>What there is above the case, and below it, for the arrow keys.</summary>
+	public Func<Control?>? Over { get; set; }
+	public Func<Control?>? Below { get; set; }
 
 	public override void _Process(double delta)
 	{
@@ -298,6 +308,24 @@ internal sealed partial class DeskSize : DeskButton
 
 		const float X = 41;
 		var w = r.Size.X - X - 7;
+		var net = Game.Signed(_s.Clears);
+		var gets = F($"{Game.Cents(_s.Clears + _s.Cents)}, less {Game.Cents(_s.Cents)}");
+		void Net(float x, float y, int px)
+		{
+			// a loss is turned inside out
+			if (_s.Clears < 0) DrawRect(new Rect2(x - 4, y - 15, DeskArt.Wide(net, Print.Rye, px) + 8, 18), ink);
+			DrawString(Print.Rye, new Vector2(x, y), net, HorizontalAlignment.Left, -1, px, _s.Clears >= 0 ? ink : _on ? Kit.White : Print.Ink);
+		}
+		if (_sum && _s.Shut.Length == 0 && r.Size.Y < 56)
+		{
+			// (a low one has it at the right)
+			var ns2 = DeskArt.Fit(net, Print.Rye, w * 0.46f, 17, 11);
+			var nw = DeskArt.Wide(net, Print.Rye, ns2);
+			DrawString(Print.Rye, new Vector2(X, 19), _name, HorizontalAlignment.Left, -1, DeskArt.Fit(_name, Print.Rye, w, LargePrint.Wood(13), 11), ink);
+			DrawString(Print.FellIt, new Vector2(X, 38), gets, HorizontalAlignment.Left, -1, DeskArt.Fit(gets, Print.FellIt, w - nw - 14, LargePrint.Pick(17, 17, 19), 12), ink);
+			Net(r.Size.X - nw - 11, 38, ns2);
+			return;
+		}
 		var size = DeskArt.Fit(_name, Print.Rye, w, LargePrint.Wood(14), 11);
 		var top = r.Size.Y / 2 - (_sum && _s.Shut.Length == 0 ? 27 : 17);
 		DrawString(Print.Rye, new Vector2(X, top + 13), _name, HorizontalAlignment.Left, -1, size, ink);
@@ -307,19 +335,8 @@ internal sealed partial class DeskSize : DeskButton
 			return;
 		}
 		// what comes in, less what it costs, and what that leaves
-		var gets = F($"{Game.Cents(_s.Clears + _s.Cents)}, less {Game.Cents(_s.Cents)}");
-		var it = DeskArt.Fit(gets, Print.FellIt, w, LargePrint.Pick(17, 17, 19), 13);
-		DrawString(Print.FellIt, new Vector2(X, top + 31), gets, HorizontalAlignment.Left, -1, it, ink);
-		var net = Game.Signed(_s.Clears);
-		var ns = DeskArt.Fit(net, Print.Rye, w - 6, 17, 12);
-		if (_s.Clears < 0)
-		{
-			// a loss is turned inside out
-			var tw = DeskArt.Wide(net, Print.Rye, ns);
-			DrawRect(new Rect2(X - 3, top + 36, tw + 7, 17), ink);
-			DrawString(Print.Rye, new Vector2(X, top + 50), net, HorizontalAlignment.Left, -1, ns, _on ? Kit.White : Print.Ink);
-		}
-		else DrawString(Print.Rye, new Vector2(X, top + 51), net, HorizontalAlignment.Left, -1, ns, ink);
+		DrawString(Print.FellIt, new Vector2(X, top + 31), gets, HorizontalAlignment.Left, -1, DeskArt.Fit(gets, Print.FellIt, w, LargePrint.Pick(17, 17, 19), 13), ink);
+		Net(X, top + 50.5f, DeskArt.Fit(net, Print.Rye, w - 6, 17, 12));
 	}
 }
 

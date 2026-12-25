@@ -104,10 +104,12 @@ public partial class CopyDesk : Control
 		}
 		var rows = Post ? 2 : 1;
 		var high = Post ? 46f : 62f;
-		var panelY = Post ? 432f : 426f;
+		const float panelY = 426;
 		var sizeY = panelY - 6 - rows * high - (rows - 1) * 5;
 		_side.AddChild(_case = new DeskCase(new Rect2(X, 125, W, sizeY - 6 - 125), Post));
 		_case.Picked += Pick;
+		_case.Over = () => _tabs[_tab];
+		_case.Below = () => _sizes[_copy.Size];
 		float[] ws = Post ? new[] { 211f, 211f, 211f, 211f } : new[] { 126f, 128f, 162f };
 		var sx = X;
 		for (var i = 0; i < G.SizesNow.Length; i++)
@@ -119,7 +121,7 @@ public partial class CopyDesk : Control
 			sx += ws[i] + 6;
 			_sizes.Add(b);
 		}
-		_side.AddChild(_panel = new DeskPanel(new Rect2(X, panelY, W, Post ? 204 : 210), Post));
+		_side.AddChild(_panel = new DeskPanel(new Rect2(X, panelY, W, 210), Post));
 		_says = Kit.Italic("", 18, color: Print.Paper);
 		_side.AddChild(_says);
 
@@ -182,7 +184,12 @@ public partial class CopyDesk : Control
 		Marks();
 	}
 
-	private void Case() => _case.Set(Kinds[_tab], G.Slugs(Kinds[_tab], _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size));
+	private void Case()
+	{
+		_case.Set(Kinds[_tab], G.Slugs(Kinds[_tab], _copy.Remedy, _copy.Head, _copy.Claim, _copy.Quote, _copy.Size));
+		foreach (var t in _tabs) t.FocusNeighborBottom = _case.All.Count > 0 ? _case.All[0].GetPath() : _sizes[_copy.Size].GetPath();
+		foreach (var b in _sizes.Take(Post ? 2 : 3)) b.FocusNeighborTop = _case.All.Count > 0 ? _case.All[^1].GetPath() : _tabs[_tab].GetPath();
+	}
 
 	private void Pick(DeskSlug b)
 	{
@@ -293,6 +300,8 @@ public partial class CopyDesk : Control
 
 		// the lever says why it's shut
 		var shut = _copy.Whole == null || !G.CanPrint(_copy.Whole);
+		// (and comes up under the hand when it isn't any more)
+		if (_go.Disabled && !shut && !now && Motion.S(1) > 0) { _go.PivotOffset = _go.Size / 2; Cues.On(_go).Over(0, 0.22f, f => _go.Scale = new Vector2(1, 0.55f + 0.45f * f), Ease.Back).Go(); }
 		_go.Disabled = shut;
 		_why.Visible = shut;
 		_why.Text = d.Shut ?? "";

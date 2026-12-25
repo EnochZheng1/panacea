@@ -368,6 +368,19 @@ public partial class Shop
 		"cigar" => 22, "card" => 34, "glove" or "envelope" => 46, "row_of_letters" or "parcel" => 56, "bundle" or "shawl_bundle" or "gazette" or "case_of_medals" => 64, "ice_block" or "cutting" or "ledger" or "envelopes" or "jar_white" => 70,
 		"spoon" or "letter" or "forms" or "scrapbook" => 76, "bag" or "jug" => 84, "list" or "carpetbag" or "bottle_empty" or "bottle_half" or "small_scale" => 98, "clock" => 112, "clock_wrapped" => 130, _ => 74,
 	};
+	/// <summary>They put something down on the counter, and don't take it away with them. It's there till the next one's come up.</summary>
+	public void Leaves(Cues c, float t, string what)
+	{
+		if (Held(what) is not { } art) return;
+		var pic = Cutout.Stand(art, High(what), new Vector2(372, 566), 1, 2, 0.1f);
+		pic.Visible = false;
+		_things.AddChild(pic); _down.Add(pic);
+		var home = pic.Position;
+		c.At(t, () => { if (IsInstanceValid(pic)) pic.Visible = true; });
+		c.Over(t, 0.3f, f => { if (IsInstanceValid(pic)) { pic.Position = home + new Vector2(-60 * (1 - f), -70 * (1 - f)); pic.RotationDegrees = -9 * (1 - f); } });
+		c.Sound(t + 0.26f, "bottle_down", -6, at: 372);
+	}
+
 	private static string? Held(string what) => Print.Cut("prop_" + what) != null ? "prop_" + what : null;
 
 	/// <summary>What the scene's own stage line has them do. What hasn't been built is passed over.</summary>

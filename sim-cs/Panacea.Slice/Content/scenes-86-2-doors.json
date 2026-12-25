@@ -430,6 +430,8 @@
     "who": "strang",
     "year": 1886,
     "door": "cars",
+    "name": "The foreman",
+    "cut": "wc_foreman",
     "when": "!at.cars & sent.cars>=1",
     "stage": "The car barn, by the river. It’s a quarter past four in the morning.",
     "text": "There’s a tin bath of coffee, and nothing stood in it. “It’s Philadelphia now,” says the foreman. “It’s late. It isn’t as good, either.” Two of them have dropped off already. They’re on the straw, beside a horse, with their hands still out in front of them.",

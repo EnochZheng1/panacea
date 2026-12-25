@@ -215,13 +215,13 @@ public partial class CounterScreen : Control
 		var price = id.StartsWith("sell:") ? G.Remedy(id[5..])!.Price : 0;
 		// (whatever was still in the air belongs to the one before)
 		Cues.FinishAll();
-		var all = G.Foresee(id).All;
+		var chips = G.Chips(G.Foresee(id).All);
 		if (!G.Choose(id)) return;
 		_main.Save();
 		Sfx.Play("card");
 		// an answered question goes straight on; anything else is let lie a moment
 		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(Told.Since(G, mark), 0.05f); Serve(); return; }
-		Answer(s, id, price, G.S.Cash - cash, trust, Told.Since(G, mark), card, G.Chips(all));
+		Answer(s, id, price, G.S.Cash - cash, trust, Told.Since(G, mark), card, chips);
 	}
 
 	/// <summary>Lets whoever keeps the figures know what has moved: one after another, from whoever it was over.</summary>

@@ -30,8 +30,6 @@ public partial class YearMain : Control
 	public Game? Game_ => _g;
 	/// <summary>The strip along the top, over whatever screen is on.</summary>
 	public StripView Strip { get; private set; } = null!;
-	/// <summary>The odds, printed in the hints: the tickets say all of it now, and this is only here until nothing asks for it.</summary>
-	public static bool Figures => false;
 
 	/// <summary>The line the title page prints under 1885, if a year is on the books.</summary>
 	public static string? SavedLine()

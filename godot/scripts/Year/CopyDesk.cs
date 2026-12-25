@@ -215,7 +215,7 @@ public partial class CopyDesk : Control
 			var tag = Kit.Slip(Kit.Wood(Post ? F($"ABOUT {guess:#,0} LETTERS") : guess == 1 ? T("ABOUT ONE PERSON") : F($"ABOUT {guess:#,0} PEOPLE"), 14, HorizontalAlignment.Center, wrap: false), 2, 3, Kit.White);
 			box.AddChild(Kit.At(tag, W - 196, 70, 190));
 			// (there is room for two of the three; the crowd in the box says who it is for)
-			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says + (YearMain.Figures && !poor ? F($" (About {readers:0}, at {read.Belief * 100:0} in the hundred.)") : ""), 18, color: Print.Paper));
+			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says, 18, color: Print.Paper));
 			if (read.Truth.Length > 0) says.AddChild(Kit.Wood(read.Truth, 18, color: Print.Paper));
 		}
 		else if (!poor) says.AddChild(Kit.Italic(_head == null ? T("Lift a headline into the frame. It says whom the notice is for.") : T("Now a promise. It is the part they believe."), 19, color: Print.Paper));

@@ -277,7 +277,7 @@ public partial class CardFace : Control
 	{
 		var (_, tw, nw) = Sides;
 		var most = LargePrint.Pick(19, 20, 21);
-		var least = LargePrint.Pick(16, 17, 18);
+		var least = LargePrint.Pick(16, 17, 17);
 		for (var t = Math.Max(_size, LargePrint.Wood(15)); t >= 15; t--)
 			for (var n = most; n >= least; n--)
 			{
@@ -313,7 +313,7 @@ public static class CardLay
 		var rest = options.Where(o => o.Remedy == null).ToList();
 		// (three bottles, and three other things: everybody moves up a little)
 		var many = sells.Count == 3 && rest.Count > 2;
-		var tall = many ? Tall + 14 : Tall;
+		var tall = many ? Tall + 20 : Tall;
 		var sw = sells.Count == 0 ? 0 : sells.Count == 1 ? 300f : sells.Count == 2 ? 252f : many ? 196 : 226f;
 		var x = Left;
 		foreach (var o in sells) { all.Add((o, new Rect2(x, Top, sw, tall))); x += sw + Gap; }
@@ -324,8 +324,8 @@ public static class CardLay
 		var cw = (w - Gap * (cols - 1)) / cols;
 		var ch = (tall - Gap * (rows - 1)) / rows;
 		// (of three in two rows, the two that are side by side have the more to say)
-		var first = many && rest.Count == 3 ? ch + 14 : ch;
-		for (var i = 0; i < rest.Count; i++) all.Add((rest[i], new Rect2(x + i % cols * (cw + Gap), Top + (i / cols == 0 ? 0 : first + Gap + (i / cols - 1) * (ch + Gap)), cw, i / cols == 0 ? first : first > ch ? ch - 14 : ch)));
+		var first = many && rest.Count == 3 ? ch + 18 : ch;
+		for (var i = 0; i < rest.Count; i++) all.Add((rest[i], new Rect2(x + i % cols * (cw + Gap), Top + (i / cols == 0 ? 0 : first + Gap + (i / cols - 1) * (ch + Gap)), cw, i / cols == 0 ? first : first > ch ? ch - 18 : ch)));
 		return all;
 	}
 

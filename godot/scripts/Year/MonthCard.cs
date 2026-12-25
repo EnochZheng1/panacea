@@ -131,7 +131,7 @@ public partial class MonthCard : Control
 		var n = Math.Max(1, _s.Came.Count);
 		// what's too long to go beside the figure goes under it, right across; and so does whatever there is to say of them
 		bool Long(Came c) => Wide(Print.FellIt, c.What, 17) > 138;
-		string Under(Came c) => (Long(c) ? c.What : "") + (Long(c) && c.Why.Length > 0 ? Space : "") + (c.Why.Length > 0 ? "(" + c.Why + ")" : "");
+		string Under(Came c) => (Long(c) ? c.What : "") + (Long(c) && c.Why.Length > 0 ? Space : "") + (c.Why.Length > 0 ? F($"({c.Why})") : "");
 		int Deep(Came c) => Under(c).Length == 0 ? 0 : Broken(Under(c), 18, 316);
 		var step = Math.Min(53f, (Foot - Head - 26 - 60 - _s.Came.Sum(Deep) * 21) / n);
 		var y = Head + 30;

@@ -222,7 +222,7 @@ public partial class SpikeLine : Control
 		_o = o;
 		MouseFilter = MouseFilterEnum.Pass;
 		Position = new Vector2(520, 543); Size = new Vector2(300, 24);
-		TooltipText = $"{o.Words} {o.Say}";
+		TooltipText = o.Words + Space + o.Say;
 	}
 	public override void _Draw()
 	{

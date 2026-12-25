@@ -298,7 +298,7 @@ public partial class CopyDesk : Control
 		var hint = G.HintHere();
 		var line = poor ? Post ? T("There isn’t twenty dollars in the till. They’ll print it, and wait for the money.") : T("There isn’t two dollars in the till. The Gazette will print it, and wait for the money.")
 			: d.Whole ? d.Says
-			: _copy.Head == null ? !some && hint != null && Panacea.UI.Settings.Suggestions ? $"☞ {hint.Say} {hint.Why}" : T("Lift a headline into the frame. It says whom the notice is for.")
+			: _copy.Head == null ? !some && hint != null && Panacea.UI.Settings.Suggestions ? $"☞ {hint.Say}{Space}{hint.Why}" : T("Lift a headline into the frame. It says whom the notice is for.")
 			: T("Now a promise. It is the part they believe.");
 		_says.Text = line;
 		DeskArt.Fit(_says, W - 4, 48, LargePrint.Pick(18, 19, 20), 15);

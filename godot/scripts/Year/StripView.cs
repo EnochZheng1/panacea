@@ -275,7 +275,7 @@ public partial class StripView : Control
 		var cell = (FigureCell)of;
 		if (cell.Id == "list") { _note.Put(of.Position.X, T("The list"), cell.Now.Note + Space + T("G opens it, wherever you are."), of.Size.X); return; }
 		var name = _main.Game_?.FiguresNow().FirstOrDefault(f => f.Icon == cell.Now.Icon) is { Name.Length: > 0 } f ? f.Name : cell.Now.Name;
-		_note.Put(of.Position.X, $"{Game.Cap(name)}: {cell.Now.Figure}", cell.Now.Note, of.Size.X);
+		_note.Put(of.Position.X, Game.Cap(name) + T(": ") + cell.Now.Figure, cell.Now.Note, of.Size.X);
 	}
 
 	public override void _Input(InputEvent e)

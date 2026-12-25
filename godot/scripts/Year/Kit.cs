@@ -117,6 +117,15 @@ public static class Kit
 	public static Label Roman(string text, int size, HorizontalAlignment align = HorizontalAlignment.Left, Color? color = null, bool wrap = true) => Print.Label(text, Print.Fell, size, align, color, wrap);
 	public static Label Italic(string text, int size, HorizontalAlignment align = HorizontalAlignment.Left, Color? color = null, bool wrap = true) => Print.Label(text, Print.FellIt, size, align, color, wrap);
 
+	/// <summary>How many lines something will be broken into, in so much room: a label that isn't on the page yet couldn't say.</summary>
+	public static int Lines(string text, Font font, int px, float w)
+	{
+		if (text.Length == 0) return 0;
+		using var p = new TextParagraph { Width = w, BreakFlags = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive };
+		p.AddString(text, font, px);
+		return Math.Max(1, p.GetLineCount());
+	}
+
 	/// <summary>Mrs. Ellsworth, with Thomas on his feet, or where he's been put, or without him.</summary>
 	public static string Ellsworth(Game g) => !g.P("thomas").Alive ? "wc_seamstress_b" : g.S.Flags.Contains("thomas_wait") ? "wc_mother" : "wc_mother_walk";
 

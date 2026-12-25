@@ -29,8 +29,8 @@ public partial class EveningScreen : Control
 		_then = then;
 		MouseFilter = MouseFilterEnum.Ignore;
 		_shop = Shop.For(main);
-		_shop.Dress(G);
-		_shop.Night();
+		_shop.User = this;
+		_shop.Evening(G);
 		AddChild(_words);
 		AddChild(_bench);
 		_prompter = new Prompter { Away = () => main.HasCard, Digit = Press, Cards = () => _bench.GetChildren().OfType<Button>() };
@@ -43,7 +43,7 @@ public partial class EveningScreen : Control
 		c.Go();
 	}
 
-	public override void _ExitTree() { if (IsInstanceValid(_shop)) _shop.Rest(); }
+	public override void _ExitTree() { if (IsInstanceValid(_shop)) _shop.Rest(this); }
 
 	/// <summary>A slip, where people's words are.</summary>
 	private void Say(string head, string text, IReadOnlyList<Chip>? chips = null)
@@ -154,8 +154,9 @@ public partial class SpikeSlip : Control
 		MouseFilter = MouseFilterEnum.Stop;
 		LargePrint.NoFit(this);
 		Position = At.Position; Size = At.Size;
-		Draw_();
 	}
+
+	public override void _Ready() => Draw_();
 
 	private void Draw_()
 	{

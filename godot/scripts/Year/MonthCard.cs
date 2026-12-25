@@ -91,14 +91,14 @@ public partial class MonthCard : Control
 		{
 			var room = Y + H - 12 - _rule - 8;
 			var (say, why) = (Kit.Roman(h.Say, 22), Kit.Italic(h.Why, 20));
+			float a = 0, z = 0;
 			for (var p = 0; p < 5; p++)
 			{
-				say.AddThemeFontSizeOverride("font_size", 22 - p / 2); why.AddThemeFontSizeOverride("font_size", 20 - p);
-				if (Tall(say, 650) + Tall(why, 650) <= room) break;
+				a = Tall(say, Print.Fell, 22 - p / 2, 650); z = Tall(why, Print.FellIt, 20 - p, 650);
+				if (a + z <= room) break;
 			}
-			var a = Tall(say, 650);
-			var top = _rule + 8 + Math.Max(0, (room - a - Tall(why, 650)) / 2);
-			Put(say, C1, top, 650, a); Put(why, C1, top + a, 650, Tall(why, 650));
+			var top = _rule + 8 + Math.Max(0, (room - a - z) / 2);
+			Put(say, C1, top, 650, a); Put(why, C1, top + a, 650, z);
 			_last.Add(say); _last.Add(why);
 		}
 		_on = Kit.Lever(on, 346, 64, Go, Fit(Print.Rye, on, 23, 316));
@@ -117,13 +117,11 @@ public partial class MonthCard : Control
 	private static float Wide(Font f, string s, int px) => f.GetStringSize(s, HorizontalAlignment.Left, -1, px).X;
 	/// <summary>The largest type, up to a size, that a line goes into so much room in.</summary>
 	private static int Fit(Font f, string s, int px, float w) { while (px > 15 && Wide(f, s, px) > w) px--; return px; }
-	private static float Tall(Label l, float w)
+	private static float Tall(Label l, Font font, int px, float w)
 	{
-		if (l.Text.Length == 0) return 0;
 		l.AddThemeConstantOverride("line_spacing", -4);
-		l.CustomMinimumSize = Vector2.Zero;
-		l.Size = new Vector2(w, 8);
-		return l.GetLineCount() * (l.GetLineHeight() - 4) + 4;
+		l.AddThemeFontSizeOverride("font_size", px);
+		return Kit.Lines(l.Text, font, px, w) * (font.GetHeight(px) - 4) + 4;
 	}
 
 	// ---------- who came in ----------
@@ -253,13 +251,7 @@ public partial class MonthCard : Control
 
 	private static List<Reason> Reasons(Moved m, int each) => m.Reasons.Count <= each ? m.Reasons : m.Reasons.Take(each - 1).Append(new Reason(T("and other things"), 0, "")).ToList();
 	private static int Lines(string why) => Math.Min(3, Broken(why, 19, 334 - 27 - 44));
-	/// <summary>How many lines something in italic will be broken into.</summary>
-	private static int Broken(string text, int px, float w)
-	{
-		var p = new TextParagraph { Width = w, BreakFlags = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive };
-		p.AddString(text, Print.FellIt, px);
-		return Math.Max(1, p.GetLineCount());
-	}
+	private static int Broken(string text, int px, float w) => Kit.Lines(text, Print.FellIt, px, w);
 
 	// ---------- the show ----------
 

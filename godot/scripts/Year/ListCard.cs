@@ -224,7 +224,7 @@ public partial class ListLeaf : Control
 			var l = Kit.Italic(big.Line, 20);
 			AddChild(Kit.At(l, x, y, w, 24));
 			l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-			var lines = Math.Max(1, (int)Math.Ceiling(Print.FellIt.GetStringSize(big.Line, HorizontalAlignment.Left, -1, 20).X / (w - 20)));
+			var lines = Kit.Lines(big.Line, Print.FellIt, 20, w);
 			y += 24 * lines + 8;
 		}
 		if (and.Length > 0) { AddChild(Kit.At(Kit.Wood(and, 21, wrap: false), x, y, w, 28)); y += 32; }

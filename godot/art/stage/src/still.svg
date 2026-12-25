@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 90 620 570" width="620" height="570">
+  <defs>
+    <style>
+      @font-face { font-family: Fell; src: url(../../../assets/fonts/IMFeENrm28P.ttf); }
+      @font-face { font-family: FellIt; src: url(../../../assets/fonts/IMFeENit28P.ttf); }
+      @font-face { font-family: Rye; src: url(../../../assets/fonts/Rye-Regular.ttf); }
+      .k { fill: #141212; }
+      .p { fill: #efece4; }
+      .cr { fill: #ebe4d4; }
+      .g { fill: url(#gouge); }
+      .g2 { fill: url(#gouge2); }
+      .gr { fill: #23a862; }
+      .ln { fill: none; stroke: #141212; stroke-linecap: round; stroke-linejoin: round; }
+      .cut { fill: none; stroke: #efece4; stroke-linecap: round; }
+      .grl { fill: none; stroke: #23a862; stroke-linecap: square; }
+      /* defaults only: a stroke-width attribute on the element wins */
+      .ln:not([stroke-width]) { stroke-width: 2.6; }
+      .cut:not([stroke-width]) { stroke-width: 2.4; }
+      .grl:not([stroke-width]) { stroke-width: 5; }
+    </style>
+    <filter id="carve" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="6" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 11" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -10 0 0 0 7.4" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="3" result="f"/>
+      <feColorMatrix in="f" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.4  0 0 0 0 0.37  0 0 0 0.14 0" result="f1"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.004" numOctaves="3" seed="8" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.46  0 0 0 0 0.4  -1.2 0 0 0 0.5" result="f2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="f2"/><feMergeNode in="f1"/></feMerge>
+    </filter>
+    <pattern id="gouge" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="7" height="7" fill="#141212"/><path d="M0,3.5 H7" stroke="#efece4" stroke-width="2.1"/>
+    </pattern>
+    <pattern id="gouge2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <rect width="7" height="7" fill="#141212"/><path d="M0,3.5 H7" stroke="#efece4" stroke-width="1.78"/>
+    </pattern>
+    <pattern id="plaid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <rect width="18" height="18" fill="#efece4"/>
+      <path d="M0,4 H18 M0,7 H18 M4,0 V18 M7,0 V18" stroke="#141212" stroke-width="1.6"/>
+      <path d="M0,13 H18 M13,0 V18" stroke="#141212" stroke-width="3.2"/>
+    </pattern>
+    <pattern id="tint" width="8" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0,6 L8,6" stroke="#141212" stroke-width="1.3" opacity="0.28"/>
+    </pattern>
+  </defs>
+  <!-- The still, engraved. Drawn at twice the game's StillDrawing coordinates (310 x 360): the
+       fire door, the head, the spout and the receiver's belly are left for the game to animate
+       (flames, steam, the drip, and the green rising in the receiver). -->
+  <g id="still" filter="url(#carve)">
+    <!-- the floor -->
+    <ellipse cx="320" cy="648" rx="292" ry="16" class="g"/>
+    <path class="k" d="M24,636 L604,632 L606,648 L22,652 Z"/>
+
+    <!-- the trestle the worm tub stands on -->
+    <path class="ln" d="M446,462 L428,636 M564,462 L584,636 M436,560 L576,560" stroke-width="10"/>
+    <path class="cut" d="M440,500 L432,600 M572,500 L580,600" stroke-width="2"/>
+
+    <!-- the furnace: brick, with the mortar cut out of the ink -->
+    <path class="k" d="M48,494 L372,494 L376,636 L44,636 Z"/>
+    <g class="cut" stroke-width="2.6">
+      <path d="M50,524 L372,524 M48,556 L374,556 M48,588 L374,588 M46,618 L376,618"/>
+      <path d="M96,494 L96,524 M160,494 L160,524 M224,494 L224,524 M288,494 L288,524 M352,494 L352,524"/>
+      <path d="M64,524 L64,556 M128,524 L128,556 M300,524 L300,556 M352,524 L352,556"/>
+      <path d="M96,556 L96,588 M324,556 L324,588"/>
+      <path d="M64,588 L64,618 M128,588 L128,618 M300,588 L300,618 M352,588 L352,618"/>
+      <path d="M96,618 L96,636 M160,618 L160,636 M224,618 L224,636 M288,618 L288,636 M340,618 L340,636"/>
+    </g>
+    <!-- chisel nicks in the brick faces -->
+    <g class="cut" stroke-width="1.4">
+      <path d="M70,506 L84,512 M180,502 L198,508 M250,536 L266,540 M70,568 L80,576 M330,600 L346,606 M180,626 L196,630"/>
+    </g>
+    <!-- the fire door: an arched opening, dark until the game lights it -->
+    <path class="p" d="M126,612 L126,566 C126,536 150,526 210,526 C270,526 294,536 294,566 L294,612 Z"/>
+    <path class="g2" d="M134,608 L134,568 C134,544 154,534 210,534 C266,534 286,544 286,568 L286,608 Z"/>
+    <path class="k" d="M130,604 L290,604 L290,614 L130,614 Z"/>
+    <path class="cut" d="M150,604 L150,614 M170,604 L170,614 M190,604 L190,614 M210,604 L210,614 M230,604 L230,614 M250,604 L250,614 M270,604 L270,614" stroke-width="3"/>
+    <!-- the iron slab the pot sits on -->
+    <path class="k" d="M34,478 L388,476 L390,498 L32,500 Z"/>
+    <path class="cut" d="M44,484 L378,482" stroke-width="1.6"/>
+
+    <!-- the pot: a copper belly, lit from the left, gouged into shadow on the right -->
+    <ellipse cx="210" cy="372" rx="150" ry="130" class="p"/>
+    <path class="g" d="M262,250 C330,276 366,330 360,384 C354,444 300,494 216,502 C292,474 330,428 332,374 C334,322 306,280 262,250 Z"/>
+    <path class="g2" d="M120,466 C160,494 214,504 262,494 C226,512 160,508 120,466 Z"/>
+    <!-- engraver's hatching on the copper: following the belly, swelling into the shadow -->
+    <g class="ln">
+      <path d="M206,251.3 Q215,253.2 224,251.4" stroke-width="1.2" opacity="0.75"/>
+      <path d="M224,251.4 Q243,253.1 262,251.5" stroke-width="3.0"/>
+      <path d="M205,257.9 Q217,260.9 229,258.0" stroke-width="1.2" opacity="0.75"/>
+      <path d="M229,258.0 Q254,260.7 278,258.4" stroke-width="3.0"/>
+      <path d="M204,264.5 Q218,268.6 233,264.7" stroke-width="1.2" opacity="0.75"/>
+      <path d="M233,264.7 Q262,268.3 291,265.3" stroke-width="3.0"/>
+      <path d="M203,271.1 Q219,276.3 236,271.4" stroke-width="1.2" opacity="0.75"/>
+      <path d="M236,271.4 Q268,275.8 301,272.2" stroke-width="3.0"/>
+      <path d="M202,277.8 Q220,283.9 238,278.1" stroke-width="1.2" opacity="0.75"/>
+      <path d="M238,278.1 Q274,283.2 310,279.2" stroke-width="3.0"/>
+      <path d="M201,284.5 Q221,291.4 240,284.9" stroke-width="1.2" opacity="0.75"/>
+      <path d="M240,284.9 Q279,290.5 317,286.2" stroke-width="3.0"/>
+      <path d="M201,291.2 Q221,299.0 242,291.6" stroke-width="1.2" opacity="0.75"/>
+      <path d="M242,291.6 Q283,297.8 324,293.3" stroke-width="3.0"/>
+      <path d="M200,297.9 Q222,306.4 244,298.4" stroke-width="1.2" opacity="0.75"/>
+      <path d="M244,298.4 Q287,305.0 330,300.3" stroke-width="3.0"/>
+      <path d="M200,304.7 Q222,313.9 245,305.3" stroke-width="1.2" opacity="0.75"/>
+      <path d="M245,305.3 Q290,312.2 335,307.4" stroke-width="3.0"/>
+      <path d="M200,311.5 Q223,321.3 246,312.1" stroke-width="1.2" opacity="0.75"/>
+      <path d="M246,312.1 Q292,319.4 339,314.5" stroke-width="3.0"/>
+      <path d="M199,318.3 Q223,328.6 247,319.0" stroke-width="1.2" opacity="0.75"/>
+      <path d="M247,319.0 Q295,326.5 342,321.5" stroke-width="3.0"/>
+      <path d="M199,325.1 Q224,335.9 248,325.9" stroke-width="1.2" opacity="0.75"/>
+      <path d="M248,325.9 Q297,333.6 346,328.6" stroke-width="3.0"/>
+      <path d="M199,332.0 Q224,343.1 249,332.8" stroke-width="1.2" opacity="0.75"/>
+      <path d="M249,332.8 Q298,340.7 348,335.7" stroke-width="3.0"/>
+      <path d="M199,338.9 Q224,350.3 249,339.7" stroke-width="1.2" opacity="0.75"/>
+      <path d="M249,339.7 Q300,347.8 350,342.7" stroke-width="3.0"/>
+      <path d="M199,343.0 Q224,362.5 250,344.4" stroke-width="1.2" opacity="0.75"/>
+      <path d="M250,344.4 Q301,358.0 352,349.6" stroke-width="3.0"/>
+      <path d="M199,349.9 Q224,369.7 250,351.4" stroke-width="1.2" opacity="0.75"/>
+      <path d="M250,351.4 Q302,365.1 353,356.6" stroke-width="3.0"/>
+      <path d="M199,356.8 Q224,376.8 250,358.3" stroke-width="1.2" opacity="0.75"/>
+      <path d="M250,358.3 Q302,372.1 354,363.7" stroke-width="3.0"/>
+      <path d="M198,363.8 Q224,383.9 250,365.3" stroke-width="1.2" opacity="0.75"/>
+      <path d="M250,365.3 Q302,379.1 354,370.7" stroke-width="3.0"/>
+      <path d="M198,370.8 Q224,390.9 250,372.3" stroke-width="1.2" opacity="0.75"/>
+      <path d="M250,372.3 Q302,386.1 354,377.7" stroke-width="3.0"/>
+      <path d="M199,377.9 Q224,397.8 250,379.3" stroke-width="1.2" opacity="0.75"/>
+      <path d="M250,379.3 Q302,393.1 353,384.7" stroke-width="3.0"/>
+      <path d="M199,385.0 Q224,404.6 250,386.4" stroke-width="1.2" opacity="0.75"/>
+      <path d="M250,386.4 Q301,400.0 352,391.6" stroke-width="3.0"/>
+      <path d="M199,392.1 Q224,411.3 249,393.5" stroke-width="1.2" opacity="0.75"/>
+      <path d="M249,393.5 Q300,407.0 351,398.5" stroke-width="3.0"/>
+      <path d="M199,399.3 Q224,418.0 249,400.6" stroke-width="1.2" opacity="0.75"/>
+      <path d="M249,400.6 Q299,413.9 349,405.5" stroke-width="3.0"/>
+      <path d="M199,406.5 Q224,424.6 248,407.8" stroke-width="1.2" opacity="0.75"/>
+      <path d="M248,407.8 Q297,420.7 346,412.4" stroke-width="3.0"/>
+      <path d="M199,413.7 Q223,431.1 247,414.9" stroke-width="1.2" opacity="0.75"/>
+      <path d="M247,414.9 Q295,427.6 343,419.3" stroke-width="3.0"/>
+      <path d="M200,421.0 Q223,437.6 246,422.1" stroke-width="1.2" opacity="0.75"/>
+      <path d="M246,422.1 Q293,434.4 340,426.1" stroke-width="3.0"/>
+      <path d="M200,428.4 Q223,444.0 245,429.4" stroke-width="1.2" opacity="0.75"/>
+      <path d="M245,429.4 Q291,441.1 336,433.0" stroke-width="3.0"/>
+      <path d="M200,435.8 Q222,450.3 244,436.7" stroke-width="1.2" opacity="0.75"/>
+      <path d="M244,436.7 Q288,447.8 331,439.9" stroke-width="3.0"/>
+      <path d="M201,443.2 Q222,456.5 242,444.0" stroke-width="1.2" opacity="0.75"/>
+      <path d="M242,444.0 Q284,454.5 326,446.8" stroke-width="3.0"/>
+      <path d="M201,450.6 Q221,462.7 241,451.3" stroke-width="1.2" opacity="0.75"/>
+      <path d="M241,451.3 Q280,461.0 319,453.8" stroke-width="3.0"/>
+      <path d="M202,458.2 Q220,468.7 239,458.7" stroke-width="1.2" opacity="0.75"/>
+      <path d="M239,458.7 Q275,467.5 312,460.7" stroke-width="3.0"/>
+      <path d="M202,465.7 Q219,474.7 236,466.1" stroke-width="1.2" opacity="0.75"/>
+      <path d="M236,466.1 Q270,473.8 304,467.7" stroke-width="3.0"/>
+      <path d="M203,473.3 Q218,480.7 234,473.6" stroke-width="1.2" opacity="0.75"/>
+      <path d="M234,473.6 Q264,480.1 294,474.8" stroke-width="3.0"/>
+      <path d="M204,481.0 Q217,486.5 230,481.2" stroke-width="1.2" opacity="0.75"/>
+      <path d="M230,481.2 Q256,486.2 282,481.9" stroke-width="3.0"/>
+      <path d="M205,488.7 Q216,492.3 226,488.8" stroke-width="1.2" opacity="0.75"/>
+      <path d="M226,488.8 Q246,492.2 267,489.1" stroke-width="3.0"/>
+      <path d="M207,496.4 Q214,498.0 220,496.5" stroke-width="1.2" opacity="0.75"/>
+      <path d="M220,496.5 Q233,498.0 245,496.5" stroke-width="3.0"/>
+    </g>
+    <ellipse cx="210" cy="372" rx="150" ry="130" class="ln" stroke-width="7"/>
+    <!-- the engraver's lines following the belly -->
+    <g class="ln" stroke-width="2">
+      <path d="M96,300 C80,330 74,370 82,410 M120,272 C98,306 90,350 96,398 M240,250 C266,270 284,300 292,336"/>
+      <path d="M300,300 C318,330 324,370 316,410 M286,280 C306,310 312,352 306,396"/>
+    </g>
+    <path class="ln" d="M76,330 C150,312 270,312 344,330" stroke-width="5"/>
+    <g class="k">
+      <circle cx="92" cy="326" r="4"/><circle cx="122" cy="320" r="4"/><circle cx="152" cy="316" r="4"/><circle cx="182" cy="314" r="4"/>
+      <circle cx="212" cy="314" r="4"/><circle cx="242" cy="315" r="4"/><circle cx="272" cy="318" r="4"/><circle cx="302" cy="322" r="4"/>
+      <circle cx="330" cy="327" r="4"/>
+    </g>
+    <!-- a highlight caught on the copper -->
+    <path class="ln" d="M120,360 C116,392 124,420 138,440" stroke-width="2.4" opacity="0.6"/>
+    <!-- the maker's plate, riveted on -->
+    <path class="k" d="M166,392 L254,392 L254,428 L166,428 Z"/>
+    <path class="cut" d="M172,398 L248,398 L248,422 L172,422 Z" stroke-width="1.6"/>
+
+    <!-- the collar and the head -->
+    <path class="k" d="M172,236 L248,236 L252,256 L168,256 Z"/>
+    <path class="p" d="M160,238 C160,196 182,176 210,176 C238,176 260,196 260,238 Z"/>
+    <path class="g" d="M228,182 C248,192 258,212 260,238 L236,238 C236,214 234,196 228,182 Z"/>
+    <g class="ln"><path d="M214,186 L240,186" stroke-width="1.6"/><path d="M214,193 L240,193" stroke-width="1.6"/><path d="M214,200 L240,200" stroke-width="1.6"/><path d="M200,207 L254,207" stroke-width="1.6"/><path d="M200,214 L254,214" stroke-width="1.6"/><path d="M200,221 L254,221" stroke-width="1.6"/><path d="M200,228 L254,228" stroke-width="1.6"/><path d="M200,235 L254,235" stroke-width="1.6"/></g>
+    <path class="ln" d="M160,238 C160,196 182,176 210,176 C238,176 260,196 260,238 Z" stroke-width="6"/>
+    <path class="k" d="M198,162 L222,162 L222,178 L198,178 Z"/>
+
+    <!-- the swan neck, down to the worm tub -->
+    <path class="ln" d="M246,206 C292,138 364,112 432,122 C482,128 504,160 504,212" stroke-width="28"/>
+    <path class="cut" d="M252,192 C296,132 362,110 428,116" stroke-width="4"/>
+    <path class="p" d="M494,208 L514,208 L514,224 L494,224 Z"/>
+    <path class="ln" d="M494,208 L514,208 L514,224 L494,224 Z" stroke-width="4"/>
+
+    <!-- the worm tub: a barrel of cold water with the coil inside -->
+    <path class="g2" d="M440,222 L570,222 C584,290 584,394 570,462 L440,462 C426,394 426,290 440,222 Z"/>
+    <g class="cut" stroke-width="2.2">
+      <path d="M462,224 C456,300 456,384 462,460 M486,224 C482,300 482,384 486,460 M512,224 L512,460"/>
+      <path d="M538,224 C542,300 542,384 538,460 M560,226 C566,300 566,384 560,458"/>
+    </g>
+    <path class="ln" d="M440,222 L570,222 C584,290 584,394 570,462 L440,462 C426,394 426,290 440,222 Z" stroke-width="6"/>
+    <g class="k">
+      <path d="M436,246 L574,246 L576,262 L434,262 Z"/>
+      <path d="M430,330 L580,330 L580,346 L430,346 Z"/>
+      <path d="M434,422 L576,422 L574,438 L436,438 Z"/>
+    </g>
+    <!-- the cooper's cutaway: three turns of the worm in the cold water -->
+    <path class="p" d="M462,272 L548,270 L552,326 L460,328 Z"/>
+    <path class="ln" d="M462,272 L548,270 L552,326 L460,328 Z" stroke-width="3"/>
+    <path class="ln" d="M468,284 L546,280 M466,298 L548,296 M466,314 L550,312" stroke-width="0.8" opacity="0.5"/>
+    <path class="ln" d="M470,286 C490,276 526,276 544,286 M468,302 C490,292 528,292 546,302 M470,318 C490,308 526,308 544,318" stroke-width="5"/>
+    <path class="cut" d="M480,283 C496,278 518,278 532,282 M480,299 C496,294 518,294 532,298" stroke-width="1.4"/>
+    <ellipse cx="505" cy="222" rx="66" ry="10" class="p"/>
+    <ellipse cx="505" cy="222" rx="66" ry="10" class="ln" stroke-width="5"/>
+
+    <!-- the spout from the worm -->
+    <path class="ln" d="M505,462 L505,504" stroke-width="12"/>
+    <path class="cut" d="M501,466 L501,500" stroke-width="2"/>
+
+    <!-- the receiver: a round-bellied glass; the game fills it -->
+    <path class="k" d="M490,508 L520,508 L520,534 L490,534 Z"/>
+    <circle cx="505" cy="582" r="52" class="p"/>
+    <circle cx="505" cy="582" r="52" class="ln" stroke-width="7"/>
+    <path class="ln" d="M472,556 C466,570 466,590 472,604" stroke-width="2.4"/>
+    <!-- a paper label on the glass, so it is plainly the product -->
+    <path class="p" d="M482,600 L528,600 L528,622 L482,622 Z"/>
+    <path class="ln" d="M482,600 L528,600 L528,622 L482,622 Z" stroke-width="2"/>
+
+    <!-- a coal scuttle and a shovel by the furnace, and empty bottles waiting -->
+    <path class="k" d="M386,636 L398,596 L440,596 L430,636 Z"/>
+    <path class="cut" d="M398,604 L434,604" stroke-width="2"/>
+    <path class="ln" d="M380,584 L404,620" stroke-width="5"/>
+    <g class="k">
+      <path d="M560,636 L560,612 L564,604 L564,596 L572,596 L572,604 L576,612 L576,636 Z"/>
+      <path d="M582,636 L582,614 L585,607 L585,600 L591,600 L591,607 L594,614 L594,636 Z"/>
+    </g>
+  </g>
+  <g filter="url(#soft)">
+    <text x="210" y="416" font-family="Rye" font-size="15" text-anchor="middle" fill="#efece4" textLength="70" lengthAdjust="spacingAndGlyphs">No. 1</text>
+    <text x="505" y="616" font-family="Rye" font-size="11" text-anchor="middle" fill="#141212" textLength="40" lengthAdjust="spacingAndGlyphs">DR. ——</text>
+  </g>
+</svg>

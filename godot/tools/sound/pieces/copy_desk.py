@@ -50,6 +50,6 @@ p.beat('tuba', [(0, 'b', .5), (1, 'f', .5)], low=36, bars=(0, 32)); p.beat('tuba
 
 HEARD = ['bed', 'tune']
 def main():
-    return build(p, dict(tune=0, bed=-3.5, puff=-3), 'tune', 'banjo', HEARD, together=['tune', 'banjo', 'cornet', 'tuba'], mono=('bed', 'tune'),
+    return build(p, dict(tune=0, bed=-3.5, puff=-3), 'tune', 'banjo', HEARD, together=['tune', 'banjo', 'cornet', 'tuba'], mono=('bed', 'tune'), target=-21.5,
                  curves=dict(tune=MELLOW, puff=[(20, -40), (45, -6), (90, 0), (900, 0), (1800, -5), (3000, -11), (6000, -20), (12000, -40)]))
 if __name__ == '__main__': main()

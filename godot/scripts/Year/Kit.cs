@@ -117,7 +117,9 @@ public static class Kit
 		var ring = Print.Box(new Color(0, 0, 0, 0), Print.Paper, 3, 0);
 		ring.ExpandMarginLeft = ring.ExpandMarginRight = ring.ExpandMarginTop = ring.ExpandMarginBottom = 5;
 		b.AddThemeStyleboxOverride("focus", ring);
-		b.MouseEntered += () => Sfx.Play("tick", 0, 0.15f);
+		b.MouseEntered += () => { if (!b.Disabled) Sfx.Play("tick", 0, 0.15f); };
+		Print.Refuses(b);
+		b.Pressed += () => Sfx.Play("card");
 		b.Pressed += pressed;
 		if (chips != null)
 		{

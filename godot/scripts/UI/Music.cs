@@ -43,11 +43,14 @@ public partial class Music : Node
 		["post"] = new[] { "bed", "tune", "?sack", "?rack" },
 		["lamp"] = new[] { "bed", "tune" },
 		["reckoning"] = new[] { "bed", "tune" },
+		["ledger"] = new[] { "bed", "?y1888", "?y1894", "?y1900" },
+		["names"] = new[] { ".", "tune+" },
+		["label"] = new[] { ".", "" },
 	};
 	/// <summary>Everything that can be asked for by name, for the test that it's there.</summary>
 	public static IEnumerable<string> Files(string piece) => !Pieces.TryGetValue(piece, out var stems)
 		? new[] { piece }
-		: stems.Where(s => s != ".").SelectMany(s => s.EndsWith('+') ? new[] { $"{piece}-{s[..^1]}-0", $"{piece}-{s[..^1]}-1" } : new[] { $"{piece}-{s.TrimStart('?')}" });
+		: stems.Where(s => s != ".").SelectMany(s => s.Length == 0 ? new[] { piece } : s.EndsWith('+') ? new[] { $"{piece}-{s[..^1]}-0", $"{piece}-{s[..^1]}-1" } : new[] { $"{piece}-{s.TrimStart('?')}" });
 	/// <summary>Whether a piece is there, and all of it.</summary>
 	public static bool Has(string file) => ResourceLoader.Exists($"res://assets/music/{file}.ogg");
 
@@ -59,6 +62,7 @@ public partial class Music : Node
 		public float Length;
 		public bool Once, Goes;                // it's played once; it goes round by itself
 		public double Rests;                   // seconds until it comes again
+		public float At; public int Round;     // how far on it is, and how many times it has been round
 		public float Fade = 1;                 // seconds for a stem to come or go
 	}
 
@@ -66,7 +70,8 @@ public partial class Music : Node
 	private readonly List<Deck> _going = new();
 	private readonly Dictionary<string, float> _left = new();
 	private AudioStreamPlayer _sting = null!;
-	private readonly Dictionary<string, float> _brought = new();
+	private readonly Dictionary<string, (float Db, ulong Frame)> _brought = new();
+	private ulong _rested;
 	private MusicMood _mood;
 	private bool _talk, _rest, _shut;
 	private float _duck, _duckWant;
@@ -90,8 +95,10 @@ public partial class Music : Node
 		_i._mood = mood;
 		// a piano is only put out of tune between one piece and the next
 		if (piece != null && _i._deck?.Name == piece) { _i.Balance(1.8f); return; }
-		_i._brought.Clear();
-		_i._rest = false;
+		// what was brought in for the last piece goes with it; but a screen asks for its own as it's made, just before the music's changed for it
+		var now = Engine.GetProcessFrames();
+		foreach (var k in _i._brought.Where(b => b.Value.Frame != now).Select(b => b.Key).ToList()) _i._brought.Remove(k);
+		if (_i._rested != now) _i._rest = false;
 		if (_i._deck is { } old)
 		{
 			_i._left[old.Name] = old.Player.Playing ? old.Player.GetPlaybackPosition() : 0;
@@ -135,14 +142,16 @@ public partial class Music : Node
 	public static void Bring(string stem, float? db = 0, float seconds = 1.2f)
 	{
 		if (_i == null) return;
-		if (db is { } v) _i._brought[stem] = v; else _i._brought[stem] = Off;
+		_i._brought[stem] = (db ?? Off, Engine.GetProcessFrames());
 		_i.Balance(seconds);
 	}
 
 	/// <summary>Everything stops, and the piece goes on without being heard, until it's let come back.</summary>
 	public static void Rest(bool on, float seconds = 0.8f)
 	{
-		if (_i == null || _i._rest == on) return;
+		if (_i == null) return;
+		_i._rested = Engine.GetProcessFrames();
+		if (_i._rest == on) return;
 		_i._rest = on;
 		_i.Balance(seconds);
 	}
@@ -166,21 +175,25 @@ public partial class Music : Node
 		if (on) { Balance(0.35f); Mixer.Ceiling(this, true, 0.35f); }
 	}
 
+	/// <summary>Every third time round, whoever it is upstairs only keeps time: an hour of anybody's tune is too much of it.</summary>
+	private static bool Breather(Deck k) => k.Round % 3 == 2 && k.Stems.Any(s => s is "bed" or "bed+");
+
 	/// <summary>How loud each stem is wanted.</summary>
 	private void Balance(float seconds)
 	{
 		if (_deck == null) return;
+		var breather = Breather(_deck);
 		_deck.Fade = seconds;
 		for (var k = 0; k < _deck.Stems.Length; k++)
 			_deck.Want[k] = _rest ? Off : _deck.Stems[k] switch
 			{
 				// what goes on under somebody talking, and when nobody plays the tune
-				"bed+" or "bed" => _talk ? -1 : 0,
+				"bed+" or "bed" => _talk || breather ? -1 : 0,
 				"" => _talk ? -9 : 0,
-				"tune+" or "tune" => _talk || _mood.Mourning ? Off : _mood.Shade > 0.5f ? -3 : 0,
-				"fair" => _talk || _mood.Mourning || _mood.Fair <= 0 ? Off : -9 + 9 * _mood.Fair,
+				"tune+" or "tune" => _talk || breather || _mood.Mourning ? Off : _mood.Shade > 0.5f ? -3 : 0,
+				"fair" => _talk || breather || _mood.Mourning || _mood.Fair <= 0 ? Off : -9 + 9 * _mood.Fair,
 				"shade" => _mood.Shade <= 0 && !_mood.Mourning ? Off : (_talk ? -8 : 0) - 9 + 9 * Math.Max(_mood.Shade, _mood.Mourning ? 1 : 0),
-				_ => _talk || _mood.Mourning ? Off : _brought.TryGetValue(_deck.Stems[k].TrimStart('?'), out var db) ? db : _deck.Stems[k][0] == '?' ? Off : 0,
+				_ => _talk || _mood.Mourning ? Off : _brought.TryGetValue(_deck.Stems[k].TrimStart('?'), out var b) ? b.Db : _deck.Stems[k][0] == '?' ? Off : 0,
 			};
 	}
 
@@ -214,6 +227,9 @@ public partial class Music : Node
 		if (_deck != null)
 		{
 			Move(_deck);
+			var at = _deck.Player.GetPlaybackPosition();
+			if (_deck.Goes && at < _deck.At - 5) { _deck.Round++; if (Breather(_deck) || _deck.Round % 3 == 0) Balance(1.2f); }
+			_deck.At = at;
 			if (!_deck.Goes && !_deck.Once && !_deck.Player.Playing && (_deck.Rests += delta) >= Pause) { _deck.Rests = 0; _deck.Player.Play(); }
 		}
 		for (var i = _going.Count - 1; i >= 0; i--)
@@ -224,5 +240,5 @@ public partial class Music : Node
 	}
 
 	/// <summary>For the tests: the piece, and its stems as they stand.</summary>
-	public static string Now => _i?._deck is { } k ? $"{k.Name} piano {k.Piano}: " + string.Join(" ", k.Stems.Select((s, n) => $"{s.TrimEnd('+')} {k.Now[n]:0}")) : "silence";
+	public static string Now => _i?._deck is { } k ? $"{k.Name} {k.At:0} s, round {k.Round}, piano {k.Piano}: " + string.Join(" ", k.Stems.Select((s, n) => $"{s.TrimEnd('+')} {k.Now[n]:0}")) : "silence";
 }

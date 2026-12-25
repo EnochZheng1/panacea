@@ -263,6 +263,9 @@ public partial class PostScreen : Control
 	private void Draw(string? focus)
 	{
 		Kit.Clear(_body);
+		// (a fiddle while there's the sack to go through, and a xylophone at the rack)
+		Music.Bring("sack", _side == Side.Sack ? 0 : null);
+		Music.Bring("rack", _side == Side.Rack ? 0 : null);
 		if (G.Letter != null) { Reading(); return; }
 		var tabs = new (Side Side, string Name)[] { (Side.Sack, T("THE SACK")), (Side.Rack, T("THE RACK")), (Side.Scales, T("THE SCALES")), (Side.Till, T("THE TILL")) };
 		var x = 24f;

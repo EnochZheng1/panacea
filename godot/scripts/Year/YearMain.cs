@@ -137,7 +137,7 @@ public partial class YearMain : Control
 		Lang.Set(Lang.English);
 		// every picture that somebody has, or that the paper runs
 		var c = Content.Load();
-		var gone = c.Cast.Select(x => x.Cut).Concat(c.Scenes.Select(x => x.Cut ?? "")).Concat(c.News.Select(x => x.Cut ?? "")).Append("wc_still_card").Append("wc_scales").Append("wc_sack").Append("wc_gravestone").Where(n => n.Length > 0 && Print.Cut(n) == null).Distinct().ToList();
+		var gone = c.Cast.Select(x => x.Cut).Concat(c.Scenes.Select(x => x.Cut ?? "")).Concat(c.News.Select(x => x.Cut ?? "")).Append("wc_still_card").Append("wc_scales").Append("wc_sack").Append("wc_gravestone").Where(n => n.Length > 0 && (n.StartsWith("stage:", StringComparison.Ordinal) ? !Edition.Scenery.Contains(n[6..]) : Print.Cut(n) == null)).Distinct().ToList();
 		if (gone.Count > 0) return "YEARTEST: no picture of " + string.Join(", ", gone);
 		return "YEARTEST OK " + first;
 	}
@@ -358,6 +358,7 @@ public partial class YearMain : Control
 		Desk = null;
 		Door = null;
 		Show();
+		Music.Sting("year");
 	}
 
 	private void ShowOpening()

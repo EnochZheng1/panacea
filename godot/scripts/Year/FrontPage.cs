@@ -92,8 +92,7 @@ public partial class FrontPage : Control
 		var on = Kit.Lever(g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞", 400, 58, () => { main.Door = null; g.Turn(); main.Show(); Sfx.Play("leaf"); }, g.Step > 1 ? 18 : 21);
 		AddChild(Kit.At(on, 856, 730, 400, 58));
 		YearMain.Start(on);
-		if (p.Dead.Count > 0 && p.Head.Length > 0) Sfx.After(0.9f, "knell");
-		Sfx.Play("paper_lands");
+		SoundCues.Page(g);
 	}
 
 	/// <summary>Keeps a column on the sheet: the picture gives way first, and then the last of the small news.</summary>

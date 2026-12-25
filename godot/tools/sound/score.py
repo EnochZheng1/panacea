@@ -26,8 +26,12 @@ import numpy as np
 SR = 44100
 SF2 = os.environ.get('SF2', '/usr/share/sounds/sf2/FluidR3_GM.sf2')
 TPB = 1000
+# (the drums are a kit, and each note of it a drum: a bass drum is C2, a snare D2 and E2)
+DRUMS = 128
 WHISTLE, TREMOLO, BASSOON, OBOE, HARP, TINKLE = 78, 44, 70, 68, 46, 112
 PIANO, HONKY, MUSICBOX, REED, ACCORDION, BANJO, FIDDLE, PIZZ, VIOLIN, CELLO, BASS, CORNET, TROMBONE, TUBA, CLARINET, FLUTE, PICCOLO, GLOCK, XYLO, BELLS, WOODBLOCK, TIMPANI, OCARINA = 0, 3, 10, 20, 21, 105, 110, 45, 40, 42, 43, 56, 57, 58, 71, 73, 72, 9, 13, 14, 115, 47, 79
+# (nothing damps the comb of a music box, or a bell: they're let ring)
+RING = {MUSICBOX: 2.6, GLOCK: 1.6, TINKLE: .6, BELLS: 2.6}
 STEP = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 
 
@@ -252,6 +256,7 @@ def midi(piece, parts, passes, tuning, path):
                 early = float(np.clip(q.normal(0, p.loose), -2 * p.loose, 2 * p.loose))
                 # (nobody is early on the first note of it, or the loop would begin with the end of an attack)
                 t0 = clock(n.t + k * piece.bars * piece.meter) + (abs(early) if n.t < .1 else early); t1 = clock(n.t + n.d + k * piece.bars * piece.meter)
+                t1 = max(t1, t0 + RING.get(p.sound, 0))
                 todo.append((max(0, t0), t1, n.p, int(np.clip(v, 8, 122)), p))
     todo.sort(key=lambda x: x[0])
     for t0, t1, p, v, part in todo:
@@ -260,6 +265,8 @@ def midi(piece, parts, passes, tuning, path):
         strings = [(out, v)]
         if piano and tuning.level: strings = [(out - tuning.beat[p] / 2, int(v * .8)), (out + tuning.beat[p] / 2, int(v * .72))]
         if piano and tuning.level >= 2 and p in tuning.sour: strings = [(a, int(b * .8)) for a, b in strings]
+        if part.sound == DRUMS:
+            ev += [(t0, 2, bytes([0x99, p, max(1, v)])), (max(t1, t0 + .05), 1, bytes([0x89, p, 0]))]; continue
         for cents, vv in strings:
             c = min(chans, key=lambda c: (free[c] > t0, free[c]))
             if prog.get(c) != (part.sound, part.pan):
@@ -338,7 +345,8 @@ def render(piece, out, stems=None, level=0, curve=UPSTAIRS, wet=.16, width=.6, g
 
 def save(x, path, q=3, mono=False):
     x = np.clip(x, -1, 1); x = x.mean(1, keepdims=True) if mono else x
-    w = path[:-4] + '.wav'
+    # (never beside the .ogg: the game would take it for another sound)
+    w = path if path.endswith('.wav') else os.path.join(tempfile.gettempdir(), f'panacea{os.getpid()}-{os.path.basename(path)[:-4]}.wav')
     with wave.open(w, 'wb') as f: f.setnchannels(x.shape[1]); f.setsampwidth(2); f.setframerate(SR); f.writeframes((x * 32767).round().astype('<i2').tobytes())
     if path.endswith('.ogg'):
         subprocess.run(['oggenc', '-Q', '-q', str(q), '-o', path, w], check=True); os.remove(w)

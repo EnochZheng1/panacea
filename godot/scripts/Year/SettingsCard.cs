@@ -58,7 +58,7 @@ public partial class SettingsCard : Control
 	}
 
 	/// <summary>So that somebody can tell what they've done: a word from Mr. Tuttle, or a coin.</summary>
-	private static void Heard_(string what) { if (what == "coin") Sfx.Play("coin"); }
+	private static void Heard_(string what) { if (what == "coin") Sfx.Play("coin"); else Voice.Utter(what, VoiceCast.ById("tuttle")); }
 
 	/// <summary>One of them: what it is at the left, and how it's set at the right.</summary>
 	private sealed partial class Setting : Button
@@ -76,7 +76,7 @@ public partial class SettingsCard : Control
 			AddThemeStyleboxOverride("hover", Print.Box(new Color("dcd8ce"), Print.Ink, 3, 0));
 			AddThemeStyleboxOverride("pressed", Print.Box(Kit.White, Print.Ink, 4, 0));
 			AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 4, 0));
-			MouseEntered += () => Sfx.Play("tick", -14f, 0.15f);
+			MouseEntered += () => Sfx.Play("tick", 0, 0.15f);
 			Pressed += () => Sfx.Play("ticket");
 		}
 

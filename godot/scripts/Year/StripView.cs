@@ -288,7 +288,7 @@ public partial class StripView : Control
 		_goal.Count(0);
 		var c = Cues.On(this);
 		c.Over(0, 0.34f, f => Position = new Vector2(0, -High * (1 - f)), Ease.Drop);
-		c.Sound(0.05f, "flats", 0, 1.2f).Sound(0.2f, "thock");
+		c.Sound(0.05f, "flats", 0, 1.2f).Sound(0.2f, "board");
 		c.Over(0.34f, 0.5f, _goal.Count, Ease.Out);
 		foreach (var p in parts) c.Over(0.5f, 0.15f, f => p.Modulate = new Color(1, 1, 1, f));
 		for (var i = 0; i < _cells.Count; i++)

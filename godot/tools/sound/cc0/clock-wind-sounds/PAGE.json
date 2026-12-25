@@ -1,0 +1,15 @@
+{
+ "page": "https://opengameart.org/content/clock-wind-sounds",
+ "licence": [
+  "CC0"
+ ],
+ "by": "BMacZero",
+ "files": [
+  "https://opengameart.org/sites/default/files/singlewind3.wav",
+  "https://opengameart.org/sites/default/files/singlewind2.wav",
+  "https://opengameart.org/sites/default/files/singlewind1.wav",
+  "https://opengameart.org/sites/default/files/multiwind2.wav",
+  "https://opengameart.org/sites/default/files/multiwind1.wav",
+  "https://opengameart.org/sites/default/files/tickloop-amp.wav"
+ ]
+}

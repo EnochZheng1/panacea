@@ -158,6 +158,9 @@ public partial class CounterScreen : Control
 		var c = Cues.On(this);
 		var how = Staging.Of(s.Id);
 		var cut = Guest.CutOf(G, s);
+		_main.Sound();
+		// worked out while they walk up
+		var line = Heard.Make(Heard.By(G, s), G.Fill(s.Text));
 		var waiting = G.S.Visiting != null ? new List<SceneDef>() : G.S.Queue.Skip(G.S.At + 1).Select(q => G.C.SceneBy[q]).ToList();
 		Band(G.S.Visiting != null ? "" : waiting.Count == 0 ? T("Nobody else is waiting.") : waiting.Count == 1 ? T("One more is waiting.") : F($"{Game.Cap(Game.Count(waiting.Count))} more are waiting."));
 		_talk?.Fold();
@@ -185,8 +188,8 @@ public partial class CounterScreen : Control
 		Shop?.Direct(c, there, how);
 		if (s.Id == "t4") Shop?.Outside(G.Options().Any(o => o.Id == "beg") ? 7 : G.Options().Any(o => o.Id == "beg2") ? 4 : 0);
 		// a cough is let finish before they talk; the cards don't wait for it
-		var may = Heard.Arrive(c, Shop?.CameIn ?? 0, there, s, again, (t, seconds) => { if (who != null) Shop?.Coughs(c, t, seconds, who); });
-		c.At(may, () => talk.Say());
+		var may = Heard.Arrive(c, Shop?.CameIn ?? 0, there, G, s, again, (t, seconds) => { if (who != null) Shop?.Coughs(c, t, seconds, who); });
+		c.At(may, () => talk.Say(line));
 		var cards = Bench(G.Options());
 		Cards.Deal(c, there + 0.15f, cards);
 		c.Go();
@@ -225,6 +228,8 @@ public partial class CounterScreen : Control
 		var mark = G.S.Changes.Count;
 		var (cash, trust) = (G.S.Cash, G.S.People.TryGetValue(s.Who, out var p) ? p.Trust : 0);
 		var price = id.StartsWith("sell:") ? G.Remedy(id[5..])!.Price : 0;
+		// (as they were before: that's how they'll say what they think of it)
+		var by = Heard.By(G, s, id);
 		// (whatever was still in the air belongs to the one before)
 		Cues.FinishAll();
 		var chips = G.Chips(G.Foresee(id).All);
@@ -233,7 +238,7 @@ public partial class CounterScreen : Control
 		Sfx.Play("card");
 		// an answered question goes straight on; anything else is let lie a moment
 		if (G.Reply is not { Length: > 0 } && G.LeftQueue == null) { Say(Told.Since(G, mark), 0.05f); Serve(); return; }
-		Answer(s, id, price, G.S.Cash - cash, trust, Told.Since(G, mark), card, chips);
+		Answer(s, id, price, G.S.Cash - cash, trust, Told.Since(G, mark), card, chips, by);
 	}
 
 	/// <summary>Lets whoever keeps the figures know what has moved: one after another, from whoever it was over.</summary>
@@ -245,8 +250,9 @@ public partial class CounterScreen : Control
 	}
 	private Vector2 From => (Shop != null ? Shop.Caller : ((Premises)_set).Keeper) is { } who && IsInstanceValid(who.P) ? who.P.Mouth : new Vector2(300, 320);
 
-	private void Answer(SceneDef s, string id, int price, int cash, int trust, List<Told> moved, Control card, List<Chip> chips)
+	private void Answer(SceneDef s, string id, int price, int cash, int trust, List<Told> moved, Control card, List<Chip> chips, Speaker by)
 	{
+		var said = Heard.Make(by, G.Reply ?? "");
 		var c = Cues.On(this);
 		Cards.Sweep(_bench, card);
 		_talk?.Fold();
@@ -262,7 +268,7 @@ public partial class CounterScreen : Control
 		_words.AddChild(talk);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(say, () => { talk.Visible = true; talk.Unfold(); }); }
 		c.At(say, () => Shop?.Dim(talk.Broad && !ward));
-		c.At(say + 0.12f, () => talk.Say());
+		c.At(say + 0.12f, () => talk.Say(said));
 		// the till's figure goes when the till rings, so that it's the coins that do it; the rest of them after
 		var till = moved.Where(t => t.Stat == Stat.Till).ToList();
 		void Rung() { foreach (var t in till) Told.Send(t, new Vector2(1196, 440)); }

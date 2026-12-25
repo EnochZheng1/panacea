@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 130" width="1340" height="130">
+  <defs>
+    <style>
+      @font-face { font-family: Fell; src: url(../../../assets/fonts/IMFeENrm28P.ttf); }
+      @font-face { font-family: FellIt; src: url(../../../assets/fonts/IMFeENit28P.ttf); }
+      @font-face { font-family: Rye; src: url(../../../assets/fonts/Rye-Regular.ttf); }
+      .k { fill: #141212; }
+      .p { fill: #efece4; }
+      .cr { fill: #ebe4d4; }
+      .g { fill: url(#gouge); }
+      .g2 { fill: url(#gouge2); }
+      .gr { fill: #23a862; }
+      .ln { fill: none; stroke: #141212; stroke-linecap: round; stroke-linejoin: round; }
+      .cut { fill: none; stroke: #efece4; stroke-linecap: round; }
+      .grl { fill: none; stroke: #23a862; stroke-linecap: square; }
+      /* defaults only: a stroke-width attribute on the element wins */
+      .ln:not([stroke-width]) { stroke-width: 2.6; }
+      .cut:not([stroke-width]) { stroke-width: 2.4; }
+      .grl:not([stroke-width]) { stroke-width: 5; }
+    </style>
+    <filter id="carve" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="6" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 13" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -10 0 0 0 7.4" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="3" result="f"/>
+      <feColorMatrix in="f" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.4  0 0 0 0 0.37  0 0 0 0.14 0" result="f1"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.004" numOctaves="3" seed="8" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.46  0 0 0 0 0.4  -1.2 0 0 0 0.5" result="f2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="f2"/><feMergeNode in="f1"/></feMerge>
+    </filter>
+    <pattern id="gouge" width="5.0" height="5.0" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="5.0" height="5.0" fill="#141212"/><path d="M0,2.5 H5.0" stroke="#efece4" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="gouge2" width="5.0" height="5.0" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <rect width="5.0" height="5.0" fill="#141212"/><path d="M0,2.5 H5.0" stroke="#efece4" stroke-width="1.36"/>
+    </pattern>
+    <pattern id="plaid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <rect width="18" height="18" fill="#efece4"/>
+      <path d="M0,4 H18 M0,7 H18 M4,0 V18 M7,0 V18" stroke="#141212" stroke-width="1.6"/>
+      <path d="M0,13 H18 M13,0 V18" stroke="#141212" stroke-width="3.2"/>
+    </pattern>
+    <pattern id="tint" width="8" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0,6 L8,6" stroke="#141212" stroke-width="1.3" opacity="0.28"/>
+    </pattern>
+  </defs>
+
+<g filter="url(#carve)">
+<rect width="1340" height="130" fill="none"/>
+<path class="k" d="M0,0 h1340 v130 h-1340 Z" />
+<path class="cut" d="M0,6 H1340" stroke-width="2.4" />
+<path class="cut" d="M0,11 H1340" stroke-width="1" opacity="0.6"/>
+<path class="cut" d="M-16,20 q115.5,0 231,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M374,20 q63.5,3 127,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M555,20 q183.0,3 366,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M995,20 q116.5,3 233,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1293,20 q123.0,0 246,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-98,27 q113.0,3 226,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M179,27 q57.5,0 115,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M376,27 q53.5,0 107,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M622,27 q54.5,0 109,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M787,27 q130.0,-3 260,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1200,27 q67.0,3 134,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-48,34 q46.0,3 92,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M88,34 q151.5,3 303,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M426,34 q148.0,-3 296,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M767,34 q112.5,3 225,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1090,34 q48.5,-3 97,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-35,41 q157.5,0 315,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M409,41 q47.0,0 94,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M585,41 q109.5,-3 219,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M881,41 q152.0,-3 304,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1230,41 q104.0,0 208,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-44,48 q50.5,3 101,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M169,48 q134.5,-3 269,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M535,48 q120.5,0 241,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M917,48 q178.5,3 357,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-18,55 q115.5,-3 231,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M283,55 q126.5,0 253,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M578,55 q138.5,-3 277,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M900,55 q79.0,3 158,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1140,55 q47.5,0 95,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-68,62 q55.5,0 111,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M194,62 q153.5,-3 307,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M605,62 q177.0,-3 354,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1011,62 q138.5,-3 277,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-98,69 q178.0,0 356,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M370,69 q157.5,-3 315,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M794,69 q55.0,0 110,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M972,69 q152.0,0 304,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1322,69 q120.5,0 241,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-37,76 q166.0,3 332,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M369,76 q153.5,-3 307,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M720,76 q122.5,3 245,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1043,76 q80.0,-3 160,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1236,76 q93.5,0 187,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-72,83 q132.5,-3 265,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M304,83 q117.5,-3 235,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M591,83 q101.5,0 203,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M887,83 q46.0,-3 92,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1015,83 q49.5,-3 99,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1150,83 q158.5,-3 317,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-32,90 q168.0,-3 336,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M342,90 q82.0,3 164,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M551,90 q71.0,0 142,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M820,90 q111.5,-3 223,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1099,90 q156.0,-3 312,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-68,97 q136.0,0 272,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M283,97 q46.5,0 93,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M523,97 q58.0,0 116,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M770,97 q120.0,-3 240,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1161,97 q51.0,3 102,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-76,104 q131.5,3 263,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M313,104 q165.0,3 330,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M798,104 q100.5,-3 201,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1132,104 q176.0,3 352,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-97,111 q76.5,3 153,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M189,111 q185.5,3 371,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M660,111 q55.5,0 111,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M861,111 q140.5,-3 281,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M1235,111 q144.5,3 289,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-14,118 q77.5,3 155,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M202,118 q161.0,0 322,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M668,118 q85.0,3 170,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M978,118 q172.0,3 344,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M-18,125 q78.5,3 157,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M175,125 q119.5,0 239,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M570,125 q144.0,-3 288,0" stroke-width="0.9" opacity="0.16"/>
+<path class="cut" d="M949,125 q162.0,-3 324,0" stroke-width="0.9" opacity="0.16"/>
+</g></svg>

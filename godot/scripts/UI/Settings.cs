@@ -69,7 +69,9 @@ public static class Settings
 			if (!Fullscreen) FitWindow(window);
 			_window = Fullscreen;
 		}
+		Mixer.Set(Voices, Music, Effects, Sound);
 		Sfx.SetEnabled(Sound);
+		Voice.Pace = Telling switch { 0 => 0, 1 => 1.1f, 3 => 1.8f, _ => 1.45f };
 		LargePrint.SetLevel(TextSize);
 	}
 

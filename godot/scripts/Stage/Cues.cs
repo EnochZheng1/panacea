@@ -81,7 +81,14 @@ public sealed partial class Cues : Node
 	/// <summary>A noise, as loud as it was made unless it's to be softer than usual, and where it is across the page. There's none when it's been skipped.</summary>
 	public Cues Sound(float t, string name, float db = 0, float pitch = 1, float jitter = 0.04f, float at = 640)
 	{
-		_all.Add(new Cue { T = t, SoundOnly = true, Once = () => Sfx.Play(name, db, jitter, pitch) });
+		_all.Add(new Cue { T = t, SoundOnly = true, Once = () => Sfx.Play(name, db, jitter, pitch, at) });
+		return this;
+	}
+
+	/// <summary>A noise in somebody's own voice: a cough, a sigh, a baby. There's none when it's been skipped.</summary>
+	public Cues Utter(float t, string noise, VoiceDef who, VoiceState how, float db = 0)
+	{
+		_all.Add(new Cue { T = t, SoundOnly = true, Once = () => Voice.Utter(noise, who, how, db) });
 		return this;
 	}
 

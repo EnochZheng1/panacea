@@ -225,7 +225,7 @@ public static class Print
 		// measured 1.7:1 against the paper; at three quarters it is over 4.5:1)
 		b.AddThemeStyleboxOverride("disabled", Make(Paper, new Color(Ink, 0.76f), 1));
 		Anim.LiftOnHover(b);
-		b.MouseEntered += () => { if (!b.Disabled) Sfx.Play("tick", -14f, 0.15f); };
+		b.MouseEntered += () => { if (!b.Disabled) Sfx.Play("tick", 0, 0.15f); };
 		if (sound != null) b.Pressed += () => Sfx.Play(sound);
 		// the keyboard's place is marked the same way round every control, over everything, by
 		// KeyboardAid (a heavy rule and a fist): the ticket itself keeps a plain second rule under it

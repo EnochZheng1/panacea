@@ -74,12 +74,12 @@ public partial class ReckoningScreen : Control
 		var on = Kit.Lever(T("WHAT BECAME OF EVERYONE ☞"), 480, 56, Fates, 21);
 		AddChild(Kit.At(on, 760, 730, 480, 56));
 		YearMain.Start(on);
-		if (a.Names.Count + a.Nameless > 0) Sfx.After(0.8f, "knell", -6f);
+		if (a.Names.Count + a.Nameless > 0) Sfx.After(0.8f, "knell");
 	}
 
 	private void Fates()
 	{
-		Sfx.Play("page");
+		Sfx.Play("page_turn");
 		var a = G.Article!;
 		var sheet = Sheet(800);
 		sheet.AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
@@ -125,7 +125,7 @@ public partial class ReckoningScreen : Control
 
 	private void Last()
 	{
-		Sfx.Play("slam", -6f);
+		Sfx.Play("stamp");
 		var sheet = Sheet(800);
 		var C = HorizontalAlignment.Center;
 		var v = Kit.Column(16);

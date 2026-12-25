@@ -53,7 +53,7 @@ public partial class TitleScreen : Control
 		Add(T("SETTINGS"), null, () => main.ShowCard(new SettingsCard(main, main.CloseCard)));
 		Add(T("THE SMALL PRINT"), null, () => main.ShowCard(new SmallPrint(main)));
 		Add(T("QUIT"), null, () => main.GetTree().Quit());
-		_stage.Bills.AddChild(Kit.At(v, 780, saved == null ? 304 : 296, 436));
+		_stage.Bills.AddChild(Kit.At(v, 780, saved == null ? 304 : 276, 436));
 
 		AddChild(_stage.Front);
 		_stage.Pelmet.AddChild(Kit.At(Kit.Wood(T("PANACEA"), 112, C, wrap: false), 0, 8, 1280));

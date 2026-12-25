@@ -53,7 +53,7 @@ public partial class TitleStage : Control
 	private readonly Control _street = Layer(), _pavement = Layer(), _queue = Layer(), _fore = Layer(), _bills = Layer();
 	private readonly Control _wings = Layer(), _drop = Layer(), _pelmet = Layer(), _apron = Layer();
 	private readonly Control _far = Layer(), _near = Layer();
-	private readonly ColorRect _dark;
+	private readonly ColorRect _dark, _wash;
 	private readonly TextureRect _bottle;
 	private readonly Strings _wires;
 	private readonly List<TextureRect> _lit = new();
@@ -134,9 +134,9 @@ public partial class TitleStage : Control
 		_wires = new Strings();
 		_queue.AddChild(_wires);
 		var bottle = Print.Cut("wc_bottle_panacea")!;
-		_bottle = TitleArt.Hang(bottle, 0, 0, 88, 1, 0, 0.2f);
+		_bottle = TitleArt.Hang(bottle, 0, 0, 98, 1, 0, 0.2f);
 		_bottle.Material = null;
-		_bottle.PivotOffset = new Vector2(44, 0);
+		_bottle.PivotOffset = new Vector2(49, 0);
 		_queue.AddChild(_bottle);
 		foreach (var (who, cut, x, tall, body) in Waiting(of))
 		{
@@ -155,9 +155,9 @@ public partial class TitleStage : Control
 		// ---- what's nearer than they are
 		AddChild(_fore);
 		_fore.AddChild(_near);
-		_fore.AddChild(Fall(-30, Top - 6, 880, 540, 1.6f, _sky.Much * 0.2f));
+		_fore.AddChild(Fall(-30, Top - 6, 880, 540, 1.6f, _sky.Much * 0.13f));
 		if (_sky.Snowing || _cold) _fore.AddChild(TitleArt.Pic("snow_front", -30, 678, 1340, 1, 0, 0.1f));
-		AddChild(new ColorRect { Position = new Vector2(-30, Top - 6), Size = new Vector2(1340, 540), Color = night, MouseFilter = MouseFilterEnum.Ignore, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Mul } });
+		AddChild(_wash = new ColorRect { Position = new Vector2(-30, Top - 6), Size = new Vector2(1340, 540), Color = night, MouseFilter = MouseFilterEnum.Ignore, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Mul } });
 		AddChild(_bills);
 		_bills.AddChild(TitleArt.Pic("hoarding", 762, 224, 530, 1, 3, 0.15f));
 		if (_sky.Snowing || _cold) _bills.AddChild(TitleArt.Pic("cap", 760, 220, 534, 1, 0, 0.1f));
@@ -286,7 +286,7 @@ public partial class TitleStage : Control
 		_pelmet.Position = new Vector2(0, -240 * f);
 		_apron.Position = new Vector2(0, 130 * f);
 		_wings.Modulate = new Color(1, 1, 1, f > 0.55f ? 0 : 1);
-		foreach (var sheet in GetChildren().OfType<ColorRect>()) sheet.Visible = f < 0.02f;
+		_wash.Position = new Vector2(-30 - 1330 * f, Top - 6);
 	}
 
 	// ---------- what they do while nobody's looking, and when somebody is ----------
@@ -341,17 +341,21 @@ public partial class TitleStage : Control
 		(near ? _near : _far).AddChild(p);
 		var one = new Passer { P = p, Near = near };
 		_passing.Add(one);
+		// (the ladies were drawn looking the other way)
+		void Face() => p.Left = p.Cut.StartsWith("wc_lady", StringComparison.Ordinal) ? !toLeft : toLeft;
+		Face();
 		if (standing != null) return;
 		if (near) p.Step += () => { if (_on) Sfx.Play(_cold ? "steps_snow" : "step", -9f, 0.08f); };
 		p.Walk(to, 960 / (near ? _rng.RandfRange(128, 170) : _rng.RandfRange(30, 44)), () => { _passing.Remove(one); p.QueueFree(); });
+		Face();
 	}
 
 	/// <summary>It hangs by two threads, and sways.</summary>
 	private void Hang(float turn)
 	{
-		_bottle.Position = new Vector2(456, Mathf.Lerp(-90, 250, _hang));
+		_bottle.Position = new Vector2(450, Mathf.Lerp(-90, 246, _hang));
 		_bottle.RotationDegrees = turn;
-		_wires.From(new Vector2(478, 180), new Vector2(522, 180), _bottle.Position + new Vector2(35, 36), _bottle.Position + new Vector2(53, 36));
+		_wires.From(new Vector2(478, 180), new Vector2(522, 180), _bottle.Position + new Vector2(39, 40), _bottle.Position + new Vector2(59, 40));
 	}
 
 	public override void _Process(double delta)
@@ -404,7 +408,7 @@ public partial class TitleStage : Control
 			_nextGlance = _t + _rng.RandfRange(0.7f, 1.9f);
 			var o = _people[(int)(_rng.Randi() % (uint)_people.Count)];
 			var how = _rng.Randf();
-			if (how < 0.4f) Turn(o, ((_bottle.Position + new Vector2(44, 90) - Head(o.P)) / 200).LimitLength(1));
+			if (how < 0.4f) Turn(o, ((_bottle.Position + new Vector2(49, 90) - Head(o.P)) / 200).LimitLength(1));
 			else if (how < 0.6f) Turn(o, new Vector2(1, -0.1f));
 			else if (_people.Where(n => n != o).MinBy(n => Math.Abs(n.P.Feet.X - o.P.Feet.X) + _rng.Randf() * 60) is { } other)
 			{

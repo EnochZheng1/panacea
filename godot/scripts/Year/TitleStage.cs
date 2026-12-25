@@ -455,7 +455,7 @@ public partial class TitleStage : Control
 	// ---------- small things ----------
 
 	/// <summary>A flame, cut out: three of them, shown by turns.</summary>
-	private sealed partial class Flame : Prop
+	public sealed partial class Flame : Prop
 	{
 		private double _t = GD.Randf();
 		private float _k;

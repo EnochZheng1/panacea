@@ -24,7 +24,9 @@ public partial class MagazineScreen : Control
 	private Game G => _main.G;
 
 	private static readonly Rect2 Open = new(24, 12, 1232, 700), Closed = new(388, 12, 504, 700);
-	private static bool Scripted => Motion.Now == Motion.Level.None;
+	private static bool Still => Motion.Now == Motion.Level.None;
+	/// <summary>Whoever plays it from a list knows it as it was in the first beta: the strokes are at the foot of the names.</summary>
+	private static bool Scripted => Still && OS.GetCmdlineUserArgs().Contains("--driver");
 
 	public MagazineScreen(YearMain main)
 	{
@@ -42,6 +44,7 @@ public partial class MagazineScreen : Control
 		// the music's gone before it lands; the clock isn't, till then
 		Music.Play(null, default, 0.25f);
 		Notices();
+		if (Still) Sfx.Play("paper_lands", 3);
 	}
 
 	/// <summary>A page of it, with its head and its rule.</summary>
@@ -132,7 +135,7 @@ public partial class MagazineScreen : Control
 		var dead = x.Named.Count + x.Streets.Count + x.Postmarks.Count + x.Rest > 0;
 		var names = x.Named.Count + x.Streets.Count + x.Postmarks.Count > 0;
 		var on = Foot(dead ? T("TURN OVER ☞") : T("PUT IT DOWN ☞"), () => { if (!dead) On(); else if (names) Names(); else Strokes(); }, dead ? null : x.Closing);
-		if (Scripted) return;
+		if (Still) return;
 
 		// it's thrown down, and there's the slap; and after that there isn't a sound in the place, but paper
 		foreach (var c0 in _foot.GetChildren().OfType<Control>()) c0.Modulate = Colors.Transparent;
@@ -193,7 +196,7 @@ public partial class MagazineScreen : Control
 		_page = next;
 		_pages.AddChild(next);
 		_pages.MoveChild(next, 0);
-		if (Scripted) { old.QueueFree(); if (bell > 0) Sfx.After(0.4f, "knell"); return; }
+		if (Still) { old.QueueFree(); if (bell > 0) Sfx.After(0.4f, "knell"); return; }
 		var c = Cues.On(this);
 		LeafOver.Turn(c, 0, 0.3f, old);
 		if (bell > 0) c.Sound(0.3f + bell, "knell", jitter: 0);
@@ -247,7 +250,7 @@ public partial class MagazineScreen : Control
 		sheet.AddChild(Kit.At(all, 30, 96, 1172, 592));
 		Turn(sheet, x.Named.Count + x.Streets.Count + x.Postmarks.Count > 0 ? 0 : 0.5f);
 		Foot(T("PUT IT DOWN ☞"), On, x.Closing);
-		if (Scripted) return;
+		if (Still) return;
 		var c = Cues.On(this);
 		all.Run(c, 0.9f);
 		c.Go();

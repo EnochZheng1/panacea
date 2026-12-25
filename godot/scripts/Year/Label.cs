@@ -283,7 +283,7 @@ public partial class LabelScreen : Control
 public partial class LabelPaper : Control
 {
 	public sealed record Item(string Id, string Text, Font Font, int Size, Color Ink, int Lines = 0);
-	private sealed class Set1 { public Item It = null!; public Label? L; public float Y, H; public int Px; }
+	private sealed class Set1 { public Item It = null!; public Label? L; public float Y, H, Drawn; public int Px; }
 
 	private const float Pad = 24;
 	private List<Set1> _on = new();
@@ -324,7 +324,7 @@ public partial class LabelPaper : Control
 		foreach (var i in items)
 		{
 			var h = Tall(i, Math.Max(1, px[i.Id]), out var lines);
-			var s = new Set1 { It = i, Y = y, H = h, Px = px[i.Id] };
+			var s = new Set1 { It = i, Y = y, Drawn = y, H = h, Px = px[i.Id] };
 			if (i.Text.Length > 0)
 			{
 				var l = s.L = Print.Label(i.Text, i.Font, px[i.Id], HorizontalAlignment.Center, i.Ink);
@@ -349,6 +349,8 @@ public partial class LabelPaper : Control
 		foreach (var n in now)
 		{
 			var was = old.FirstOrDefault(o => o.It.Id == n.It.Id);
+			// (the rules go with them)
+			if (was != null && n.L == null && Math.Abs(was.Y - n.Y) > 0.5f) { var yr = was.Y; n.Drawn = yr; c.Over(0.07f, 0.3f, f => { n.Drawn = Mathf.Lerp(yr, n.Y, f); QueueRedraw(); }, Ease.Back); continue; }
 			if (was == null || n.L == null) { if (was == null && n.It.Id is "names" && n.L != null) { n.L.Modulate = Colors.Transparent; c.Over(0.3f, 0.4f, f => n.L.Modulate = new Color(1, 1, 1, f), Ease.Even); } continue; }
 			if (Math.Abs(was.Y - n.Y) < 0.5f && was.Px == n.Px) continue;
 			moved = true;
@@ -412,8 +414,8 @@ public partial class LabelPaper : Control
 		for (var i = 0; i < 7; i++) { var a = new Color(Print.Ink, 0.075f - i * 0.01f); DrawRect(new Rect2(4 + i * 5, 4, 5, Size.Y - 8), a); DrawRect(new Rect2(Size.X - 9 - i * 5, 4, 5, Size.Y - 8), a); }
 		foreach (var s in _on)
 		{
-			if (s.It.Id == "rule") { DrawRect(new Rect2(Pad, s.Y, Size.X - Pad * 2, 4), Print.Ink); DrawRect(new Rect2(Pad, s.Y + 6, Size.X - Pad * 2, 1.4f), Print.Ink); }
-			if (s.It.Id == "rule2") DrawRect(new Rect2(Pad, s.Y, Size.X - Pad * 2, 2), Print.Ink);
+			if (s.It.Id == "rule") { DrawRect(new Rect2(Pad, s.Drawn, Size.X - Pad * 2, 4), Print.Ink); DrawRect(new Rect2(Pad, s.Drawn + 6, Size.X - Pad * 2, 1.4f), Print.Ink); }
+			if (s.It.Id == "rule2") DrawRect(new Rect2(Pad, s.Drawn, Size.X - Pad * 2, 2), Print.Ink);
 		}
 	}
 }

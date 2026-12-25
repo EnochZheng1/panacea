@@ -181,6 +181,7 @@ public partial class PostScreen
 			_body.AddChild(Kit.At(on, 0, 98, left - 8, 288));
 			on.AddChild(_sorter = new Puppet("wc_boy", 300, new Vector2(left / 2 - 6, 322)) { Halo = 3 });
 		}
+		var told = false;
 		var holes = new List<Pigeonhole>();
 		var now = new List<int>();
 		for (var i = 0; i < n; i++)
@@ -205,6 +206,12 @@ public partial class PostScreen
 			// what the word did last quarter
 			if (G.LastSort is { } last && (rest ? last.Holes[^1] : last.Holes.FirstOrDefault(c => c.Word.Length > 0 && c.Word == h.Word)) is { } was)
 				under.AddChild(OnBlack(Kit.Italic(was.Dead == 0 ? F($"Last time, {was.Count:#,0}.") : F($"Last time, {was.Count:#,0}. Sent back, {was.Dead:#,0}."), 17, HorizontalAlignment.Center, Print.Paper)));
+			// (what "sent back" is, in the postmasters' own words: it's said once)
+			if (!told && G.LastSort is { } back && (rest ? back.Holes[^1] : back.Holes.FirstOrDefault(c => c.Word.Length > 0 && c.Word == h.Word)) is { Dead: > 0 })
+			{
+				told = true;
+				under.AddChild(OnBlack(Kit.Italic(T("marked Deceased"), 17, HorizontalAlignment.Center, Print.Paper)));
+			}
 			_body.AddChild(Kit.At(under, x, 260, w));
 		}
 		_body.AddChild(Kit.At(Print.Rule(2f, 0, color: Print.Paper), 24, 386, 1232));
@@ -262,7 +269,7 @@ public partial class PostScreen
 		list.AddChild(OnBlack(Kit.Wood(T("What they’re sent"), 20, color: Print.Paper)));
 		// what's printed on it, and what it does: of the one that's in the hole, or of whichever is pointed at
 		var sheet = new Control { MouseFilter = MouseFilterEnum.Ignore };
-		_body.AddChild(Kit.At(sheet, 748, 396, 508));
+		_body.AddChild(Kit.At(sheet, 748, 394, 508));
 		void Sheet(string answer)
 		{
 			Kit.Clear(sheet);
@@ -275,10 +282,10 @@ public partial class PostScreen
 				show.AddChild(Kit.Roman("—" + G.Fill(T("Dr. {dr}")), 20, HorizontalAlignment.Right));
 				show.AddChild(Print.Rule(1.4f, 0));
 				show.AddChild(Kit.Italic(G.Fill(a.Aside), 19));
-				show.AddChild(new Tickets(G.HoleFor(_hole, isRest ? "" : it.Word, answer).Chips.Skip(1).Where(c => c.Icon != "back").ToList(), 472, 3));
+				show.AddChild(new Tickets(G.HoleFor(_hole, isRest ? "" : it.Word, answer).Chips.Skip(1).Where(c => c.Icon != "back").ToList(), 478, 3));
 			}
 			// (one that isn't in it yet is only held up to the light)
-			sheet.AddChild(Kit.At(Kit.Slip(show, 3, 16, answer == it.Answer ? Kit.White : Print.Paper), 0, 0, 508));
+			sheet.AddChild(Kit.At(Kit.Slip(show, 3, 13, answer == it.Answer ? Kit.White : Print.Paper), 0, 0, 508));
 		}
 		Sheet(it.Answer);
 		var printed = G.Printed.ToList();
@@ -322,9 +329,7 @@ public partial class PostScreen
 			var b = Print.Button(F($"SENT BACK BY THE POSTMASTERS: {dead:#,0} ☞"), 17);
 			Dark(b);
 			b.Pressed += () => _main.ShowCard(new ReturnedCard(_main, sort));
-			_body.AddChild(Kit.At(b, 748, 662, 508, 38));
-			// what that comes to, in the postmasters' own word
-			_body.AddChild(Kit.At(OnBlack(Kit.Italic(T("marked Deceased"), 18, HorizontalAlignment.Center, Print.Paper, wrap: false)), 902, 702, 200, 22));
+			_body.AddChild(Kit.At(b, 748, 686, 508, 34));
 		}
 		// what all of it comes to, with whatever has been put up as it stands
 		Foot(false, G.RackNow().Words + (read > 0 ? Space + F($"The girl who reads takes {Game.Count(read)} out of the sack first. Those aren’t in the holes.") : ""));

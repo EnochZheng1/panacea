@@ -210,7 +210,8 @@ public partial class Shop : StageSet
 	}
 
 	/// <summary>The month that it looks like: an edition of 1886 that's two months long is served in the first of them.</summary>
-	private static int MonthOf(Game g) => g.Year is 1886 or 1887 ? g.S.Month - 1 : g.S.Month;
+	// (the last of it, when the label's been printed and somebody reads it, is the January after)
+	private static int MonthOf(Game g) => g.Year is 1886 or 1887 ? g.S.Month - 1 : g.Year == 1906 && g.S.Phase is Phase.Reader or Phase.Closed ? g.S.Month + 7 : g.S.Month;
 
 	/// <summary>Whoever the player knows, and hasn't seen this month, goes by. The dead don't.</summary>
 	private static IEnumerable<string> About(Game g) => g.C.Cast.Where(c => c.Id is not ("thomas" or "stranger") && c.Year <= g.Year && g.S.People.TryGetValue(c.Id, out var p) && p.Alive && p.Visits > 0 && !g.S.Queue.Any(q => g.C.SceneBy[q].Who == c.Id)).Select(c => c.Cut).Take(3);

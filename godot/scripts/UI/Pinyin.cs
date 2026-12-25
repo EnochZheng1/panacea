@@ -7,7 +7,7 @@ namespace Panacea.UI;
 public static class Pinyin
 {
 	private const string Table = """
-		a1:阿 a5:啊 ai1:哀哎唉埃挨 ai3:矮 ai4:爱碍艾 an1:安 an4:岸按案胺 ang2:昂 ang4:盎 ao2:熬 ao4:傲奥 ba1:八叭巴笆 ba2:拔 ba3:把 ba4:罢 ba5:吧 bai2:白 bai3:摆百 bai4:拜败 ban1:搬斑班般 ban3:板版
+		a1:阿 a5:啊 ai1:哀哎唉埃挨 ai3:矮 ai4:爱碍艾 an1:安 an4:岸按案胺 ang2:昂 ang4:盎 ao2:熬 ao4:傲奥 ba1:八叭巴笆 ba2:拔 ba3:把 ba4:罢 ba5:吧 bai2:白 bai3:摆百 bai4:拜败 ban1:扳搬斑班般 ban3:板版
 		ban4:伴办半扮 bang1:帮邦 bang3:绑膀 bang4:傍棒磅 bao1:包 bao3:保堡宝 bao4:报抱 bei1:悲杯碑 bei3:北 bei4:倍备背被贝辈 ben1:奔 ben3:本苯 beng4:泵 bi1:逼 bi2:鼻 bi3:俾彼比笔 bi4:壁币必毕避闭
 		bian1:编边 bian3:扁 bian4:便变辩遍 biao1:标 biao3:表裱 bie1:憋 bie2:别 bin1:宾 bin4:殡 bing1:兵冰 bing3:柄饼 bing4:并病 bo1:拨波玻 bo2:伯勃博箔脖膊 bo4:薄 bu3:捕补 bu4:不布步簿部 ca1:擦
 		cai1:猜 cai2:才材裁 cai3:彩踩采 cai4:菜 can1:参餐 cang1:仓舱 cang2:藏 cao1:操 cao3:草 ce4:侧恻测 ceng2:层 ceng4:蹭 cha1:插 cha2:察查茶 cha4:差 chai1:拆 chan1:搀 chan2:缠

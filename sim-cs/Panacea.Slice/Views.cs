@@ -115,6 +115,12 @@ public sealed partial class Game
 
     private string Troubles(string who) => who switch
     {
+        // (twenty years on, nobody's come about that)
+        "kraus" when Year > 1887 => T("He used to be on the ice"),
+        "ellsworth" when Year > 1887 && P("thomas").Alive => T("Thomas’s mother"),
+        "thomas" => T("He had a tooth, once"),
+        "marino" when Year > 1887 => T("She used to have a cough"),
+        "pell" when Year > 1887 => T("He used to have nerves"),
         "kraus" => T("A cough, from the ice"),
         "bradford" => T("A pain, and nobody to tell"),
         "ellsworth" => P("thomas").Alive ? Year == 1885 ? T("Thomas: a tooth") : T("Thomas, who’s growing") : T("She can’t sleep"),

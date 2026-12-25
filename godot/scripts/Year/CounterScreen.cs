@@ -108,7 +108,16 @@ public partial class CounterScreen : Control
 		if (G.S.Month == 1) news.Add(T("None of them has been in before. None of them knows what is in the bottle."));
 		// (until there's a strip to say it)
 		if (!late && Bare) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
-		_words.AddChild(new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("This month"), news, late ? Array.Empty<Hint>() : G.ThisMonth));
+		var slate = new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("This month"), news, late ? Array.Empty<Hint>() : G.ThisMonth);
+		_words.AddChild(slate);
+		// a leaf comes off the calendar, and the slate's let down
+		if (_when != null && _when != G.When && G.S.Month > 1)
+		{
+			var leaf = Cues.On(this);
+			slate.Down(leaf, Scenery.TearLeaf(_over, leaf, _when, G.When));
+			leaf.Go();
+		}
+		_when = G.When;
 
 		var open = Kit.Lever(T("UNBOLT THE DOOR ☞"), 408, 92, Unbolt, 28);
 		_bench.AddChild(Kit.At(open, 846, 628, 408, 92));
@@ -126,6 +135,9 @@ public partial class CounterScreen : Control
 		_prompter.Next = open;
 		YearMain.Start(open);
 	}
+
+	/// <summary>The month that it was, the last time that a morning was seen.</summary>
+	private static string? _when;
 
 	private void Unbolt()
 	{
@@ -163,7 +175,7 @@ public partial class CounterScreen : Control
 			c.Over(0, 0.22f, f => { frame.Position = new Vector2(34 - 420 * (1 - f), 214); frame.RotationDegrees = -4 * (1 - f); });
 			who = null;
 		}
-		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null);
+		var talk = _talk = new Talk(Guest.NameOf(G, s), s.Stage.Length > 0 ? G.Fill(s.Stage) : "", G.Fill(s.Text), who?.P, wide: waiting.Count == 0 && Board != null, keep: Out != null, because: G.Because(s));
 		_words.AddChild(talk);
 		if (!Bare && !Guest.Nobody(cut)) { _slip = new PersonSlip(G.CardOf(s.Who)); _words.AddChild(_slip); _slip.Drop(c, Math.Max(0, there - 0.3f)); }
 		// their name is up before they've quite got there, but they aren't to walk behind it
@@ -241,14 +253,16 @@ public partial class CounterScreen : Control
 		_talk?.Fold();
 		var guest = Shop != null ? Shop.Caller : ((Premises)_set).Keeper;
 		var notes = new List<Control>();
+		// (they're what there is to look at: it's read over their heads)
+		var ward = Shop != null && s.Id == "t4" && id == "beg";
 		if (G.LeftQueue is { } left) notes.Add(Kit.Italic(F($"{G.C.CastBy[left].Name} looks at the clock, and goes. There is always Feeney’s."), 21));
 		// what did happen, till the next of them
 		if (chips.Count > 0) notes.Add(new Tickets(chips, 452, 2));
 		var say = Math.Min(0.25f, price > 0 ? 0.25f : 0.1f);
-		var talk = _talk = new Talk(Guest.NameOf(G, s), "", G.Reply ?? "", guest?.P, notes);
+		var talk = _talk = new Talk(G.Reply is { Length: > 0 } ? Guest.NameOf(G, s) : "", "", G.Reply ?? "", ward || G.Reply is not { Length: > 0 } ? null : guest?.P, notes, wide: ward, top: ward ? 64 : Talk.Hang, foot: ward ? 252 : Talk.Foot);
 		_words.AddChild(talk);
 		if (Motion.Now != Motion.Level.None) { talk.Visible = false; c.At(say, () => { talk.Visible = true; talk.Unfold(); }); }
-		c.At(say, () => Shop?.Dim(talk.Broad));
+		c.At(say, () => Shop?.Dim(talk.Broad && !ward));
 		c.At(say + 0.12f, () => talk.Say());
 		// the till's figure goes when the till rings, so that it's the coins that do it; the rest of them after
 		var till = moved.Where(t => t.Stat == Stat.Till).ToList();
@@ -260,7 +274,7 @@ public partial class CounterScreen : Control
 		{
 			if (id == "chair") shop.GivenTheChair();
 			if (s.Id == "e_shoes" && id == "kneel") shop.ThreeSteps(c, 0.5f);
-			if (s.Id == "t4" && id == "beg") shop.TheWardPays(c, 0.7f, (int)Math.Abs(moved.Where(t => t.Stat == Stat.Debt).Sum(t => t.Amount)), by => Told.Send(new Told(Stat.Debt, "", by), new Vector2(480, 552)));
+			if (ward) shop.TheWardPays(c, 0.7f, (int)Math.Abs(moved.Where(t => t.Stat == Stat.Debt).Sum(t => t.Amount)), by => Told.Send(new Told(Stat.Debt, "", by), new Vector2(480, 552)));
 		}
 		var mood = Staging.Of(s.Id).React is { } r && Enum.TryParse<Mood>(r, true, out var told) ? told : Body.Feels(G, s.Who, id, trust, price > 0 ? 0 : cash);
 		if (guest != null) c.At(price > 0 ? 0.78f : 0.2f, () => { if (IsInstanceValid(guest.P)) guest.P.React(mood); });
@@ -371,6 +385,14 @@ public partial class Slate : Control
 			DrawPolyline(new[] { at, at + new Vector2(15.4f, 0.8f), at + new Vector2(15, 16), at + new Vector2(-0.6f, 15.2f), at + new Vector2(0, -1) }, chalk, 1.8f, true);
 			if (met) DrawPolyline(new[] { at + new Vector2(3, 7), at + new Vector2(7, 13), at + new Vector2(18, -4) }, chalk, 2.6f, true);
 		}
+	}
+
+	/// <summary>Let down on its hooks, at a time in a list.</summary>
+	public void Down(Cues c, float t)
+	{
+		if (t <= 0) return;
+		Position = new Vector2(0, -560);
+		c.Over(t, 0.2f, f => Position = new Vector2(0, -560 * (1 - f)), Ease.Back);
 	}
 
 	/// <summary>Taken down off its hooks.</summary>

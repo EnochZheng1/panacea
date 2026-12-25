@@ -361,7 +361,7 @@ public sealed partial class Game
         foreach (var or in s.When.Split('|').Where(or => Conditions.Holds(or, Value)))
             foreach (var term in or.Split('&').Select(t => t.Trim()).Where(t => t.StartsWith("f.", StringComparison.Ordinal)))
                 if (Conditions.Names(term).First()[2..] is var flag && Remembered.Contains(flag) && S.Since.TryGetValue(flag, out var was))
-                    return F($"{(YearOf(was.Month) > 1887 ? $"{YearOf(was.Month)}" : YearOf(was.Month) == Year ? T(MonthNames[Of(was.Month)]) : F($"{T(MonthNames[Of(was.Month)])}, {YearOf(was.Month)}"))}: {Quoted(was.Card)}");
+                    return F($"{(YearOf(was.Month) > 1887 ? $"{YearOf(was.Month)}" : YearOf(was.Month) == Year ? T(MonthNames[Of(was.Month)]) : F($"{T(MonthNames[Of(was.Month)])}, {YearOf(was.Month):0000}"))}: {Quoted(was.Card)}");
         return null;
     }
 

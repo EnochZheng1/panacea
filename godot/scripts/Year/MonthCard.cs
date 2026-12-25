@@ -109,6 +109,10 @@ public partial class MonthCard : Control
 	}
 	private readonly float _rule;
 
+	/// <summary>What doesn't go into its column, if there's anything: for the test of every month there is.</summary>
+	public string? Spills => _total + 52 > Foot + 2 ? $"who came in, to {_total + 52 - Foot:0} below" : _why > Foot + 3 ? $"what moved, to {_why - Foot:0} below" : _sum + 40 + 23 * Math.Min(2, _s.After.Count) > Foot ? "the till" : null;
+	private float _why;
+
 	private void Put(Control c, float x, float y, float w, float h) { if (c is Label) c.MouseFilter = MouseFilterEnum.Ignore; _slip.AddChild(Kit.At(c, x, y, w, h)); }
 	private static float Wide(Font f, string s, int px) => f.GetStringSize(s, HorizontalAlignment.Left, -1, px).X;
 	/// <summary>The largest type, up to a size, that a line goes into so much room in.</summary>
@@ -243,6 +247,7 @@ public partial class MonthCard : Control
 			y += 9;
 			_moved.Add((m, all, top));
 		}
+		_why = y - 9;
 		if (_s.Moved.Count == 0) { var none = Kit.Italic(T("Nothing did."), 20); Put(none, C3, y, wide, 26); }
 	}
 

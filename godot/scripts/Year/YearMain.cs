@@ -23,6 +23,8 @@ public partial class YearMain : Control
 	private Control _over = null!;
 	private bool _dev;
 	private string _seed = "";
+	/// <summary>Puts a game on the table that nobody's playing, for a test to look at.</summary>
+	public void Lay(Game g) => _g = g;
 	private int _saved = -1;
 
 	public Game G => _g!;
@@ -87,7 +89,7 @@ public partial class YearMain : Control
 		AddChild(Strip = new StripView(this) { Visible = false });
 		_over = new Control { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(_over);
-		if (args.Contains("--try-cards")) { _screen.AddChild(new CardsFit()); return; }
+		if (args.Contains("--try-cards")) { _screen.AddChild(new CardsFit(this)); return; }
 		if (Arg("--puppets", "") is { Length: > 0 } cast) { _screen.AddChild(new PuppetShow(cast)); return; }
 		_seed = Arg("--year-seed", "");
 		if (Arg("--year-play", "") is { Length: > 0 } kind)

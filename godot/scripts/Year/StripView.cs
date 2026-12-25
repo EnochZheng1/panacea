@@ -155,6 +155,9 @@ public partial class StripView : Control
 		for (var i = 0; i < _cells.Count; i++) { _cells[i].Put(x, wide[i]); x += wide[i]; }
 	}
 
+	/// <summary>What there isn't room for on it, if there's anything: for the test of every strip there is.</summary>
+	public string? Tight => _goal.Cut ? $"goal {_goal.Size.X:0}: {_now?.Goal.Short} / {_now?.Goal.Word}" : _cells.Count > 0 && _cells[^1].Position.X + _cells[^1].Size.X > 1279 ? $"ends at {_cells[^1].Position.X + _cells[^1].Size.X:0}" : _date.Position.X + _date.Wide(_now!.Date) > _goal.Position.X ? "date " + _now.Date : null;
+
 	/// <summary>Where a figure is on the page; null if it isn't on the strip.</summary>
 	public Vector2? Of(Stat stat) => Id(stat) is not { } id ? null : id == "goal" ? _goal.Position + new Vector2(_goal.Size.X * 0.5f, 34) : _cells.FirstOrDefault(c => c.Id == id) is { } c ? c.Position + new Vector2(30, 24) : null;
 	private static string? Id(Stat stat) => stat switch
@@ -506,6 +509,8 @@ public partial class StripView : Control
 		private float _b, _l, _m, _b0, _l0, _m0, _f = 1, _count = 1, _wide = 418;
 		private string _stamp = "";
 		private float _stamped = 1;
+
+		public bool Cut => _g != null && _short.Wide(_g.Short) + _word.Wide(_g.Word) + 6 > _wide || _g is { Cost: <= 0 } && Print.FellIt.GetStringSize(_g.Line, HorizontalAlignment.Left, -1, 19).X > _wide;
 
 		public GoalCell() { AddChild(_short); AddChild(_word); }
 

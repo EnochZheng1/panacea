@@ -224,7 +224,8 @@ public partial class CardFace : Control
 	private Tickets? _more;
 	private readonly bool _upright;
 	private readonly float _w, _h;
-	private readonly int _size;
+	private readonly int _size, _rows;
+	private readonly IReadOnlyList<Chip> _chips;
 	private float _rule;
 
 	/// <summary>Whether everything on it went in. For the test of every card there is.</summary>
@@ -235,7 +236,7 @@ public partial class CardFace : Control
 
 	public CardFace(string title, string note, string? cut, float w, float h, int titleSize, IReadOnlyList<Chip> chips, int rows)
 	{
-		(_w, _h, _size) = (w, h, titleSize);
+		(_w, _h, _size, _chips, _rows) = (w, h, titleSize, chips, rows);
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsPreset(LayoutPreset.FullRect);
 		// what's to the right of the title may be taken up (by the card's number): whoever puts something there says so with this
@@ -297,6 +298,13 @@ public partial class CardFace : Control
 		// (clear of whatever's in the corner)
 		var right = _w + Math.Min(-11, OffsetRight);
 		while (px > 15 && W(px) + _tickets.Wide + 20 > right) px--;
+		if (W(px) + _tickets.Wide + 17 > right)
+		{
+			// they're packed again, for what room there is
+			px = Math.Min(_size, 17);
+			RemoveChild(_tickets); _tickets.QueueFree();
+			AddChild(_tickets = new Tickets(_chips, right - 24 - W(px), _rows));
+		}
 		TitleSize = px;
 		_title.AutowrapMode = TextServer.AutowrapMode.Off;
 		_title.AddThemeFontSizeOverride("font_size", px);

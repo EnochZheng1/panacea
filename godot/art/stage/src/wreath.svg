@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 78" width="72" height="78">
+  <defs>
+    <style>
+      @font-face { font-family: Fell; src: url(../../../assets/fonts/IMFeENrm28P.ttf); }
+      @font-face { font-family: FellIt; src: url(../../../assets/fonts/IMFeENit28P.ttf); }
+      @font-face { font-family: Rye; src: url(../../../assets/fonts/Rye-Regular.ttf); }
+      .k { fill: #141212; }
+      .p { fill: #efece4; }
+      .cr { fill: #ebe4d4; }
+      .g { fill: url(#gouge); }
+      .g2 { fill: url(#gouge2); }
+      .gr { fill: #23a862; }
+      .ln { fill: none; stroke: #141212; stroke-linecap: round; stroke-linejoin: round; }
+      .cut { fill: none; stroke: #efece4; stroke-linecap: round; }
+      .grl { fill: none; stroke: #23a862; stroke-linecap: square; }
+      /* defaults only: a stroke-width attribute on the element wins */
+      .ln:not([stroke-width]) { stroke-width: 2.6; }
+      .cut:not([stroke-width]) { stroke-width: 2.4; }
+      .grl:not([stroke-width]) { stroke-width: 5; }
+    </style>
+    <filter id="carve" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="6" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 9.2" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -10 0 0 0 7.4" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="3" result="f"/>
+      <feColorMatrix in="f" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.4  0 0 0 0 0.37  0 0 0 0.14 0" result="f1"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.004" numOctaves="3" seed="8" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.46  0 0 0 0 0.4  -1.2 0 0 0 0.5" result="f2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="f2"/><feMergeNode in="f1"/></feMerge>
+    </filter>
+    <pattern id="gouge" width="5.0" height="5.0" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <rect width="5.0" height="5.0" fill="#141212"/><path d="M0,2.5 H5.0" stroke="#efece4" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="gouge2" width="5.0" height="5.0" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <rect width="5.0" height="5.0" fill="#141212"/><path d="M0,2.5 H5.0" stroke="#efece4" stroke-width="1.36"/>
+    </pattern>
+    <pattern id="plaid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <rect width="18" height="18" fill="#efece4"/>
+      <path d="M0,4 H18 M0,7 H18 M4,0 V18 M7,0 V18" stroke="#141212" stroke-width="1.6"/>
+      <path d="M0,13 H18 M13,0 V18" stroke="#141212" stroke-width="3.2"/>
+    </pattern>
+    <pattern id="tint" width="8" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0,6 L8,6" stroke="#141212" stroke-width="1.3" opacity="0.28"/>
+    </pattern>
+  </defs>
+
+<g filter="url(#carve)">
+<rect width="72" height="78" fill="none"/>
+<path class="k" d="M72.0,36.0 L60.1,44.5 L54.0,36.0 L60.2,27.4 Z" /><path class="k" d="M68.2,43.9 L54.6,49.3 L50.7,39.6 L58.8,32.8 Z" /><path class="k" d="M66.4,52.0 L51.9,54.0 L50.5,43.6 L60.0,38.9 Z" /><path class="k" d="M64.4,61.2 L49.8,59.6 L50.9,49.2 L61.3,47.0 Z" /><path class="k" d="M58.0,67.9 L44.2,62.9 L47.8,53.1 L58.4,53.3 Z" /><path class="k" d="M48.6,69.3 L36.4,61.2 L42.2,52.5 L52.5,55.3 Z" /><path class="k" d="M40.0,68.8 L30.1,58.0 L37.8,50.9 L47.1,56.1 Z" /><path class="k" d="M31.8,70.5 L24.8,57.6 L34.0,52.6 L41.7,59.8 Z" /><path class="k" d="M22.4,71.8 L18.7,57.6 L28.8,54.9 L34.6,63.8 Z" /><path class="k" d="M14.1,67.7 L13.9,53.1 L24.3,52.9 L27.8,62.9 Z" /><path class="k" d="M9.6,59.4 L12.9,45.1 L23.1,47.4 L24.1,58.0 Z" /><path class="k" d="M6.8,51.3 L13.4,38.3 L22.7,43.0 L21.2,53.5 Z" /><path class="k" d="M1.9,44.4 L11.5,33.3 L19.4,40.1 L15.4,49.9 Z" /><path class="k" d="M-2.5,36.0 L9.4,27.5 L15.5,36.0 L9.3,44.6 Z" /><path class="k" d="M-1.2,26.8 L12.4,21.4 L16.3,31.1 L8.2,38.0 Z" /><path class="k" d="M5.2,19.8 L19.7,17.8 L21.1,28.2 L11.6,32.9 Z" /><path class="k" d="M11.3,14.1 L25.8,15.6 L24.8,26.0 L14.4,28.3 Z" /><path class="k" d="M15.8,6.8 L29.6,11.8 L26.1,21.6 L15.5,21.4 Z" /><path class="k" d="M22.3,-0.2 L34.5,7.9 L28.7,16.7 L18.4,13.9 Z" /><path class="k" d="M31.4,-1.8 L41.3,9.0 L33.6,16.1 L24.3,10.9 Z" /><path class="k" d="M40.2,1.8 L47.2,14.6 L38.0,19.6 L30.2,12.4 Z" /><path class="k" d="M47.7,5.1 L51.5,19.2 L41.4,21.9 L35.6,13.0 Z" /><path class="k" d="M56.4,6.5 L56.6,21.1 L46.2,21.3 L42.6,11.3 Z" /><path class="k" d="M65.1,10.2 L61.8,24.5 L51.6,22.2 L50.6,11.6 Z" /><path class="k" d="M69.4,18.5 L62.8,31.5 L53.5,26.8 L55.0,16.3 Z" /><path class="k" d="M69.2,27.8 L59.6,38.9 L51.7,32.1 L55.7,22.3 Z" /><path class="ln" d="M36,9 a27,27 0 1 0 .1,0" stroke-width="7" /><path class="p" d="M22.0,58.0 L36.0,64.0 L50.0,58.0 L46.0,74.0 L36.0,66.0 L26.0,74.0 Z" /><path class="ln" d="M22,58 L36,64 L50,58 L46,74 L36,66 L26,74 Z" stroke-width="1.8" />
+</g></svg>

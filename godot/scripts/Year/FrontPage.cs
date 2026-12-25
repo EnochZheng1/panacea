@@ -108,6 +108,8 @@ public partial class FrontPage : Control
 		AddChild(Kit.At(on, 856, 734, 400, 54));
 		levers.Add(on);
 		YearMain.Start(on);
+		// (it came up by itself: whoever was still tapping at the press hasn't asked for what's next)
+		AddChild(new Settling(main, 0.6, on));
 		// (a script that knows the first beta goes straight on, as it did)
 		if (Rehearsal.Scripted)
 		{

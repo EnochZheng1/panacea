@@ -11,7 +11,7 @@ namespace Year1885;
 /// <summary>
 /// What the month came to: a slip over the paper, once it's been read. Whoever came in walks on, a few at a time, and is counted; the till is
 /// added up; whatever moved says why; and the bar of what the year is for runs on from where it was. The strip follows it, figure by figure.
-/// It has all happened already, and a press puts all of it at its end; the next one goes on.
+/// It has all happened already, and a press puts all of it at its end; and it's another one, begun once it has all been there a moment, that goes on.
 /// </summary>
 public partial class MonthCard : Control
 {
@@ -31,7 +31,9 @@ public partial class MonthCard : Control
 	private readonly Bars _bars;
 	private readonly List<TickLine> _ticks = new();
 	private readonly List<Control> _last = new();
-	private double _done = -9;
+	private Settling? _settled;
+	private ulong _came;
+	private bool _meant;
 	private Game G => _main.G;
 
 	/// <summary>One of the kinds of people who came in: how many, what they were, and some of them.</summary>
@@ -104,7 +106,10 @@ public partial class MonthCard : Control
 		_on = Kit.Lever(on, 346, 64, Go, Fit(Print.Rye, on, 23, 316));
 		_on.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 7, 0));
 		Put(_on, X + W - 370, Math.Min(Y + H - 78, _rule + 12), 346, 64);
-		AddChild(new Prompter { Away = () => main.HasCard, Next = _on });
+		// (holding on isn't enough to go past it: what it came to is for reading)
+		_on.ButtonDown += () => _meant = _settled is { Done: true };
+		Settling.Not(_on);
+		AddChild(new Prompter { Away = () => main.HasCard });
 		YearMain.Start(_on);
 	}
 	private readonly float _rule;
@@ -328,20 +333,21 @@ public partial class MonthCard : Control
 			// from here on the strip's as it stands
 			strip.Held = false;
 			strip.Move(G.StripNow());
-			_done = Time.GetTicksMsec() / 1000.0;
+			// (whoever pressed to see the end of it hasn't seen it yet)
+			AddChild(_settled = new Settling(_main, Time.GetTicksMsec() - _came < 1000 * Motion.S(t + 0.25f) ? 0.6 : 0.25, _on));
 		});
+		_came = Time.GetTicksMsec();
 		show.Go();
-		if (Motion.S(1) <= 0) _done = -9;
 	}
 
 	private float _ruleA, _ruleB;
 	private void QueueAll() { foreach (var p in _slip.GetChildren().OfType<Paper>()) p.QueueRedraw(); }
 
-	/// <summary>The first press finishes it. The next goes on.</summary>
+	/// <summary>The first press finishes it. One that's begun after that goes on.</summary>
 	private void Go()
 	{
 		if (Cues.Busy) { Cues.FinishAll(); return; }
-		if (Time.GetTicksMsec() / 1000.0 - _done < 0.2) return;
+		if (!_meant) return;
 		_main.Strip.Held = false;
 		_then();
 	}
@@ -351,7 +357,7 @@ public partial class MonthCard : Control
 	/// <summary>The slip itself, and its rules.</summary>
 	private sealed partial class Paper : Control
 	{
-		public Paper() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsPreset(LayoutPreset.FullRect); Size = new Vector2(1280, 800); }
+		public Paper() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsPreset(LayoutPreset.FullRect); }
 		public override void _Draw()
 		{
 			var c = GetParent().GetParent<MonthCard>();

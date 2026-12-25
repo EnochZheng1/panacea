@@ -93,9 +93,9 @@ async function one(page, name) {
       lids.push(el('path', { d: `M${x - w},${cy} Q${x},${cy + h * 1.1} ${x + w},${cy}`, fill: 'none', stroke: INK, 'stroke-width': y.line ?? 3, 'stroke-linecap': 'round' }));
       if (y.line === 0) continue;
       // heavy lids: a lid with a nearly level edge, that Puppet lets down as far as it's wanted (what's not down yet isn't drawn)
-      const top = cy - h, low = cy + h, c = y.edge ?? h * 0.35;
-      half.push(el('path', { d: `M${x - w},${low} L${x - w},${top + h * 0.7} Q${x - w * 0.7},${top} ${x},${top} Q${x + w * 0.7},${top} ${x + w},${top + h * 0.7} L${x + w},${low} Q${x},${low - c} ${x - w},${low} Z`, fill: y.lid ?? PAPER }));
-      half.push(el('path', { d: `M${x - w + 0.5},${low} Q${x},${low - c} ${x + w - 0.5},${low}`, fill: 'none', stroke: INK, 'stroke-width': Math.min(3, y.line ?? 3), 'stroke-linecap': 'round' }));
+      const [hw, hh, dy] = y.half ?? [y.w, h * 2, 0], a = hw / 2, top = cy + (dy ?? 0) - hh / 2, low = top + hh, c = y.edge ?? hh * 0.18;
+      half.push(el('path', { d: `M${x - a},${low} L${x - a},${top + hh * 0.35} Q${x - a * 0.7},${top} ${x},${top} Q${x + a * 0.7},${top} ${x + a},${top + hh * 0.35} L${x + a},${low} Q${x},${low - c} ${x - a},${low} Z`, fill: y.lid ?? PAPER }));
+      half.push(el('path', { d: `M${x - a + 0.5},${low} Q${x},${low - c} ${x + a - 0.5},${low}`, fill: 'none', stroke: INK, 'stroke-width': Math.min(3, y.line ?? 3), 'stroke-linecap': 'round' }));
     }
     if (own.has('lids')) lids.length = 0;
     if (own.has('half')) half.length = 0;

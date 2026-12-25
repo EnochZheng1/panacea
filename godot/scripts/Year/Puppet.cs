@@ -43,7 +43,7 @@ public partial class Puppet : Control
 
 	private static readonly Dictionary<string, Rig> Rigs = new();
 	private static Shader? _boil;
-	private readonly Rig _rig;
+	private Rig _rig;
 	private readonly List<Piece> _p = new();
 	private readonly Dictionary<string, Piece> _by = new();
 	private readonly RandomNumberGenerator _rng = new();
@@ -67,7 +67,7 @@ public partial class Puppet : Control
 	private float _handUp;
 	private float _shut;
 
-	public string Cut { get; }
+	public string Cut { get; private set; }
 	/// <summary>Where the feet are, on the stage.</summary>
 	public Vector2 Feet { get; private set; }
 	public bool Walking => _there != null;
@@ -93,13 +93,33 @@ public partial class Puppet : Control
 		_mat.SetShaderParameter("seed", _rng.RandfRange(0, 1));
 		_mat.SetShaderParameter("rate", Motion.Boils ? 7f : 0f);
 		Material = _mat;
+		Pin();
+		Tall = height;
+	}
+
+	private void Pin()
+	{
+		_p.Clear(); _by.Clear(); _hops.Clear();
 		foreach (var (id, parent, at, pivot, uv, hand) in _rig.Pieces)
 		{
 			var p = new Piece { Id = id, Parent = parent, At = at, Pivot = pivot, Uv = uv, Hand = hand, Shown = id is not ("lids" or "open1" or "open2" or "bottle") };
 			_p.Add(p);
 			_by[id] = p;
 		}
-		Tall = height;
+	}
+
+	/// <summary>The same person in another drawing (sitting down, or a good deal older): the same feet on the same floor, and nobody has walked out.</summary>
+	public void Swap(string cut)
+	{
+		if (cut == Cut) return;
+		var was = _rig.Box.Size.Y;
+		var held = _held; var up = _handUp;
+		Cut = cut;
+		_rig = Load(cut);
+		Pin();
+		(_held, _handUp) = (held, up);
+		Tall = _tall * _rig.Box.Size.Y / was;
+		QueueRedraw();
 	}
 
 	/// <summary>1 is near; less is farther off, and printed paler.</summary>
@@ -229,6 +249,9 @@ public partial class Puppet : Control
 		set { _talking = value; _gesture = 0; if (!value) _mouthUntil = _t; }
 	}
 
+	/// <summary>The hand that they use when they talk: true for the one on the right of the page, false for the left, null for either. The one that's away from the slip.</summary>
+	public bool? TalksWith { get; set; }
+
 	public void Look(Vector2 way) { _lookWant = way.LimitLength(1); _nextLook = (float)_t + 2.2f; }
 
 	public void React(Mood mood) { _mood = mood; _moodAt = _t; }
@@ -237,7 +260,7 @@ public partial class Puppet : Control
 	public void Hold(string? cut, float height = 120, bool left = false)
 	{
 		// some of them were drawn with a bottle in the hand: it's only there once they have one
-		if (_by.TryGetValue("bottle", out var own)) { own.Shown = cut != null; if (cut is null || cut.StartsWith("wc_bottle")) { _held = null; _handUp = cut == null ? 0 : 0.35f; return; } }
+		if (_by.TryGetValue("bottle", out var own)) { own.Shown = cut?.StartsWith("wc_bottle") == true; if (cut is null || own.Shown) { _held = null; _handUp = cut == null ? 0 : 0.35f; return; } }
 		_held = cut == null ? null : Print.Cut(cut);
 		_heldHeight = height / _k;
 		_heldLeft = left;
@@ -322,7 +345,8 @@ public partial class Puppet : Control
 			if (_gesture < -0.9f && _rng.Randf() < dt * 1.3f) { _gesture = _rng.RandfRange(0.7f, 1.6f); _phase += 0.3f; }
 			if (_gesture > 0)
 			{
-				var right = ((int)(_phase * 10) & 1) == 0;
+				// (the hand is said by the side of the page, and the drawing may be turned about)
+				var right = TalksWith is { } hand ? hand != Left : ((int)(_phase * 10) & 1) == 0;
 				var wag = MathF.Sin(t * 9) * 5;
 				Want(right ? "arm_r" : "arm_l", 0, 0, right ? -9 : 9);
 				Want(right ? "fore_r" : "fore_l", 0, 0, (right ? -1 : 1) * (58 + wag));

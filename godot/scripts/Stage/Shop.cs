@@ -40,7 +40,7 @@ public partial class Shop : StageSet
 	private readonly List<Guest> _queue = new();
 	private Puppet? _death;
 	// the counter
-	private readonly Control _stills = Layer(), _things = Layer(), _moving = Layer();
+	private readonly Control _pots = Layer(), _stills = Layer(), _things = Layer(), _moving = Layer();
 	private readonly Puffs _steam = new(), _steam2 = new(0.9f);
 	private readonly TextureRect _till, _drawer, _catBody, _catHead, _catUp, _catTail;
 	private readonly Flag _flag = new() { Visible = false };
@@ -112,6 +112,8 @@ public partial class Shop : StageSet
 		_lampPic.PivotOffset = new Vector2(40, 0);
 
 		var room = Plane(Depth.Room);
+		room.AddChild(_pots);
+		room.AddChild(_steam2); _steam2.Visible = false;
 		room.AddChild(_stove = Cutout.Pic("shop_stove", 1164, 40, 120, 1, 2, 0.1f));
 		room.AddChild(_fire = new Fire(new Rect2(1205, 393, 38, 24), 5));
 		room.AddChild(_flowers = Cutout.Pic("flowers", 1200, 270, 46, 1, 2, 0.1f));
@@ -124,7 +126,6 @@ public partial class Shop : StageSet
 
 		var counter = Plane(Depth.Counter);
 		counter.AddChild(_stills);
-		_stills.AddChild(_steam2); _steam2.Visible = false;
 		_stills.AddChild(Cutout.Pic("still", -52, 356, 214, 1, 3.5f, 0.1f));
 		_steam.Position = new Vector2(24, 366);
 		_stills.AddChild(_steam);
@@ -201,15 +202,10 @@ public partial class Shop : StageSet
 		_dressed = now;
 		var pots = g.S.Bought.Contains("copper3") ? 3 : g.S.Bought.Contains("copper") || g.Capacity > Game.OneCopper ? 2 : 1;
 		_steam2.Visible = pots > 1;
-		foreach (var c in _stills.GetChildren().Where(c => c.HasMeta("extra"))) c.QueueFree();
-		for (var i = 1; i < pots; i++)
-		{
-			var pot = Cutout.Pic("still", -52 + 50 * i, 356 - 56 * i, 214 - 16 * i, 0.86f - 0.12f * i, 3, 0.1f);
-			pot.SetMeta("extra", true);
-			_stills.AddChild(pot);
-			_stills.MoveChild(pot, 0);
-			_steam2.Position = new Vector2(76, 306);
-		}
+		// (they stand behind whoever's at the counter)
+		Kit.Clear(_pots);
+		for (var i = pots - 1; i > 0; i--) _pots.AddChild(Cutout.Pic("still", -60 + 44 * i, 356 - 44 * i, 200 - 14 * i, 0.8f - 0.14f * i, 2.5f, 0.1f));
+		_steam2.Position = new Vector2(48, 318);
 		Stock(g);
 	}
 

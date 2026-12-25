@@ -24,7 +24,11 @@ public partial class BackRoom : Control
 	private readonly ColorRect _liquid;
 	private readonly Stream _stream = new();
 	private readonly Trial _trial;
-	private readonly Label _cost;
+	private readonly Goods _good;
+	private readonly Sums _sums;
+	private readonly Label _note;
+	private readonly string _how;
+	private readonly Control _words = new() { MouseFilter = MouseFilterEnum.Ignore };
 	private readonly Button _done;
 	private readonly Control _row = new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 	private readonly List<TextureRect> _bottles = new();
@@ -45,16 +49,18 @@ public partial class BackRoom : Control
 	public BackRoom(YearMain main, string remedy, Action done)
 	{
 		_main = main;
+		_note = Kit.Italic("", 18, color: new Color(Print.Paper, 0.88f));
 		_then = done;
 		MouseFilter = MouseFilterEnum.Ignore;
 		Rehearsal.Begin(main);
+		// the shop's pictures are had in while there's a hand on a jar
+		Fetch.For(main);
 		var g = main.G;
 		_r = g.Remedy(remedy)!;
 		_pours = new(_r.Pours, StringComparer.Ordinal);
 		if (!_r.Made) _pours[remedy == "syrup" ? "syrup" : "spirit"] = 2;
 
 		AddChild(_set = new StageSet("back"));
-		_set.Lamps(0.3f, new Vector4(660, 128, 660, 1), new Vector4(200, 250, 420, 0.55f));
 		_set.Paper = new Color("f7f2e6");
 		var wall = _set.Plane(Depth.Wall);
 		for (var i = 0; i < 2; i++)
@@ -69,26 +75,27 @@ public partial class BackRoom : Control
 		_liquid.Tell("water", 0f);
 		AddChild(_stream);
 		AddChild(new Beaker());
-		var lamp = Cutout.Pic("shop_lamp", 610, 36, 100, 1, 1.5f, 0.4f);
+		var lamp = Cutout.Pic("shop_lamp", 610, 36, 100, 1, 1.5f, 0.1f);
 		AddChild(lamp);
+		_set.HangFlame(lamp, new Vector2(50, 98));
+		_set.Lamps(0.3f, new Vector4(660, 128, 660, 1), new Vector4(200, 250, 420, 0.55f));
 
-		// the three it'll be tried on
-		AddChild(_trial = new Trial(_r.Id));
-		var strip = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-		strip.AddThemeStyleboxOverride("panel", Print.Box(Print.Paper, Print.Ink, 2, 0));
-		AddChild(Kit.At(strip, 782, 506, 476, 34));
-		_cost = Kit.Italic("", 20, HorizontalAlignment.Center);
-		AddChild(Kit.At(_cost, 786, 510, 468, 26));
+		// the three it'll be tried on; what it's good for; and what it comes to
+		AddChild(_trial = new Trial());
+		AddChild(_good = new Goods());
+		_good.Pointed += n => _note.Text = n ?? _how;
+		AddChild(_sums = new Sums());
 
-		// the bottles that are waiting to be filled
+		// the row of bottles, which comes along the bench when it's corked
 		AddChild(_row);
 		var kind = remedy is "syrup" or "bitters" ? remedy : "panacea";
 		for (var i = 0; i < 9; i++)
 		{
-			var b = Cutout.Stand($"wc_bottle_{kind}_plain", kind switch { "syrup" => 88, "bitters" => 96, _ => 102 }, new Vector2(812 + i * 52, 652 + i % 2 * 5), 0.4f, 2.5f, 0.3f);
+			var b = Cutout.Stand($"wc_bottle_{kind}_plain", kind switch { "syrup" => 88, "bitters" => 96, _ => 102 }, new Vector2(92 + i * 78, 738 + i % 2 * 5), 0.4f, 2.5f, 0.1f);
 			_row.AddChild(b);
 			_bottles.Add(b);
 		}
+		_row.Position = new Vector2(0, 170);
 
 		// the jars, in their bays; whichever is in the hand is over everything
 		for (var i = 0; i < Drugs.All.Count; i++)
@@ -104,10 +111,12 @@ public partial class BackRoom : Control
 		foreach (var j in _jars.Values) { j.RemoveChild(j.Pic); AddChild(j.Pic); }
 
 		// the bench: whose it is, how it's done, and the way on
-		var name = Kit.Wood(_r.Name, 26, color: Print.Paper, wrap: false);
-		AddChild(Kit.At(name, 32, 678, 700, 34));
-		AddChild(Kit.At(Kit.Italic(remedy switch { "syrup" => T("In the small bottle. It will go to mothers, whatever you put on it."), "bitters" => T("In the square bottle. For stomachs, and for people who don’t drink."), _ => T("In the tall bottle. For anyone.") }, 20, color: Print.Paper, wrap: false), 32, 712, 540, 26));
-		AddChild(Kit.At(Kit.Italic(F($"Hold a jar to pour it, and let go to stop. Half an ounce at a time; there’s room for {Game.Count(Drugs.Capacity)}."), 17, color: new Color(Print.Paper, 0.86f), wrap: false), 32, 752, 700, 24));
+		AddChild(_words);
+		_words.AddChild(Kit.At(Kit.Wood(_r.Name, 26, color: Print.Paper, wrap: false), 32, 672, 700, 34));
+		_words.AddChild(Kit.At(Kit.Italic(remedy switch { "syrup" => T("In the small bottle. It will go to mothers, whatever you put on it."), "bitters" => T("In the square bottle. For stomachs, and for people who don’t drink."), _ => T("In the tall bottle. For anyone.") }, 20, color: Print.Paper, wrap: false), 32, 706, 540, 26));
+		_how = F($"Hold a jar to pour it, and let go to stop. Half an ounce at a time; there’s room for {Game.Count(Drugs.Capacity)}.");
+		_words.AddChild(Kit.At(_note, 32, 744, 716, 44));
+		_note.Text = _how;
 		_done = Kit.Lever(g.S.Phase == Phase.Mix ? T("CORK IT, AND OPEN ☞") : T("CORK IT ☞"), 472, 76, Cork, 27);
 		AddChild(Kit.At(_done, 784, 694, 472, 76));
 		if (g.S.Phase != Phase.Mix)
@@ -117,15 +126,6 @@ public partial class BackRoom : Control
 			AddChild(Kit.At(back, 590, 700, 176, 38));
 		}
 		AddChild(new Prompter { Away = () => main.HasCard, Hurries = false });
-
-		// the band along the top, until there's a strip to put there
-		AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 1280, 56));
-		AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 0, 53, 1280, 3));
-		var top = main.TopLine("");
-		top.OffsetTop = 11;
-		AddChild(top);
-		AddChild(Kit.At(Kit.Wood(g.When, 20, wrap: false), 196, 3, 460, 24));
-		AddChild(Kit.At(Kit.Italic(g.S.Phase is Phase.Mix or Phase.Counter ? T("Before you open.") : T("In the back room."), 17, wrap: false), 196, 28, 460, 20));
 
 		Count();
 		_level = Total / (float)Drugs.Capacity;
@@ -182,11 +182,14 @@ public partial class BackRoom : Control
 	/// <summary>What's in it, what it costs, and what it will do.</summary>
 	private void Count()
 	{
+		var g = _main.G;
+		var bench = g.BenchFor(_r.Id, _pours);
 		var trial = new Remedy { Id = _r.Id, Name = _r.Name, Price = _r.Price, Pours = new(_pours, StringComparer.Ordinal) };
 		foreach (var (id, j) in _jars) j.Set(_pours.GetValueOrDefault(id), Full);
-		_cost.Text = trial.Made ? F($"It costs {_main.G.CostOf(trial)}c. to fill, and sells for {_r.Price}c.") : T("There is nothing in it.");
+		_sums.Set(trial.Made ? bench.Costs : T("There is nothing in it."), bench.AgainWords, bench.Risk, bench.Risky);
+		_good.Set(bench.Good);
 		if (_done != null) _done.Disabled = !trial.Made;
-		_trial.Try(trial);
+		_trial.Try(trial, bench.Bodies);
 		// (the laudanum brings in the organ, and the coca the banjo; and when it would kill an infant there's no music)
 		SoundCues.Glass(_pours);
 	}
@@ -257,17 +260,19 @@ public partial class BackRoom : Control
 		_main.Save();
 		var c = Cues.On(this);
 		c.Over(0, 0.3f, f => { _water = Mathf.Lerp(_level, 1, f); _stir = 0.6f; });
+		c.Over(0, 0.12f, f => _words.Modulate = new Color(1, 1, 1, 1 - f), Ease.Even);
+		c.Over(0, 0.16f, f => _row.Position = new Vector2(0, 170 * (1 - f)), Ease.Out);
 		for (var i = 0; i < _bottles.Count; i++)
 		{
 			var b = _bottles[i];
-			var at = 0.14f + i * 0.05f;
+			var at = 0.16f + i * 0.05f;
 			var home = b.Position;
 			c.Over(at, 0.12f, f => { Cutout.Tone(b, 0.4f + 0.6f * f); b.Position = home - new Vector2(0, 9 * MathF.Sin(f * MathF.PI)); }, Ease.Even);
 		}
-		c.Over(0.26f, 0.36f, f => _water = 1 - f, Ease.Both);
-		c.Sound(0.16f, "corks", at: 1000).Sound(0.64f, "slide", at: 700);
-		c.Over(0.62f, 0.3f, f => _row.Position = new Vector2(-1330 * f, 0), Ease.In);
-		c.At(0.92f, () => Callable.From(_then).CallDeferred());
+		c.Over(0.28f, 0.36f, f => _water = 1 - f, Ease.Both);
+		c.Sound(0.16f, "corks", at: 400).Sound(0.66f, "slide", at: 700);
+		c.Over(0.64f, 0.3f, f => _row.Position = new Vector2(-900 * f, 0), Ease.In);
+		c.At(0.94f, () => Callable.From(_then).CallDeferred());
 		c.Go();
 	}
 
@@ -329,7 +334,7 @@ public partial class BackRoom : Control
 			hand.MouseEntered += () => { _hot = true; Sfx.Play("tick", 0, 0.1f); };
 			hand.MouseExited += () => _hot = false;
 			AddChild(hand);
-			Pic = Cutout.Pic("jar_" + d.Id, _home.X, _home.Y, 116, 1, 3, 0.5f);
+			Pic = Cutout.Pic("jar_" + d.Id, _home.X, _home.Y, 116, 1, 3, 0.1f);
 			Pic.PivotOffset = new Vector2(58, 60);
 			AddChild(Pic);
 		}
@@ -458,52 +463,68 @@ public partial class BackRoom : Control
 	/// <summary>The three it's tried on, on a stage of their own: a man, somebody frail, and an infant in a cradle. The bottle's in how they stand.</summary>
 	private sealed partial class Trial : Control
 	{
+		private const float Boards = 262;
 		private readonly Puppet _man, _frail;
-		private readonly Control _cradle = new() { MouseFilter = MouseFilterEnum.Ignore, PivotOffset = new Vector2(70, 100) };
-		private readonly TextureRect _infant;
+		private readonly Control _cradle = new() { MouseFilter = MouseFilterEnum.Ignore, PivotOffset = new Vector2(58, 84) };
+		private readonly TextureRect _infant, _basket;
 		private readonly Label[] _says = new Label[3];
+		private readonly Label[] _who = new Label[3];
+		private readonly Boxes[] _boxes = new Boxes[3];
 		private float _rock = 5, _rate = 1, _sway, _heels, _tap, _frailRock = 1, _phase, _amp = 5, _sPhase;
 		private bool _talks;
 		private double _t, _word;
 		private readonly RandomNumberGenerator _rng = new();
 
-		public Trial(string kind)
+		public Trial()
 		{
 			MouseFilter = MouseFilterEnum.Ignore;
 			LargePrint.NoFit(this);
-			var pan = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-			pan.AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, 3, 0));
-			AddChild(Kit.At(pan, 782, 68, 476, 432));
-			AddChild(Kit.At(Kit.Wood(T("What it will do"), 22, wrap: false), 800, 78, 400, 28));
-			AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 785, 332, 470, 3));
-			for (var i = 0; i < 20; i++) AddChild(Kit.At(new ColorRect { Color = new Color(Print.Ink, 0.5f), MouseFilter = MouseFilterEnum.Ignore }, 790 + i * 23.4f, 339, 14, 1));
-			AddChild(_man = new Puppet("wc_longshoreman_b", 208, new Vector2(862, 334)));
-			AddChild(_frail = new Puppet("wc_widow_chair", 190, new Vector2(1014, 334)));
-			_cradle.Position = new Vector2(1100, 234); _cradle.Size = new Vector2(140, 112);
-			_infant = Cutout.Pic("infant", 26, 8, 92, 1, 0, 1);
-			_infant.PivotOffset = new Vector2(60, 34);
+			AddChild(Kit.At(Slip(3), 782, 66, 476, 350));
+			AddChild(Kit.At(Kit.Wood(T("What it will do"), 22, wrap: false), 798, 74, 400, 28));
+			AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, 785, Boards, 470, 2));
+			AddChild(_man = new Puppet("wc_longshoreman_b", 156, new Vector2(862, Boards + 1)));
+			AddChild(_frail = new Puppet("wc_widow_chair", 128, new Vector2(1016, Boards + 1)));
+			_cradle.Position = new Vector2(1112, Boards - 84); _cradle.Size = new Vector2(116, 93);
+			_infant = Cutout.Pic("infant", 20, 7, 78, 1, 0, 1);
+			_infant.PivotOffset = new Vector2(50, 28);
 			_cradle.AddChild(_infant);
-			_cradle.AddChild(Cutout.Pic("cradle", 0, 0, 140, 1, 2, 0.5f));
+			_cradle.AddChild(_basket = Cutout.Pic("cradle", 0, 0, 116, 1, 2, 0.1f));
 			AddChild(_cradle);
-			var who = new[] { T("A grown man"), T("Somebody frail"), T("An infant") };
 			for (var i = 0; i < 3; i++)
 			{
-				AddChild(Kit.At(Kit.Wood(who[i], 16, wrap: false), 796 + i * 155, 346, 150, 20));
-				AddChild(Kit.At(_says[i] = Kit.Roman("", 18), 796 + i * 155, 368, 147, 128));
+				var x = 796 + i * 154;
+				AddChild(_boxes[i] = new Boxes { Position = new Vector2(x, 269) });
+				AddChild(Kit.At(_who[i] = Kit.Wood("", 16, wrap: false), x, 285, 150, 22));
+				AddChild(Kit.At(_says[i] = Kit.Roman("", 19), x, 306, 148, 106));
 			}
 			_rng.Randomize();
 		}
 
-		public void Try(Remedy r)
+		public static Panel Slip(int rule)
 		{
-			var (man, frail, infant) = Game.Does(r);
-			_says[0].Text = man; _says[1].Text = frail; _says[2].Text = infant;
-			foreach (var l in _says)
+			var p = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+			p.AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, rule, 0));
+			return p;
+		}
+
+		public override void _Ready() { foreach (var l in _says) Fit(l); }
+
+		/// <summary>In the largest type that it all goes in.</summary>
+		private static void Fit(Label l)
+		{
+			if (!l.IsInsideTree()) return;
+			for (var size = LargePrint.Pick(19, 20, 21); size > 13; size--)
 			{
-				var size = LargePrint.Pick(18, 19, 21);
-				if (IsInsideTree()) for (; size > 14; size--) { l.AddThemeFontSizeOverride("font_size", size); l.Size = new Vector2(147, 8); if (l.GetLineCount() * (l.GetLineHeight() - 2) <= 126) break; }
-				l.Size = new Vector2(147, 128);
+				l.AddThemeFontSizeOverride("font_size", size);
+				l.Size = new Vector2(148, 8);
+				if (l.GetLineCount() * (l.GetLineHeight() - 2) <= 106) break;
 			}
+			l.Size = new Vector2(148, 106);
+		}
+
+		public void Try(Remedy r, IReadOnlyList<BodyLine> bodies)
+		{
+			for (var i = 0; i < 3; i++) { _who[i].Text = bodies[i].Name; _says[i].Text = bodies[i].Says; _boxes[i].N = r.Made ? bodies[i].Steps : 0; Fit(_says[i]); }
 			var o = r.Opiate; var coca = r.Has("coca") && !r.Has("laudanum"); var spirit = r.Pours.GetValueOrDefault("spirit");
 			(_man.Life, _man.Lids) = o >= 6 ? (0f, 1f) : o >= 4 ? (0.3f, 0.8f) : o >= 2 ? (0.5f, 0.55f) : o >= 1 ? (0.75f, 0.3f) : coca ? (1.7f, 0f) : (1f, 0f);
 			_heels = o >= 4 ? 0 : Math.Min(5, spirit * 0.55f);
@@ -514,11 +535,9 @@ public partial class BackRoom : Control
 			// at what would kill him, the cradle stops
 			(_rock, _rate) = o >= 3 ? (0f, 0f) : o >= 2 ? (1.2f, 0.35f) : o >= 1 ? (2.4f, 0.55f) : coca ? (3.4f, 4.6f) : r.Has("spirit") ? (7f, 1.7f) : (5f, 1f);
 			Cutout.Life(_infant, o >= 3 ? 0 : o >= 1 ? 0.3f : 1);
-			Cutout.Life(_cradle.GetChild<TextureRect>(1), o >= 3 ? 0 : 0.5f);
+			Cutout.Life(_basket, o >= 3 ? 0 : 0.1f);
 			if (Motion.Now == Motion.Level.None) _cradle.RotationDegrees = _rock * 0.4f;
 		}
-
-		public override void _Ready() { }
 
 		public override void _Process(double delta)
 		{
@@ -530,7 +549,7 @@ public partial class BackRoom : Control
 			_amp = Mathf.Lerp(_amp, _rock, 1 - MathF.Exp(-dt * 2.4f));
 			_phase += dt * 3.2f * Math.Max(_rate, _amp > 0.2f ? 0.4f : 0);
 			_cradle.RotationDegrees = _amp * MathF.Sin(_phase);
-			_infant.Position = new Vector2(26, 8 - (_rate > 1.2f ? 5 * Math.Abs(MathF.Sin(_phase * 1.3f)) : 0));
+			_infant.Position = new Vector2(20, 7 - (_rate > 1.2f ? 4 * Math.Abs(MathF.Sin(_phase * 1.3f)) : 0));
 			// he rocks on his heels; or his foot goes
 			_sway = Mathf.Lerp(_sway, _heels, 1 - MathF.Exp(-dt * 3));
 			_man.PivotOffset = new Vector2(_man.Size.X / 2, _man.Size.Y);
@@ -543,4 +562,103 @@ public partial class BackRoom : Control
 			if (_talks && _word < 0) { _frail.Say(_rng.RandfRange(0.3f, 0.9f)); _word = _rng.Randf() < 0.14f ? 0.4 : 0.12; }
 		}
 	}
+
+	/// <summary>Four boxes, and how many of them it fills: the same four as on a person's card.</summary>
+	private sealed partial class Boxes : Prop
+	{
+		private int _n;
+		public int N { set { if (_n == value) return; _n = value; QueueRedraw(); } }
+		public override void _Draw()
+		{
+			for (var i = 0; i < 4; i++) { var r = new Rect2(i * 15.5f, 0, 12, 12); DrawRect(r, Print.Ink); if (i >= _n) DrawRect(r.Grow(-1.8f), Kit.White); }
+		}
+	}
+
+	/// <summary>What it's good for: five bars, with a mark on each where it begins to be the right bottle.</summary>
+	private sealed partial class Goods : Control
+	{
+		private readonly List<(Bar Bar, Label Name)> _rows = new();
+		private readonly List<string> _notes = new();
+		public event Action<string?>? Pointed;
+		public Goods()
+		{
+			MouseFilter = MouseFilterEnum.Ignore;
+			LargePrint.NoFit(this);
+			AddChild(Kit.At(Trial.Slip(3), 782, 424, 476, 88));
+			AddChild(Kit.At(Kit.Wood(T("What it’s good for"), 17, wrap: false), 798, 429, 400, 22));
+			for (var i = 0; i < 5; i++)
+			{
+				var (x, y) = (798 + i % 3 * 152, 453 + i / 3 * 27);
+				var name = Kit.Italic("", LargePrint.Pick(18, 18, 19), wrap: false);
+				name.ClipText = true;
+				AddChild(Kit.At(name, x, y, 78, 24));
+				var bar = new Bar { Position = new Vector2(x + 80, y + 5), Size = new Vector2(62, 14) };
+				AddChild(bar);
+				var over = new Control { MouseFilter = MouseFilterEnum.Stop };
+				var n = i;
+				over.MouseEntered += () => Pointed?.Invoke(n < _notes.Count ? _notes[n] : null);
+				over.MouseExited += () => Pointed?.Invoke(null);
+				AddChild(Kit.At(over, x, y, 146, 26));
+				_rows.Add((bar, name));
+			}
+		}
+		public void Set(IReadOnlyList<GoodFor> good)
+		{
+			_notes.Clear();
+			for (var i = 0; i < _rows.Count && i < good.Count; i++) { _rows[i].Name.Text = good[i].Name; _rows[i].Bar.Set((float)good[i].Has, (float)good[i].MarkAt, good[i].Right); _notes.Add(good[i].Note); }
+		}
+		private sealed partial class Bar : Prop
+		{
+			private float _has, _shown, _mark; private bool _right;
+			public void Set(float has, float mark, bool right) { _has = has; _mark = mark; _right = right; if (Motion.Now == Motion.Level.None || !IsInsideTree()) _shown = has; QueueRedraw(); }
+			public override void _Process(double delta) { if (Math.Abs(_shown - _has) < 0.002f) return; _shown = Mathf.Lerp(_shown, _has, 1 - MathF.Exp(-(float)delta * 12)); QueueRedraw(); }
+			public override void _Draw()
+			{
+				DrawRect(new Rect2(0, 1, 62, 12), Print.Ink);
+				DrawRect(new Rect2(1.6f, 2.6f, 58.8f, 8.8f), Print.Paper);
+				DrawRect(new Rect2(1.6f, 2.6f, 58.8f * _shown, 8.8f), Print.Ink);
+				// where it begins to be the right one; and a tick, once it is
+				if (_mark > 0) { var x = 1.6f + 58.8f * _mark; DrawRect(new Rect2(x - 2.4f, -2, 4.8f, 18), Kit.White); DrawRect(new Rect2(x - 1, -2, 2, 18), Print.Ink); }
+				if (_right) DrawPolyline(new[] { new Vector2(-14, 7), new Vector2(-10, 12), new Vector2(-3, 0) }, Print.Ink, 2.4f, true);
+			}
+		}
+	}
+
+	/// <summary>What it costs and clears, who comes back for it, and the odds.</summary>
+	private sealed partial class Sums : Control
+	{
+		private readonly Label _costs = Kit.Roman("", 20), _again = Kit.Roman("", 20), _risk = Kit.Italic("", 18);
+		private readonly Stone _stone = new();
+		public Sums()
+		{
+			MouseFilter = MouseFilterEnum.Ignore;
+			LargePrint.NoFit(this);
+			AddChild(Kit.At(Trial.Slip(3), 782, 520, 476, 110));
+			AddChild(Kit.At(_costs, 798, 525, 448, 24)); AddChild(Kit.At(_again, 798, 549, 448, 24)); AddChild(Kit.At(_risk, 824, 575, 424, 48));
+			_stone.Position = new Vector2(797, 580);
+			AddChild(_stone);
+		}
+		public override void _Ready() => Fit();
+		public void Set(string costs, string again, string risk, bool risky) { _costs.Text = costs; _again.Text = again; _risk.Text = risk; _stone.Visible = risk.Length > 0; _stone.Dark = risky; Fit(); }
+		private void Fit()
+		{
+			if (!IsInsideTree()) return;
+			void One(Label l, float w, float h, int from) { for (var s = from; s > 13; s--) { l.AddThemeFontSizeOverride("font_size", s); l.Size = new Vector2(w, 8); if (l.GetLineCount() * (l.GetLineHeight() - 2) <= h) break; } l.Size = new Vector2(w, h); }
+			One(_costs, 448, 25, LargePrint.Pick(20, 21, 22)); One(_again, 448, 25, LargePrint.Pick(20, 21, 22)); One(_risk, 424, 48, LargePrint.Pick(18, 19, 20));
+		}
+		private sealed partial class Stone : Prop
+		{
+			private bool _dark;
+			public bool Dark { set { _dark = value; QueueRedraw(); } }
+			public override void _Draw()
+			{
+				var top = Enumerable.Range(0, 13).Select(i => new Vector2(10 - 7 * MathF.Cos(i * MathF.PI / 12), 8 - 7 * MathF.Sin(i * MathF.PI / 12))).Concat(new[] { new Vector2(17, 16), new Vector2(3, 16) }).ToArray();
+				DrawColoredPolygon(top, _dark ? Print.Ink : Kit.White);
+				DrawPolyline(top.Append(top[0]).ToArray(), Print.Ink, 1.8f, true);
+				DrawRect(new Rect2(0, 15, 20, 3), Print.Ink);
+				DrawRect(new Rect2(7, 7, 6, 1.8f), _dark ? Print.Paper : Print.Ink);
+			}
+		}
+	}
+
 }

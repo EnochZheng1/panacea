@@ -100,15 +100,15 @@ public static class Kit
 	public static IEnumerable<int> Sums(int most, int few) => new[] { 100, 200, 500, 1000, 2000, 5000, 10000, 20000 }.Where(c => c * 5 < most * 4).TakeLast(few).Append(most).Where(c => c > 0);
 
 	/// <summary>
-	/// A choice, as a card: what it is, in wood type, and a word on what it means, in italic under it.
-	/// The whole card is the button.
+	/// A choice, as a card: what it is, in wood type, and a word on what it means, in italic under it; and, if there are any, tickets along
+	/// its foot that say what it will do. The whole card is the button.
 	/// </summary>
-	public static Button Choice(string title, string note, float w, float h, Action pressed, string? cut = null, string warning = "", int titleSize = 20)
+	public static Button Choice(string title, string note, float w, float h, Action pressed, string? cut = null, string warning = "", int titleSize = 20, IReadOnlyList<Chip>? chips = null, int rows = 1)
 	{
 		var b = new Button { FocusMode = Control.FocusModeEnum.All, MouseDefaultCursorShape = Control.CursorShape.PointingHand, CustomMinimumSize = new Vector2(w, h), ClipContents = true };
 		// (what the keyboard's note and a tester's list read: the card's words are drawn as labels)
 		b.TooltipText = "";
-		b.SetMeta("card", title + (note.Length > 0 ? " | " + note : ""));
+		b.SetMeta("card", title + (note.Length > 0 ? " | " + note : "") + (chips is { Count: > 0 } ? " | " + Tickets.Spoken(chips) : ""));
 		StyleBoxFlat Box(Color fill, int border) => Print.Box(fill, Print.Ink, border, 0);
 		b.AddThemeStyleboxOverride("normal", Box(Print.Paper, 2));
 		b.AddThemeStyleboxOverride("hover", Box(White, 4));
@@ -119,6 +119,20 @@ public static class Kit
 		b.AddThemeStyleboxOverride("focus", ring);
 		b.MouseEntered += () => Sfx.Play("tick", 0, 0.15f);
 		b.Pressed += pressed;
+		if (chips != null)
+		{
+			if (Tickets.Notes(chips) is { Length: > 0 } says) KeyboardAid.Note(b, says);
+			// two taps on a glass, once, over whatever somebody mightn't wake from
+			if (chips.Any(c => c.Look == ChipLook.Hurts && c.Icon == "figure"))
+			{
+				var told = false;
+				void Tap() { if (told) return; told = true; Sfx.Play("warning"); }
+				b.MouseEntered += Tap;
+				b.FocusEntered += () => { if (KeyboardAid.Keyboard) Tap(); };
+			}
+			b.AddChild(new CardFace(title, note, cut, w, h, titleSize, chips, rows));
+			return b;
+		}
 		var row = Row(10);
 		row.SetAnchorsPreset(Control.LayoutPreset.FullRect);
 		row.OffsetLeft = 12; row.OffsetRight = -12; row.OffsetTop = 9; row.OffsetBottom = -9;
@@ -172,4 +186,174 @@ public partial class Wall : Control
 		DrawRect(new Rect2(Vector2.Zero, Size), Print.Paper);
 		for (var y = 13f; y < Size.Y; y += 14f) DrawLine(new Vector2(0, y), new Vector2(Size.X, y), new Color(Print.Ink, 0.13f), 1f);
 	}
+}
+
+/// <summary>
+/// What's printed on a card that has tickets: the bottle, if it's a bottle; what it is; what's said of it, which stays the largest thing after
+/// that; and the tickets along the foot. It's set by hand, and in the largest type that goes in, at every size of type.
+/// </summary>
+public partial class CardFace : Control
+{
+	private readonly Label _title, _note;
+	private readonly Control? _pic;
+	private Tickets _tickets;
+	private Tickets? _more;
+	private readonly bool _upright;
+	private readonly float _w, _h;
+	private readonly int _size;
+	private float _rule;
+
+	/// <summary>Whether everything on it went in. For the test of every card there is.</summary>
+	public bool Fits { get; private set; } = true;
+	public int Folded => _tickets.Folded;
+	public int TitleSize { get; private set; }
+	public int NoteSize { get; private set; }
+
+	public CardFace(string title, string note, string? cut, float w, float h, int titleSize, IReadOnlyList<Chip> chips, int rows)
+	{
+		(_w, _h, _size) = (w, h, titleSize);
+		MouseFilter = MouseFilterEnum.Ignore;
+		SetAnchorsPreset(LayoutPreset.FullRect);
+		// what's to the right of the title may be taken up (by the card's number): whoever puts something there says so with this
+		OffsetRight = -12;
+		LargePrint.NoFit(this);
+		if (cut != null) AddChild(_pic = Kit.Picture(cut, 10));
+		AddChild(_title = Kit.Wood(title, titleSize));
+		AddChild(_note = Kit.Italic(note, 19));
+		foreach (var l in GetChildren().OfType<Label>()) l.MouseFilter = MouseFilterEnum.Ignore;
+		_upright = cut != null && h >= 160;
+		// (on an upright card there's a third row only if what's over it has left the room)
+		_tickets = new Tickets(chips, w - (_upright ? 18 : h < 92 ? 36 + Print.Rye.GetStringSize(title, HorizontalAlignment.Left, -1, 16).X : 24), _upright ? Math.Min(2, rows) : rows);
+		_more = _upright && rows > 2 && _tickets.Folded > 0 ? new Tickets(chips, w - 18, rows) : null;
+		AddChild(_tickets);
+	}
+
+	public override void _Ready() => Set();
+
+	private static float Tall(Label? l, float w, int size)
+	{
+		if (l == null || l.Text.Length == 0) return 0;
+		l.AddThemeFontSizeOverride("font_size", size);
+		l.AddThemeConstantOverride("line_spacing", -3);
+		l.CustomMinimumSize = Vector2.Zero;
+		l.Size = new Vector2(w, 8);
+		return l.GetLineCount() * (l.GetLineHeight() - 3) + 3;
+	}
+
+	private void Set()
+	{
+		// an upright card has a rule over its tickets, always in the one place, unless there are three rows of them
+		if (_more is { } more)
+		{
+			if (Try(_h - 98 - 9)) { RemoveChild(_tickets); _tickets.QueueFree(); AddChild(_tickets = more); } else more.Free();
+			_more = null;
+		}
+		if (Low) { Along(); return; }
+		var three = _upright && _tickets.Rows > 2;
+		var foot = _tickets.Rows == 0 ? 0 : _tickets.Size.Y;
+		var room = three ? _h - 98 - 9 : _upright ? _h - 68 - 9 : _h - 8 - (foot > 0 ? foot + 14 : 8);
+		Fits = Try(room);
+		var (left, tw, nw) = Sides;
+		var y = _upright || _h < 120 ? 7f : 7 + Math.Max(0, (room - _a - _b) / 2.4f);
+		_title.Position = new Vector2(left, y); _title.Size = new Vector2(tw, _a);
+		_note.Position = new Vector2(left, y + _a + 1); _note.Size = new Vector2(nw, _b);
+		if (_pic != null) { var high = three ? 90 : _upright ? 98 : Math.Min(98, _h - 18); _pic.Position = new Vector2(6, _upright ? three ? 6 : 10 : (_h - high) / 2); _pic.CustomMinimumSize = Vector2.Zero; _pic.Size = new Vector2(62, high); }
+		_rule = _upright && foot > 0 ? _h - (three ? 98 : 68) : 0;
+		_tickets.Position = _upright ? new Vector2(9, _rule + 8) : new Vector2(left, Math.Min(_h - foot - 8, y + _a + _b + 9));
+		QueueRedraw();
+	}
+
+	/// <summary>Too low for a row of tickets under the words: they go at the right of the title.</summary>
+	private bool Low => !_upright && _pic == null && _h < 92;
+
+	private void Along()
+	{
+		var px = _size;
+		float W(int p) => _title.GetThemeFont("font").GetStringSize(_title.Text, HorizontalAlignment.Left, -1, p).X;
+		while (px > 15 && W(px) + _tickets.Wide + 31 > _w) px--;
+		TitleSize = px;
+		_title.AutowrapMode = TextServer.AutowrapMode.Off;
+		_title.AddThemeFontSizeOverride("font_size", px);
+		var foot = _tickets.Rows == 0 ? 24 : _tickets.Size.Y;
+		NoteSize = LargePrint.Pick(18, 18, 19);
+		_b = Tall(_note, _w - 24, NoteSize);
+		while (_b + foot + 12 > _h && NoteSize > 16) _b = Tall(_note, _w - 24, --NoteSize);
+		Fits = _b + foot + 8 <= _h && W(px) + _tickets.Wide + 28 <= _w;
+		var y = Math.Max(4, (_h - foot - _b - (_b > 0 ? 1 : 0)) / 2);
+		_title.Position = new Vector2(12, y + (foot - 26) / 2); _title.Size = new Vector2(_w - 24 - _tickets.Wide, 26);
+		_title.VerticalAlignment = VerticalAlignment.Center;
+		_tickets.Position = new Vector2(_w - 11 - _tickets.Wide, y);
+		_note.Position = new Vector2(12, y + foot); _note.Size = new Vector2(_w - 24, _b);
+		QueueRedraw();
+	}
+
+	private (float Left, float Title, float Note) Sides
+	{
+		get
+		{
+			var left = _pic == null ? 12f : _upright ? _w < 210 ? 68 : 74 : 72;
+			return (left, _w + Math.Min(-10, OffsetRight) - left, _w - (_upright ? 7 : 11) - left);
+		}
+	}
+	private float _a, _b;
+
+	/// <summary>Sets the words in the largest type that goes into so much room.</summary>
+	private bool Try(float room)
+	{
+		var (_, tw, nw) = Sides;
+		var most = LargePrint.Pick(19, 20, 21);
+		var least = LargePrint.Pick(16, 17, 17);
+		for (var t = Math.Max(_size, LargePrint.Wood(15)); t >= 15; t--)
+			for (var n = most; n >= least; n--)
+			{
+				// (the words don't get smaller than they need for the sake of a larger title)
+				if (t > 16 && n < most - 2) break;
+				_a = Tall(_title, tw, t); _b = Tall(_note, nw, n);
+				(TitleSize, NoteSize) = (t, n);
+				if (_a + _b + (_b > 0 ? 1 : 0) <= room && !Broken(_title, tw, t) && !Broken(_note, nw, n)) return true;
+			}
+		return false;
+	}
+
+	/// <summary>A word that's too long for its line would be broken in the middle.</summary>
+	private static bool Broken(Label l, float w, int size) => l.Text.Split(' ').Any(word => !word.Any(c => c > 0x2e80) && l.GetThemeFont("font").GetStringSize(word, HorizontalAlignment.Left, -1, size).X > w);
+
+	public override void _Draw()
+	{
+		if (_rule > 0) DrawRect(new Rect2(10, _rule, _w - 20, 1.4f), Print.Ink);
+	}
+}
+
+/// <summary>Where the cards lie on a bench: what can be sold at the left, upright, and whatever else could be done at the right of it, in rows.</summary>
+public static class CardLay
+{
+	public const float Top = 572, Tall = 206, Gap = 12, Left = 26, Right = 1254;
+
+	public static List<(Option Card, Rect2 At)> Of(List<Option> options)
+	{
+		var all = new List<(Option, Rect2)>();
+		// one thing to be done takes the middle of the bench, under what was said
+		if (options.Count == 1) { all.Add((options[0], new Rect2(440, 586, 500, 170))); return all; }
+		var sells = options.Where(o => o.Remedy != null).ToList();
+		var rest = options.Where(o => o.Remedy == null).ToList();
+		// (three bottles, and three other things: everybody moves up a little)
+		var many = sells.Count == 3 && rest.Count > 2;
+		var tall = many ? Tall + 20 : Tall;
+		var sw = sells.Count == 0 ? 0 : sells.Count == 1 ? 300f : sells.Count == 2 ? 252f : many ? 196 : 226f;
+		var x = Left;
+		foreach (var o in sells) { all.Add((o, new Rect2(x, Top, sw, tall))); x += sw + Gap; }
+		if (rest.Count == 0) return all;
+		var w = Right - x;
+		var cols = rest.Count <= 1 ? 1 : sells.Count == 0 && rest.Count is 3 or 5 or 6 ? 3 : sells.Count == 0 || rest.Count > 2 ? 2 : 1;
+		var rows = (int)Math.Ceiling(rest.Count / (double)cols);
+		var cw = (w - Gap * (cols - 1)) / cols;
+		var ch = (tall - Gap * (rows - 1)) / rows;
+		// (of three in two rows, the two that are side by side have the more to say)
+		var first = many && rest.Count == 3 ? ch + 18 : ch;
+		for (var i = 0; i < rest.Count; i++) all.Add((rest[i], new Rect2(x + i % cols * (cw + Gap), Top + (i / cols == 0 ? 0 : first + Gap + (i / cols - 1) * (ch + Gap)), cw, i / cols == 0 ? first : first > ch ? ch - 18 : ch)));
+		return all;
+	}
+
+	/// <summary>How many rows of tickets there's room for on one.</summary>
+	public static int Rows(Option o, Rect2 at) => o.Remedy != null ? 3 : at.Size.Y > 150 ? 2 : 1;
 }

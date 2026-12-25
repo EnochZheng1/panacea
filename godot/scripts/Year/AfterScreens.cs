@@ -22,12 +22,12 @@ public partial class LedgerScreen : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		var L = HorizontalAlignment.Left; var R = HorizontalAlignment.Right;
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
-		AddChild(new LedgerPaper { Position = new Vector2(24, 12), Size = new Vector2(1232, 706), MouseFilter = MouseFilterEnum.Ignore });
-		AddChild(Kit.At(Kit.Wood(G.Fill(T("Dr. {dr}")), 34, HorizontalAlignment.Center, wrap: false), 24, 22, 1232));
+		AddChild(new LedgerPaper { Position = new Vector2(24, 64), Size = new Vector2(1232, 660), First = 104, Step = 31.5f, MouseFilter = MouseFilterEnum.Ignore });
+		AddChild(Kit.At(Kit.Wood(G.Fill(T("Dr. {dr}")), 30, HorizontalAlignment.Center, wrap: false), 24, 68, 1232));
 		// the columns
 		(float X, float W, HorizontalAlignment A, string Name)[] cols = { (52, 70, L, ""), (120, 150, R, T("Boxes")), (278, 150, R, T("Dollars")), (436, 110, R, T("Papers")), (556, 110, R, T("Returned")), (700, 540, L, "") };
-		foreach (var c in cols) if (c.Name.Length > 0) AddChild(Kit.At(Kit.Italic(c.Name, 19, c.A, wrap: false), c.X, 74, c.W));
-		var y = 104f;
+		foreach (var c in cols) if (c.Name.Length > 0) AddChild(Kit.At(Kit.Italic(c.Name, 19, c.A, wrap: false), c.X, 112, c.W));
+		var y = 142f;
 		if (_seen > G.Ledger.Count) _seen = 0;
 		var delay = 0.15f;
 		for (var i = 0; i < G.Ledger.Count; i++)
@@ -48,15 +48,12 @@ public partial class LedgerScreen : Control
 				Sfx.After(delay, "pen", -4);
 				delay += 0.55f;
 			}
-			y += 33.5f;
+			y += 31.5f;
 		}
 		_seen = G.Ledger.Count;
-		var top = main.TopLine("", dark: true);
-		top.OffsetTop = 742; top.OffsetRight = -1050;
-		AddChild(top);
 		var visit = G.S.Visiting != null;
 		var on = Kit.Lever(visit ? F($"{G.Year}. SOMEBODY’S HERE ☞") : G.Year >= 1905 ? T("1906 ☞") : T("GO ON ☞"), 440, 58, () => { if (visit) _main.Visit(); else if (G.On()) _main.Show(); }, 23, sound: "crank");
-		AddChild(Kit.At(on, 816, 728, 440, 58));
+		AddChild(Kit.At(on, 816, 734, 440, 54));
 		YearMain.Start(on);
 	}
 }
@@ -64,11 +61,14 @@ public partial class LedgerScreen : Control
 /// <summary>Ruled paper.</summary>
 public partial class LedgerPaper : Control
 {
+	/// <summary>Where the first line is, and how far they are apart.</summary>
+	public float First { get; init; } = 118;
+	public float Step { get; init; } = 33.5f;
 	public override void _Draw()
 	{
 		DrawRect(new Rect2(Vector2.Zero, Size), Kit.White);
-		for (var y = 118f; y < Size.Y - 6; y += 33.5f) DrawLine(new Vector2(20, y), new Vector2(Size.X - 20, y), new Color(Print.Ink, 0.22f), 1);
-		foreach (var x in new[] { 92f, 412, 530, 660 }) DrawLine(new Vector2(x, 58), new Vector2(x, Size.Y - 12), new Color(Print.Ink, 0.32f), 1.2f);
+		for (var y = First; y < Size.Y - 6; y += Step) DrawLine(new Vector2(20, y), new Vector2(Size.X - 20, y), new Color(Print.Ink, 0.22f), 1);
+		foreach (var x in new[] { 92f, 412, 530, 660 }) DrawLine(new Vector2(x, First - 60), new Vector2(x, Size.Y - 12), new Color(Print.Ink, 0.32f), 1.2f);
 	}
 }
 
@@ -265,28 +265,28 @@ public partial class LabelScreen : Control
 			v.AddChild(names);
 		}
 		v.AddChild(Kit.Wood(T("SHAKE WELL."), 14, C));
-		AddChild(new BottleShape { Position = new Vector2(24, 14), Size = new Vector2(540, 772), MouseFilter = MouseFilterEnum.Ignore });
+		AddChild(new BottleShape { Position = new Vector2(24, 30), Size = new Vector2(540, 756), MouseFilter = MouseFilterEnum.Ignore });
 		var slip = Kit.Slip(v, 4, 24, Kit.White);
 		AddChild(Kit.At(slip, 62, 226, 464, 480));
 
 		// what can be said, and how loudly
 		const float X = 600, W = 656;
 		var head = Kit.Column(6);
-		head.AddChild(Kit.Wood(T("The label"), 30, color: Print.Paper));
+		head.AddChild(Kit.Wood(T("The label"), 26, color: Print.Paper));
 		head.AddChild(Kit.Italic(T("From the first of January it’ll have to say what’s in it. The law says what you must put. It doesn’t say how large."), 21, color: Print.Paper));
-		AddChild(Kit.At(head, X, 14, W));
+		AddChild(Kit.At(head, X, 62, W));
 		var sizes = new (string Id, string Name)[] { ("small", T("AS SMALL AS THEY ALLOW")), ("plain", T("SO THAT IT CAN BE READ")), ("large", T("AS LARGE AS THE NAME")) };
 		for (var i = 0; i < 3; i++)
 		{
 			var id = sizes[i].Id;
 			var b = Slug(sizes[i].Name, id == _size, 14, () => { _size = id; Draw("size" + id); });
-			AddChild(Kit.At(b, X + i * 220, 118, 212, 44));
+			AddChild(Kit.At(b, X + i * 220, 158, 212, 42));
 			if (focus == "size" + id) grab = b;
 		}
-		var y = 182f;
+		var y = 208f;
 		AddChild(Kit.At(Kit.Wood(T("And one line more, for yourself"), 20, color: Print.Paper), X, y, W));
-		y += 32;
-		var step = Math.Min(46f, 320f / Math.Max(1, lines.Count));
+		y += 30;
+		var step = Math.Min(44f, 312f / Math.Max(1, lines.Count));
 		foreach (var l in lines)
 		{
 			var id = l.Id;

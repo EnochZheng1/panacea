@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 using Godot;
@@ -25,8 +26,10 @@ public partial class YearMain : Control
 	private int _saved = -1;
 
 	public Game G => _g!;
-	/// <summary>The figures (odds, reach, the talk) printed on the choices, for those who like them.</summary>
-	public static bool Figures;
+	/// <summary>The game that's on the table, if there's one.</summary>
+	public Game? Game_ => _g;
+	/// <summary>The strip along the top, over whatever screen is on.</summary>
+	public StripView Strip { get; private set; } = null!;
 
 	/// <summary>The line the title page prints under 1885, if a year is on the books.</summary>
 	public static string? SavedLine()
@@ -72,13 +75,16 @@ public partial class YearMain : Control
 			GetTree().Quit();
 			return;
 		}
+		Rehearsal.Begin(this);
 		Theme = Tips();
 		GetTree().Root.Theme = Theme;
 		AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
 		_screen = new Control { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(_screen);
+		AddChild(Strip = new StripView(this) { Visible = false });
 		_over = new Control { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(_over);
+		if (args.Contains("--try-cards")) { _screen.AddChild(new CardsFit()); return; }
 		if (Arg("--puppets", "") is { Length: > 0 } cast) { _screen.AddChild(new PuppetShow(cast)); return; }
 		_seed = Arg("--year-seed", "");
 		if (Arg("--year-play", "") is { Length: > 0 } kind)
@@ -140,6 +146,7 @@ public partial class YearMain : Control
 	{
 		_title = true;
 		Quiet();
+		Strips(false);
 		Set(new TitleScreen(this, SavedLine(), () => { _title = false; _g = Read(); Begin(); }, ShowOpening));
 		Sound("title");
 	}
@@ -159,6 +166,7 @@ public partial class YearMain : Control
 		if (_dev) Lang.Set(code); else Settings.SetLanguage(code);
 		if (_g != null) _g = Game.Load(_g.Save());
 		_saved = _g?.Actions ?? -1;
+		Known();
 		Refresh();
 	}
 
@@ -194,6 +202,7 @@ public partial class YearMain : Control
 
 	public void Save()
 	{
+		Caught();
 		if (_dev || _g == null || _saved == _g.Actions) return;
 		var tmp = _path + ".tmp";
 		using (var f = FileAccess.Open(tmp, FileAccess.ModeFlags.Write))
@@ -217,11 +226,66 @@ public partial class YearMain : Control
 		_screen.AddChild(c);
 	}
 
+	/// <summary>Whether there's something to decide where the game is now: if there is, the strip's up.</summary>
+	private bool Deciding => G.S.Phase switch
+	{
+		Phase.Expose or Phase.Reader or Phase.Closed => false,
+		Phase.Reckoning => G.Year is 1886 or 1887,
+		_ => true,
+	};
+
+	/// <summary>The strip put up over a screen, or taken down. A page that only has something to say has the whole of the paper.</summary>
+	public void Strips(bool on)
+	{
+		if (Strip.Visible && !on) Strip.Forget(false);
+		Strip.Visible = on;
+		KeyboardAid.Head = on ? StripView.High + 8 : 8;
+	}
+
+	private bool _hang;
+	private int _mark;
+	private HashSet<string> _ticked = new(), _missed = new(), _met = new();
+
+	/// <summary>What has been told of already: whatever's ticked, struck out, or done, from here on, is news.</summary>
+	private void Known()
+	{
+		if (_g == null) return;
+		_mark = _g.S.Changes.Count;
+		_ticked = _g.Ticked.Keys.ToHashSet();
+		_missed = _g.Ambitions().Where(a => a.Lost).Select(a => a.Id).ToHashSet();
+		_met = _g.ThisMonth.Where(h => h.Met).Select(h => $"{_g.S.Month}{h.Id}").ToHashSet();
+	}
+
+	/// <summary>Something has been done: the strip has whatever moved, from wherever it was pressed, and says so if it's something on the list.</summary>
+	private void Caught()
+	{
+		if (_g == null) return;
+		var mark = _mark;
+		// (what the presses bring is for the month's slip to say)
+		if (Strip.Held || !Strip.Visible) { Known(); return; }
+		var counter = _screen.GetChildOrNull<Control>(0) is CounterScreen;
+		if (!counter)
+		{
+			var at = KeyboardAid.Keyboard && GetViewport().GuiGetFocusOwner() is { } on ? on.GetGlobalRect().GetCenter() : GetViewport().GetMousePosition();
+			Strip.Catch(Told.Since(_g, Math.Min(mark, _g.S.Changes.Count)), at);
+		}
+		var after = counter ? 1.3f : 0.5f;
+		foreach (var a in _g.Ambitions())
+			if (a.Done && !_ticked.Contains(a.Id) && a.Group.Length > 0) Strip.Announce(a.Title, false, T("ticked, on the list"), after);
+			else if (a.Lost && !_missed.Contains(a.Id)) Strip.Announce(a.Title, true, T("struck off the list"), after);
+		foreach (var h in _g.ThisMonth)
+			if (h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(h.Say.TrimEnd('.', '。'), false, T("that’s done"), after);
+		Known();
+	}
+
 	/// <summary>Shows whatever the game is waiting for.</summary>
 	public void Show()
 	{
 		Save();
 		Quiet();
+		Strip.Held = G.S.Phase == Phase.Paper && !_night;
+		Strips(Deciding);
+		Known();
 		LabelledCut.Remedy = G.S.Remedies[0].Name;
 		LabelledCut.PriceCents = 50;
 		Set(G.S.Phase switch
@@ -241,7 +305,12 @@ public partial class YearMain : Control
 			_ => G.Year > 1885 ? new DecemberScreen(this) : new ReckoningScreen(this),
 		});
 		Sound();
+		if (!Strip.Visible) return;
+		if (Strip.Held && !Strip.Fresh) return;
+		if (_hang) Strip.Hang(G.StripNow()); else Strip.Set(G.StripNow());
+		_hang = false;
 	}
+	private bool _night;
 
 	/// <summary>Where we are, and what's playing there, as things now stand: from Show, and after anything that changes money, harm, deaths or doors.</summary>
 	public void Sound()
@@ -253,7 +322,7 @@ public partial class YearMain : Control
 		SoundCues.Stems(G);
 	}
 
-	/// <summary>The same, for a place that isn't one of the rules' own (see SoundCues.Place).</summary>
+	/// <summary>The same, for a place that isn't one of the rules' own: "title", "opening", "press", "slip", "evening", "back_room" (see SoundCues.Place).</summary>
 	public void Sound(string where, float fade = 1.6f)
 	{
 		var (bed, piece) = SoundCues.Place(where);
@@ -269,14 +338,8 @@ public partial class YearMain : Control
 	/// <summary>The door last looked at on the map.</summary>
 	public string? Door;
 	/// <summary>Who everybody is, for somebody who came in on a later year.</summary>
-	public void ShowBefore() { Quiet(); Set(new Before(this, Show)); }
-	public void ShowBackRoom(string remedy)
-	{
-		Quiet();
-		Set(new BackRoom(this, remedy, Show));
-		Sfx.Bed("back_room");
-		Music.Play("back_room", SoundCues.Mood(G));
-	}
+	public void ShowBefore() { Quiet(); Strips(false); Set(new Before(this, Show)); }
+	public void ShowBackRoom(string remedy) { Quiet(); Set(new BackRoom(this, remedy, Show)); Sound("back_room"); }
 
 	/// <summary>The shop goes on into the next year.</summary>
 	public void NextYear()
@@ -292,6 +355,7 @@ public partial class YearMain : Control
 		_title = false;
 		_g = null;
 		Quiet();
+		Strips(false);
 		Set(new Opening(this, (name, year) =>
 		{
 		var seed = _seed.Length > 0 ? _seed : Guid.NewGuid().ToString("N")[..10];
@@ -312,6 +376,12 @@ public partial class YearMain : Control
 		PostScreen.Forget();
 		LedgerScreen.Forget();
 		_saved = -1;
+		_night = false;
+		Strip.Forget(true);
+		Strip.Held = false;
+		Known();
+		// it's let down the first time that there's a shop to hang it in
+		_hang = G.Actions == 0 || G.From == G.Year && G.S.Month is Game.First86 or Game.First87;
 		Show();
 	}
 
@@ -327,7 +397,9 @@ public partial class YearMain : Control
 	/// <summary>Prints the page: the presses run a moment, and then the paper is there.</summary>
 	public void Press(Copy? copy)
 	{
-		if (!G.Press(copy)) return;
+		// the figures stay as they were till the slip that says what the month came to
+		Strip.Held = true;
+		if (!G.Press(copy)) { Strip.Held = false; return; }
 		Save();
 		Quiet();
 		Set(new PressRoom(G.PaperDate, Show));
@@ -351,9 +423,14 @@ public partial class YearMain : Control
 
 	public bool HasCard => _over.GetChildCount() > 0;
 
+	private Control? _back;
+
 	public void ShowCard(Control card)
 	{
+		if (!HasCard) _back = GetViewport().GuiGetFocusOwner();
 		Kit.Clear(_over);
+		// whatever was playing stops where it is, and goes on after
+		Cues.Held = true;
 		var veil = new ColorRect { Color = new Color(Print.Table, 0.82f), AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Stop };
 		_over.AddChild(veil);
 		card.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -370,8 +447,21 @@ public partial class YearMain : Control
 		if (HasCard) Sfx.Play("slip");
 		Hush(false);
 		Kit.Clear(_over);
-		Callable.From(() => Print.Focusables(_screen).FirstOrDefault()?.GrabFocus()).CallDeferred();
+		Cues.Held = false;
+		var back = _back;
+		_back = null;
+		Callable.From(() =>
+		{
+			if (back != null && IsInstanceValid(back) && back.IsInsideTree() && back.IsVisibleInTree() && !back.IsQueuedForDeletion() && back is not BaseButton { Disabled: true }) back.GrabFocus();
+			else Print.Focusables(_screen).FirstOrDefault(c => c is not BaseButton { Disabled: true })?.GrabFocus();
+		}).CallDeferred();
 	}
+
+	/// <summary>Whether the list may be opened: there's a game, and nothing else over it.</summary>
+	public bool MayList => _g != null && !_title && (!HasCard || _over.GetChildren().Any(c => c is ListCard));
+
+	/// <summary>The list: what the year is for (0), what the figures are (1), and what might be done this month (2).</summary>
+	public void ShowList(int leaf) => ShowCard(new ListCard(this, leaf));
 
 	public override void _UnhandledInput(InputEvent e)
 	{

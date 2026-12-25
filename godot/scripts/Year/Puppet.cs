@@ -25,8 +25,14 @@ public partial class Puppet : Control
 		public Vector2? Hand;
 		// where it is and where it's going: x, y, degrees; the spring takes it there
 		public Vector3 Now, Speed, Want;
+		/// <summary>How far from where it was drawn it has gone to live (a child who has let go of a hand).</summary>
+		public Vector2 Home;
 		public Transform2D World;
 		public bool Shown = true;
+		/// <summary>How much of what the arm or the pupil is told to do it does: -1 is the other way about, and 0.15 is a hand on a stick.</summary>
+		public float By = 1;
+		/// <summary>When it's to be seen: held or empty, ill or well, sad or glad. Always, if it doesn't say.</summary>
+		public string When = "";
 	}
 
 	/// <summary>A figure as it was cut: the sheet, and how the pieces lie on it.</summary>
@@ -36,7 +42,7 @@ public partial class Puppet : Control
 		public float Scale = 2, Pad = 16;
 		public Rect2 Box;
 		public Vector2 Feet;
-		public List<(string Id, int Parent, Vector2 At, Vector2 Pivot, Rect2 Uv, Vector2? Hand)> Pieces = new();
+		public List<(string Id, int Parent, Vector2 At, Vector2 Pivot, Rect2 Uv, Vector2? Hand, float By, string When)> Pieces = new();
 		public bool Whole;
 		public Vector2 Mouth;
 	}
@@ -65,6 +71,7 @@ public partial class Puppet : Control
 	private float _heldHeight;
 	private bool _heldLeft;
 	private float _handUp;
+	private bool _own;
 	private float _shut;
 
 	public string Cut { get; private set; }
@@ -100,9 +107,9 @@ public partial class Puppet : Control
 	private void Pin()
 	{
 		_p.Clear(); _by.Clear(); _hops.Clear();
-		foreach (var (id, parent, at, pivot, uv, hand) in _rig.Pieces)
+		foreach (var (id, parent, at, pivot, uv, hand, by, when) in _rig.Pieces)
 		{
-			var p = new Piece { Id = id, Parent = parent, At = at, Pivot = pivot, Uv = uv, Hand = hand, Shown = id is not ("lids" or "open1" or "open2" or "bottle") };
+			var p = new Piece { Id = id, Parent = parent, At = at, Pivot = pivot, Uv = uv, Hand = hand, By = by, When = when };
 			_p.Add(p);
 			_by[id] = p;
 		}
@@ -147,6 +154,8 @@ public partial class Puppet : Control
 	private float _life = 1;
 	/// <summary>How far down the lids are, from 0 to 1.</summary>
 	public float Lids { get; set; }
+	/// <summary>Down at the corners, for as long as it lasts (Sad and Angry see to it for themselves).</summary>
+	public bool Sad { get; set; }
 	/// <summary>A shake that isn't the cold, in points.</summary>
 	public float Tremor { get; set; }
 	/// <summary>Where the mouth is, on the stage: for the tail of what they say.</summary>
@@ -178,7 +187,8 @@ public partial class Puppet : Control
 				var up = p.TryGetProperty("parent", out var q) ? q.GetString()! : "";
 				var uv = p.GetProperty("uv");
 				rig.Pieces.Add((id, ids.IndexOf(up), V(p.GetProperty("at")), pivots.TryGetValue(id, out var pv) || pivots.TryGetValue(up, out pv) ? pv : rig.Feet,
-					new Rect2(V(uv), uv[2].GetSingle(), uv[3].GetSingle()), p.TryGetProperty("hand", out var h) ? V(h) : null));
+					new Rect2(V(uv), uv[2].GetSingle(), uv[3].GetSingle()), p.TryGetProperty("hand", out var h) ? V(h) : null,
+					p.TryGetProperty("by", out var by) ? by.GetSingle() : 1, p.TryGetProperty("when", out var when) ? when.GetString()! : id == "bottle" ? "held" : ""));
 				if (rig.Mouth == Vector2.Zero && id is "open1" or "mouth") rig.Mouth = rig.Pieces[^1].At + rig.Pieces[^1].Uv.Size / rig.Scale / 2;
 			}
 			if (rig.Mouth == Vector2.Zero) rig.Mouth = new Vector2(rig.Feet.X, rig.Box.Position.Y + rig.Box.Size.Y * 0.2f);
@@ -192,7 +202,7 @@ public partial class Puppet : Control
 			rig.Feet = new Vector2(size.X / 2, size.Y - 10);
 			rig.Whole = true;
 			rig.Mouth = new Vector2(size.X / 2, size.Y * 0.2f);
-			rig.Pieces.Add(("whole", -1, Vector2.Zero, rig.Feet, new Rect2(Vector2.Zero, rig.Sheet.GetSize()), null));
+			rig.Pieces.Add(("whole", -1, Vector2.Zero, rig.Feet, new Rect2(Vector2.Zero, rig.Sheet.GetSize()), null, 1, ""));
 		}
 		return Rigs[cut] = rig;
 	}
@@ -219,7 +229,7 @@ public partial class Puppet : Control
 	/// <summary>One piece of them, by itself, jumps by so much and comes down again: a child who's on his feet for the first time.</summary>
 	public void Hop(string piece, Vector2 by, float seconds, Action? then = null)
 	{
-		if (!_by.TryGetValue(piece, out var p) || Motion.S(seconds) <= 0.01f) { if (_by.TryGetValue(piece, out var q)) q.At += by / _k; then?.Invoke(); return; }
+		if (!_by.TryGetValue(piece, out var p) || Motion.S(seconds) <= 0.01f) { if (_by.TryGetValue(piece, out var q)) { var off = by / _k * new Vector2(Left ? -1 : 1, 1); q.Home += off; q.Now += new Vector3(off.X, off.Y, 0); } then?.Invoke(); return; }
 		_hops.Add(new Hopping { Piece = p, By = by / _k * new Vector2(Left ? -1 : 1, 1), Takes = Motion.S(seconds), Then = then });
 	}
 	private sealed class Hopping { public Piece Piece = null!; public Vector2 By; public float Takes, Went; public Action? Then; }
@@ -260,16 +270,22 @@ public partial class Puppet : Control
 	public void Hold(string? cut, float height = 120, bool left = false)
 	{
 		// some of them were drawn with a bottle in the hand: it's only there once they have one
-		if (_by.TryGetValue("bottle", out var own)) { own.Shown = cut?.StartsWith("wc_bottle") == true; if (cut is null || own.Shown) { _held = null; _handUp = cut == null ? 0 : 0.35f; return; } }
+		_own = cut?.StartsWith("wc_bottle") == true && _by.ContainsKey("bottle");
+		// (an old gentleman's goes in his pocket, and a longshoreman's arm is up already)
+		if (_own) { _held = null; _heldLeft = Takes == "_l"; _handUp = Takes == "" ? 0 : 0.35f; return; }
 		_held = cut == null ? null : Print.Cut(cut);
 		_heldHeight = height / _k;
 		_heldLeft = left;
 		_handUp = cut == null ? 0 : 1;
 	}
 
-	/// <summary>Where a hand is, on the stage: for something to be put in it.</summary>
-	public Vector2 HandAt(bool left = false)
+	/// <summary>The hand that their own bottle goes in: _l, _r, or neither.</summary>
+	private string Takes => _by.TryGetValue("bottle", out var b) && b.Parent >= 0 && _p[b.Parent].Id is var on && (on.StartsWith("fore_") || on.StartsWith("arm_")) ? on[^2..] : "";
+
+	/// <summary>Where a hand is, on the stage: for something to be put in it. The one they'd take a bottle with, if it isn't said which.</summary>
+	public Vector2 HandAt(bool? which = null)
 	{
+		var left = which ?? Takes == "_l";
 		var f = _by.GetValueOrDefault(left ? "fore_l" : "fore_r") ?? _by.GetValueOrDefault(left ? "arm_l" : "arm_r");
 		var at = f?.Hand is { } h ? f.World * h : _rig.Box.Position + _rig.Box.Size * new Vector2(left ? 0.3f : 0.7f, 0.55f);
 		return Position + ToScreen(at);
@@ -307,14 +323,18 @@ public partial class Puppet : Control
 		if (_there != null || _t - _drawn > 1 / 24.0) { _drawn = _t; QueueRedraw(); }
 	}
 
+	private bool OnRight(string id) => _by[id].Pivot.X > _rig.Feet.X != Left;
+	/// <summary>An arm of their own (and not a baby's) with nothing to lean on in the hand.</summary>
+	private bool Free(string id) => _by.TryGetValue(id, out var p) && p.Shown && Math.Abs(p.By) > 0.3f && p.Parent >= 0 && _p[p.Parent].Id == "torso";
+
 	private void Want(string id, float x = 0, float y = 0, float deg = 0)
 	{
-		if (_by.TryGetValue(id, out var p)) p.Want += new Vector3(x, y, deg);
+		if (_by.TryGetValue(id, out var p)) p.Want += new Vector3(x, y, deg) * p.By;
 	}
 
 	private void Pose(float dt)
 	{
-		foreach (var p in _p) p.Want = Vector3.Zero;
+		foreach (var p in _p) p.Want = new Vector3(p.Home.X, p.Home.Y, 0);
 		var t = (float)_t;
 		var alive = Motion.Now == Motion.Level.None ? 0f : Math.Min(_life, 1.3f);
 		var root = Vector3.Zero;
@@ -345,8 +365,9 @@ public partial class Puppet : Control
 			if (_gesture < -0.9f && _rng.Randf() < dt * 1.3f) { _gesture = _rng.RandfRange(0.7f, 1.6f); _phase += 0.3f; }
 			if (_gesture > 0)
 			{
-				// (the hand is said by the side of the page, and the drawing may be turned about)
-				var right = TalksWith is { } hand ? hand != Left : ((int)(_phase * 10) & 1) == 0;
+				// (the hand is said by the side of the page it's on, whatever the arm is called and whichever way they're turned about;
+				// and whoever has a stick in one hand talks with the other)
+				var right = Free("arm_r") && (!Free("arm_l") || (TalksWith is { } hand ? OnRight("arm_r") == hand : ((int)(_phase * 10) & 1) == 0));
 				var wag = MathF.Sin(t * 9) * 5;
 				Want(right ? "arm_r" : "arm_l", 0, 0, right ? -9 : 9);
 				Want(right ? "fore_r" : "fore_l", 0, 0, (right ? -1 : 1) * (58 + wag));
@@ -365,8 +386,8 @@ public partial class Puppet : Control
 		}
 		if (_handUp > 0)
 		{
-			Want(_heldLeft ? "arm_l" : "arm_r", 0, 0, _heldLeft ? 8 : -8);
-			Want(_heldLeft ? "fore_l" : "fore_r", 0, 0, _heldLeft ? 74 : -74);
+			Want(_heldLeft ? "arm_l" : "arm_r", 0, 0, (_heldLeft ? 8 : -8) * _handUp);
+			Want(_heldLeft ? "fore_l" : "fore_r", 0, 0, (_heldLeft ? 74 : -74) * _handUp);
 		}
 		if (Tremor > 0) { root += new Vector3(Tremor * MathF.Sin(t * 47) / _k * 0.5f, 0, 0); Want("head", Tremor * 0.4f * MathF.Sin(t * 39)); }
 		for (var i = _hops.Count - 1; i >= 0; i--)
@@ -376,12 +397,13 @@ public partial class Puppet : Control
 			var f = jump.Went / jump.Takes;
 			jump.Piece.Want += new Vector3(jump.By.X * f, jump.By.Y * f - 26 * MathF.Sin(f * MathF.PI), 9 * MathF.Sin(f * MathF.PI * 2));
 			if (f < 1) continue;
-			// (where it comes down is where it is from now on)
-			jump.Piece.At += jump.By; jump.Piece.Pivot += jump.By;
-			jump.Piece.Now -= new Vector3(jump.By.X, jump.By.Y, 0);
+			// where it comes down is where it is from now on, and so is whatever's pinned to it (a head, an arm)
+			jump.Piece.Home += jump.By;
 			_hops.RemoveAt(i);
 			jump.Then?.Invoke();
 		}
+		// (his shadow goes along the ground with him, and doesn't jump)
+		if (_by.TryGetValue("child_shadow", out var under) && _by.TryGetValue("child", out var kid)) under.Want = new Vector3(kid.Want.X, 0, 0);
 		root += Reaction(t);
 
 		// everything is on a spring, so that a head comes to rest after the shoulders do (in small steps, or a slow frame throws them)
@@ -389,7 +411,7 @@ public partial class Puppet : Control
 		var h = dt / steps;
 		foreach (var p in _p)
 		{
-			if (p.Id is "pupils" or "lids" or "open1" or "open2") { p.Now = p.Want; continue; }
+			if (p.Id is "pupils" or "lids" or "half" or "half_2" or "open1" or "open2" or "mouth_sad") { p.Now = p.Want; continue; }
 			var loose = p.Id is "hat" or "head" || p.Id.StartsWith("arm") || p.Id.StartsWith("fore");
 			var stiff = p.Id is "hat" ? 150f : p.Id.StartsWith("fore") ? 130f : 190f;
 			var damp = 2 * MathF.Sqrt(stiff) * (loose ? 0.55f : 0.8f);
@@ -404,10 +426,18 @@ public partial class Puppet : Control
 		foreach (var p in _p) p.World = World(p, rootAt);
 
 		_shut = _blink > 0 || _life <= 0 || _mood == Mood.Ill && _t - _moodAt < 1.3 ? 1 : Lids;
-		if (_by.TryGetValue("lids", out var lids)) lids.Shown = _shut > 0.08f;
-		if (_by.TryGetValue("open1", out var o1)) o1.Shown = _mouth is > 0.12f and < 0.6f;
-		if (_by.TryGetValue("open2", out var o2)) o2.Shown = _mouth >= 0.6f;
-		if (_by.TryGetValue("mouth", out var m)) m.Shown = _mouth <= 0.12f || !_by.ContainsKey("open1");
+		var ill = _mood == Mood.Ill;
+		var sad = Sad || _mood is Mood.Sad or Mood.Angry;
+		var half = _shut < 0.92f && _by.ContainsKey("half");
+		var mouth = _mouth >= 0.6f && _by.ContainsKey("open2") ? "open2" : _mouth > 0.12f && _by.ContainsKey("open1") ? "open1" : sad && _by.ContainsKey("mouth_sad") ? "mouth_sad" : "mouth";
+		foreach (var p in _p)
+			p.Shown = p.When switch { "held" => _own, "empty" => !_own, "ill" => ill, "well" => !ill, "sad" => sad, "glad" => !sad, _ => true } && p.Id switch
+			{
+				"lids" => _shut > 0.08f && !half,
+				"half" or "half_2" => _shut > 0.08f && half,
+				"mouth" or "mouth_sad" or "open1" or "open2" => p.Id == mouth,
+				_ => true,
+			};
 		Want2("stache", _mouth);
 	}
 
@@ -428,12 +458,13 @@ public partial class Puppet : Control
 				f = Fade(1.0f);
 				root = new Vector3(0, -13 * MathF.Abs(MathF.Sin(a * 8.5f)) * f, 0);
 				Arms(26 * f, 46 * f); Want("brows", 0, -4 * f); Want("head", 0, -2 * f, MathF.Sin(a * 9) * 3 * f);
-				if (a < 0.7f) { _mouth = 0.5f; _mouthUntil = _t + 0.05; }
+				// (whoever grins already only grins)
+				if (a < 0.7f && !_by.ContainsKey("smile")) { _mouth = 0.5f; _mouthUntil = _t + 0.05; }
 				break;
 			case Mood.Laugh:
 				f = Fade(1.3f);
 				Want("torso", 0, 2.4f * MathF.Sin(a * 26) * f); Want("head", 0, 0, -7 * f); Want("brows", 0, -3 * f); Arms(7 * f, 16 * f);
-				_mouth = (0.55f + 0.4f * MathF.Sin(a * 26)) * f; _mouthUntil = _t + 0.05;
+				if (!_by.ContainsKey("smile")) { _mouth = (0.55f + 0.4f * MathF.Sin(a * 26)) * f; _mouthUntil = _t + 0.05; }
 				break;
 			case Mood.Sad:
 				f = Fade(1.9f);
@@ -483,7 +514,7 @@ public partial class Puppet : Control
 	private Transform2D World(Piece p, Transform2D root)
 	{
 		var own = Turn(p.Now, p.Pivot);
-		return p.Id == "shadow" ? Transform2D.Identity : p.Parent >= 0 ? World(_p[p.Parent], root) * own : root * own;
+		return p.Id.EndsWith("shadow") ? own : p.Parent >= 0 ? World(_p[p.Parent], root) * own : root * own;
 	}
 
 	public override void _Draw()
@@ -493,7 +524,7 @@ public partial class Puppet : Control
 		// the rim first, of all of them, or it would run between a sleeve and a hand (the shader knows it by the black)
 		if (_halo > 0)
 			foreach (var p in _p)
-				if (p.Shown && p.Id is not ("shadow" or "lids" or "open1" or "open2" or "pupils")) Piece1(p, view, Colors.Black);
+				if (p.Shown && !p.Id.EndsWith("shadow") && p.Id is not ("lids" or "half" or "half_2" or "open1" or "open2" or "mouth_sad" or "pupils")) Piece1(p, view, Colors.Black);
 		foreach (var p in _p)
 		{
 			if (!p.Shown) continue;
@@ -516,9 +547,16 @@ public partial class Puppet : Control
 	{
 		var size = p.Uv.Size / _rig.Scale;
 		var at = p.At;
-		// lids that are only heavy hang as far down as they're heavy
-		if (p.Id == "lids" && _shut < 1) at.Y -= (1 - _shut) * (size.Y - 2 * _rig.Pad / _rig.Scale) * 0.92f;
+		var uv = p.Uv;
+		// heavy lids: what hasn't come down yet is up under the brow, and isn't drawn
+		if ((p.Id is "lids" or "half" or "half_2") && _shut < 0.999f)
+		{
+			var up = _rig.Pad + (1 - _shut) * (uv.Size.Y - 2 * _rig.Pad) * 0.92f;
+			uv = new Rect2(uv.Position + new Vector2(0, up), uv.Size - new Vector2(0, up));
+			size.Y -= up / _rig.Scale;
+			at.Y += _rig.Pad / _rig.Scale;
+		}
 		DrawSetTransformMatrix(view * p.World);
-		DrawTextureRectRegion(_rig.Sheet, new Rect2(at, size), p.Uv, how);
+		DrawTextureRectRegion(_rig.Sheet, new Rect2(at, size), uv, how);
 	}
 }

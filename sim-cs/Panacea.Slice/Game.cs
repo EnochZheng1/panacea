@@ -145,7 +145,8 @@ public sealed partial class Game
     public SceneDef? Scene => S.Visiting != null ? C.SceneBy[S.Visiting] : S.Phase == Phase.Counter && S.At < S.Queue.Count ? C.SceneBy[S.Queue[S.At]] : null;
     public IEnumerable<string> Waiting => S.Queue.Skip(S.At + 1).Select(q => C.SceneBy[q].Who);
     /// <summary>One question a morning costs nothing; two, once Mrs. Bradford minds the door.</summary>
-    public bool CanAskFreely => S.Asked < (S.Flags.Contains("minds") ? 2 : 1);
+    public bool CanAskFreely => S.Asked < FreeAsks;
+    private int FreeAsks => (S.Flags.Contains("minds") ? 2 : 1) + _slept;
 
     private void Callers()
     {
@@ -153,6 +154,8 @@ public sealed partial class Game
         S.At = 0;
         S.Asked = 0;
         S.Walked.Clear();
+        RightToday = 0;
+        RightStamp = null;
         _midScene = false;
         var found = new List<SceneDef>();
         foreach (var c in C.Cast)
@@ -210,7 +213,7 @@ public sealed partial class Game
             if (c.Ask)
             {
                 var last = LastWaiting();
-                warn = last == null ? "" : CanAskFreely ? (S.Flags.Contains("minds") ? S.Asked == 0 ? T("With Mrs. Bradford at the door you can ask two things, and nobody will leave.") : T("You can ask one thing more, and nobody will leave.") : T("You can ask one thing this morning, and nobody will leave.")) : F($"{C.CastBy[last].Name} will not wait.");
+                warn = last == null ? "" : CanAskFreely ? (FreeAsks - S.Asked > 1 && !(S.Flags.Contains("minds") && S.Asked == 0 && FreeAsks == 2) ? F($"You can ask {Count(FreeAsks - S.Asked)} things this morning, and nobody will leave.") : S.Flags.Contains("minds") && S.Asked == 0 ? T("With Mrs. Bradford at the door you can ask two things, and nobody will leave.") : S.Asked > 0 ? T("You can ask one thing more, and nobody will leave.") : T("You can ask one thing this morning, and nobody will leave.")) : F($"{C.CastBy[last].Name} will not wait.");
             }
             // a door more than the boy can get round to is still worth having, but it's as well to know
             if (Year == 1886 && c.Do.Any(d => d.StartsWith("door ", StringComparison.Ordinal)) && Served >= S.Reach) warn = F($"The boy goes to {Count(S.Reach)} already, and that’s all he can do.");
@@ -261,12 +264,14 @@ public sealed partial class Game
         var s = Scene;
         if (s == null || Options().All(o => o.Id != id)) return false;
         Log("choose", id);
-        Reply = null; Taken = null; LeftQueue = null;
+        Reply = null; Taken = null; LeftQueue = null; RightStamp = null;
         var had = _other;
         var label = Options().First(o => o.Id == id).Label;
         _why = NameOf(s);
+        _card = "";
         if (!_midScene) { Enter(s); }
         _why = F($"{NameOf(s)}: {label}");
+        _card = label;
         if (id.StartsWith("sell:", StringComparison.Ordinal))
         {
             var r = Remedy(id[5..])!;
@@ -276,6 +281,7 @@ public sealed partial class Game
             _handed.Add(_sold[body] = new Handed(r.Id, r.Opiate, r.Habit, r.Price, CostOf(r)));
             // it goes in the till when it's said to
             if (Rules > 1) { Till(r.Price, _why); S.TakenToday += r.Price; }
+            SoldRight(s.Who, body, r);
             Reply = Fill(s.SellReply, r);
             foreach (var e in s.SellDo) Do(e);
             Enter(s, F($"Sold {Him(s)} the {Short(r)}"), had);
@@ -345,6 +351,21 @@ public sealed partial class Game
         if (S.At < S.Queue.Count) return;
         if (Year == 1887) ToTheSack(); else S.Phase = AfterCounter;
     }
+
+    /// <summary>The card that has been pressed, in its own words, while what it does is being done.</summary>
+    private string _card = "";
+
+    /// <summary>What a scene comes of, if it comes of something that was done: "January: “Give her the chair by the stove.”" Null, if it doesn't.</summary>
+    public string? Because(SceneDef s)
+    {
+        foreach (var or in s.When.Split('|').Where(or => Conditions.Holds(or, Value)))
+            foreach (var term in or.Split('&').Select(t => t.Trim()).Where(t => t.StartsWith("f.", StringComparison.Ordinal)))
+                if (Conditions.Names(term).First()[2..] is var flag && Remembered.Contains(flag) && S.Since.TryGetValue(flag, out var was))
+                    return F($"{(YearOf(was.Month) > 1887 ? $"{YearOf(was.Month)}" : YearOf(was.Month) == Year ? T(MonthNames[Of(was.Month)]) : F($"{T(MonthNames[Of(was.Month)])}, {YearOf(was.Month):0000}"))}: {Quoted(was.Card)}");
+        return null;
+    }
+
+    private static string Quoted(string card) => card.StartsWith('“') ? card : F($"“{card.TrimEnd('.', '。')}.”");
 
     // ---------- conditions and effects ----------
 
@@ -500,7 +521,7 @@ public sealed partial class Game
             case "habit": Habit(w[1], P(w[1]).Habit + N(2), _why); break;
             case "harm": Harm(w[1], P(w[1]).Harm + (int)N(2), _why); break;
             case "bottles": P(w[1]).Bottles += (int)N(2); if (P(w[1]).LastOpiate >= 1) P(w[1]).Strong += (int)N(2); break;
-            case "flag": S.Flags.Add(w[1]); break;
+            case "flag": if (S.Flags.Add(w[1]) && _card.Length > 0) S.Since[w[1]] = (S.Month, _card); break;
             case "unflag": S.Flags.Remove(w[1]); break;
             case "talk": Talk(Math.Clamp(S.Talk + N(1), 0, 100), _why); break;
             case "name": Name(Math.Clamp(S.GoodName + N(1), 0, BestName), _why); break;
@@ -602,6 +623,8 @@ public sealed partial class Game
                     "send" => g.Send(w[1], w[2] == "" ? null : w[2]),
                     "look" => g.Look(w[1]),
                     "buy" => g.Buy(w[1]),
+                    "order" => g.TakeOrder(w[1] == "take"),
+                    "evening" => g.Evening(w[1], w.Length > 2 ? w[2] : ""),
                     "putby" => g.PutBy(int.Parse(w[1], Inv)),
                     "settle" => g.Settle(int.Parse(w[1], Inv)),
                     "desk" => g.ToDesk(),

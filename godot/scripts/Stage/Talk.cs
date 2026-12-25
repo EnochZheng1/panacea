@@ -27,6 +27,10 @@ public partial class Talk : Control
 	private readonly List<Control> _feet = new();
 	private readonly float _left, _top, _foot;
 	private readonly float[] _wide;
+	private readonly bool _keep;
+	/// <summary>The line with a flag on it.</summary>
+	private readonly Label? _flag;
+	private const float Mast = 20;
 	private Cues? _say;
 	private float _fold = 1;
 	private Vector2 _mouth = new(float.NaN, 0);
@@ -45,10 +49,12 @@ public partial class Talk : Control
 	/// <param name="text">What they say, and what's told of them.</param>
 	/// <param name="who">Whose mouth it comes out of.</param>
 	/// <param name="notes">What stands at the foot of it from the start: a line, or a row of tickets.</param>
+	/// <param name="because">What was done, and when, that has brought this about: under a small flag.</param>
+	/// <param name="keep">Whether to go down in type before going any wider: there's something to be seen beside it.</param>
 	/// <param name="wide">Whether to be the wide slip in any case.</param>
-	public Talk(string name, string stage, string text, Puppet? who, IEnumerable<Control>? notes = null, bool wide = false, float left = Left, float top = Hang, float foot = Foot, float[]? widths = null)
+	public Talk(string name, string stage, string text, Puppet? who, IEnumerable<Control>? notes = null, bool wide = false, float left = Left, float top = Hang, float foot = Foot, float[]? widths = null, bool keep = false, string? because = null)
 	{
-		Who = who; Name_ = name; _left = left; _top = top; _foot = foot;
+		Who = who; Name_ = name; _keep = keep; _left = left; _top = top; _foot = foot;
 		_wide = widths ?? (wide ? new[] { Wide } : new[] { Narrow, Wide });
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsPreset(LayoutPreset.FullRect);
@@ -56,6 +62,7 @@ public partial class Talk : Control
 		LargePrint.NoFit(this);
 		if (name.Length > 0) _heads.Add(Kit.Wood(name, LargePrint.Pick(23, 25, 27)));
 		if (stage.Length > 0) _heads.Add(Kit.Italic(stage, LargePrint.Pick(19, 21, 23)));
+		if (because != null) { _heads.Add(_flag = Kit.Italic(because, LargePrint.Pick(17, 19, 21))); }
 		_text = Kit.Roman(text, 23);
 		_text.VisibleCharactersBehavior = TextServer.VisibleCharactersBehavior.CharsAfterShaping;
 		// (it's blank until they begin: see Say)
@@ -95,8 +102,8 @@ public partial class Talk : Control
 			width = w;
 			var found = false;
 			var inner = w - Pad * 2;
-			var rest = Pad * 2 - 6 + _heads.Sum(l => Tall(l, inner, 0) + 5) + _feet.Sum(c => Tall(c, inner) + 5);
-			foreach (var s in w == _wide[^1] ? sizes.Concat(new[] { 22, 21, 20, 19, 18, 17 }) : sizes)
+			var rest = Pad * 2 - 6 + _heads.Sum(l => Tall(l, inner - (l == _flag ? Mast : 0), 0) + 5) + _feet.Sum(c => Tall(c, inner) + 5);
+			foreach (var s in w == _wide[^1] ? sizes.Concat(new[] { 22, 21, 20, 19, 18, 17 }) : _keep ? sizes.Concat(new[] { 20, 19 }) : sizes)
 			{
 				body = Tall(_text, inner, s);
 				TypeSize = s;
@@ -112,7 +119,13 @@ public partial class Talk : Control
 		Slip = new Rect2(_left, y, width, Math.Max(least, high));
 		var at = y + Pad - 5;
 		void Put(Control l, float h) { l.Position = new Vector2(_left + Pad, at); l.Size = new Vector2(width - Pad * 2, h); at += h + 5; }
-		foreach (var l in _heads) Put(l, Tall(l, width - Pad * 2, 0));
+		foreach (var l in _heads)
+		{
+			var to = l == _flag ? Mast : 0;
+			var h = Tall(l, width - Pad * 2 - to, 0);
+			Put(l, h);
+			l.Position += new Vector2(to, 0); l.Size -= new Vector2(to, 0);
+		}
 		if (_text.Text.Length > 0) Put(_text, body);
 		if (_feet.Count > 0) at = Math.Max(at, Slip.End.Y - Pad + 5 - _feet.Sum(c => Tall(c, width - Pad * 2) + 5));
 		foreach (var c in _feet) Put(c, Tall(c, width - Pad * 2));
@@ -135,6 +148,12 @@ public partial class Talk : Control
 		DrawRect(new Rect2(r.Position + new Vector2(5, 6), r.Size), new Color(Print.Ink, 0.16f));
 		DrawRect(r, Print.Ink);
 		DrawRect(r.Grow(-Line), Kit.White);
+		if (_flag != null && _fold > 0.9f)
+		{
+			var m = _flag.Position + new Vector2(-15, 4);
+			DrawRect(new Rect2(m, new Vector2(1.8f, 16)), Print.Ink);
+			DrawColoredPolygon(new[] { m, m + new Vector2(13, 4.5f), m + new Vector2(0, 9) }, Print.Ink);
+		}
 		if (Who == null || float.IsNaN(_mouth.X) || _fold < 0.9f) return;
 		// from the side that they're on
 		var onLeft = _mouth.X < r.GetCenter().X;

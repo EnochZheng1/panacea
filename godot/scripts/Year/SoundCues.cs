@@ -366,6 +366,7 @@ public static class SoundCues
 		"press" => ("press_room", null),
 		"slip" => ("composing", null),
 		"evening" => ("shop_night", "reckoning"),
+		"back_room" => ("back_room", "back_room"),
 		_ => (null, null),
 	};
 

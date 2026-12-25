@@ -122,7 +122,7 @@ public class YearThreeTests
         Parallel.For(0, 480, i =>
         {
             HashSet<string> mine = [];
-            var g = Players.Play(i % 2 == 0 ? Players.Fickle : Everyone[i / 2 % Everyone.Length], $"all{i}", x => { if (x.Year > 1886 && x.Scene is { } s) mine.Add(s.Id); }, to: 1906);
+            var g = Players.Play(i < 4 ? Players.Cold : i % 2 == 0 ? Players.Fickle : Everyone[i / 2 % Everyone.Length], $"all{i}", x => { if (x.Year > 1886 && x.Scene is { } s) mine.Add(s.Id); }, to: 1906);
             lock (gate) { seen.UnionWith(mine); letters.UnionWith(g.S.Mail.Keys); ends.Add(g.TheEnd().Head); }
         });
         Assert.Equal([], C.Scenes.Where(s => s.Year > 1886 && !seen.Contains(s.Id)).Select(s => s.Id));

@@ -18,6 +18,10 @@ public static class Settings
 	public static int Effects { get; private set; } = 8;
 	/// <summary>How a line is told: 0 all at once, 1 slow, 2 as it comes, 3 quick.</summary>
 	public static int Telling { get; private set; } = 2;
+	/// <summary>How much of it moves.</summary>
+	public static Year1885.Motion.Level Moving { get; private set; } = Year1885.Motion.Level.All;
+	/// <summary>Whether what might be done this month is put up first thing.</summary>
+	public static bool Suggestions { get; private set; } = true;
 	/// <summary>0 regular, 1 large, 2 larger (see <see cref="LargePrint"/>).</summary>
 	public static int TextSize { get; private set; }
 	/// <summary>The language, by its code; until one is chosen, the computer's own, if the game has it.</summary>
@@ -34,10 +38,13 @@ public static class Settings
 			Music = Math.Clamp((int)cfg.GetValue("sound", "music", 8), 0, 10);
 			Effects = Math.Clamp((int)cfg.GetValue("sound", "effects", 8), 0, 10);
 			Telling = Math.Clamp((int)cfg.GetValue("sound", "telling", 2), 0, 3);
+			Moving = (Year1885.Motion.Level)Math.Clamp((int)cfg.GetValue("motion", "level", 0), 0, 2);
+			Suggestions = (bool)cfg.GetValue("game", "suggestions", true);
 			TextSize = Math.Clamp((int)cfg.GetValue("print", "size", 0), 0, LargePrint.Names.Length - 1);
 			Language = (string)cfg.GetValue("print", "language", "");
 		}
 		Panacea.Slice.Lang.Set(Language.Length > 0 ? Language : OS.GetLocaleLanguage());
+		Year1885.Motion.Now = Moving;
 		Apply();
 	}
 
@@ -47,6 +54,8 @@ public static class Settings
 	public static void SetMusic(int v) { Music = v; Apply(); Save(); }
 	public static void SetEffects(int v) { Effects = v; Apply(); Save(); }
 	public static void SetTelling(int v) { Telling = v; Apply(); Save(); }
+	public static void SetMoving(Year1885.Motion.Level v) { Moving = v; Year1885.Motion.Now = v; Save(); }
+	public static void SetSuggestions(bool on) { Suggestions = on; Save(); }
 	public static void SetTextSize(int level) { TextSize = Math.Clamp(level, 0, LargePrint.Names.Length - 1); Apply(); Save(); }
 
 	public static void SetLanguage(string code) { Language = code; Panacea.Slice.Lang.Set(code); Save(); }
@@ -92,6 +101,8 @@ public static class Settings
 		cfg.SetValue("sound", "music", Music);
 		cfg.SetValue("sound", "effects", Effects);
 		cfg.SetValue("sound", "telling", Telling);
+		cfg.SetValue("motion", "level", (int)Moving);
+		cfg.SetValue("game", "suggestions", Suggestions);
 		cfg.SetValue("print", "size", TextSize);
 		if (Language.Length > 0) cfg.SetValue("print", "language", Language);
 		cfg.Save(PathName);

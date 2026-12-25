@@ -66,6 +66,7 @@ public partial class Street : Control
 	private sealed class Walker
 	{
 		public CanvasItem Item = null!;
+		public string Cut = "";
 		public Vector2 Feet;
 		public float Tall, Speed, Stride, T, StopAt = float.NaN, Stood;
 		public bool Gone;
@@ -102,7 +103,7 @@ public partial class Street : Control
 		_window = Hole(new Rect2(36, 78, 392, 344), -146, 4, 300);
 		_door = Hole(new Rect2(972, 90, 144, 384), -520, 4, 340);
 		// the lamp-post, and what's nearer than it
-		_post = Cutout.Pic("street_lamp", 300, 8, 60, 1, 1, 0.6f);
+		_post = Cutout.Pic("street_lamp", 300, 8, 60, 1, 1, 0.1f);
 		_window.Clip.AddChild(_post);
 		_window.Clip.MoveChild(_post, _window.Near.GetIndex());
 		_window.Clip.AddChild(_lamp);
@@ -114,14 +115,14 @@ public partial class Street : Control
 		Control Layer() => new() { AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore };
 		var p = new Pane { Clip = new Control { Position = at.Position, Size = at.Size, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore } };
 		p.Clip.AddChild(new ColorRect { Color = Print.Paper, Size = at.Size, MouseFilter = MouseFilterEnum.Ignore });
-		p.Clip.AddChild(Cutout.Pic("street_far", slide, top, 900, 0.8f, 0, 0.5f));
+		p.Clip.AddChild(Cutout.Pic("street_far", slide, top, 900, 0.8f, 0, 0.1f));
 		p.Clip.AddChild(p.Far = Layer());
 		p.Clip.AddChild(p.Cars = Layer());
 		p.Clip.AddChild(p.Near = Layer());
 		p.Clip.AddChild(p.Snow = new Bank(at.Size, ground) { Visible = false });
 		p.Clip.AddChild(p.Dark = Cutout.Sheet("lamplight", 0, 0, at.Size.X, at.Size.Y));
 		p.Dark.Visible = false;
-		p.Clip.AddChild(p.Lit = Cutout.Pic("street_lit", slide, top, 900, 1, 0, 0.4f));
+		p.Clip.AddChild(p.Lit = Cutout.Pic("street_lit", slide, top, 900, 1, 0, 0.1f));
 		p.Lit.Visible = false;
 		p.Clip.AddChild(p.Falls = Cutout.Sheet("weather", 0, 0, at.Size.X, at.Size.Y));
 		p.Falls.Visible = false;
@@ -135,7 +136,7 @@ public partial class Street : Control
 	public void People(IEnumerable<string> cuts, int seed)
 	{
 		var r = new Random(seed);
-		_pool = cuts.Concat(Anybody.OrderBy(_ => r.Next())).Distinct().Take(6).ToList();
+		_pool = cuts.Concat(Anybody.OrderBy(_ => r.Next())).Distinct().Take(8).ToList();
 	}
 
 	/// <summary>How many go by, near the window, in a minute.</summary>
@@ -196,12 +197,12 @@ public partial class Street : Control
 	private readonly List<Walker> _step = new();
 
 	/// <summary>Those who are waiting for the door to be opened stand along the pavement, and stamp their feet.</summary>
-	public void OnTheStep(IEnumerable<string> cuts)
+	public void OnTheStep(IEnumerable<string> cuts, int most = 4)
 	{
 		foreach (var w in _step) { w.Gone = true; if (IsInstanceValid(w.Item)) w.Item.QueueFree(); _on.Remove(w); }
 		_step.Clear();
 		var x = 336f;
-		foreach (var cut in cuts.Take(4)) { var w = Put(cut, _window.Near, 258, new Vector2(x, 376), 0.7f, 2.5f); w.T = x; _step.Add(w); x -= 84; }
+		foreach (var cut in cuts.Take(most)) { var w = Put(cut, _window.Near, 258, new Vector2(x, 376), 0.7f, 2.5f); w.T = x; _step.Add(w); x -= most > 4 ? 50 : 84; }
 	}
 
 	/// <summary>And in they come.</summary>
@@ -223,7 +224,7 @@ public partial class Street : Control
 	{
 		var pic = Cutout.Stand(cut, tall, feet, tone, halo, 1);
 		on.AddChild(pic);
-		var w = new Walker { Item = pic, Feet = feet, Tall = tall };
+		var w = new Walker { Item = pic, Cut = cut, Feet = feet, Tall = tall };
 		_on.Add(w);
 		return w;
 	}
@@ -315,7 +316,9 @@ public partial class Street : Control
 
 	private string Next()
 	{
-		var from = _pool.Where(c => c != _last).ToList();
+		// (nobody's in two places at once)
+		var from = _pool.Where(c => c != _last && _on.All(w => w.Cut != c)).ToList();
+		if (from.Count == 0) from = _pool;
 		return _last = from[(int)(_rng.Randi() % (uint)from.Count)];
 	}
 

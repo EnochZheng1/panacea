@@ -41,6 +41,9 @@ public partial class KeyboardAid : CanvasLayer
 	/// <summary>The notes for the control in hand, put away with F1.</summary>
 	public static bool NotesOff { get; private set; }
 
+	/// <summary>How far down a note at the head of the page is printed: under the strip, where there's one.</summary>
+	public static float Head { get; set; } = 8;
+
 	/// <summary>The height of the footer, which the keyboard's notes never cover (Main's FooterHeight).</summary>
 	private const float Footer = 64f;
 
@@ -358,7 +361,7 @@ public partial class KeyboardAid : CanvasLayer
 			var x = Mathf.Round((view.X - size.X) / 2);
 			// at the foot of the page; at its head when the control in hand is at the foot
 			var foot = new Rect2(x, view.Y - Footer - 8 - size.Y, size);
-			var head = new Rect2(x, 8, size);
+			var head = new Rect2(x, Head, size);
 			// (clear of the whole of the control in hand, not only the part of it that is marked: the
 			// counter's note stands clear of every card, whichever regular is in hand)
 			var mark = (owner!.GetGlobalTransform() * new Rect2(Vector2.Zero, owner.Size)).Grow(10);

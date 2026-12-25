@@ -73,6 +73,8 @@ public partial class CopyDesk : Control
 	private void Page()
 	{
 		Kit.Clear(_page);
+		// (its foot runs off the bottom of the page)
+		_page.Position = new Vector2(0, 48);
 		_page.AddChild(Kit.At(new ColorRect { Color = Print.Paper, MouseFilter = MouseFilterEnum.Ignore }, 22, 16, 800, 790));
 		_page.AddChild(Kit.At(Kit.Wood(Post ? T(Country[(G.S.Month - Game.First87) / 3]) : T("THE BOWERY GAZETTE"), Post ? 34 : 44, HorizontalAlignment.Center), 40, 22, 764));
 		_page.AddChild(Kit.At(Print.Rule(), 48, 82, 748));
@@ -105,8 +107,6 @@ public partial class CopyDesk : Control
 		var keep = _scroll;
 		Kit.Clear(_case);
 		const float X = 848, W = 410;
-		var top = _main.TopLine("", dark: true);
-		_case.AddChild(Kit.At(Kit.Wood(G.Year == 1885 ? F($"{G.MonthName.ToUpperInvariant()}’S NOTICE") : T("THIS EDITION’S NOTICE"), 23, color: Print.Paper, wrap: false), X, 12, W));
 		Control? grab = null;
 		Button Tab(string text, bool on, float x, float y, float w, Action pressed, string key, int size = 15)
 		{
@@ -131,13 +131,13 @@ public partial class CopyDesk : Control
 		for (var i = 0; i < made.Count; i++)
 		{
 			var id = made[i].Id;
-			Tab(Post ? F($"THE {G.Short(made[i]).ToUpperInvariant()}, BY POST") : F($"THE {G.Short(made[i]).ToUpperInvariant()}"), id == _remedy, X + i * (rw + 8), 50, rw, () => { _remedy = id; Refresh("remedy" + id); }, "remedy" + id);
+			Tab(Post ? F($"THE {G.Short(made[i]).ToUpperInvariant()}, BY POST") : F($"THE {G.Short(made[i]).ToUpperInvariant()}"), id == _remedy, X + i * (rw + 8), 63, rw, () => { _remedy = id; Refresh("remedy" + id); }, "remedy" + id);
 		}
 		string[] names = { T("A HEADLINE"), T("A PROMISE"), T("THEIR WORDS") };
 		for (var i = 0; i < 3; i++)
 		{
 			var t = i;
-			Tab(names[i], i == _tab, X + i * 139, 100, 132, () => { _tab = t; _scroll = 0; Refresh("tab" + t); }, "tab" + t, 14);
+			Tab(names[i], i == _tab, X + i * 139, 104, 132, () => { _tab = t; _scroll = 0; Refresh("tab" + t); }, "tab" + t, 14);
 		}
 
 		// the lines, as slugs of type
@@ -215,7 +215,7 @@ public partial class CopyDesk : Control
 			var tag = Kit.Slip(Kit.Wood(Post ? F($"ABOUT {guess:#,0} LETTERS") : guess == 1 ? T("ABOUT ONE PERSON") : F($"ABOUT {guess:#,0} PEOPLE"), 14, HorizontalAlignment.Center, wrap: false), 2, 3, Kit.White);
 			box.AddChild(Kit.At(tag, W - 196, 70, 190));
 			// (there is room for two of the three; the crowd in the box says who it is for)
-			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says + (YearMain.Figures && !poor ? F($" (About {readers:0}, at {read.Belief * 100:0} in the hundred.)") : ""), 18, color: Print.Paper));
+			if (!poor || read.Truth.Length == 0) says.AddChild(Kit.Italic(read.Says, 18, color: Print.Paper));
 			if (read.Truth.Length > 0) says.AddChild(Kit.Wood(read.Truth, 18, color: Print.Paper));
 		}
 		else if (!poor) says.AddChild(Kit.Italic(_head == null ? T("Lift a headline into the frame. It says whom the notice is for.") : T("Now a promise. It is the part they believe."), 19, color: Print.Paper));
@@ -233,11 +233,6 @@ public partial class CopyDesk : Control
 		if (Post) Tab(T("BACK TO THE TABLE"), false, X + 168, 750, 242, () => { Off(); if (G.ToRound()) _main.Show(); }, "map", 13);
 		else Tab(T("BACK ROOM"), false, G.Year == 1885 ? X + 270 : X + 168, 750, G.Year == 1885 ? 140 : 122, () => { Off(); _main.ShowBackRoom(_remedy); }, "back", 13);
 		if (G.Year == 1886) Tab(T("THE MAP"), false, X + 298, 750, 112, () => { Off(); if (G.ToRound()) _main.Show(); }, "map", 13);
-		// the menu and the book, on the page's own corner
-		top.OffsetLeft = 30;
-		top.OffsetTop = 760;
-		top.OffsetRight = -1050;
-		_case.AddChild(top);
 		YearMain.Start(grab ?? list.GetChildren().OfType<Button>().FirstOrDefault() ?? (Control)go);
 	}
 

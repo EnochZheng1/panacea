@@ -75,7 +75,7 @@ public static class Heard
 	public static string Feet(string cut) => cut.Contains("boy") || cut.Contains("girl") && !cut.Contains("shop") ? "steps_boy" : cut.Contains("lady") || cut.Contains("mother") || cut.Contains("seamstress") || cut.Contains("widow") || cut.Contains("shopgirl") || cut.Contains("lucia") || cut.Contains("filomena") ? "steps_shoes" : "steps_boots";
 
 	/// <summary>A noise in somebody's own voice: only the people who last do it of their own accord.</summary>
-	public static void Utter(string noise, Guest who, float db = 0) => Voice.Utter(noise, VoiceCast.Of(who.Who, null, who.Cut), db: db);
+	public static void Utter(string noise, Guest who, float db = 0) { if (!Cues.Held) Voice.Utter(noise, VoiceCast.Of(who.Who, null, who.Cut), db: db); }
 
 	/// <summary>Puts a scene's own noises in the list; <paramref name="coughs"/> is the body's part of it. What's returned is when they may begin to talk.</summary>
 	public static float Arrive(Cues c, float door, float there, Game g, SceneDef s, bool again, Action<float, float> coughs) => SoundCues.Arrive(c, door, there, g, s, again, coughs);

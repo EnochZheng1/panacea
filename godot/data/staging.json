@@ -883,5 +883,8 @@
  },
  "z10_pett": {
   "gait": "slow"
+ },
+ "b1b": {
+  "cut": "wc_widow_chair"
  }
 }

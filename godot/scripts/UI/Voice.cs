@@ -170,6 +170,8 @@ public partial class Voice : Node
 		if (p.HasMeta("fade") && p.GetMeta("fade").AsGodotObject() is Tween old && old.IsValid()) old.Kill();
 		p.Stream = Wav(pcm);
 		p.VolumeDb = db;
+		// (if there's a card over the table, it's the card that has asked)
+		p.StreamPaused = false;
 		p.Play();
 	}
 }

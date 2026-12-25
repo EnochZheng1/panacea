@@ -45,7 +45,7 @@ public static class Cutout
 	public static void Tone(CanvasItem piece, float tone) => piece.SetInstanceShaderParameter("tone", tone);
 
 	/// <summary>A piece of scenery at a place, as wide as it's said to be.</summary>
-	public static TextureRect Pic(string art, float x, float y, float w, float tone = 1, float halo = 0, float life = 0.5f, bool flip = false)
+	public static TextureRect Pic(string art, float x, float y, float w, float tone = 1, float halo = 0, float life = 0.1f, bool flip = false)
 	{
 		var t = Art(art);
 		var r = new TextureRect
@@ -57,7 +57,7 @@ public static class Cutout
 	}
 
 	/// <summary>A thing standing on its foot at a point, as tall as it's said to be.</summary>
-	public static TextureRect Stand(string art, float tall, Vector2 foot, float tone = 1, float halo = 0, float life = 0.5f, bool flip = false)
+	public static TextureRect Stand(string art, float tall, Vector2 foot, float tone = 1, float halo = 0, float life = 0.1f, bool flip = false)
 	{
 		var t = Art(art);
 		var w = tall * t.GetWidth() / t.GetHeight();

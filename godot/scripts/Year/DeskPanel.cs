@@ -87,7 +87,7 @@ internal sealed partial class DeskCrowd : Control
 	/// <summary><paramref name="near"/>, from 0 to 1, is how well they believe it.</summary>
 	public void Set(string audience, int about, float near, bool now)
 	{
-		var n = about <= 0 ? 0 : Math.Clamp((int)MathF.Round(about / (_post ? 200f : 4.5f)), 1, 7);
+		var n = about <= 0 ? 0 : Math.Clamp((int)MathF.Round(about / (_post ? 110f : 4.5f)), 1, 7);
 		var who = Who.GetValueOrDefault(audience) ?? Who["everyone"];
 		now |= Motion.S(1) <= 0;
 		var nearer = near > _near + 0.02f;

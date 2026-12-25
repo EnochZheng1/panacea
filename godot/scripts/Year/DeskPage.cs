@@ -303,9 +303,10 @@ internal sealed partial class DeskPage : Control
 		var some = Math.Max(46, 214 - y);
 		AddChild(Put(Type(3), 18, y + 3, 170, some));
 		y += some + 14;
-		Head(this, T("PERSONAL."), 18, y, 170, 18);
-		Hole(2, 40, y, 168, y + 24);
-		AddChild(Put(Type(4), 18, y + 30, 170, _h - y - 30));
+		// (in a bad month there's no room for it over the compositor's hat)
+		var personal = !lit || y < 372;
+		if (personal) { Head(this, T("PERSONAL."), 18, y, 170, 18); Hole(2, 40, y, 168, y + 24); y += 30; }
+		AddChild(Put(Type(4), 18, y, 170, _h - y));
 
 		// the right
 		AddChild(Put(_right, 566, 0, 176, _h));

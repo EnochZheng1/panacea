@@ -1,0 +1,24 @@
+{
+  "feet": [300, 866],
+  "eyes": [{"at": [282, 462], "w": 15, "h": 12, "line": 2.6, "half": [21, 19, 0.5]}, {"at": [318, 462], "w": 15, "h": 12, "line": 2.6, "half": [21, 19, 0.5]}],
+  "mouth": {"at": [300, 510], "w": 24},
+  "pieces": [
+    {"id": "shadow", "items": "0"},
+    {"id": "chair", "items": "1-3"},
+    {"id": "neck", "parent": "head", "draw": [{"class": "p", "d": "M250,490 L350,490 L344,534 L322,556 L278,556 L256,534 Z"}]},
+    {"id": "torso", "items": "4-8", "pivot": [300, 664]},
+    {"id": "sleeve", "items": "15", "parent": "torso"},
+    {"id": "head", "items": "9/0-6", "pivot": [300, 532], "parent": "torso"},
+    {"id": "pupils", "items": "9/10-11", "parent": "head"},
+    {"id": "brows", "items": "9/12", "parent": "head"},
+    {"id": "mouth", "items": "9/14", "parent": "head"},
+    {"id": "mouth_sad", "parent": "head", "draw": [
+      {"class": "ln", "d": "M286,514.5 C293,507.5 307,507.5 314,514.5", "stroke-width": 2.2},
+      {"class": "ln", "d": "M294,519 C298,518 302,518 306,519", "stroke-width": 1.3}
+    ]},
+    {"id": "face", "items": "9/7-9,9/13,9/15", "parent": "head"},
+    {"id": "legs", "items": "10-14", "pivot": [300, 850]},
+    {"id": "dog", "items": "16-34"},
+    {"id": "arm_r", "items": "35-38", "pivot": [366, 578], "parent": "torso", "by": 0.2, "hand": [330, 640]}
+  ]
+}

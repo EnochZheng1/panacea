@@ -158,7 +158,7 @@ public partial class Shop : StageSet
 		Kit.Clear(Plane(Depth.Front));
 		Kit.Clear(_moving); _bought = null;
 		_held = _stays = false;
-		foreach (var w in _ward) if (IsInstanceValid(w)) w.QueueFree();
+		foreach (var w in _ward) if (IsInstanceValid(w.P)) w.P.QueueFree();
 		_ward.Clear(); _down.Clear(); Kit.Clear(_things);
 		if (_sitter != null) Unseat();
 		Kit.Clear(Street!.Doorway);
@@ -168,7 +168,8 @@ public partial class Shop : StageSet
 	public void Dress(Game g)
 	{
 		if (_g != g) { Empty(); _g = g; _dressed = _month = ""; }
-		var month = $"{g.S.Month}|{g.Year}|{Lang.Code}";
+		// (the last pages of 1906 are the January after, though the books are at the same month)
+		var month = $"{g.S.Month}|{MonthOf(g)}|{g.Year}|{Lang.Code}";
 		if (month != _month)
 		{
 			_month = month;
@@ -184,6 +185,7 @@ public partial class Shop : StageSet
 			_calendar.Month = m;
 			// the day he's coming is ringed, from October
 			_calendar.Ring = g.Year == 1885 && m >= 10 && g.S.Debt > 0;
+			Street!.Inside = IsIn;
 			Street!.People(About(g), Weather.StableHash(g.Seed) + g.S.Month);
 			Kit.Clear(_hung);
 			switch (m)
@@ -322,6 +324,9 @@ public partial class Shop : StageSet
 		if (how.Life is { } l) b = b with { Life = l, Lids = Math.Max(b.Lids, l < 0.8f ? 0.3f : 0) };
 		var p = new Puppet(Guest.OnFoot(cut), 300, Sill, tone) { Halo = halo, Life = b.Life, Lids = b.Lids, Tremor = Motion.Boils ? b.Tremor : 0 };
 		var one = new Guest { Scene = s.Id, Who = s.Who, Cut = cut, P = p, Body = b, NextCough = _rng.RandfRange(12, 30), Phase = _rng.Randf() * 6 };
+		if (s.Id == "s_label") p.AddChild(new Sash());
+		// (he doesn't walk: he's carried, and it's a chair that's set down)
+		if (cut == Carried) return one;
 		p.Step += () => { if (Visible) Sfx.Play(_sky.Snowing && p.GetParent() == Street!.Doorway ? "steps_snow" : Heard.Feet(cut), Math.Min(0, (p.Tall - 456) / 40)); };
 		return one;
 	}
@@ -350,6 +355,8 @@ public partial class Shop : StageSet
 	{
 		var g = _g!;
 		var cut = Guest.CutOf(g, s);
+		// (the last pages of 1906 come on in the same screen: it's January by then, on the wall and in the street)
+		if (g.S.Phase == Phase.Reader) Dress(g);
 		Hour(g, how);
 		CameIn = 0;
 		if (Caller is { } same && (same.Scene == s.Id || s.Follow && same.Who == s.Who))
@@ -360,6 +367,8 @@ public partial class Shop : StageSet
 			Line(c, 0, waiting, false);
 			return 0.1f;
 		}
+		// (those who came in with the hat have given it)
+		TheWardGoes(c, 0);
 		var gone = Caller;
 		Caller = null;
 		// the flag on the till goes down for the next of them
@@ -410,6 +419,10 @@ public partial class Shop : StageSet
 			Put(one.P, front, new Vector2(-150, feet.Y + 20), tall * 1.03f);
 			c.Walk(t, one.P, stop, tall, seconds);
 			there = t + seconds;
+		}
+		else if (cut == Carried)
+		{
+			there = CarriedIn(c, t, one, stop, tall, one.P.IsInsideTree() && one.P.GetParent() == _queueOn, how.Bell);
 		}
 		else if (one.P.IsInsideTree() && one.P.GetParent() == _queueOn)
 		{
@@ -472,7 +485,8 @@ public partial class Shop : StageSet
 	{
 		var g = _g!;
 		// there's room for five in here. The rest are on the step
-		var inside = waiting.Where(w => !(_sitter != null && w.Who == "bradford")).Take(5).ToList();
+		// (and whoever's carried isn't stood in a queue)
+		var inside = waiting.Where(w => !(_sitter != null && w.Who == "bradford") && Guest.CutOf(g, w) != Carried).Take(5).ToList();
 		var places = Places(inside.Count);
 		foreach (var q in _queue.Where(q => inside.All(w => w.Id != q.Scene)).ToList()) { _queue.Remove(q); q.P.QueueFree(); }
 		var still = _queue.Count == 0 && !arriving;
@@ -541,6 +555,7 @@ public partial class Shop : StageSet
 			c.At(t + 0.3f, () => { p.QueueFree(); _held = false; DoorShuts(); });
 			return;
 		}
+		if (one.Cut == Carried) { CarriedOut(c, t, one); return; }
 		if (p.Cut != Guest.OnFoot(one.Cut)) c.At(t, () => { p.Swap(Guest.OnFoot(one.Cut)); p.Walk(Guest.At("wc_widow").Feet, Guest.At("wc_widow").Tall, 0); });
 		c.At(t, () => { Put(p, _queueOn, p.Feet, p.Tall, 0); p.Tone = 0.9f; p.Halo = 3; });
 		var bought = _bought != null;

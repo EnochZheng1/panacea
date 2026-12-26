@@ -125,6 +125,7 @@ ASSETS = {
     'wc_mother_walk': ('MASTER THOMAS.', 'He goes to the green.', 600, 1000, PAPER),
     'wc_ellsworth': ('MRS. ELLSWORTH.', 'She holds it as if she had.', 600, 1000, PAPER),
     'wc_ellsworth_quiet': ('AN ANGEL.', 'None of us was ever so quiet.', 600, 1000, PAPER),
+    'wc_tuttle_chair': ('MR. TUTTLE, 1906.', 'He is to be asleep by six. So is the dog.', 600, 1000, PAPER),
     'wc_widow_chair': ('THE CHAIR.', 'It is only a chair.', 600, 1000, PAPER),
     # 1886: the people behind the doors
     'wc_girl': ('THE LITTLE SISTER.', 'First in arithmetic. The coat is for next year.', 600, 1000, PAPER),

@@ -24,7 +24,7 @@ public static class Keys
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var s in Content.Strings()) if (seen.Add(s.Text)) all.Add(s);
         var root = Root();
-        foreach (var dir in new[] { "godot/scripts/Year", "sim-cs/Panacea.Slice" })
+        foreach (var dir in new[] { "godot/scripts/Year", "godot/scripts/Stage", "sim-cs/Panacea.Slice" })
             foreach (var f in Directory.GetFiles(Path.Combine(root, dir), "*.cs").OrderBy(f => f, StringComparer.Ordinal))
                 foreach (var (line, text) in InCode(File.ReadAllText(f)))
                     if (seen.Add(text)) all.Add(("code", $"{Path.GetFileName(f)}:{line}", text));

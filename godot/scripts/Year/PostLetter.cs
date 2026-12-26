@@ -62,13 +62,14 @@ public partial class PostScreen
 		_body.AddChild(Kit.At(v, 792, 68, 464));
 		var y = 148f;
 		Button? first = null;
+		// (there are never more than three; and everything that it does is on it, with the words no smaller than they need be)
 		foreach (var c in may)
 		{
 			var id = c.Id;
-			var b = Kit.Choice(G.Fill(c.Label), G.Fill(c.Note), 464, 122, () => Write(id), titleSize: 20, chips: G.Chips(G.ForecastLetter(id)));
-			_body.AddChild(Kit.At(b, 792, y, 464, 122));
+			var b = Kit.Choice(G.Fill(c.Label), G.Fill(c.Note), 464, 138, () => Write(id), titleSize: 20, chips: G.Chips(G.ForecastLetter(id)));
+			_body.AddChild(Kit.At(b, 792, y, 464, 138));
 			first ??= b;
-			y += 134;
+			y += 150;
 		}
 		var h = G.S.Rest.Length > 0 || G.Order().Any(o => o.Word.Length > 0 && l.Words().Contains(o.Word)) ? G.Falls(l) : null;
 		var goes = h == null || h.Answer.Length == 0 ? T("It’ll go wherever the rack sends it, like the others. There’s nothing on the rack yet.")
@@ -148,7 +149,7 @@ public partial class PostScreen
 		Voice.Stop();
 		Sfx.Play("pen");
 		Kit.Clear(_body);
-		_table.Lay(false, true, G.Letters, G.S.Lamp, G.S.Sack.Count(G.IsOpen));
+		_table.Lay(Lies.Letter, G.Letters, G.S.Lamp, G.S.Sack.Count(G.IsOpen));
 		var v = Kit.Column(16);
 		var says = Kit.Roman(G.Reply ?? "", 27);
 		v.AddChild(says);

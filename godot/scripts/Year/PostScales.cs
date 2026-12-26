@@ -103,7 +103,7 @@ public partial class ScalesPage : Control
 			var x = 724 + i * 173f;
 			AddChild(_who[i] = new Puppet(cuts[i], 136, new Vector2(x + 82, 290)));
 			AddChild(Kit.At(Kit.Wood(names[i], 15), x, 293, 166, 54));
-			AddChild(Kit.At(_says[i] = Kit.Roman("", 18), x, 346, 166, 94));
+			AddChild(Kit.At(_says[i] = Kit.Roman("", 18), x, 351, 166, 90));
 		}
 		AddChild(Kit.At(_bars = new OutOfHundred(G.ScalesFor(Math.Max(1, G.Grains)), 520), 716, 456, 520, 250));
 		Tell(true);

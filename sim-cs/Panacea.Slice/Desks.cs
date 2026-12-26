@@ -221,6 +221,9 @@ public sealed partial class Game
             S.Words.Contains("STAIRS") ? F($"{T("STAIRS")} would find two in three of the ones who have one.") : T("You can’t tell how many of them have one."));
     }
 
+    /// <summary>How many in a hundred would write again, sent this: for powders, with a headache, and for the drops, with a cough. Null for whatever isn't meant to bring them back.</summary>
+    public int? AgainFor(AnswerDef a) => a.Sends is "powder" or "drops" ? (int)Math.Round(100 * Fate(a.Sends == "powder" ? "head" : "cough", a).Again) : null;
+
     /// <summary>What a hole would catch if this were put up over it, what that comes to, and what'll be said of it; the last hole is the one that's as many as there are holes.</summary>
     public HoleView HoleFor(int hole, string word, string answer)
     {

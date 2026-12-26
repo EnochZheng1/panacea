@@ -222,7 +222,9 @@ public partial class ListLeaf : Control
 		var word = big.Stamp.Length > 0 ? "" : big.Word;
 		var ww = Print.Rye.GetStringSize(word, HorizontalAlignment.Left, -1, 18).X + 6;
 		var px = 23;
-		while (px > 17 && Print.Rye.GetStringSize(big.Title, HorizontalAlignment.Left, -1, px).X > w - ww - 10) px--;
+		// (clear of what's stamped on it)
+		var room0 = big.Stamp.Length > 0 && big.Cost > 0 ? w * 0.82f - Print.Rye.GetStringSize(big.Stamp, HorizontalAlignment.Left, -1, 28).X / 2 - 34 : w - ww - 10;
+		while (px > 17 && Print.Rye.GetStringSize(big.Title, HorizontalAlignment.Left, -1, px).X > room0) px--;
 		AddChild(Kit.At(Kit.Wood(big.Title, px, wrap: false), x, y, w - ww, 30));
 		AddChild(Kit.At(Kit.Wood(word, 18, HorizontalAlignment.Right, wrap: false), x + w - ww, y + 3, ww, 26));
 		_bar = big.Cost > 0 ? y + 34 : 0;
@@ -233,7 +235,7 @@ public partial class ListLeaf : Control
 			AddChild(Kit.At(l, x, y, w, 24));
 			l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 			var lines = Kit.Lines(big.Line, Print.FellIt, 20, w);
-			if (big.MarkAt > 0 && Print.FellIt.GetStringSize(big.Line, HorizontalAlignment.Left, -1, 20).X + MarkSays.Wide < w - 24) AddChild(Kit.At(new MarkSays(), x + w - MarkSays.Wide, y, MarkSays.Wide, 26));
+			if (big.MarkAt > 0 && big.Stamp.Length == 0 && Print.FellIt.GetStringSize(big.Line, HorizontalAlignment.Left, -1, 20).X + MarkSays.Wide < w - 24) AddChild(Kit.At(new MarkSays(), x + w - MarkSays.Wide, y, MarkSays.Wide, 26));
 			y += 24 * lines + 8;
 		}
 		if (and.Length > 0) { AddChild(Kit.At(Kit.Wood(and, 21, wrap: false), x, y, w, 28)); y += 32; }
@@ -283,7 +285,7 @@ public partial class ListLeaf : Control
 	public override void _Draw()
 	{
 		float x = _at.Position.X, w = _at.Size.X;
-		if (_bar > 0) Icon.Bar(this, new Rect2(x, _bar, w, 21), (float)_big.Black * _in, (float)_big.Lined * _in, (float)_big.MarkAt);
+		if (_bar > 0) Icon.Bar(this, new Rect2(x, _bar, w, 21), (float)_big.Black * _in, (float)_big.Lined * _in, _big.Stamp.Length > 0 ? 0 : (float)_big.MarkAt);
 		foreach (var (p, y) in _past)
 		{
 			DrawRect(new Rect2(x + 1, y + 2, 22, 22), Print.Ink, false, 2);
@@ -373,8 +375,10 @@ public partial class TallyCard : Control
 		AddChild(Kit.At(card, X, Y, W, H));
 		AddChild(Kit.At(Kit.Wood(t.Title, 34, HorizontalAlignment.Center, wrap: false), X, Y + 14, W, 44));
 		AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, X + 28, Y + 64, W - 56, 3));
-		AddChild(_leaf = new ListLeaf(t.Big, t.Six, new Rect2(X + 40, Y + 82, W - 80, 540), "", 0.35f));
-		_line = Kit.Italic(t.Line, 25, HorizontalAlignment.Center, wrap: false);
+		AddChild(_leaf = new ListLeaf(t.Big.Line == t.Line ? t.Big with { Line = "" } : t.Big, t.Six, new Rect2(X + 40, Y + 82, W - 80, 540), "", 0.35f));
+		var px = 25;
+		while (px > 19 && Print.FellIt.GetStringSize(t.Line, HorizontalAlignment.Left, -1, px).X > W - 48) px--;
+		_line = Kit.Italic(t.Line, px, HorizontalAlignment.Center, wrap: false);
 		AddChild(Kit.At(_line, X + 20, Y + H - 118, W - 40, 34));
 		_on = Kit.Lever(on, 440, 54, Go, 22);
 		_on.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 6, 0));

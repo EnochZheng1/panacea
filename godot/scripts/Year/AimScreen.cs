@@ -32,6 +32,8 @@ public partial class AimScreen : Control
 		AddChild(Kit.At(Kit.Wood(big.Short, 36, C, Print.Paper, wrap: false), 40, 68, 1200, 48));
 		AddChild(Kit.At(Kit.Italic(big.Line, 23, C, Print.Paper, wrap: false), 40, 116, 1200, 30));
 		AddChild(_bench);
+		// (whoever's in the street already goes over them)
+		if (Motion.Boils) AddChild(Kit.At(new ShadowsOver(620, 1), 0, StripView.High, 1280, 800 - StripView.High));
 		AddChild(new Prompter { Away = () => main.HasCard, Digit = n => { if (_bench.GetChildren().OfType<Button>().ElementAtOrDefault(n - 1) is { } b && Cards.Ready(b)) b.EmitSignal(BaseButton.SignalName.Pressed); }, Cards = () => _bench.GetChildren().OfType<Button>(), Hurries = false });
 		AddChild(new Settling(main, 0.45));
 		var aims = g.Aims();

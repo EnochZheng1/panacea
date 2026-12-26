@@ -221,6 +221,10 @@ public sealed class State
     /// <summary>The most that a good name could be when the last book was shut, and how many had died of the bottle by then.</summary>
     internal double Best { get; set; } = 100;
     internal int BestDead { get; set; }
+    /// <summary>What there was in the till, and put by, on the first morning of the year, less what was owed: where the mark on the bar sets out from.</summary>
+    internal long Purse { get; set; } = Game.StartCash;
+    /// <summary>Whether anybody has been asked anything yet, by whoever has the shop.</summary>
+    internal bool HasAsked { get; set; }
     /// <summary>What's asked in 1887 for the dearest thing that there is, and what the one that was chosen costs, in cents.</summary>
     internal int Dear { get; set; }
     internal int AimCost { get; set; }

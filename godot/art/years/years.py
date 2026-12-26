@@ -151,8 +151,7 @@ for _ in range(120):
     o.append(line(f'M{x},{y:.0f} q{random.randint(10, 26)},{random.choice((-6, -4, 4))} {random.randint(30, 74)},0', 1.3, extra='opacity="0.75"'))
 for y in range(158, H, 9): o.append(line(f'M{601+random.randint(0,3)},{y} l-{random.randint(6,16)},5 M{674+random.randint(0,3)},{y} l{random.randint(6,16)},5', 1.4))
 o.append(f'<path class="p" d="M612,{H} L620,190 H656 L664,{H} Z"/>' + line('M618,196 h38 M614,212 h48', 1.2))
-# a shovel, stuck in it
-o.append(f'<g transform="rotate(14,716,150)">{rect(713, 84, 5, 66)}{rect(706, 80, 19, 6)}<path class="k" d="M704,146 h23 v20 l-11,12 l-12,-12 Z"/></g>')
+# (the shovel that's stuck in it is by itself, further down: it's taken out)
 save('drift', W2, H, '\n'.join(o), ink=mix(.95), wob=2, speck=12)
 
 # ---- on the counter: a pen (150 x 150, the nib at the bottom left), and a pencil that has been used a good deal (120 x 120)
@@ -184,3 +183,10 @@ for y in (118, 600):
     for i in range(12): o.append(f'<circle cx="{18+i*36}" cy="{y+22}" r="3.4" class="p"/>')
 o.append(line('M1.5,0 V760 M430.5,0 V760', 3))
 save('shutter', 432, 760, '\n'.join(o), wob=1.8, speck=11.5)
+
+# ---- his own shovel (26 x 92)
+save('shovel', 26, 92, rect(11, 6, 5, 60) + rect(4, 2, 19, 5.4) + '<path class="k" d="M2,60 h23 v18 l-11,12 l-12,-12 Z"/>' + line('M6,66 h15', 1.2, 'cut'), ink=mix(.95), wob=1)
+# a ladder, for the sign (40 x 150)
+l = poly([(4, 0), (9, 0), (5, 150), (0, 150)]) + poly([(31, 0), (36, 0), (40, 150), (35, 150)])
+for i in range(9): l += rect(5, 8 + i * 16, 30, 3.6)
+save('ladder', 40, 150, l, ink=mix(.92), wob=1.2)

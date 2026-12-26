@@ -220,6 +220,11 @@ add('needle', -31, lambda: seq(2.2, (0, 0, burst(.2, 42, .02, 200, 3000)), (.1, 
 add('motor', -34, lambda: reverb(seq(3.2, *[(i * .085, -3 * abs(i - 18) / 6, thump(.09, 95, 60, .02) + .4 * burst(.09, 190 + i, .012, 120, 1500)) for i in range(36)]), .5, .25))
 add('telephone', -31, lambda: reverb(seq(1.6, *[(i * .05, -3 * (i % 2), bell(1760 if i % 2 else 1975, .3, i, .8)) for i in range(20)]), .3, .15))
 
+def honk(d, f):
+    u = t(d); w = f * (1 + .035 * np.exp(-u * 22) - .05 * np.maximum(0, u - d + .08) / .08); a = 2 * np.pi * np.cumsum(w) / SR
+    return filt(sum(np.sin(k * a + k) / k ** .7 for k in range(1, 16)) * (1 + .12 * noise(d, 310)), 330, 2300) * env(d, .012, .05)
+add('horn', -27, lambda: small(seq(.85, (0, -1, honk(.17, 211)), (.27, 0, honk(.36, 211)))))
+
 # what the game is keeping count of
 add('up', -31, lambda: seq(.4, (0, 0, clink(1568, .35, 44, .2)), (.07, -1, clink(2093, .35, 45, .2))))
 add('down', -31, lambda: small(seq(.4, (0, 0, partials(.3, [330, 660], [1, .3], [.06, .03], 46)), (.09, 0, partials(.3, [262, 524], [1, .3], [.08, .03], 47)))))

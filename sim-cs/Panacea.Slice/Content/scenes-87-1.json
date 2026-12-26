@@ -472,6 +472,14 @@
         "reply": "On the third night he asks for the one from Ohio. He writes to him himself. It’s mostly about boots. You have it printed, after, with a gap in it."
       },
       {
+        "id": "late",
+        "label": "Keep the shop open, and sit with him at night",
+        "note": "You haven’t a week to lose. It’ll be the days that are bad.",
+        "when": "cash<6 & rules>=2",
+        "do": ["habit kraus -10", "harm kraus -2", "trust kraus 3", "name 3", "word STOP"],
+        "reply": "He does the stamps by day, and the rest of it by night. By the Sunday he has got one on straight. He won’t let you post it."
+      },
+      {
         "id": "no",
         "label": "Refuse him",
         "note": "There’s always somebody who won’t.",

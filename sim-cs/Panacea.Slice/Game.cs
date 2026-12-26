@@ -362,6 +362,7 @@ public sealed partial class Game
                 if (P(b).Habit >= 3 || C.CastBy[b].Complaint != "none") _toFeeney.Add(b);
             }
             S.Asked++;
+            S.HasAsked = true;
         }
         if (c.Then != null)
         {

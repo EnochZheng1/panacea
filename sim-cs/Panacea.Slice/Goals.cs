@@ -2,8 +2,8 @@ using static Panacea.Slice.Lang;
 
 namespace Panacea.Slice;
 
-/// <summary>Whether the year is going to come to it, going by what the shop earns.</summary>
-public enum Pace { None, Good, Close, Behind, Done, Lost }
+/// <summary>Whether what there is stands where it ought to by now. Can is of whatever's extra: nobody's behind with it.</summary>
+public enum Pace { None, Good, Close, Behind, Done, Lost, Can }
 
 /// <summary>
 /// The one thing that the year is for. The sums are in cents: Done is out of the way (black on the bar), Have is there
@@ -29,8 +29,10 @@ public sealed record BigGoal(string Short, string Title, string By, long Cost, l
 /// </summary>
 public sealed record Ambition(string Id, string Group, string Title, string Line, double Now, double Of, bool Done, bool Lost, bool AtEnd)
 {
-    /// <summary>It's so today, and there's the rest of the year to get through.</summary>
-    public bool Holds => AtEnd && !Done && !Lost && Now >= Of;
+    /// <summary>It's so today, and there's the rest of the year to get through; or nothing has spoiled it so far, and there's time to do the rest.</summary>
+    public bool Holds => AtEnd && !Done && !Lost && (Now >= Of || Whole);
+    /// <summary>It's a thing that's kept, and hasn't been broken.</summary>
+    public bool Whole { get; init; }
 }
 
 /// <summary>A year's end: what it was for, and what came of it; and one line under it.</summary>
@@ -73,36 +75,46 @@ public sealed partial class Game
         _ => 0,
     };
 
-    /// <summary>On course with something over; or within a fifth of it.</summary>
-    public const double OnCourseAt = 1.05, CloseAt = 0.80;
-    /// <summary>How far past the line it has to be before the word's changed: a dollar and a half for coal isn't news.</summary>
-    private const double GiveOrTake = 0.05;
-    private static Pace PaceOf(double heading, double wants) => heading >= wants * OnCourseAt ? Pace.Good : heading >= wants * CloseAt ? Pace.Close : Pace.Behind;
-    private static string WordOf(Pace p) => p switch { Pace.Good => T("ON COURSE"), Pace.Close => T("A LITTLE BEHIND"), Pace.Behind => T("BEHIND"), Pace.Done => T("DONE"), Pace.Lost => T("NOT DONE"), _ => T("NO TELLING YET") };
+    /// <summary>As parts of the bar: how far short of the mark it can be, and still be on course if it was; how far, and be only a little behind; and how much further, or less far, before a word that has been said is changed.</summary>
+    public const double ShortOf = 0.03, LittleBehind = 0.15;
+    private static string WordOf(Pace p) => p switch { Pace.Good => T("ON COURSE"), Pace.Close => T("A LITTLE BEHIND"), Pace.Behind => T("BEHIND"), Pace.Done => T("DONE"), Pace.Lost => T("NOT DONE"), Pace.Can => T("IF YOU CAN"), _ => T("NO TELLING YET") };
 
     /// <summary>In 1885 it takes so many books before anybody could say how the year's going, and then only if it's plain; from the next one on it's said whatever it is.</summary>
     public const int TellingFrom = 2;
-    /// <summary>What's plain, after two books: half as much again as it wants, or not two thirds of it.</summary>
-    private const double PlainlyGood = 1.5, PlainlyBehind = 0.65;
+    /// <summary>What's plain, after two books.</summary>
+    private const double PlainlyGood = 0.05, PlainlyBehind = -0.20;
 
-    /// <summary>The word for how it's going: it stays what it was until it's past the line by something.</summary>
-    private Pace Course(string kind, long cost, double heading, double wants)
+    /// <summary>
+    /// The word for how it's going. It goes by the mark and by nothing else, so that the two can't say opposite things: past
+    /// it is on course. It stays what it was until it's past the line by something: a dollar and a half for coal isn't news.
+    /// </summary>
+    private Pace Course(string kind, long cost, double there, double mark)
     {
-        var r = wants <= 0 ? 9 : heading / wants;
+        var r = cost <= 0 ? 1 : (there - mark) / cost;
         if (Year == 1885 && S.Books.Count < TellingFrom) return Pace.None;
         if (Year == 1885 && S.Books.Count == TellingFrom) return r >= PlainlyGood ? Pace.Good : r <= PlainlyBehind ? Pace.Behind : Pace.None;
+        if (r >= 0) return Pace.Good;
         return (S.Course.Bar == Bar(kind, cost) ? S.Course.Pace : Pace.None) switch
         {
-            Pace.Good => r >= OnCourseAt - GiveOrTake ? Pace.Good : r >= CloseAt - GiveOrTake ? Pace.Close : Pace.Behind,
-            Pace.Close => r >= OnCourseAt + GiveOrTake ? Pace.Good : r < CloseAt - GiveOrTake ? Pace.Behind : Pace.Close,
-            Pace.Behind => r >= OnCourseAt + GiveOrTake ? Pace.Good : r >= CloseAt + GiveOrTake ? Pace.Close : Pace.Behind,
-            _ => PaceOf(heading, wants),
+            Pace.Good => r >= -ShortOf ? Pace.Good : r >= -LittleBehind ? Pace.Close : Pace.Behind,
+            Pace.Close => r >= -LittleBehind - ShortOf ? Pace.Close : Pace.Behind,
+            Pace.Behind => r >= -LittleBehind + ShortOf ? Pace.Close : Pace.Behind,
+            _ => r >= -LittleBehind ? Pace.Close : Pace.Behind,
         };
+    }
+    /// <summary>
+    /// The mark: where it ought to be by now, if one month were like another. It sets out from what there was in the till on
+    /// the year's first morning, and is at the end on the day; it only ever goes forward, whatever sort of a month it was.
+    /// </summary>
+    private long MarkFor(long cost, long purse)
+    {
+        var all = Year switch { 1885 => LastMonth - 1, 1886 => 12, _ => 12 };
+        var from = Math.Clamp((double)purse / Math.Max(1, cost), 0.02, 1);
+        return (long)(cost * (from + (1 - from) * (all - MonthsLeft) / all));
     }
     private static string Bar(string kind, long cost) => kind == "over" ? kind + cost : kind;
 
-    private bool Early => Year == 1885 && S.Books.Count < TellingFrom + 1;
-    private string BarNote(long toFind, bool lent = true) => (Early ? T("Black is paid. Lined is in the till. The mark is where it ought to be by now, if one month were like another.") : T("Black is paid. Lined is in the till. The mark is where it ought to be by now, at the rate the shop is earning.")) + Space + SumBy(toFind, lent);
+    private string BarNote(long toFind, bool lent = true, bool extra = false) => T("Black is paid. Lined is in the till.") + Space + (extra ? T("The mark is where it’d have to be by now.") : T("The mark is where it ought to be by now, if one month were like another.")) + Space + SumBy(toFind, lent);
 
     /// <summary>A sum to find, to the nearest dollar, and in the same words wherever it's said; in cents, when there's less than a dollar in it.</summary>
     private static string Near(long cents) => Cents(cents < 100 ? cents : (cents + 50) / 100 * 100);
@@ -123,9 +135,9 @@ public sealed partial class Game
     private static string Whole(long cents) => Cents(cents / 100 * 100);
 
     /// <summary>The one big thing that the year is for just now: what goes in the strip.</summary>
-    public BigGoal Big() => Year switch { 1885 => Bars85()[^1], 1886 or 1887 => Bars86()[^1], 1906 => Big06(), _ => BigName() };
-    /// <summary>All of the year's bars, in their order: those that have been filled, with their stamps on; and the last of them, which is the one in the strip. Until 1888 there's always a next thing.</summary>
-    public List<BigGoal> Bars() => Year switch { 1885 => Bars85(), 1886 or 1887 => Bars86(), _ => [Big()] };
+    public BigGoal Big() => Year switch { 1885 => Bars85()[^1], 1886 or 1887 => Bars86()[^1], 1906 => Big06(), _ => BarsName()[^1] };
+    /// <summary>All of the year's bars, in their order: those that have been filled, with their stamps on; and the last of them, which is the one in the strip. There's always a next thing, until it's Christmas Eve, or 1906.</summary>
+    public List<BigGoal> Bars() => Year switch { 1885 => Bars85(), 1886 or 1887 => Bars86(), 1906 => [Big06()], _ => BarsName() };
 
     /// <summary>What he'd take for the house; and what it's worth having over, when he's had his.</summary>
     public const int HousePrice = 24000, Hundred = 10000;
@@ -141,6 +153,8 @@ public sealed partial class Game
         var bars = new List<BigGoal> { note };
         var buying = S.Flags.Contains("buying");
         if (buying) bars.Add(Deed85());
+        // once he's been, on Christmas Eve, it's won, and there's nothing more to find
+        if (S.Flags.Contains("free")) return bars;
         // until he has been, on Christmas Eve, nothing's more to the purpose than what he's coming for
         if (bars[^1].Stamp.Length == 0 || S.Month == LastMonth && S.Debt > 0) return bars;
         long net = S.Cash - Math.Max(0, S.Debt);
@@ -148,9 +162,9 @@ public sealed partial class Game
         BigGoal Next(string kind, string name, string title, string by, long cost, string line, int months)
         {
             var have = Math.Clamp(net, 0, cost);
-            var heading = net + (long)months * Earns;
-            var pace = Course(kind, cost, heading, cost);
-            return new(Wants(name, cost - have), title, by, cost, 0, have, Early ? 0 : Math.Clamp(cost - (long)months * Earns, 0, cost), heading, pace, WordOf(pace), line, BarNote(cost - have, kind == "wish"), "", kind);
+            // (it's extra, and nobody's behind with it)
+            var months12 = kind == "wish" ? LastMonth - 1 : LastMonth;
+            return new(Wants(name, cost - have), title, by, cost, 0, have, cost * (months12 - months) / months12, net + (long)months * Earns, Pace.Can, WordOf(Pace.Can), line, BarNote(cost - have, kind == "wish", true), "", kind);
         }
         var all = LastMonth - S.Month + (Shut ? 0 : 1);
         if (net >= Hundred && !S.Flags.Contains("building") && Comes is { } when)
@@ -184,10 +198,10 @@ public sealed partial class Game
         }
         long done = cost - S.Debt, heading = S.Cash + (long)MonthsLeft * Earns;
         var coming = S.Month == LastMonth;
-        var pace = coming ? S.Cash >= S.Debt ? Pace.Good : Pace.Behind : Course("note", cost, heading + done, cost);
-        // before there's any telling, it's a straight line from January to Christmas
-        var mark = Early ? cost * (LastMonth - 1 - MonthsLeft) / (LastMonth - 1) : Math.Clamp(cost - (long)MonthsLeft * Earns, 0, cost);
+        // (what he has had to lend him goes on the note, and the mark's the same part of it)
+        var mark = (long)(MarkFor(StartDebt, StartCash) * (double)cost / StartDebt);
         int have = Math.Clamp(S.Cash, 0, S.Debt), find = S.Debt - have;
+        var pace = coming ? S.Cash >= S.Debt ? Pace.Good : Pace.Behind : Course("note", cost, done + have, mark);
         var till = S.Cash > 0 ? F($"There’s {Cents(S.Cash)} in the till.") : T("There’s nothing in the till.");
         // what happens if it isn't there is said out loud, from the first morning
         var say = (done > 0 ? F($"He has written off {Cents(done)}.") + Space : "") + till + Space + T("He takes the shop if it isn’t there.");
@@ -204,9 +218,10 @@ public sealed partial class Game
         if (done == cost) return new(T("The deed"), T("Buy the house from Mr. Tuttle, by Christmas Eve"), eve, cost, cost, 0, 0, S.Cash, Pace.Done, WordOf(Pace.Done), T("The house is yours, and the drains. What you take now is your own."), T("It’s paid. He has written it down."), T("BOUGHT"), "deed");
         long have = Math.Clamp(S.Cash, 0, S.Debt), find = S.Debt - have, heading = S.Cash + (long)MonthsLeft * Earns;
         var coming = S.Month == LastMonth;
-        var pace = coming ? find == 0 ? Pace.Good : Pace.Behind : Course("deed", cost, heading + done, cost);
+        var mark = MarkFor(cost, StartCash);
+        var pace = coming ? find == 0 ? Pace.Good : Pace.Behind : Course("deed", cost, done + have, mark);
         var till = S.Cash > 0 ? F($"There’s {Cents(S.Cash)} in the till.") : T("There’s nothing in the till.");
-        return new(Wants(F($"The deed, {Cents(cost)}"), find), T("Buy the house from Mr. Tuttle, by Christmas Eve"), eve, cost, done, have, Math.Clamp(cost - (long)MonthsLeft * Earns, 0, cost), heading + done, pace, coming ? T("HE’S COMING") : WordOf(pace),
+        return new(Wants(F($"The deed, {Cents(cost)}"), find), T("Buy the house from Mr. Tuttle, by Christmas Eve"), eve, cost, done, have, mark, heading + done, pace, coming ? T("HE’S COMING") : WordOf(pace),
             till + Space + T("The shop is the security."), BarNote(find), find == 0 && !coming ? T("ALL THERE") : "", "deed");
     }
 
@@ -224,10 +239,9 @@ public sealed partial class Game
         var over = Math.Max(1, net / Hundred + (MonthsLeft == 0 ? 0 : 1));
         var words = Hundreds((int)over);
         long cost = over * Hundred, have = Math.Clamp(net, 0, cost), heading = net + (long)MonthsLeft * Earns;
-        var pace = have >= cost ? Pace.Good : Course("over", cost, heading, cost);
         var till = S.Cash > 0 ? F($"There’s {Cents(S.Cash)} in the till.") : T("There’s nothing in the till.");
-        return [goal, new(Wants(F($"And {words} over"), cost - have), F($"And {words} dollars over, by New Year’s Eve"), T("New Year’s Eve"), cost, 0, have, Math.Clamp(cost - (long)MonthsLeft * Earns, 0, cost), heading, pace, WordOf(pace),
-            till + Space + (Year == 1886 ? T("It’s what you’d have to begin 1887 with.") : T("What you take now is your own.")), BarNote(cost - have, false), "", "over")];
+        return [goal, new(Wants(F($"And {words} over"), cost - have), F($"And {words} dollars over, by New Year’s Eve"), T("New Year’s Eve"), cost, 0, have, MarkFor(cost, 0), heading, Pace.Can, WordOf(Pace.Can),
+            till + Space + (Year == 1886 ? T("It’s what you’d have to begin 1887 with.") : T("What you take now is your own.")), BarNote(cost - have, false, true), "", "over")];
     }
 
     private BigGoal Big86()
@@ -246,11 +260,12 @@ public sealed partial class Game
         // the last of it can be put by until the last day is over; or until it's been said that it won't be, or there isn't enough
         var late = S.Phase == Phase.Closed || Rules > 1 && S.Phase == Phase.Reckoning && (S.PutBy + spare < GoalCost || S.Flags.Contains("left" + Year));
         // (what's all there isn't behind, whatever it was the last time)
-        var pace = late ? Pace.Lost : Rules > 1 && S.PutBy + spare >= GoalCost ? Pace.Good : Course("goal", GoalCost, to, GoalCost);
+        var mark = MarkFor(GoalCost, S.Purse);
+        var pace = late ? Pace.Lost : S.PutBy + spare >= GoalCost ? Pace.Good : Course("goal", GoalCost, S.PutBy + spare, mark);
         var line = S.Debt > 0 ? F($"Mr. Tuttle comes first. You owe him {Cents(S.Debt)}.") : S.PutBy == 0 ? spare == 0 ? T("There’s nothing put by.") : F($"There’s nothing put by, and {Cents(Math.Min(spare, GoalCost))} in the till that could be.") : F($"There’s {Cents(S.PutBy)} put by, and {Cents(Math.Min(spare, GoalCost - S.PutBy))} in the till that could be.");
         var find = Math.Max(0, GoalCost - S.PutBy - spare);
         if (late && Rules > 1) line = MissedBy;
-        return new(late ? name : Wants(name, find), title, eve, GoalCost, S.PutBy, Math.Min(spare, GoalCost - S.PutBy), Math.Clamp(GoalCost - (long)MonthsLeft * Earns, 0, GoalCost), to, pace, WordOf(pace), line,
+        return new(late ? name : Wants(name, find), title, eve, GoalCost, S.PutBy, Math.Min(spare, GoalCost - S.PutBy), mark, to, pace, WordOf(pace), line,
             BarNote(find), late ? T("NOT THIS YEAR") : "", "goal");
     }
 
@@ -259,16 +274,21 @@ public sealed partial class Game
     /// <summary>What it's to be worth by 1906: half as much again, to the nearest hundred.</summary>
     private long Worth06 => (long)Math.Max(500, Math.Round(_worth88 * 1.5 / 100) * 100);
 
-    private BigGoal BigName()
+    /// <summary>What the name's to be worth; and once it's worth that, the next sum, which is half as much again.</summary>
+    private List<BigGoal> BarsName()
     {
-        // what's left of the century, if nothing's changed
-        double on = NameWorth, left = 1;
-        for (var y = Year + 1; y <= 1905; y++) left *= _grow * Trade(y);
-        on *= left;
-        long want = Worth06 * 100, now = NameWorth * 100;
-        var pace = PaceOf(on * 100, want);
-        return new(now >= want ? F($"The name, {Cents(want)}: all of it") : F($"The name, {Cents(want)}: {Cents(want - now)} to go"), F($"Make the name worth {Cents(want)} by 1906"), "1906", want, Math.Min(want, now), 0, (long)Math.Clamp(want / left, 0, want), (long)(on * 100), pace, WordOf(pace),
-            F($"It’s what Philadelphia would give for it. It was worth {Cents(_worth88 * 100)} in 1888."), F($"Black is what it’s worth. The mark is where it ought to be by now, at the rate that it’s growing. At this rate it’d be {Cents((long)on * 100)} by 1906."), "", "name");
+        var l = new List<BigGoal>();
+        long now = NameWorth * 100;
+        for (long want = Worth06 * 100, k = 0; ; want = (long)Math.Round(want * 1.5 / 10000) * 10000, k++)
+        {
+            // the mark goes up as a thing does that grows by so much in the hundred every year
+            var mark = (long)Math.Clamp(_worth88 * 100 * Math.Pow(want / (_worth88 * 100.0), Math.Clamp((Year - 1887) / 18.0, 0, 1)), 0, want);
+            var full = now >= want;
+            var pace = full ? Pace.Done : k > 0 ? Pace.Can : Course("name", want, now, mark);
+            l.Add(new(full ? F($"The name, {Cents(want)}") : F($"The name, {Cents(want)}: {Cents(want - now)} to go"), F($"Make the name worth {Cents(want)} by 1906"), "1906", want, Math.Min(want, now), 0, mark, now, pace, WordOf(pace),
+                F($"What the name’s worth is what Philadelphia would give for it. It was {Cents(_worth88 * 100)} when 1888 began, and it’s {Cents(now)} now."), F($"Black is what it’s worth. The mark is where it ought to be by now, if one year were like another."), full ? T("WORTH IT") : "", "name"));
+            if (!full) return l;
+        }
     }
 
     private BigGoal Big06() =>
@@ -332,8 +352,10 @@ public sealed partial class Game
         Ambition Truth(string id, int of)
         {
             var lies = ads.FirstOrDefault(a => a.Lie || a.QuoteLie);
-            var gone = lies == null ? "" : F($"{LineText(C.LineBy[Untruth(lies)]).TrimEnd('.', '。')}, in {T(MonthNames[Of(lies.Month)])}. It’s been kept.");
-            return Hold(id, Plainly, T("Nothing in print that isn’t so"), ads.Count == 0 ? F($"There’s been nothing in print. It wants {Count(of)}.") : F($"{Cap(Count(ads.Count))} notice{(ads.Count == 1 ? "" : "s")}, and all of {(ads.Count == 1 ? T("it") : T("them"))} so. It wants {Count(of)}."), gone, lies == null, ads.Count, of);
+            // six are as many as there's time for, from July on
+            var can = ads.Count + (to - S.Month) / Step + (Shut ? 0 : 1) >= of;
+            var gone = lies == null ? can ? "" : F($"There were {Count(ads.Count)}, and all of them so. There isn’t time for {Count(of)}.") : F($"{LineText(C.LineBy[Untruth(lies)]).TrimEnd('.', '。')}, in {T(MonthNames[Of(lies.Month)])}. It’s been kept.");
+            return Hold(id, Plainly, T("Nothing in print that isn’t so"), ads.Count == 0 ? F($"There’s been nothing in print. It wants {Count(of)}.") : F($"{Cap(Count(ads.Count))} notice{(ads.Count == 1 ? "" : "s")}, and all of {(ads.Count == 1 ? T("it") : T("them"))} so. It wants {Count(of)}."), gone, lies == null && (can || Year != year), ads.Count, of) with { Whole = true };
         }
         switch (year)
         {
@@ -362,7 +384,7 @@ public sealed partial class Game
                     Reach("dozens", Trades, T("Forty dozen a month by the barrow"), Most(b => b.Round / 24.0) < 1 ? T("None yet.") : F($"The most so far is {Count((int)Most(b => b.Round / 24.0))} dozen."), Most(b => b.Round / 24.0), 40),
                     Reach("doors", Trades, T("Five doors"), went.Count == 0 ? T("None yet.") : F($"{Cap(Count(went.Count))} so far."), went.Count, 5),
                     Truth("true86", 4),
-                    Hold("behind", Plainly, T("Three doors looked behind, and nobody dead behind any"), looked == 0 ? T("None looked behind yet.") : F($"{Cap(Count(looked))} looked behind."), worst == null ? "" : F($"{C.DoorBy[worst.Id].Name}: {worst.Dead}."), worst == null, looked, 3),
+                    Hold("behind", Plainly, T("Three doors looked behind, and nobody dead behind any"), looked == 0 ? T("None looked behind yet.") : F($"{Cap(Count(looked))} looked behind."), worst == null ? "" : F($"{C.DoorBy[worst.Id].Name}: {worst.Dead}."), worst == null, looked, 3) with { Whole = Shut ? S.Month < Last86 : true },
                     Reach("trust", Folk, T("Three people who’d trust you with the key"), key.Count == 0 ? T("Nobody would, yet.") : F($"{string.Join(T(", "), key.Select(Plain))}, so far."), key.Count, 3),
                     Reach("free", Folk, T("Two things that don’t pay"), T("The milk, the doctor, the school, the beds."), free, 2),
                 ];

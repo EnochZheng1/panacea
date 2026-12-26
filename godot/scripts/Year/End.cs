@@ -186,11 +186,26 @@ public partial class EndScreen : Control
 
 	// ---------- what became of everybody ----------
 
-	private string Face(string key) => key switch
+	/// <summary>
+	/// Whose picture goes with what's said: as they were when they were last seen, which for most of them is that June. Whoever has died has a
+	/// stone; and where it's a thing that's told of, it's the thing.
+	/// </summary>
+	private string Face(string key)
 	{
-		"holm" => G.S.Flags.Contains("holm_boy") ? "wc_thomas_grown" : "wc_reader", "thomas" => "wc_clerk_c", "kraus" => "wc_kraus_old", "bradford" => "wc_gravestone", "marino" => "wc_filomena_grown", "lucia" => "wc_lucia_grown", "haviland" => "wc_lady_c",
-		"pell" => G.P("pell").Alive ? "wc_pell_old" : "wc_clerk_b", "voss" => "wc_mailclerk", "pett" => "wc_sergeant", "haystack" => "wc_widow_c", "dora" => "wc_shopgirl", "feeney" => "wc_feeney", "tuttle" => "wc_oldman", "opr" => "wc_clerk", _ => "wc_proprietor_old",
-	};
+		bool F(string f) => G.S.Flags.Contains(f);
+		var gone = G.S.People.TryGetValue(key, out var p) && !p.Alive;
+		return key switch
+		{
+			"holm" => F("holm_boy") ? "wc_doctor_holm" : "wc_reader",
+			"pell" => gone ? "prop_scrapbook" : "wc_pell_old",
+			"kraus" => gone && !F("z_wrote") ? "wc_widow_c" : gone || F("z_laugh") ? "wc_gravestone" : "wc_kraus_old",
+			"thomas" or "bradford" or "marino" when gone => "wc_gravestone",
+			"thomas" => "wc_thomas_grown", "bradford" => "wc_widow_chair", "marino" => "wc_filomena_grown", "lucia" => "wc_lucia_grown", "haviland" => "wc_lady_b",
+			// (the Sergeant went in March: there's what he'd kept)
+			"voss" => "wc_mailclerk", "pett" => "prop_row_of_letters", "haystack" => F("hay_saved") ? "wc_widow_b" : "wc_gravestone", "dora" => "wc_seamstress_c", "opr" => "wc_clerk_c",
+			"feeney" => "wc_feeney", "tuttle" => "wc_tuttle_chair", _ => "wc_proprietor_old",
+		};
+	}
 
 	private void Fates()
 	{
@@ -198,11 +213,8 @@ public partial class EndScreen : Control
 		Kit.Clear(_page);
 		_page.AddChild(new Wall { AnchorRight = 1, AnchorBottom = 1 });
 		_page.AddChild(Kit.At(Kit.Wood(T("The people who came in"), 32), 48, 12, 900));
-		var all = G.C.Copy.Keys.Where(k => k.StartsWith("fate06:", StringComparison.Ordinal)).Select(k => (Key: k[7..], Item: G.Fate(k))).Where(f => f.Item.Body.Length > 0).Select(f =>
-		{
-			var dead = f.Key is "thomas" or "bradford" or "marino" && !G.P(f.Key).Alive;
-			return new EndCall.One(dead ? "wc_gravestone" : f.Key == "bradford" ? "wc_widow_chair" : f.Key == "kraus" && !G.P("kraus").Alive && !G.S.Flags.Contains("z_wrote") && !G.S.Flags.Contains("z_laugh") ? "wc_widow_c" : Face(f.Key), f.Item.Head, f.Item.Body, Body.Well);
-		}).ToList();
+		var all = G.C.Copy.Keys.Where(k => k.StartsWith("fate06:", StringComparison.Ordinal)).Select(k => (Key: k[7..], Item: G.Fate(k))).Where(f => f.Item.Body.Length > 0)
+			.Select(f => new EndCall.One(Face(f.Key), f.Item.Head, f.Item.Body, f.Key == "thomas" && G.S.Flags.Contains("thomas_wait") ? Body.Well with { Life = 0.45f, Walk = 1.1f } : Body.Well)).ToList();
 		_page.AddChild(new EndCall(all, 62, 640, 170));
 		var on = Kit.Lever(T("THE BOOK ☞"), 420, 60, () => { Cues.FinishAll(); Book(); }, 24, sound: "page_turn");
 		Ring(on);
@@ -219,24 +231,29 @@ public partial class EndScreen : Control
 		_page.AddChild(new MagazineTable { AnchorRight = 1, AnchorBottom = 1 });
 		var leaf = new Control { MouseFilter = MouseFilterEnum.Ignore };
 		_page.AddChild(leaf);
-		leaf.AddChild(new LedgerPaper { Position = new Vector2(190, 12), Size = new Vector2(900, 600), MouseFilter = MouseFilterEnum.Ignore });
+		var sold = G.S.Sales.Where(s => s.Month == 1).Take(9).ToList();
+		var y = 100f;
+		var ruled = Math.Max(y + 33.5f * (sold.Count + (G.From > 1885 ? 1 : 0)), 100 + 33.5f * 5);
+		leaf.AddChild(new LedgerPaper { Position = new Vector2(190, 12), Size = new Vector2(900, 600), Ruled = ruled - 12 - 6, MouseFilter = MouseFilterEnum.Ignore });
 		var C = HorizontalAlignment.Center;
 		// (what was written there has had time to go brown)
 		var old = new Color(Print.Ink, 0.62f);
 		leaf.AddChild(Kit.At(Kit.Wood(T("January, 1885."), 26, C, wrap: false), 190, 26, 900));
-		var y = 100f;
 		// whoever came in later never saw this page, and there's somebody else's writing on it
 		if (G.From > 1885)
 		{
 			leaf.AddChild(Kit.At(Kit.Italic(T("This page is in the other man’s hand."), 22, color: old, wrap: false), 300, y, 760));
 			y += 33.5f;
 		}
-		foreach (var s in G.S.Sales.Where(s => s.Month == 1).Take(9))
+		foreach (var s in sold)
 		{
-			leaf.AddChild(Kit.At(Kit.Italic(F($"{G.C.CastBy[s.Person].Name}. Sold, one. {Game.Cents(s.Price)}."), 22, color: old, wrap: false), 300, y, 760));
+			// who it was; one bottle; and what it came to
+			leaf.AddChild(Kit.At(Kit.Italic(G.C.CastBy[s.Person].Name, 22, color: old, wrap: false), 300, y, 296));
+			leaf.AddChild(Kit.At(Kit.Italic(T("Sold, one."), 21, color: old, wrap: false), 611, y, 106));
+			leaf.AddChild(Kit.At(Kit.Italic(Game.Cents(s.Price), 22, HorizontalAlignment.Right, old, wrap: false), 726, y, 112));
 			y += 33.5f;
 		}
-		y = Math.Max(y, 100 + 33.5f * 5);
+		y = ruled;
 		var day = Kit.Wood(G.Last == "label" ? T("January, 1907.") : T("1907."), 21, wrap: false);
 		var line = Kit.Italic(G.LastEntry(), 30, wrap: false);
 		leaf.AddChild(Kit.At(day, 300, y, 760, 30));
@@ -330,10 +347,10 @@ public partial class EndCall : Control
 	public sealed record One(string Cut, string Head, string Says, Body Body);
 
 	/// <summary>Somebody as high as a finger, cut out in one piece and stood up.</summary>
-	private sealed class Figure { public TextureRect Pic = null!; public Vector2 Feet; public float Life, Lean, Hop, Phase, Bow; public bool Going; }
+	private sealed class Figure { public TextureRect Pic = null!; public Vector2 Feet; public float Life, Lean, Hop, Phase, Bow, Side, Step, Turn = 1, Faces = 1; public bool Going, Chair; }
 	private readonly List<Figure> _on = new();
 	private readonly RandomNumberGenerator _rng = new();
-	private double _next = 2, _t;
+	private double _next = 0.6, _t;
 
 	/// <param name="top">Where they begin, down the page.</param>
 	/// <param name="high">How much of it there is for them.</param>
@@ -358,13 +375,14 @@ public partial class EndCall : Control
 			words.Add(v);
 			AddChild(Kit.At(v, x + 82, y, 314, h - 10));
 			// (whoever's broad is brought down to the place there is)
-			var t = YearsArt.Has("call_" + one.Cut) ? YearsArt.Of("call_" + one.Cut) : Print.Cut(one.Cut) ?? Print.Cut("wc_clerk")!;
-			var k = Math.Min(Math.Min(150, h - 14) / t.GetHeight(), 88f / t.GetWidth());
+			var t = YearsArt.Has("call_" + one.Cut) ? YearsArt.Of("call_" + one.Cut) : Kit.Small(one.Cut, 150);
+			var thing = one.Cut.StartsWith("prop_", StringComparison.Ordinal);
+			var k = Math.Min(Math.Min(150, h - 14) / t.GetHeight(), (thing ? 76f : 88f) / t.GetWidth());
 			var pic = TitleArt.Hang(t, 0, 0, t.GetWidth() * k, 1, 0, 0);
 			pic.PivotOffset = new Vector2(pic.Size.X / 2, pic.Size.Y);
 			AddChild(pic);
-			var stone = one.Cut == "wc_gravestone";
-			var f = new Figure { Pic = pic, Feet = new Vector2(x + 36, y + h - 10), Life = stone ? 0 : one.Body.Life, Phase = _rng.Randf() * 6 };
+			var stone = thing || one.Cut == "wc_gravestone";
+			var f = new Figure { Pic = pic, Feet = new Vector2(x + 36, y + h - 10), Life = stone ? 0 : one.Body.Life, Phase = _rng.Randf() * 6, Chair = one.Cut is "wc_widow_c" or "wc_tuttle_chair" };
 			_on.Add(f);
 			Put(f);
 			// nothing comes on for the dead. It's there
@@ -390,24 +408,54 @@ public partial class EndCall : Control
 	{
 		var t = (float)_t;
 		var breath = f.Going ? 0 : f.Life * MathF.Sin(t * 1.9f + f.Phase);
-		f.Pic.Position = f.Feet - f.Pic.PivotOffset - new Vector2(0, f.Hop);
-		f.Pic.Scale = new Vector2(1, 1 + 0.009f * breath);
-		f.Pic.RotationDegrees = f.Lean + (f.Going ? 0 : 0.8f * f.Life * MathF.Sin(t * 0.8f + f.Phase) + f.Bow);
+		// (whoever's in a chair rocks)
+		var sway = f.Going ? 0 : f.Chair ? 4.2f * MathF.Sin(t * 1.7f + f.Phase) : 1.7f * f.Life * MathF.Sin(t * 0.9f + f.Phase);
+		f.Pic.Position = f.Feet - f.Pic.PivotOffset - new Vector2(-f.Side, f.Hop);
+		f.Pic.Scale = new Vector2(f.Turn, 1 + 0.012f * breath);
+		f.Pic.RotationDegrees = f.Lean + sway + f.Bow;
 	}
+
+	/// <summary>Something that people do while they're stood there.</summary>
+	private void Does(Figure f, int what)
+	{
+		if (f.Life <= 0 || f.Going) return;
+		if (f.Chair) { f.Bow = 6; return; }
+		switch (what)
+		{
+			case 0: f.Bow = f.Faces * 11; break;
+			case 1: f.Hop = 9; break;
+			case 2: f.Faces = -f.Faces; break;
+			default: f.Step = f.Step > 0 ? -9 : 9; break;
+		}
+	}
+
+	private Figure? _under;
 
 	public override void _Process(double delta)
 	{
 		if (Motion.Now == Motion.Level.None) return;
 		var dt = (float)Math.Min(delta, 0.1);
 		_t += dt;
-		foreach (var f in _on) { if (f.Life <= 0) continue; f.Bow = Mathf.MoveToward(f.Bow, 0, dt * 9); if (!f.Going) f.Hop = Mathf.MoveToward(f.Hop, 0, dt * 30); Put(f); }
-		_next -= dt;
-		if (_next > 0 || Cues.Busy) return;
+		foreach (var f in _on)
+		{
+			if (f.Life <= 0) continue;
+			f.Bow = Mathf.MoveToward(f.Bow, 0, dt * 13);
+			// round, as a piece of card goes round
+			if (f.Turn != f.Faces) f.Turn = Mathf.MoveToward(f.Turn, f.Faces, dt * 5);
+			if (!f.Going) { f.Hop = Mathf.MoveToward(f.Hop, 0, dt * 34); if (f.Side != f.Step) { f.Side = Mathf.MoveToward(f.Side, f.Step, dt * 26); f.Hop = Math.Max(f.Hop, 2.4f * Math.Abs(MathF.Sin(f.Side * 0.7f))); } }
+			Put(f);
+		}
+		if (Cues.Busy) return;
+		// whoever's pointed at knows it
+		var at = GetViewport().GetMousePosition();
+		var under = _on.FirstOrDefault(f => f.Life > 0 && new Rect2(f.Feet - new Vector2(38, 110), new Vector2(76, 114)).HasPoint(at));
+		if (under != _under) { _under = under; if (under != null) { Does(under, 0); under.Hop = 7; Sfx.Play("shuffle", -6, at: under.Feet.X); } }
+		_next -= dt * (Motion.Now == Motion.Level.Less ? 0.4f : 1);
+		if (_next > 0) return;
 		// one or other of them does something about it, now and then
-		_next = _rng.RandfRange(0.8f, 2);
+		_next = _rng.RandfRange(0.25f, 0.7f);
 		var one = _on[(int)(_rng.Randi() % (uint)_on.Count)];
-		if (one.Life < 0.5f) return;
-		if (_rng.Randf() < 0.5f) one.Bow = 7; else one.Hop = 4;
+		if (one.Life >= 0.5f || _rng.Randf() < 0.3f) Does(one, (int)(_rng.Randi() % 4));
 	}
 }
 

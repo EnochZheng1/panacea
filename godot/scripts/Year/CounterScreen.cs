@@ -222,7 +222,7 @@ public partial class CounterScreen : Control
 				// it's there, with what's in the way of it, and its number; it says no if it's pressed
 				var says = new Chip("", why, ChipLook.Likely, "");
 				var fits = Tickets.Width(says) < w - 40;
-				b = Kit.Choice(o.Label, fits ? o.Note : why, w, h, () => { }, cut, "", narrow ? 19 : 20, fits ? new[] { says } : Array.Empty<Chip>(), 2);
+				b = Kit.Choice(o.Label, fits ? o.Note : why, w, h, () => { }, cut, "", narrow ? 19 : 20, fits ? new[] { says } : Array.Empty<Chip>(), Math.Min(2, Rows(o, new Rect2(x, y, w, h))));
 				b.Disabled = true; Print.Refuses(b);
 				b.AddThemeStyleboxOverride("disabled", Print.Box(new Color("d9d4c6"), Print.Ink, 1, 0));
 				b.SetMeta("card", o.Label + " | " + F($"shut: {why}"));
@@ -232,17 +232,36 @@ public partial class CounterScreen : Control
 				cards.Add(b);
 				return;
 			}
-			b = Kit.Choice(o.Label, o.Note, w, h, () => Pick(o.Id, b), cut, o.Warning, narrow ? 19 : 20, G.Chips(G.Forecast(o.Id)), CardLay.Rows(o, new Rect2(x, y, w, h)));
+			b = Kit.Choice(o.Label, o.Note, w, h, () => Pick(o.Id, b), cut, o.Warning, narrow ? 19 : 20, G.Chips(G.Forecast(o.Id)), Rows(o, new Rect2(x, y, w, h)));
 			// its number, in the corner: that key takes it
 			if (options.Count > 1 && b.GetChildOrNull<Control>(0) is { } row) { row.OffsetRight = -34; b.AddChild(new Numeral(cards.Count + 1) { Position = new Vector2(w - 26, 6) }); }
 			_bench.AddChild(Kit.At(b, x, y, w, h));
 			cards.Add(b);
 		}
-		foreach (var (o, at) in CardLay.Of(options, o => G.Chips(G.Forecast(o.Id)))) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
+		foreach (var (o, at) in Lay(options, o => G.Chips(G.Forecast(o.Id)))) Put(o, at.Position.X, at.Position.Y, at.Size.X, at.Size.Y);
 		_alone = options.Count == 1 ? cards[0].GetRect() : null;
 		if (cards.OfType<Button>().FirstOrDefault(b => !b.Disabled) is { } first) YearMain.Start(first);
 		return cards;
 	}
+
+	/// <summary>
+	/// Three bottles, and three or four other things: two rows of them, and none of them upright. What there is to sell has the upper row, and says its little
+	/// beside its bottle; the rest have the lower one, which is the higher of the two, and their tickets have the whole of a card to lie on.
+	/// </summary>
+	private static List<(Option Card, Rect2 At)>? Six(List<Option> options)
+	{
+		var sells = options.Where(o => o.Remedy != null).ToList(); var rest = options.Where(o => o.Remedy == null).ToList();
+		if (sells.Count != 3 || rest.Count is < 3 or > 4) return null;
+		const float top = 560, upper = 100, lower = 130;
+		var all = new List<(Option, Rect2)>();
+		void Row(List<Option> some, float y, float h) { var w = (CardLay.Right - CardLay.Left - CardLay.Gap * (some.Count - 1)) / some.Count; for (var i = 0; i < some.Count; i++) all.Add((some[i], new Rect2(CardLay.Left + i * (w + CardLay.Gap), y, w, h))); }
+		Row(sells, top, upper); Row(rest, top + upper + 8, lower);
+		return all;
+	}
+
+	/// <summary>Where each of them lies on the counter; and how many rows of tickets there's room for on it.</summary>
+	internal static List<(Option Card, Rect2 At)> Lay(List<Option> options, Func<Option, IReadOnlyList<Chip>> chips) => Six(options) ?? CardLay.Of(options, chips);
+	internal static int Rows(Option o, Rect2 at) => o.Remedy != null && at.Size.Y < 150 ? 1 : o.Remedy == null && at.Size.Y is > 120 and < 150 ? 2 : CardLay.Rows(o, at);
 
 	/// <summary>Why a card can't be taken, though it's there. (The rules say it: it's here so that there's one place to ask.)</summary>
 	private static string? Shut(Option o) => o.Shut;
@@ -315,6 +334,8 @@ public partial class CounterScreen : Control
 		{
 			if (id == "chair") shop.GivenTheChair();
 			if (s.Id == "h2" && id == "window") shop.GivesTheWindow(c, 0.5f);
+			if (s.Id == "b5" && id == "hang") shop.HangsTheClock(c, 0.3f, 9);
+			if (s.Id == "b_clock" && id == "take") shop.HangsTheClock(c, 0.9f, 0);
 			// (she has washed it)
 			if (s.Id == "e_dead1" && id == "truth") shop.Leaves(c, 3.2f, "bottle_empty");
 			if (s.Id == "e_shoes" && id == "kneel") shop.ThreeSteps(c, 0.5f);

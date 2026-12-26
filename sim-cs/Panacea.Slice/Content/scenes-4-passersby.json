@@ -132,6 +132,14 @@
         "reply": "“I don’t know that one,” he says. “I expect it’s very good.” He is too polite to be let out by himself."
       },
       {
+        "id": "none",
+        "label": "Say that there wasn’t one",
+        "note": "It’s true. He could say so to anybody.",
+        "when": "cash<6 & rules>=2",
+        "do": ["talk 3", "name 4"],
+        "reply": "“No,” says Dr. Abbott. “I’d wondered.” He looks along the shelf. “It’s very neatly done,” he says. He doesn’t mention it to anybody. He mentions it to the postman."
+      },
+      {
         "id": "hire",
         "label": "Say there wasn’t one, and offer him Tuesdays",
         "note": "$6 down, and his breakfast, Tuesdays. It would be a real doctor.",
@@ -636,6 +644,14 @@
         "when": "cash>=15"
       },
       {
+        "id": "all2",
+        "label": "Say you wrote every one, and ask for time",
+        "note": "It’s a false statement, and you haven’t the $15. They’d take it by the month.",
+        "when": "cash<15 & rules>=2",
+        "do": ["talk 14", "name 6", "trust kraus 2", "rent 150"],
+        "reply": "“The company is always glad to give time,” says Mr. Harkness. It’s a dollar and a half a month. You ask him for how long, and he’s putting on his hat."
+      },
+      {
         "id": "none",
         "label": "Say you wrote none of them",
         "note": "It would keep you out of it.",
@@ -663,6 +679,14 @@
         "note": "$18, books and coal. {whose}",
         "do": ["cash -1800", "flag lucia_school", "name 5"],
         "reply": "She takes the thimble off, and doesn’t know where to put it. She puts it on the shelf with the bottles."
+      },
+      {
+        "id": "lamp",
+        "label": "Let her sew here after school, by your lamp",
+        "note": "She’d go to school, then. It’s your oil: a dollar a month.",
+        "when": "cash<18 & rules>=2",
+        "do": ["rent 100", "flag lucia_school", "name 4"],
+        "reply": "She comes at four, and goes at nine. She does her sums out loud, to the machine."
       },
       {
         "id": "write",
@@ -707,6 +731,14 @@
         "note": "$10. She will have to say which.",
         "do": ["cash -1000", "name 3"],
         "reply": "“Which half?” says Mrs. Ricci. She waits, in case you have a view. Then she goes back and does it herself. She leaves out her own."
+      },
+      {
+        "id": "own",
+        "label": "Send round what’s in your own cellar",
+        "note": "You’d be buying it by the pail, after: $2 a month more.",
+        "when": "cash<10 & rules>=2",
+        "do": ["rent 200", "name 6"],
+        "reply": "It goes round to the court in a perambulator. “It’s the shop’s,” says Mrs. Ricci. She counts the lumps, and writes it down as something owed. You serve in your coat till March."
       },
       {
         "id": "no",

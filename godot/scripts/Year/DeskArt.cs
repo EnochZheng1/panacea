@@ -86,6 +86,36 @@ internal static class DeskArt
 		}
 	}
 
+	private static readonly string[] Titles = { "MR", "MRS", "DR", "ST", "REV" };
+	/// <summary>Where a line draws breath: its commas and its stops, and not the last of them.</summary>
+	public static IEnumerable<int> Breaths(string text) => Enumerable.Range(0, Math.Max(0, text.Length - 1)).Where(i =>
+		text[i] is ',' or '.' or ';' or ':' or '?' or '!' or '，' or '。' or '；' or '：' or '？' or '！' or '、'
+		&& (text[i] > 0x80 || text[i + 1] == ' ')
+		&& (text[i] != '.' || !Titles.Contains(text[..i].Split(' ')[^1].ToUpperInvariant()))
+		&& text[(i + 1)..].Trim().Length > 0);
+
+	/// <summary>
+	/// A headline that won't go on one line is broken where it draws breath, at a comma or a stop, before it's broken anywhere else, if that doesn't
+	/// make more lines of it than there may be. (The stop after Mr. isn't one.)
+	/// </summary>
+	public static string Breathe(string text, Font font, int size, float w, int lines)
+	{
+		if (Wide(text, font, size) <= w) return text;
+		string? best = null; var least = (Lines: int.MaxValue, Long: float.MaxValue);
+		foreach (var i in Breaths(text))
+		{
+			var (a, b) = (text[..(i + 1)], text[(i + 1)..].TrimStart());
+			// (what's after it may have another in it)
+			b = Breathe(b, font, size, w, Math.Max(1, lines - 1));
+			var n = Set(a, font, size, w).Lines + Set(b, font, size, w).Lines;
+			var longest = Math.Max(Wide(a, font, size), b.Split('\n').Max(x => Wide(x, font, size)));
+			if (n > lines || (n, longest).CompareTo(least) >= 0) continue;
+			least = (n, longest);
+			best = a + "\n" + b;
+		}
+		return best ?? text;
+	}
+
 	/// <summary>The largest size, from one down to another, at which a line goes into so much room.</summary>
 	public static int Fit(string text, Font font, float w, int from, int least)
 	{

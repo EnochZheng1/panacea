@@ -517,6 +517,14 @@
         "reply": "On the first night he sells you his boots. On the second he wants them back. On the third he’s asleep, with his hands lying open on the blanket, quite still, like somebody else’s."
       },
       {
+        "id": "late",
+        "label": "Keep the shop open, and sit with him at night",
+        "note": "You haven’t a week to lose. It’ll be the days that are bad.",
+        "when": "cash<6 & rules>=2",
+        "do": ["habit kraus -10", "harm kraus -2", "trust kraus 3", "name 3"],
+        "reply": "He gets through the nights. It’s the days that he isn’t sure of. “I can hear the till,” says Mr. Kraus. “It’s company.”"
+      },
+      {
         "id": "no",
         "label": "Refuse him",
         "note": "There’s always somebody who won’t.",
@@ -674,6 +682,14 @@
         "reply": "She waves from the rail. She isn’t waving quite at you. But it’s the right ferry, and she’s on it."
       },
       {
+        "id": "ferry2",
+        "label": "Put her on the ferry yourself, now, in the hat",
+        "note": "It’s a nickel. The man at the gate will have to have one.",
+        "when": "cash<0.05 & rules>=2",
+        "do": ["habit bradford -20", "harm bradford -4", "name 6", "flag b_sister", "gone bradford"],
+        "reply": "She waves from the rail. She isn’t waving quite at you. But it’s the right ferry, and she’s on it."
+      },
+      {
         "id": "yes",
         "label": "Say that it’s fast",
         "note": "It is a kind thing to say.",
@@ -708,6 +724,14 @@
           "gone bradford"
         ],
         "reply": "She’s in the ninth bed. Somebody has done her hair. “I’m so sorry,” says Mrs. Bradford. “Have you had to open by yourself?”"
+      },
+      {
+        "id": "word",
+        "label": "Send word up to Bellevue, how her name’s spelled",
+        "note": "It’s two miles, in the snow, and the policeman’s going that way.",
+        "when": "cash<2 & rules>=2",
+        "do": ["habit bradford -20", "harm bradford -9", "name 2", "flag b_found", "unflag b_step", "gone bradford"],
+        "reply": "She’s in the ninth bed. It has her name over it, with the d in. “Somebody must have told them,” she says, to the eighth."
       },
       {
         "id": "take",
@@ -1023,6 +1047,14 @@
         "when": "cash>=6"
       },
       {
+        "id": "aunt",
+        "label": "Write to her aunt, and ask if she’d send the fare",
+        "note": "She keeps hens. It’ll come in eggs.",
+        "when": "cash<6 & rules>=2",
+        "do": ["flag m_spring", "gone marino", "name 3", "news vineland"],
+        "reply": "It comes in eggs. The grocer in Hester street gives $6 for them, and is up two nights with the bookkeeping. She leaves you the straw."
+      },
+      {
         "id": "no",
         "label": "Say that you wish you could",
         "note": "You could.",
@@ -1057,6 +1089,14 @@
         "when": "cash>=15",
         "do": ["cash -1500", "name 8", "flag lucia_learns", "news lucia"],
         "reply": "“Why?” says Lucia. You find that you haven’t got it ready. “I’ll pay it back,” she says. “With the interest. I can do interest.”"
+      },
+      {
+        "id": "owe",
+        "label": "Send her back to school, and owe for it",
+        "note": "They’d take a dollar and a half a month. They’d sooner not.",
+        "when": "cash<15 & rules>=2",
+        "do": ["rent 150", "name 8", "flag lucia_learns", "news lucia"],
+        "reply": "“Then we’d both owe,” says Lucia. She seems to like it better. She rules a line down the middle of the page."
       },
       {
         "id": "bench",

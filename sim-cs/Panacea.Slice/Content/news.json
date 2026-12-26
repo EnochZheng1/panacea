@@ -335,7 +335,7 @@
     "id": "clock_shop",
     "weight": 41,
     "head": "THE WRONG TIME, FREE",
-    "body": "A clock has been hung beside Dr. {dr}’s door. It is wrong, and beside it is a card which is right, and which a lady changes.",
+    "body": "A clock has been hung by Dr. {dr}’s door. It is wrong, and beside it is a card which is right, and which a lady changes.",
     "cut": "wc_widow_chair"
   },
   {

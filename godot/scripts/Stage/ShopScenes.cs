@@ -378,6 +378,22 @@ public partial class Shop
 		"cigar" => 22, "card" => 34, "glove" or "envelope" => 46, "row_of_letters" or "parcel" => 56, "bundle" or "shawl_bundle" or "gazette" or "case_of_medals" => 64, "ice_block" or "cutting" or "ledger" or "envelopes" or "jar_white" => 70,
 		"spoon" or "letter" or "forms" or "scrapbook" => 76, "bag" or "jug" => 84, "list" or "carpetbag" or "bottle_empty" or "bottle_half" or "small_scale" => 98, "clock" => 112, "clock_wrapped" => 130, _ => 74,
 	};
+	/// <summary>Mr. Bradford's clock goes up on the wall, from her lap or out of its shawl, and strikes whatever it likes.</summary>
+	public void HangsTheClock(Cues c, float t, int strikes)
+	{
+		var lap = _down.OfType<TextureRect>().FirstOrDefault(d => IsInstanceValid(d) && (d.Texture == Print.Cut("prop_clock") || d.Texture == Print.Cut("prop_clock_wrapped")));
+		var from = lap != null ? lap.Position : new Vector2(300, 420);
+		_clock.Visible = false;
+		var up = Cutout.Pic("shop_clock", from.X, from.Y, 54, 1, 3, 0.1f);
+		up.Visible = false;
+		_moving.AddChild(up);
+		c.At(t, () => { up.Visible = true; if (lap != null && IsInstanceValid(lap)) lap.Visible = false; });
+		c.Over(t, 0.7f, f => { if (IsInstanceValid(up)) { up.Position = from.Lerp(new Vector2(1138, 112), f) - new Vector2(0, 60 * MathF.Sin(f * MathF.PI)); up.RotationDegrees = 7 * (1 - f); } }, Ease.Both);
+		c.At(t + 0.7f, () => { _clock.Visible = true; if (IsInstanceValid(up)) up.QueueFree(); });
+		c.Sound(t + 0.7f, "clock_wind", -3, at: 1165);
+		for (var i = 0; i < strikes; i++) c.Sound(t + 1.5f + i * 0.7f, "clock_stroke", -5, at: 1165);
+	}
+
 	/// <summary>They put something down on the counter, and don't take it away with them. It's there till the next one's come up.</summary>
 	public void Leaves(Cues c, float t, string what)
 	{
@@ -406,7 +422,8 @@ public partial class Shop
 			var it = Cutout.Stand(lap, High(on_), new Vector2(286, 520), 1, 3);
 			it.Visible = false; it.RotationDegrees = 7;
 			Plane(Depth.Front).AddChild(it); _down.Add(it);
-			c.At(there + 0.16f, () => { if (IsInstanceValid(it)) it.Visible = true; });
+			// (she's come up out of the queue since it was put here, and would be in front of it)
+			c.At(there + 0.16f, () => { if (!IsInstanceValid(it)) return; it.Visible = true; it.GetParent()?.MoveChild(it, -1); });
 		}
 		foreach (var cue in how.Cues)
 		{
@@ -440,7 +457,7 @@ public partial class Shop
 				case "sit":
 					// the upper half of them goes down behind the counter, and the back of whatever it is stands up behind them
 					var on = arg switch { "barrel" => "barrel", "stool" => "stool", _ => "chair" };
-					var seat = Cutout.Stand(on, on switch { "barrel" => 178, "stool" => 130, _ => 268 }, new Vector2(p.Walking ? 244 : p.Feet.X + 12, 676), 0.94f, 3);
+					var seat = Cutout.Stand(on, on switch { "barrel" => 178, "stool" => 130, _ => 268 }, new Vector2(_stand.Feet.X + 12, 676), 0.94f, 3);
 					Plane(Depth.Front).AddChild(seat); Plane(Depth.Front).MoveChild(seat, 0); _down.Add(seat);
 					c.At(there, () => { }).Walk(there + 0.12f, p, Guest.At(one.Cut).Feet + new Vector2(8, on == "chair" ? 60 : 44), Guest.At(one.Cut).Tall, 0.24f, () => Forward(one));
 					break;
@@ -473,11 +490,126 @@ public partial class Shop
 
 	// ---------- Christmas Eve ----------
 
-	private readonly List<Puppet> _ward = new();
+	/// <summary>Those who have come in with the hat; and whoever of them was in the queue already, and has only stepped out of it.</summary>
+	private readonly List<(Puppet P, Guest? Queued)> _ward = new();
 	private static readonly string[] Ward = { "wc_kraus", "wc_widow_c", "wc_longshoreman", "wc_seamstress_c", "wc_boy", "wc_ricci", "wc_longshoreman_b" };
 
 	/// <summary>Whoever would come, stands outside in the snow, while Mr. Tuttle's at the counter: all of them, or not enough, or nobody.</summary>
 	public void Outside(int many) => Street!.OnTheStep(Ward.Take(many), 7);
+
+	// ---------- Mr. Tuttle, in 1906 ----------
+
+	/// <summary>He comes chair and all, with a dog on his knee.</summary>
+	private const string Carried = "wc_tuttle_chair";
+	private Puppet? _bearer;
+
+	private float CarriedIn(Cues c, float t, Guest one, Vector2 stop, float tall, bool waiting, bool bell)
+	{
+		_bearer?.QueueFree();
+		// (a grandson: he's told that he does it wrong)
+		var boy = _bearer = new Puppet("wc_clerk_b", Guest.Back("wc_clerk_b"), Sill, 0.9f) { Halo = 3, TalksWith = false, Visible = false };
+		Plane(Depth.Front).AddChild(boy); Plane(Depth.Front).MoveChild(boy, 0);
+		var from = waiting ? one.P.Feet : Sill + new Vector2(0, 8);
+		var small = Guest.Back(Carried);
+		var big = Guest.At("wc_clerk_b").Tall;
+		if (!waiting) { c.At(t, () => DoorOpens(bell)); t += 0.22f; }
+		c.At(t, () => { Put(one.P, Plane(Depth.Front), from, small); one.P.Tone = 1; one.P.Halo = 4.5f; });
+		// (whoever's behind the chair isn't seen before it is)
+		c.At(t + 0.08f, () => boy.Visible = true);
+		c.Over(t, 1.35f, f =>
+		{
+			var at = from.Lerp(stop, f); var high = Mathf.Lerp(small, tall, f);
+			// it goes up at one side, and then at the other
+			one.P.Walk(at - new Vector2(0, 26 + 5 * MathF.Abs(MathF.Sin(f * 19))), high, 0);
+			// (he's carried face forward, and the dog's at the one side of him all the way)
+			one.P.Left = false;
+			one.P.PivotOffset = new Vector2(one.P.Size.X / 2, one.P.Size.Y); one.P.RotationDegrees = 3.2f * MathF.Sin(f * 19) * (f < 1 ? 1 : 0);
+			boy.Walk(at + new Vector2(66 * high / tall, 60 * f), Mathf.Lerp(Guest.Back("wc_clerk_b"), big, f), 0);
+		}, Ease.Both);
+		var down = t + 1.35f;
+		c.Over(down, 0.12f, f => { one.P.RotationDegrees = 0; one.P.Walk(stop - new Vector2(0, 26 * (1 - f)), tall, 0); }, Ease.In);
+		c.Sound(down + 0.1f, "chair", 3, 0.8f, at: 240);
+		c.At(down + 0.12f, () => { Knock(2); if (IsInstanceValid(boy)) boy.React(Mood.Sad); });
+		// and he goes and waits by the door
+		c.At(down + 0.7f, () => { Put(boy, _queueOn, boy.Feet, boy.Tall, 0); boy.Tone = 0.7f; });
+		c.Walk(down + 0.72f, boy, new Vector2(1262, 520), Guest.Back("wc_clerk_b"), 0.9f, () => boy.Left = true);
+		if (!waiting) c.At(down, () => DoorShuts());
+		return down + 0.14f;
+	}
+
+	private void CarriedOut(Cues c, float t, Guest one)
+	{
+		var p = one.P; var boy = _bearer; _bearer = null;
+		var (from, tall) = (p.Feet, p.Tall); var to = Sill + new Vector2(0, 8); var small = Guest.Back(Carried);
+		c.At(t, () => { Put(p, _queueOn, p.Feet, p.Tall, 0); p.Halo = 3; });
+		if (boy != null && IsInstanceValid(boy)) c.Walk(t, boy, from + new Vector2(66, 40), Guest.At("wc_clerk_b").Tall, 0.45f);
+		c.Over(t + 0.45f, 1.1f, f =>
+		{
+			if (!IsInstanceValid(p)) return;
+			p.PivotOffset = new Vector2(p.Size.X / 2, p.Size.Y); p.RotationDegrees = 3 * MathF.Sin(f * 17);
+			p.Walk(from.Lerp(to, f) - new Vector2(0, 22), Mathf.Lerp(tall, small, f), 0);
+			if (boy != null && IsInstanceValid(boy)) boy.Walk(from.Lerp(to, f) + new Vector2(66 * Mathf.Lerp(1, small / tall, f), 40 * (1 - f)), Mathf.Lerp(Guest.At("wc_clerk_b").Tall, Guest.Back("wc_clerk_b"), f), 0);
+		}, Ease.Both);
+		c.At(t + 1.3f, () => { _held = false; DoorOpens(); });
+		c.At(t + 1.56f, () => { if (IsInstanceValid(p)) p.QueueFree(); if (boy != null && IsInstanceValid(boy)) boy.QueueFree(); });
+		c.At(t + 1.9f, () => DoorShuts());
+	}
+
+	/// <summary>Mrs. Peck's ribbon, across her front. It's pinned to her, and goes where she goes.</summary>
+	private sealed partial class Sash : Prop
+	{
+		public override void _Process(double delta) { if (GetParent() is Control on) Scale = Vector2.One * on.Size.Y / 440; }
+		public override void _Draw()
+		{
+			var a = new Vector2(86, 131); var b = new Vector2(158, 211);
+			var way = (b - a).Normalized(); var side = way.Orthogonal() * 10.5f;
+			DrawColoredPolygon(new[] { b - side + way * 2, b + side, b + new Vector2(16, 30), b + new Vector2(6, 24), b + new Vector2(-3, 33) }, Kit.White);
+			DrawPolyline(new[] { b - side + way * 2, b + new Vector2(-3, 33), b + new Vector2(6, 24), b + new Vector2(16, 30), b + side }, Print.Ink, 2, true);
+			var band = new[] { a - side, a + side, b + side, b - side };
+			DrawColoredPolygon(band, Kit.White);
+			DrawLine(band[0], band[3], Print.Ink, 2.2f, true); DrawLine(band[1], band[2], Print.Ink, 2.2f, true);
+			var says = T("TOTAL ABSTINENCE"); var long_ = a.DistanceTo(b) - 4;
+			var size = 15;
+			while (size > 6 && Print.Rye.GetStringSize(says, HorizontalAlignment.Left, -1, size).X > long_) size--;
+			DrawSetTransform(a, way.Angle());
+			DrawString(Print.Rye, new Vector2(2, size * 0.36f), says, HorizontalAlignment.Center, long_, size, Print.Ink);
+			DrawSetTransform(Vector2.Zero);
+		}
+	}
+
+	/// <summary>They've given what they had, and they go home; whoever was waiting goes back to where he stood.</summary>
+	private void TheWardGoes(Cues c, float t)
+	{
+		if (_ward.Count == 0) return;
+		_held = false;
+		var n = 0;
+		foreach (var (p, queued) in _ward)
+		{
+			if (!IsInstanceValid(p)) continue;
+			p.Hold(null);
+			if (queued != null && _queue.Contains(queued)) { Put(p, _queueOn, p.Feet, p.Tall); p.Tone = 0.84f; continue; }
+			Put(p, _queueOn, p.Feet, p.Tall, 0);
+			var at = t + n++ * 0.07f;
+			c.Walk(at, p, Sill + new Vector2(0, 8), Guest.Back(p.Cut), 0.5f + Math.Abs(p.Feet.X - Sill.X) / 1400);
+			c.At(at + 0.52f + Math.Abs(p.Feet.X - Sill.X) / 1400, p.QueueFree);
+		}
+		if (n > 0) { c.At(t + 0.1f, () => DoorOpens(false)); c.At(t + 0.9f + n * 0.07f, () => DoorShuts()); }
+		_ward.Clear();
+	}
+
+	/// <summary>Whether two pictures are of the one person: with her child or without him, on her feet or sitting down, then or twenty years after.</summary>
+	private static bool Same(string a, string b)
+	{
+		static string Who(string cut) => cut switch
+		{
+			"wc_ellsworth" or "wc_ellsworth_quiet" or "wc_mother_walk" or "wc_mother_awake" or "wc_mother_sick" or "wc_mother_cry" => "ellsworth",
+			"wc_widow_chair" => "wc_widow", "wc_kraus_old" => "wc_kraus", "wc_pell_old" => "wc_clerk", "wc_lucia_grown" => "wc_girl", "wc_filomena_grown" => "wc_seamstress", "wc_tuttle_chair" => "wc_oldman", "wc_peck" => "wc_lady_c", _ => cut,
+		};
+		return Who(a) == Who(b);
+	}
+
+	/// <summary>Whether somebody's in here now: they can't be going past the window as well.</summary>
+	private bool IsIn(string cut) => Caller is { } c && Same(c.Cut, cut) || _sitter != null && Same("wc_widow", cut) || _queue.Any(q => Same(q.Cut, cut)) || _ward.Any(w => IsInstanceValid(w.P) && Same(w.P.Cut, cut));
 
 	/// <summary>And they come in, with a hat. It takes until nine.</summary>
 	public void TheWardPays(Cues c, float t, int owed, Action<float> counted)
@@ -488,17 +620,22 @@ public partial class Shop
 		for (var i = 0; i < Ward.Length; i++)
 		{
 			var cut = Ward[i];
-			var p = new Puppet(cut, Guest.Out(cut), new Vector2(-60, 392), 0.8f) { Halo = 3 };
-			p.Visible = false;
-			Street!.Doorway.AddChild(p);
-			_ward.Add(p);
+			// (it's somebody else's hat, if he's dead)
+			if (cut == "wc_kraus" && !_g!.P("kraus").Alive) cut = "wc_longshoreman_c";
+			if (Caller is { } at_ && Same(at_.Cut, cut) || _sitter != null && Same("wc_widow", cut)) continue;
+			// nobody's here twice: whoever's waiting already steps out of the queue, and has the hat
+			var queued = _queue.FirstOrDefault(q => Same(q.Cut, cut));
+			var p = queued?.P ?? new Puppet(cut, Guest.Out(cut), new Vector2(-60, 392), 0.8f) { Halo = 3 };
+			if (queued == null) { p.Visible = false; Street!.Doorway.AddChild(p); }
+			_ward.Add((p, queued));
 			var at = t + 0.3f + i * 0.26f;
 			var tall = Guest.At(cut).Tall * (i == 0 ? 0.86f : 0.66f);
 			var to = new Vector2(x[i], i == 0 ? 630 : 574 - i % 2 * 9);
-			c.At(at, () => { p.Visible = true; Put(p, Plane(Depth.Front), Sill + new Vector2(0, 10), Guest.Back(cut), 0); p.Tone = i == 0 ? 1 : 0.92f; if (cut == "wc_kraus") p.Hold("prop_hat_of_nickels", 62, true); });
+			var hat = i == 0;
+			c.At(at, () => { p.Visible = true; Put(p, Plane(Depth.Front), queued != null ? p.Feet : Sill + new Vector2(0, 10), queued != null ? p.Tall : Guest.Back(cut), 0); p.Tone = hat ? 1 : 0.92f; if (hat) p.Hold("prop_hat_of_nickels", 62, true); });
 			c.Walk(at, p, to, tall, 0.9f, () => { p.Left = p.Feet.X > 300; });
 		}
-		c.At(t + 1.5f, () => { if (_ward.Count > 0) _ward[0].React(Mood.Thanks); });
+		c.At(t + 1.5f, () => { if (_ward.Count > 0) _ward[0].P.React(Mood.Thanks); });
 		// it's counted across in five runs, and what's still to find goes down with it
 		for (var i = 0; i < 5; i++)
 		{

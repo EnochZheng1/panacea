@@ -118,7 +118,21 @@ public partial class MagazineScreen : Control
 			ad.AddChild(Kit.Wood(s.Head, Wide(s.Head) > 30 ? 21 : 25, C));
 			ad.AddChild(Print.Rule(1.4f, 0));
 			ad.AddChild(Kit.Wood(s.Claim, 18, C));
-			if (s.Signed.Length > 0) ad.AddChild(Kit.Italic(s.Signed, 18, C));
+			if (s.Signed.Length > 0)
+			{
+				// what was said, and, on a line to itself, whoever said it
+				var dash = s.Signed.LastIndexOf(" —", StringComparison.Ordinal);
+				ad.AddChild(Kit.Italic(dash > 0 ? s.Signed[..dash] : s.Signed, 18, C));
+				if (dash > 0)
+				{
+					var by = s.Signed[(dash + 1)..];
+					var px = LargePrint.Size(18);
+					while (px > 13 && Print.FellIt.GetStringSize(by, HorizontalAlignment.Left, -1, px).X > w - 36) px--;
+					ad.AddThemeConstantOverride("separation", 5);
+					var line = Kit.Italic(by, px, wrap: false); line.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+					ad.AddChild(line);
+				}
+			}
 			var col = Kit.Column(12);
 			var year = Kit.Wood(s.Year.ToString(), 24);
 			col.AddChild(year);
@@ -300,7 +314,8 @@ public partial class MagazineStrokes : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		ClipContents = true;
 		var w = 22f;
-		int Per(float a) => Math.Max(5, (int)(size.X / (a * 6)) * 5);
+		// (there's a margin, for the first of them to stand clear of)
+		int Per(float a) => Math.Max(5, (int)((size.X - a * 1.6f) / (a * 6)) * 5);
 		static float Row(float a) => a * 2.4f + Math.Max(0.8f, a * 0.62f);
 		while (w > 0.3f && (n + Per(w) - 1) / Per(w) * Row(w) > size.Y) w *= 0.98f;
 		(_w, _per, _row) = (w, Per(w), Row(w));
@@ -308,7 +323,7 @@ public partial class MagazineStrokes : Control
 		AddChild(_all);
 		for (var r = 0; r < _rows; r++)
 		{
-			var line = new Line { From = r * _per, Of = (int)Math.Min(_per, n - (long)r * _per), W = w, Position = new Vector2(2, r * _row), MouseFilter = MouseFilterEnum.Ignore };
+			var line = new Line { From = r * _per, Of = (int)Math.Min(_per, n - (long)r * _per), W = w, Position = new Vector2(w * 0.8f, r * _row + 2), MouseFilter = MouseFilterEnum.Ignore };
 			line.Show(line.Of);
 			_all.AddChild(line);
 			_lines.Add(line);
@@ -328,7 +343,7 @@ public partial class MagazineStrokes : Control
 		for (var i = 0; i < first; i++)
 		{
 			var n = i; var at = t + i * 0.17f + (i >= 5 ? 0.12f : 0);
-			c.Over(at, 0.11f, f => { Upto(n + 1, f); var (a, b) = _lines[0].At(n); _pencil.To(Position + (a.Lerp(b, f) + new Vector2(2, 0)) * near); }, Ease.Even);
+			c.Over(at, 0.11f, f => { Upto(n + 1, f); var (a, b) = _lines[0].At(n); _pencil.To(Position + (a.Lerp(b, f) + _lines[0].Position) * near); }, Ease.Even);
 			c.Sound(at, "chalk", 0, 1, 0.05f, 200);
 		}
 		t += first * 0.17f + 0.2f;
@@ -342,7 +357,7 @@ public partial class MagazineStrokes : Control
 			var n = first + (long)((_n - first) * (Math.Exp(k * f) - 1) / (Math.Exp(k) - 1));
 			Upto(f >= 1 ? _n : n);
 			// it's drawn back as far as the end of the line has got, until there's a whole line; and then there are the others
-			var x = Math.Min(n, _per) * _w * 1.2f;
+			var x = (Math.Min(n, _per) + 1) * _w * 1.2f;
 			Near(f >= 1 ? 1 : Math.Clamp(Size.X * 0.94f / Math.Max(1, x), 1, near));
 		}, Ease.Even);
 	}

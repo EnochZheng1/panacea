@@ -195,7 +195,7 @@
     "must": true,
     "when": "month=3",
     "stage": "He removes his hat, and looks at the ceiling, and the floor, and the still, in the order he would sell them.",
-    "text": "“Amos Tuttle. I hold your paper, Doctor. {debt}, by Christmas Eve. I like to look in on my investments while they’re small. I don’t press. I find that a man who is pressed makes a poor syrup.”",
+    "text": "“Amos Tuttle. I hold your paper, Doctor. {debt}, by Christmas Eve.{early} I like to look in on my investments while they’re small. I don’t press. I find that a man who is pressed makes a poor syrup.”",
     "choices": [
       {
         "id": "p10",
@@ -323,7 +323,7 @@
     "must": true,
     "when": "month=12",
     "stage": "It is Christmas Eve. He has a sprig of something in his buttonhole.",
-    "text": "“The compliments of the season,” says Mr. Tuttle. He unfolds the paper on your counter, and turns it round so that you can read it. It says {debt}. In the till there is {cash}.",
+    "text": "“The compliments of the season,” says Mr. Tuttle. {paper}",
     "choices": [
       {
         "id": "deed",
@@ -346,7 +346,7 @@
         "label": "Show him the note, already paid",
         "when": "debt<=0",
         "note": "He knows. He came to look.",
-        "do": ["flag free", "news note_paid"],
+        "do": ["flag free", "news note_shown"],
         "reply": "“I only wished to see a shop that was nobody’s,” says Mr. Tuttle. “One so seldom does.”"
       },
       {

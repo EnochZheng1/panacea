@@ -208,7 +208,7 @@ public sealed partial class Game
         S.Reading = null;
         S.Sack.Clear();
         // (and an evening more or less, for whatever was done with one at the counter)
-        S.Lamp += 6 + (S.Bought.Contains("lamp") ? 2 : 0);
+        S.Lamp += Oil;
         var ready = C.Letters.Where(l => !S.Mail.ContainsKey(l.Id) && Holds(l.When)).ToList();
         // one letter from a hand at a time
         var known = ready.Where(l => l.Who.Length > 0).GroupBy(l => l.Who).Select(g => g.First());
@@ -216,6 +216,9 @@ public sealed partial class Game
         chosen.AddRange(ready.Where(l => l.Who.Length == 0 && !l.Must).Select(l => (l, k: _rng.Next())).OrderBy(t => t.k).Select(t => t.l).Take(Laid - chosen.Count));
         S.Sack.AddRange(chosen.Select(l => (l, k: _rng.Next())).OrderBy(t => t.k).Select(t => t.l.Id));
     }
+
+    /// <summary>Evenings that there's oil for, each quarter.</summary>
+    private int Oil => 6 + (S.Bought.Contains("lamp") ? 2 : 0);
 
     public LetterDef? Letter => S.Reading == null ? null : C.LetterBy[S.Reading];
     public bool IsOpen(string id) => S.Opened.Contains(id);
@@ -256,6 +259,7 @@ public sealed partial class Game
         var had = _other;
         _why = F($"{l.Place}: {Fill(c.Label)}");
         _card = Fill(c.Label);
+        _doing = "";
         S.Mail[l.Id] = new Mail(l.Id, S.Month, "hand:" + c.Id, true, "");
         foreach (var e in c.Do) Do(e);
         if (_other != had) S.Petty.Add(new Petty(S.Month, l.Place, Fill(c.Label), _other - had));

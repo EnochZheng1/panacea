@@ -56,7 +56,7 @@ public sealed partial class Game
                 break;
             }
         }
-        a.Closing = One("end:close");
+        a.Closing = kind == "plain" && S.Books.Where(b => b.Month <= LastMonth).Sum(b => b.Bottles) >= 1000 ? Fill(C.Copy["end:close:busy"][0]) : One("end:close");
         return a;
     }
 

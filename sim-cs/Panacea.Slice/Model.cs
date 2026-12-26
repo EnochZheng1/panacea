@@ -212,7 +212,7 @@ public sealed class State
     /// <summary>And what can't be, any more.</summary>
     internal Dictionary<string, int> Missed { get; } = new(StringComparer.Ordinal);
     /// <summary>When a flag was set, and what was on the card that did it; and the pictures that have led the page.</summary>
-    internal Dictionary<string, (int Month, string Card)> Since { get; } = new(StringComparer.Ordinal);
+    internal Dictionary<string, (int Month, string Card, string Who)> Since { get; } = new(StringComparer.Ordinal);
     internal List<(int Month, string Cut)> Leads { get; } = new();
     /// <summary>What Mr. Tuttle has written on the note in all, whatever has come off it since; and the last thing that was said of how it's going, and of which bar.</summary>
     internal int Noted { get; set; } = Game.StartDebt;

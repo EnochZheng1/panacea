@@ -148,9 +148,9 @@ public sealed partial class Game
         // forty states away nobody has heard the talk, or the good of you either
         if (Year < 1887)
         {
-            var ward = belief * (1 - S.Talk / 160 + S.GoodName / 400);
+            var ward = belief * (1 - S.Talk / 160 + S.GoodName / (Hard ? NameBelief : 400));
             why.Add(("talk", -100 * belief * S.Talk / 160));
-            why.Add(("name", 100 * belief * S.GoodName / 400));
+            why.Add(("name", 100 * belief * S.GoodName / (Hard ? NameBelief : 400)));
             belief = ward;
             // a shop that's told the truth lately is believed
             if (Rules > 1 && !lie && !quoteLie && Run > 0) Now("run", belief * (1 + 0.04 * Math.Min(3, Run)));
@@ -224,6 +224,8 @@ public sealed partial class Game
         }
         if (S.Remedies.Any(r => !r.Powder && r.Opiate >= 2)) S.Flags.Add("sold_opium");
         Talk(Math.Clamp(S.Talk * 0.9 - 0.5, 0, 100), T("They find something else to talk about"));
+        // and a good name's forgotten as fast as a bad one, if nothing's done to keep it up
+        if (Rules > 1) Name(S.GoodName * (1 - Forgotten), T("People forget"));
         // (what was sold to somebody with a name has been in it since it was)
         Till(book.Taken - S.TakenToday, T("Over the counter"));
         S.TakenToday = 0;
@@ -270,25 +272,25 @@ public sealed partial class Game
     /// <summary>Who comes in at the door in a month without having been sent by anything.</summary>
     private double Walk(IReadOnlyCollection<Remedy> shelf)
     {
-        var walk = 13 + S.GoodName / 5 - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 11 : 0);
+        var walk = (Hard ? Street : 13) + S.GoodName / (Hard ? NameDoor : 5) - S.Talk / 14 + (S.Flags.Contains("wagon") ? 14 : 0) + (S.Flags.Contains("sign") ? 11 : 0);
         walk += _bills + Haviland(shelf);
         // everybody read the article, and came to see
-        if (Year > 1885) walk += S.GoodName / 12 + (S.Flags.Contains("wrappers") ? 6 : 0) + (S.Flags.Contains("plate") ? 14 : 0) + (S.Flags.Contains("boards") ? 11 : 0) + (S.Month == First86 ? 9 : 3);
+        if (Year > 1885) walk += S.GoodName / (Rules == 1 ? 12 : Read86) + (S.Flags.Contains("wrappers") ? 6 : 0) + (S.Flags.Contains("plate") ? 14 : 0) + (S.Flags.Contains("boards") ? 11 : 0) + (S.Month == First86 ? 9 : 3);
         return walk;
     }
 
     /// <summary>How many Miss Haviland sends round in a month, once she has said that she would. She tests them: it's while there's no opium on the shelf, and no coca.</summary>
-    public const int HavilandSends = 6;
+    public const int HavilandSends = 4;
     private int Haviland(IEnumerable<Remedy> shelf) => S.Flags.Contains("haviland_friend") ? WouldSend(shelf) : 0;
     private int WouldSend(IEnumerable<Remedy> shelf) => Rules > 1 && Here("haviland") && shelf.All(r => r.Powder || !r.Narcotic) ? HavilandSends : 0;
 
     /// <summary>What brings in the most of whoever's passing, over and above the street.</summary>
     private string Sent()
     {
-        double name = S.GoodName / 5 + (Year > 1885 ? S.GoodName / 12 : 0);
+        double name = S.GoodName / (Hard ? NameDoor : 5) + (Year > 1885 ? S.GoodName / (Rules == 1 ? 12 : Read86) : 0);
         var all = new List<(double N, Func<string, string> Say)>
         {
-            (name, n => F($"{n} for your good name")), (_bills, n => F($"{n} for the bills")),
+            (name, n => F($"{n} for your good name")), (_bills > 0 ? _bills : 0, n => F($"{n} for the bills")),
             (S.Flags.Contains("wagon") ? 14 : 0, n => F($"{n} for the wagon")), (S.Flags.Contains("sign") ? 11 : 0, n => F($"{n} for the sign")),
             (Year > 1885 && S.Flags.Contains("plate") ? 14 : 0, n => F($"{n} for the window")), (Year > 1885 && S.Flags.Contains("boards") ? 11 : 0, n => F($"{n} for the men in boards")),
             (Year > 1885 && S.Flags.Contains("wrappers") ? 6 : 0, n => F($"{n} for the wrappers")), (S.Month == First86 ? 9 : 0, n => F($"{n} for the article in the Gazette")),
@@ -316,7 +318,25 @@ public sealed partial class Game
     }
 
     /// <summary>How likely somebody is to come again for a bottle, if the talk doesn't stop them.</summary>
-    private double Keeps(Remedy r, string audience) => Math.Min(0.92, 0.38 + Math.Min(0.26, Relief(audience, r) * 0.055) + Math.Min(0.26, r.Habit * 0.055)) - S.Talk / 380;
+    private double Keeps(Remedy r, string audience) => !Hard ? Math.Min(0.92, 0.38 + Math.Min(0.26, Relief(audience, r) * 0.055) + Math.Min(0.26, r.Habit * 0.055)) - S.Talk / 380
+        : Math.Min(0.92, ComeAnyway + Helped(r, audience) + Hooked(r)) - S.Talk / 380;
+
+    /// <summary>
+    /// 1885, by the rules of the second beta: what brings people back. Some come again whatever it was; some because it did
+    /// something, but a good many of those get well of it, and don't need any more; and the rest because they can't leave it
+    /// off, and nobody gets well of that. It was measured with two who play as well as a person does: the kind one has what
+    /// Mr. Tuttle's owed by the end of October and very little over; the other, with one pour in it, by the end of April.
+    /// </summary>
+    private const double ComeAnyway = 0.33, HelpedBy = 0.055, HelpedMost = 0.26, Cured = 0.70, HookedBy = 0.06, HookedMost = 0.26;
+    /// <summary>Who's in the street anyway; and how much of a good name brings one more in at the door, or has a notice believed.</summary>
+    private const double Street = 22;
+    public const int NameDoor = 20, NameBelief = 900;
+    /// <summary>What's forgotten of a good name between one book and the next, if nothing's done to keep it up; and what it brings in, from 1886, when everybody has read about it.</summary>
+    public const double Forgotten = 0.10;
+    private const double Read86 = 3;
+    private bool Hard => Rules > 1 && Year == 1885;
+    private double Helped(Remedy r, string audience) => !Hard ? Math.Min(0.26, Relief(audience, r) * 0.055) : Math.Min(HelpedMost, Relief(audience, r) * HelpedBy) * (r.Narcotic ? 1 : 1 - Cured);
+    private double Hooked(Remedy r) => !Hard ? Math.Min(0.26, r.Habit * 0.055) : Math.Min(HookedMost, r.Habit * HookedBy);
 
     /// <summary>The people nobody at the shop knows by name: whom the page brought, who came back, and what became of them.</summary>
     private void Strangers(Ad? ad, MonthBook book)
@@ -355,14 +375,17 @@ public sealed partial class Game
     private void Regular(Remedy r, double pool, double stay, double fresh, double keep, string audience, bool cure)
     {
         var back = S.Pool.GetValueOrDefault(r.Id);
-        double relief = Relief(audience, r), habit = Math.Min(0.26, r.Habit * 0.055), talk = back * S.Talk / 380, promised = cure && relief < 3 ? back * 0.14 : 0;
+        double relief = Relief(audience, r), habit = Hooked(r), talk = back * S.Talk / 380, promised = cure && relief < 3 ? back * 0.14 : 0;
         var weaker = _was.TryGetValue(r.Id, out var had) && r.Opiate < had - 0.9;
         _was[r.Id] = r.Opiate;
         Note(Stat.Regulars, r.Id, -talk, T("What’s said of the shop"));
         Note(Stat.Regulars, r.Id, -promised, T("They were promised a cure"));
-        Note(Stat.Regulars, r.Id, stay - back + talk + promised, weaker ? T("It isn’t what it was, and they noticed") : T("Didn’t come again"));
+        // a bottle that does somebody good has done itself out of a customer
+        var well = Hard && !r.Narcotic ? back * Math.Min(HelpedMost, relief * HelpedBy) * Cured : 0;
+        Note(Stat.Regulars, r.Id, -well, T("They’re well, and don’t need it"));
+        Note(Stat.Regulars, r.Id, stay - back + talk + promised + well, weaker ? T("It isn’t what it was, and they noticed") : T("Didn’t come again"));
         var come = fresh * Math.Max(0.1, keep - 0.12);
-        Note(Stat.Regulars, r.Id, come, cure && relief < 3 ? T("A few of the new ones will be back") : habit > 0.08 && habit >= Math.Min(0.26, relief * 0.055) ? T("They can’t leave it off") : relief >= 3 ? T("It did something for them") : T("A few of the new ones will be back"));
+        Note(Stat.Regulars, r.Id, come, cure && relief < 3 ? T("A few of the new ones will be back") : habit > 0.08 && habit >= Helped(r, audience) ? T("They can’t leave it off") : relief >= 3 ? T("It did something for them") : T("A few of the new ones will be back"));
         Note(Stat.Regulars, r.Id, pool - stay - come, T("Sent away with nothing"));
     }
 
@@ -518,7 +541,9 @@ public sealed partial class Game
         {
             var times = S.Told.TryGetValue(id, out var was) ? was.Times : 0;
             S.Told[id] = (times + 1, S.Month);
-            return C.NewsBy.GetValueOrDefault(times == 0 ? id : $"{id}_{times + 1}");
+            var told = times == 0 ? id : $"{id}_{times + 1}";
+            // (a crowd that has been sold nothing with opium in it isn't a quiet one)
+            return id.StartsWith("crowd_", StringComparison.Ordinal) && ad is { Opiate: < 0.1 } && C.NewsBy.TryGetValue(told + "_plain", out var plain) ? plain : C.NewsBy.GetValueOrDefault(told);
         }
         var stories = S.News.Select(Vary).OfType<NewsDef>().ToList();
         // whatever isn't only the month's news, or somebody else's bottle, came of the shop
@@ -568,19 +593,25 @@ public sealed partial class Game
     /// <summary>What else would do for a picture, by what sort of story it is; the last of them does for anything.</summary>
     private static readonly (string Story, string[] Cuts)[] Pictures =
     {
-        ("dead_infant", ["stage:cradle", "wc_gravestone", "wc_mother_b", "stage:lamp", "stage:beds"]),
-        ("death_", ["wc_gravestone", "stage:beds", "stage:lamp"]),
-        ("dead_", ["wc_gravestone", "wc_widow_c", "stage:lamp", "stage:beds", "wc_policeman"]),
+        ("dead_infant", ["stage:cradle", "wc_gravestone", "wc_mother_b", "wc_policeman", "stage:lamp"]),
+        ("death_", ["wc_gravestone", "wc_policeman", "stage:beds"]),
+        ("dead_", ["wc_gravestone", "wc_widow_c", "wc_policeman", "stage:lamp", "stage:beds"]),
         ("behind_grady", ["stage:cradle", "wc_gravestone", "wc_mother_b"]),
-        ("behind_", ["wc_gravestone", "stage:lamp", "wc_policeman", "stage:beds"]),
-        ("verdict_", ["wc_policeman", "wc_clerk_c", "wc_clerk_b", "stage:door", "stage:lamp"]),
+        ("behind_", ["wc_gravestone", "wc_policeman", "wc_horsecar", "stage:beds"]),
+        ("verdict_", ["wc_policeman", "wc_clerk_c", "wc_clerk_b", "wc_oldman_b", "stage:lamp"]),
         ("crowd_mothers", ["wc_mother_b", "wc_widow_c", "stage:door"]),
         ("crowd_workers", ["wc_driver", "wc_longshoreman_b", "stage:door"]),
         ("crowd_nerves", ["wc_clerk_b", "wc_lady_c", "stage:door"]),
         ("crowd_cough", ["wc_driver", "wc_oldman_c", "stage:door"]),
-        ("crowd_everyone", ["wc_lady", "stage:till", "stage:door"]),
-        ("goal", ["stage:beds", "stage:still", "stage:window"]),
-        ("", ["stage:till", "stage:press", "wc_bottle_panacea", "stage:window", "stage:stove", "wc_horsecar", "stage:lamp", "stage:door", "wc_bottle_bitters", "stage:still", "wc_pills", "wc_tray"]),
+        ("crowd_everyone", ["wc_lady", "wc_boy", "stage:door"]),
+        ("short", ["stage:till"]),
+        ("note_", ["wc_topper", "wc_proprietor", "stage:door"]),
+        ("number", ["stage:cradle"]),
+        ("milk", ["stage:window"]),
+        ("coal", ["wc_mother_b", "wc_widow_c"]),
+        ("goal", ["stage:beds", "stage:still", "wc_proprietor"]),
+        // whoever's in the street, before anything that's only a thing
+        ("", ["wc_boy", "wc_horsecar", "wc_policeman", "wc_postman", "wc_tray", "wc_proprietor", "wc_lady", "stage:door", "wc_bottle_panacea", "wc_bottle_bitters", "stage:lamp", "stage:window", "stage:still", "stage:press"]),
     };
 
     /// <summary>The picture for what leads the page: its own, unless that has led already this year.</summary>

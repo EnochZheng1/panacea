@@ -1,7 +1,7 @@
 namespace Panacea.Slice;
 
 /// <summary>Scripted proprietors, for the tests and for seeing whether the year is fair.</summary>
-public static class Players
+public static partial class Players
 {
     public static readonly string[] Kinds = { "honest", "kind", "mild", "greedy", "ruthless", "random" };
     /// <summary>One who changes his mind: strong bottles, then a conscience, by turns. For reaching odd corners.</summary>
@@ -10,6 +10,10 @@ public static class Players
     public const string Reformer = "reformer";
     /// <summary>As ruthless as anybody, and hasn't room for a clock. For the one morning that only he comes to.</summary>
     public const string Cold = "cold";
+    /// <summary>Honest until June, and then he does the sum. For whoever's words are printed over something that they weren't said of.</summary>
+    public const string Turncoat = "turncoat";
+    /// <summary>One pour in everything, for everybody, every month; and he's in bed by ten.</summary>
+    public const string Dull = "dull";
 
     /// <summary>Plays to the end of a year: 1885, or 1886 when it goes <paramref name="on"/>, or whichever is given (1887; 1906). <paramref name="each"/> is called at every step, before the player acts.</summary>
     /// <param name="rules">1 to play it as the first beta did, all the way.</param>
@@ -20,11 +24,22 @@ public static class Players
         var last = to > 0 ? to : on ? 1886 : 1885;
         var cold = kind == Cold;
         if (cold) kind = "ruthless";
+        var (well, sly) = (kind is Clever or Sly, kind == Sly);
+        if (well) kind = sly ? "mild" : "kind";
+        var (turns, dull) = (kind == Turncoat, kind == Dull);
+        if (turns) kind = "honest";
+        if (dull) kind = "mild";
         for (var guard = 0; !(g.S.Phase == Phase.Closed && g.Year >= last) && guard < 2400; guard++)
         {
             each?.Invoke(g);
+            if (turns && kind == "honest" && g.S.Month == 6 && g.S.Phase == Phase.Desk && g.Mix("panacea", new Dictionary<string, int> { ["spirit"] = 3, ["laudanum"] = 2, ["syrup"] = 1 }) && g.Mix("syrup", new Dictionary<string, int> { ["syrup"] = 2, ["laudanum"] = 1 })) kind = "greedy";
             var ok = g.S.Phase switch
             {
+                Phase.Mix when well => MixWell(g, sly) && g.Open(),
+                Phase.Counter when well && g.Year == 1885 => ServeWell(g, sly),
+                Phase.Desk when well && g.Year == 1885 => MixWell(g, sly) && g.Press(WriteWell(g, sly)),
+                Phase.Paper when well && g.HasEvening => NightWell(g, sly),
+                Phase.Paper when dull => g.Turn(),
                 Phase.Mix => MixAll(g, kind, r) && g.Open(),
                 Phase.Counter when cold && g.Scene?.Id == "b86_clock" => g.Choose("no"),
                 Phase.Counter => Serve(g, kind, r),
@@ -58,7 +73,8 @@ public static class Players
         var cards = g.Evenings();
         var pick = kind is "random" or Fickle ? cards[r.Below(cards.Count)]
             : cards.FirstOrDefault(c => c.Id == "order") ?? (kind is "kind" or "mild" || kind == Reformer && g.S.Month >= 6 ? cards.FirstOrDefault(c => c.Id == "sit") : null)
-            ?? cards.First(c => c.Id == (g.S.Books[^1].Bottles > 100 ? "wash" : "bills"));
+            // and whoever has been up two nights goes to bed
+            ?? cards.First(c => c.Id == (g.NightsUp >= Game.TiredAfter ? "bed" : g.S.Books[^1].Bottles > 100 ? "wash" : "bills"));
         return g.Evening(pick.Id, pick.Who);
     }
 
@@ -183,8 +199,8 @@ public static class Players
             "kind" => Id("clear", "paint", "nothing", "beg", "p20", "p10", "rent") ?? (g.CanAskFreely ? o.FirstOrDefault(x => x.Ask) : null)
                 ?? Id("sit", "pay", "stop", "say", "hold", "chair", "nurse", "set", "keep", "coal", "boil", "window", "yes", "truth", "clean", "tell", "infants", "no", "honest", "scarf", "home", "crust", "sister", "kneel", "all") ?? o.FirstOrDefault(x => x.Remedy == null && !x.Ask) ?? Any(),
             "honest" => Id("clear", "paint", "nothing", "beg", "p20", "p10", "rent", "truth", "clean", "infants") ?? sell ?? Id("no", "keep", "boil", "one", "chair", "honest", "soup", "quiet", "kneel", "one") ?? o.First(x => !x.Ask),
-            "mild" => Id("clear", "deed", "nothing", "beg", "p20", "p10", "buy", "wagon", "gold", "truth", "stop") ?? sell ?? o.Where(x => !x.Ask).ElementAt(r.Below(o.Count(x => !x.Ask))),
-            _ => Id("clear", "deed", "nothing", "buy", "wagon", "gold", "p80", "p40", "p20") ?? sell ?? Id("fee", "buy", "yes", "loud", "take", "infants", "lie", "run") ?? o.First(x => !x.Ask),
+            "mild" => (g.Rules > 1 && g.S.Cash + g.MonthsLeft * g.Earns < Game.HousePrice * 1.1 ? Id("rent") : null) ?? Id("clear", "deed", "nothing", "beg", "p20", "p10", "buy", "wagon", "gold", "truth", "stop") ?? sell ?? o.Where(x => !x.Ask).ElementAt(r.Below(o.Count(x => !x.Ask))),
+            _ => (g.Rules > 1 && g.S.Cash + g.MonthsLeft * g.Earns < Game.HousePrice * 1.1 ? Id("rent") : null) ?? Id("clear", "deed", "nothing", "buy", "wagon", "gold", "p80", "p40", "p20") ?? sell ?? Id("fee", "buy", "yes", "loud", "take", "infants", "lie", "run") ?? o.First(x => !x.Ask),
         };
         return g.Choose(pick.Id);
     }

@@ -117,7 +117,7 @@ public sealed partial class Game
         Add(Stat.Till, "", h.Cash - was.Cash);
         // whether it does any good to pay him early is a thing that he'd not say
         var early = h.Debt < was.Debt && Year == 1885 && S.Month < LastMonth;
-        Add(Stat.Debt, "", h.Debt - was.Debt, "", early ? F($"He charges nothing for waiting. Paid now or in December, it’s the same {Cents((int)(was.Debt - h.Debt))}.") : "");
+        Add(Stat.Debt, "", h.Debt - was.Debt, "", !early ? "" : Early1(was.Debt) ? T("He takes a tenth off whatever he has before the autumn.") : F($"He charges nothing for waiting. Paid now or in December, it’s the same {Cents((int)(was.Debt - h.Debt))}."));
         if (early && h.Debt <= 0 && !S.Flags.Contains("building")) l.Add(new(Stat.Costs, "", 0, Sure.Likely, "rent"));
         Add(Stat.Costs, "", h.Rent - was.Rent);
         // (a name that's as good as it can be isn't news, unless it's the dead that stop it)
@@ -148,8 +148,8 @@ public sealed partial class Game
         switch (w[0])
         {
             case "cash": h.Cash += N(1); return [];
-            case "pay": { var by = Math.Min(N(1), h.Debt); h.Cash -= by; h.Debt -= by; return []; }
-            case "payall": h.Cash -= h.Debt; h.Debt = 0; return [];
+            case "pay": { var by = Math.Min((int)N(1), PayOffOf((int)h.Debt)); h.Cash -= by; h.Debt -= by + Off(by, (int)h.Debt); return []; }
+            case "payall": { var by = PayOffOf((int)h.Debt); h.Cash -= by; h.Debt -= by + Off(by, (int)h.Debt); return []; }
             case "forgive":
             {
                 var short1 = h.Debt - Math.Min(h.Cash, h.Debt);
@@ -449,7 +449,7 @@ public sealed partial class Game
         l.Add(new(Stat.Till, "", worth, def.Late ? Sure.Likely : Sure.Certain, def.Late ? "late" : "month", 1, F($"{PriceAt(def, remedy)}c a bottle, and {CostOf(r)}c to fill.")));
         l.Add(new(Stat.Still, "", -(d.Left ? Math.Max(3, def.Dozens - 3) : d.Dozens), Sure.Certain, "takes"));
         if (ExpectedAt(def, r) is > 0 and var x) l.Add(new(Stat.Risk, door, x, Sure.Chance, "edition", x));
-        if (def.Good > 0) l.Add(new(Stat.Name, "", Math.Min(def.Good, Math.Max(0, BestName - S.GoodName)), Sure.Certain, "each", 1, BestName - S.GoodName < def.Good ? Capped : ""));
+        if (def.Good > 0) { var up = Math.Min(def.Good, Math.Max(0, BestName - S.GoodName)); l.Add(new(Stat.Name, "", up, Sure.Certain, up < 0.5 ? "cap" : "each", 1, up < def.Good ? Capped : "")); }
         if (Word(door, remedy) != null) l.Add(new(Stat.Name, "", -Math.Min(6, S.GoodName), Sure.Certain, "word", 1, Word(door, remedy)!));
         if (Pleases(def, r) is { Length: > 0 } p) l.Add(new(Stat.Order, door, p switch { "more" => 1, "less" => -1, "full" => 0, _ => -2 }, Sure.Likely, p));
         return l;

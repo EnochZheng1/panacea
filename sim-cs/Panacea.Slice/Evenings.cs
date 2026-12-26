@@ -121,6 +121,9 @@ public sealed partial class Game
     /// <summary>What an evening with a bucket brings in at the door, before what's said of the shop comes off it.</summary>
     public const int BillsBring = 4;
     private int _bills, _washed, _slept;
+    /// <summary>Evenings in a row without going to bed; and the callers that are missed of a morning by somebody who has had two of those already.</summary>
+    public int NightsUp { get; private set; }
+    public const int TiredAfter = 2, Overslept = 5;
     private bool _evening;
     /// <summary>What was done of an evening, by the month that it was the end of.</summary>
     public IReadOnlyDictionary<int, string> Nights => _nights;
@@ -142,9 +145,17 @@ public sealed partial class Game
     {
         var l = new List<EveningCard>();
         if (!HasEvening) return l;
-        void Add(string id, string who, string title, string note, List<Effect> does, string after) => l.Add(new(id, title, note, Chips(does), who, does, after));
+        var tired = NightsUp >= TiredAfter;
+        void Add(string id, string who, string title, string note, List<Effect> does, string after)
+        {
+            // whoever's up a third night running isn't down to unbolt the door
+            if (tired && id != "bed") does = does.Where(e => e.Kind != Stat.Nothing).Append(new(Stat.Walkins, "", -Overslept, Sure.Certain, "late")).ToList();
+            l.Add(new(id, title, note, Chips(does), who, does, after));
+        }
+        // the same evening isn't told in the same words twice running
+        string Told(string id, params string[] of) => of[_nights.Values.Count(n => n == id) % of.Length];
         if (_took && _order is { } o && Fills(o) is { } r)
-            Add("order", "", T("Fill the order."), F($"{T(o.Who)}. {Cap(Count(o.Bottles))} of the {Short(r)}, by the one lamp."), Filling(o, r), T("They’re gone by the milk, in a borrowed barrow."));
+            Add("order", "", T("Fill the order."), F($"{T(o.Who)}. {Cap(Count(o.Bottles))} of the {Short(r)}, by the one lamp."), Filling(o, r), Told(T("Fill the order."), T("They’re gone by the milk, in a borrowed barrow."), T("You count them twice. There’s one over, and nobody to say whose it is."), T("The last dozen is corked by feel. The lamp went first.")));
         foreach (var who in Ill())
         {
             var p = P(who);
@@ -164,9 +175,9 @@ public sealed partial class Game
             };
             Add("sit", who, F($"Go and sit with {Plain(who)}."), note, does, after);
         }
-        Add("bills", "", T("Paste up bills."), T("As far as the Bowery, with a bucket."), Bills == 0 ? [new(Stat.Nothing, "", 0, Sure.Certain, "", 1, T("At this much talk, they’d only be torn down."))] : [new(Stat.Walkins, "", Bills, Sure.Certain, "bills")], Of(S.Month) is <= 3 or 11 ? T("The paste freezes at Grand street. They’re up, mostly the right way.") : T("It comes on to rain at Grand street. They’re up, mostly the right way."));
-        Add("wash", "", T("Wash bottles."), T("They come back with all sorts in them."), [new(Stat.BottleCost, "", -1, Sure.Certain, "wash"), new(Stat.Till, "", LastBook?.Bottles ?? 0, Sure.Likely, "about")], T("One of them had a letter in it. It was to somebody else."));
-        Add("bed", "", T("Bed."), T("It’s at the back, with the bottles."), [new(Stat.Asks, "", 1, Sure.Certain, "slept")], T("You sleep. The clock does the rest of it."));
+        Add("bills", "", T("Paste up bills."), T("As far as the Bowery, with a bucket."), Bills == 0 ? [new(Stat.Nothing, "", 0, Sure.Certain, "", 1, T("At this much talk, they’d only be torn down."))] : [new(Stat.Walkins, "", Bills, Sure.Certain, "bills")], Told(T("Paste up bills."), Of(S.Month) is <= 3 or 11 ? T("The paste freezes at Grand street. They’re up, mostly the right way.") : T("It comes on to rain at Grand street. They’re up, mostly the right way."), T("Somebody has been round already, for a circus. You put yours over the lion."), T("A policeman holds the bucket. He asks if it’s any good for feet."), T("There’s one on the undertaker’s shutter. He has asked for two.")));
+        Add("wash", "", T("Wash bottles."), T("They come back with all sorts in them."), [new(Stat.BottleCost, "", -1, Sure.Certain, "wash"), new(Stat.Till, "", LastBook?.Bottles ?? 0, Sure.Likely, "about")], Told(T("Wash bottles."), T("One of them had a letter in it. It was to somebody else."), T("One of them had a mouse in it. It had been a contented mouse."), T("There’s a ring inside the last of them that won’t come off. You put it at the back."), T("Three of them are Feeney’s. You wash those as well.")));
+        Add("bed", "", T("Bed."), NightsUp == 0 ? T("It’s at the back, with the bottles.") : NightsUp == 1 ? T("You were up last month, as well.") : F($"You’ve been up {Count(NightsUp)} nights of it, and it shows."), [new(Stat.Asks, "", 1, Sure.Certain, "slept")], Told(T("Bed."), T("You sleep. The clock does the rest of it."), T("You dream that it’s Christmas Eve. It isn’t, yet."), T("Somebody knocks at two. You’re told about it in the morning.")));
         return l;
     }
 
@@ -182,7 +193,7 @@ public sealed partial class Game
         {
             case "bills": _bills = Bills; break;
             case "wash": _washed = 1; break;
-            case "bed": _slept = 1; break;
+            case "bed": _slept = 1; NightsUp = 0; break;
             case "sit":
                 Harm(who, P(who).Harm - 1, T("Somebody sat with them"));
                 Habit(who, P(who).Habit - 2, T("Somebody sat with them"));
@@ -200,6 +211,7 @@ public sealed partial class Game
                 break;
             }
         }
+        if (what != "bed") { if (NightsUp >= TiredAfter) _bills -= Overslept; NightsUp++; }
         _night = 0;
         Reply = card.After;
         return true;
@@ -211,7 +223,7 @@ public sealed partial class Game
     private void Morning()
     {
         if (Rules < 2 || Year != 1885) return;
-        if (!_evening) _slept = 1;
+        if (!_evening) { _slept = 1; NightsUp = 0; }
         _evening = false;
         _other += _nightly;
         _nightly = 0;

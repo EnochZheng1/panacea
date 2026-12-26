@@ -357,6 +357,8 @@
   ],
   "before86:tuttle": [
     "f.owns :: Mr. Amos Tuttle|He was the landlord, and lent you the money for the shop. You’ve paid him, and the house is yours.",
+    "debt<=0 & f.ward_paid :: Mr. Amos Tuttle|He’s the landlord, and lent you the money for the shop. The ward paid him, on Christmas Eve, out of a hat. He counted it.",
+    "debt<=0 & f.early :: Mr. Amos Tuttle|He’s the landlord, and lent you the money for the shop. You paid him before time. He hasn’t got over it.",
     "debt<=0 :: Mr. Amos Tuttle|He’s the landlord, and lent you the money for the shop. You paid him on Christmas Eve. He had been looking forward to the other thing.",
     "month>=1 :: Mr. Amos Tuttle|He’s the landlord, and lent you the money for the shop. You still owe him some of it."
   ]

@@ -660,7 +660,7 @@
         "id": "term",
         "label": "Pay for the winter term",
         "when": "cash>=18",
-        "note": "$18, books and coal. It comes out of Mr. Tuttle’s money.",
+        "note": "$18, books and coal. {whose}",
         "do": ["cash -1800", "flag lucia_school", "name 5"],
         "reply": "She takes the thimble off, and doesn’t know where to put it. She puts it on the shelf with the bottles."
       },
@@ -689,14 +689,14 @@
     "must": true,
     "when": "month=11 & name>=20 & !f.c_coal",
     "stage": "She has been sent by the others, because she has the best coat.",
-    "text": "“There’s fourteen families in the court, and the landlord has shut the coal hole till they pay for October. It’s twenty dollars. We thought of who there was.” She has seen the calendar by the stove, with a ring round the twenty-fourth. “We know you’ve your own.”",
+    "text": "“There’s fourteen families in the court, and the landlord has shut the coal hole till they pay for October. It’s twenty dollars. We thought of who there was.”{ring}",
     "do": ["flag c_coal"],
     "choices": [
       {
         "id": "all",
         "label": "Pay it",
         "when": "cash>=20",
-        "note": "$20. Mr. Tuttle’s is due in a month.",
+        "note": "$20. {due}",
         "do": ["cash -2000", "name 14"],
         "reply": "She doesn’t thank you. She writes it down, with the date, as something owed."
       },
@@ -711,7 +711,7 @@
       {
         "id": "no",
         "label": "Say you haven’t got it",
-        "note": "You very nearly haven’t.",
+        "note": "{havent}",
         "do": ["name -4"],
         "reply": "“No,” she says. “We said you mightn’t.” She does up the coat."
       }

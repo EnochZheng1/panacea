@@ -63,12 +63,14 @@ public sealed partial class Game
             Add("till", "coin", S.Cash >= 10000 ? Cents(S.Cash) : Money(S.Cash), Way(S.Cash, last?.CashEnd ?? StartCash), T("the till"), TillNote(), S.Cash, Shortish ? T("short") : null);
             Add("name", "rosette", $"{S.GoodName:0}", Way(S.GoodName, last?.NameEnd ?? 0), T("good name"), NameNote(), S.GoodName);
             Add("talk", "speech", $"{S.Talk:0}", Way(S.Talk, last?.TalkEnd ?? 0), T("talk"), TalkNote(), S.Talk, S.Talk >= DisbelievedAt ? T("not believed") : S.Talk >= JuryAt ? T("the jury") : S.Talk >= CoronerAt ? T("the coroner") : null);
-            if (Year == 1886) Add("still", "still", $"{Committed}/{Capacity}", 0, T("the still"), F($"{Cap(Count(Committed))} dozen a month {(Committed == 1 ? "is" : "are")} promised to other shops, of the {Count(Capacity)} that the still can make. What’s over is for your own counter, which wants about {Count(CounterWants)}."), Committed, Committed > Capacity - CounterWants && Committed > 0 ? T("overdrawn") : null);
+            if (Year == 1886) Add("still", "still", $"{Committed}/{Capacity}", 0, T("the still"), F($"{Cap(Count(Committed))} dozen a month {(Committed == 1 ? "is" : "are")} promised to other shops, of the {Count(Capacity)} that the still can make. What’s over is for your own counter, which wants about {Count(CounterWants)}."), Committed, Committed > Capacity - CounterWants && Committed > 0 ? T("none over") : null);
             if (Year < 1887) Add("regulars", "heads", Regulars.ToString("#,0", Inv), Way(Regulars, last?.RegularsEnd ?? 0), T("regulars"), RegularsNote(), Regulars);
             else
             {
                 Add("letters", "envelope", Letters.ToString("#,0", Inv), Way(Letters, last is { Month: >= First87 } l ? l.Letters : null), T("letters"), F($"In the sack this quarter: {Letters:#,0}.") + (S.Known > 0 ? Space + F($"{S.Known:#,0} of them had written before.") : "") + Space + T("A notice brings the rest, a quarter late."), Letters);
-                Add("oil", "lamp", $"{S.Lamp}", 0, T("oil"), S.Lamp == 0 ? T("There’s no more oil this quarter. Whatever’s sealed goes the way that the rack sends it.") : F($"There’s oil for {Count(S.Lamp)} more evening{(S.Lamp == 1 ? "" : "s")}. One to read a letter, one to answer it."), S.Lamp, S.Lamp == 0 && S.Phase == Phase.Post ? T("out") : null);
+                // (the oil for the quarter is there from the first morning, whoever's in the shop)
+                var oil = S.Phase == Phase.Counter ? S.Lamp + Oil : S.Lamp;
+                Add("oil", "lamp", $"{oil}", 0, T("oil"), oil == 0 ? T("There’s no more oil this quarter. Whatever’s sealed goes the way that the rack sends it.") : F($"There’s oil for {Count(oil)} more evening{(oil == 1 ? "" : "s")}. One to read a letter, one to answer it."), oil, oil == 0 && S.Phase == Phase.Post ? T("out") : null);
             }
         }
         else
@@ -83,7 +85,7 @@ public sealed partial class Game
         }
         var six = Ambitions();
         var done = six.Count(a => a.Done);
-        Add("list", "list", F($"{done} of {six.Count}"), 0, T("the list"), F($"What the year is for, and six other things that it might be. {Cap(Count(done))} done."), done);
+        Add("list", "list", F($"{done} of {six.Count}"), 0, T("the list"), F($"What the year is for, and six other things that it might be. {(done == 0 ? T("None") : Cap(Count(done)))} done."), done);
         return new(date, under, Big(), cells);
     }
 
@@ -92,11 +94,11 @@ public sealed partial class Game
         var most = Year == 1885 ? T("The rent and the boy are") : T("The rent and the wages are");
         return F($"What’s in the till: {Money(S.Cash)}. {most} {Money(S.Rent)} a month.") + Space + T("Bottles bring it up; filling them, the notice and whatever you give away bring it down. If it can’t meet a month, Mr. Tuttle does, and it goes on his note at $1.15 for every dollar.");
     }
-    private string NameNote() => F($"What the ward says for you: {S.GoodName:0} of 100. A true answer or a kindness brings it up. A death takes six off it, and fourteen off the most it can ever be, which is {BestName:0}. Every five of it brings in one more person a month.")
+    private string NameNote() => F($"What the ward says for you: {S.GoodName:0} of 100. A true answer or a kindness brings it up. A death takes six off it, and fourteen off the most it can ever be, which is {BestName:0}. It’s forgotten, like anything else, by a tenth a month.") + Space + (Year == 1885 ? F($"Every {NameDoor} of it brings in one more person a month.") : T("Every two of it bring in one more person a month."))
         + (Year == 1885 ? Space + T("At sixty the ward will find what you’re short on Christmas Eve, up to sixty dollars.") : "");
     private string TalkNote() => F($"What the ward says against you: {S.Talk:0} of 100. A death is five, or nine if they were known here. Large promises are two. It dies down by a tenth a month. At {CoronerAt}, any death brings the coroner.") + Space
         + (Year == 1886 ? F($"At {WeissAt}, Mr. Weiss begins to send for less.") + Space : "") + F($"If there’s a jury, and you say nothing, they’ll find against you at {JuryAt}; and at any figure, if there were two pours of opium in it. At {DisbelievedAt}, a quarter of those who’d have believed a notice don’t.") + (Year == 1887 ? Space + T("Forty states away, nobody has heard any of it.") : "");
-    private string RegularsNote() => F($"People who come back for it: {Regulars:#,0}. Of those who come once, between one in four and three in four come again. A bottle that does something brings them back, and so does one that they can’t leave off. Talk keeps them away, and so does a cure that was promised and didn’t come.");
+    private string RegularsNote() => F($"People who come back for it: {Regulars:#,0}. Of those who come once, between one in five and three in four come again. A bottle that does something brings some of them back, and makes some of them well. One that they can’t leave off brings them all back. Talk keeps them away, and so does a cure that was promised and didn’t come.");
 
     /// <summary>The second leaf of the list: what every figure on the strip is, and what it does.</summary>
     public List<(string Icon, string Figure, string Name, string Note)> FiguresNow()
@@ -207,7 +209,7 @@ public sealed partial class Game
         var total = b.Bottles == 1 ? T("One bottle") : F($"{Cap(Count(b.Bottles))} bottles");
         var year = S.Books.Take(book).Where(x => YearOf(x.Month) == YearOf(b.Month)).ToList();
         var best = year.Count >= 2 && year.All(x => x.Bottles < b.Bottles);
-        var against = same == null ? "" : best ? F($"the best yet: {Count(b.Bottles - year.Max(x => x.Bottles))} more than there’s ever been") : b.Bottles == same.Bottles ? F($"the same as {Months(same.Month)}") : b.Bottles > same.Bottles ? F($"{Count(b.Bottles - same.Bottles)} more than {Months(same.Month)}") : F($"{Count(same.Bottles - b.Bottles)} fewer than {Months(same.Month)}");
+        var against = same == null ? "" : best ? F($"the best yet: {Count(b.Bottles - year.Max(x => x.Bottles))} more than there’s been this year") : b.Bottles == same.Bottles ? F($"the same as {Months(same.Month)}") : b.Bottles > same.Bottles ? F($"{Count(b.Bottles - same.Bottles)} more than {Months(same.Month)}") : F($"{Count(same.Bottles - b.Bottles)} fewer than {Months(same.Month)}");
 
         List<TillLine> till = new(), after = new();
         void Line(List<TillLine> to, string id, string what, int cents) { if (cents != 0) to.Add(new(id, what, cents, Signed(cents))); }
@@ -228,8 +230,11 @@ public sealed partial class Game
         var changes = S.Changes.Where(c => c.Month > (was?.Month ?? 0) && c.Month <= b.Month).ToList();
         void Move(Stat stat, string name, double from, double to, Func<Change, bool>? of = null)
         {
+            // what the New Year did was done before the door was opened: it isn't the month's
+            var opened = changes.Where(c => c.Stat == stat && of == null && (c.Why == T("A new year") || c.Why == T("He has the shop"))).ToList();
+            from += opened.Sum(c => c.Amount);
             int a = (int)Math.Round(from, MidpointRounding.AwayFromZero), z = (int)Math.Round(to, MidpointRounding.AwayFromZero);
-            var why = changes.Where(of ?? (c => c.Stat == stat)).GroupBy(c => c.Why).Select(g => (Why: g.Key, By: g.Sum(c => c.Amount))).OrderByDescending(g => Math.Abs(g.By)).ThenBy(g => g.Why, StringComparer.Ordinal).ToList();
+            var why = changes.Except(opened).Where(of ?? (c => c.Stat == stat)).GroupBy(c => c.Why).Select(g => (Why: g.Key, By: g.Sum(c => c.Amount))).OrderByDescending(g => Math.Abs(g.By)).ThenBy(g => g.Why, StringComparer.Ordinal).ToList();
             // every one of them, the largest first; whoever prints it cuts it to what there's room for
             var reasons = why.Select(g => (g.Why, By: (int)Math.Round(g.By, MidpointRounding.AwayFromZero))).Where(g => g.By != 0).ToList();
             var rest = z - a - reasons.Sum(g => g.By);

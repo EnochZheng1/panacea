@@ -175,6 +175,8 @@ ASSETS = {
     'wc_seamstress_c': ('THE SHOP GIRL.', 'On her feet since six. Cheerful since the second spoonful.', 600, 1000, PAPER),
     'wc_widow_b': ('THE RELICT.', 'Her basket holds a loaf, a candle and the necessaries.', 600, 1000, PAPER),
     'wc_widow_c': ('THE GRANDMOTHER.', 'Eighty-one, and has outlived three doctors so far.', 600, 1000, PAPER),
+    'wc_tuttle_chair': ('MR. TUTTLE, 1906.', 'He won’t stop.', 600, 1000, PAPER),
+    'wc_doctor_holm': ('DOCTOR HOLM.', 'It is his first name.', 600, 1000, PAPER),
     'wc_oldman_b': ('THE RETIRED MERCHANT.', 'Sound in wind and limb, and willing to pay to stay so.', 600, 1000, PAPER),
     'wc_oldman_c': ('THE PENSIONER.', 'Served at Chancellorsville. Serves now as a testimonial.', 600, 1000, PAPER),
     'wc_mother_b': ('THE TENEMENT MOTHER.', 'Four at home, and not a peep out of any of them.', 600, 1000, PAPER),

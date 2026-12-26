@@ -598,6 +598,7 @@
     "gait": "totter"
   },
   "z12_tuttle": {
+    "cut": "wc_tuttle_chair",
     "enter": "carried"
   },
   "zz_sell": {

@@ -162,7 +162,7 @@ public sealed partial class Game
     public bool CanAfford(int size) => size == 0 || S.Cash >= SizesNow[size].Cents;
 
     /// <summary>How many a notice would bring, on the average: letters, in 1887.</summary>
-    private double Crowd(int size, double belief, string audience) => SizesNow[size].Reach * belief * Season(audience) * (Year == 1887 && S.Flags.Contains("plates") ? 1.5 : 1);
+    internal double Crowd(int size, double belief, string audience) => SizesNow[size].Reach * belief * Season(audience) * (Year == 1887 && S.Flags.Contains("plates") ? 1.5 : 1);
 
     public bool CanPrint(Copy c) =>
         Remedy(c.Remedy) is { Made: true } made && (Year == 1887 ? made == Mailed : !made.Powder) && c.Size >= 0 && c.Size < SizesNow.Length && CanAfford(c.Size)
@@ -224,6 +224,9 @@ public sealed partial class Game
         }
         if (S.Remedies.Any(r => !r.Powder && r.Opiate >= 2)) S.Flags.Add("sold_opium");
         Talk(Math.Clamp(S.Talk * 0.9 - 0.5, 0, 100), T("They find something else to talk about"));
+        // the dead are held against a shop, but not for ever
+        var gone = S.Deaths.Count(d => d.Of == "bottle");
+        (S.Best, S.BestDead) = (gone > S.BestDead ? BestWith(gone) : Math.Min(100, S.Best + Forgiven * Step), gone);
         // and a good name's forgotten as fast as a bad one, if nothing's done to keep it up
         if (Rules > 1) Name(S.GoodName * (1 - Forgotten), T("People forget"));
         // (what was sold to somebody with a name has been in it since it was)
@@ -325,12 +328,12 @@ public sealed partial class Game
     /// 1885, by the rules of the second beta: what brings people back. Some come again whatever it was; some because it did
     /// something, but a good many of those get well of it, and don't need any more; and the rest because they can't leave it
     /// off, and nobody gets well of that. It was measured with two who play as well as a person does: the kind one has what
-    /// Mr. Tuttle's owed by the end of October and very little over; the other, with one pour in it, by the end of April.
+    /// Mr. Tuttle's owed by the end of October and very little over; the other, with one pour in it, by the end of May.
     /// </summary>
     private const double ComeAnyway = 0.33, HelpedBy = 0.055, HelpedMost = 0.26, Cured = 0.70, HookedBy = 0.06, HookedMost = 0.26;
     /// <summary>Who's in the street anyway; and how much of a good name brings one more in at the door, or has a notice believed.</summary>
-    private const double Street = 22;
-    public const int NameDoor = 20, NameBelief = 900;
+    private const double Street = 23;
+    public const int NameDoor = 40, NameBelief = 3000;
     /// <summary>What's forgotten of a good name between one book and the next, if nothing's done to keep it up; and what it brings in, from 1886, when everybody has read about it.</summary>
     public const double Forgotten = 0.10;
     private const double Read86 = 3;
@@ -500,7 +503,7 @@ public sealed partial class Game
         // the jury has the bottle that did it, not the one on the shelf now
         var strong = S.Evidence;
         var named = _verdict switch { "truth" => strong >= 3, "silent" => (strong >= 2 || S.Talk >= JuryAt) && !S.Flags.Contains("lawyer"), _ => false };
-        S.News.Add(_verdict == "fee" ? "verdict_bought" : named ? _verdict == "truth" ? "verdict_truth" : "verdict_named" : "verdict_clear");
+        S.News.Add(_verdict == "fee" ? "verdict_bought" : named ? _verdict == "truth" ? "verdict_truth" : "verdict_named" : Rules > 1 && _verdict == "truth" ? "verdict_told" : "verdict_clear");
         S.Flags.Add(_verdict == "fee" ? "paid_coroner" : named ? "named" : "cleared");
         Talk(S.Talk + (_verdict == "fee" ? 2 : named ? _verdict == "truth" ? 10 : 18 : -6), _verdict == "fee" ? T("What the coroner had") : T("The verdict"));
         if (named) Name(Math.Max(0, S.GoodName - (_verdict == "truth" ? 2 : 8)), T("The verdict"));

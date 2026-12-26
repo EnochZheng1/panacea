@@ -16,6 +16,8 @@ public partial class Pigeonhole : Button
 	private readonly Label _tag;
 	private readonly PanelContainer _slip;
 	private double _jolt = 9;
+	/// <summary>The mark of whoever'd be hurt by what's sent from here, if anybody would: the same as is on the answer.</summary>
+	public string Hurts { get; init; } = "";
 
 	/// <summary>How many are in it, as they come and go.</summary>
 	public float Count { get => _count; set { _count = value; var n = (int)MathF.Round(value); _tag.Text = n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture); _slip.Visible = n > 0; QueueRedraw(); } }
@@ -61,6 +63,7 @@ public partial class Pigeonhole : Button
 			DrawRect(new Rect2(14 + off, y - 3.4f, w - 28, 3.4f), i % 5 == 2 ? new Color("cdc9bf") : Print.Paper);
 		}
 		if (_on) DrawRect(new Rect2(-5, -5, w + 10, h + 10), Print.Paper, false, 3);
+		if (Hurts.Length > 0) { DrawRect(new Rect2(10, 6, 26, 26), Print.Paper); DrawRect(new Rect2(11.5f, 7.5f, 23, 23), Print.Ink); Year1885.Icon.Draw(this, Hurts, new Vector2(15, 11), 16, Kit.White, Print.Ink); }
 	}
 }
 
@@ -100,8 +103,8 @@ public partial class PostScreen
 	{
 		var was = _held;
 		_held = now;
+		_sorter?.Has(holes);
 		if (holes.Count == 0 || Motion.Now != Motion.Level.All) return;
-		_boy = holes;
 		// (a hole that's been bought since is a rack that hasn't been looked at)
 		if (was != null && was.Count != now.Count) was = null;
 		var from = was ?? now.Select(_ => 0).ToList();
@@ -131,23 +134,11 @@ public partial class PostScreen
 		c.Go();
 	}
 
-	/// <summary>The boy goes on with it, whoever's looking: a letter every second or two.</summary>
-	private List<Pigeonhole>? _boy;
-	private double _nextOne = 1.6;
-	public override void _Process(double delta)
-	{
-		if (_side != Side.Rack || G.Letter != null || _boy == null || Motion.Now != Motion.Level.All || Cues.Held) return;
-		_nextOne -= delta;
-		if (_nextOne > 0) return;
-		_nextOne = GD.RandRange(0.9, 2.2);
-		var full = _boy.Where(h => IsInstanceValid(h) && h.IsInsideTree() && h.Count >= 1).ToList();
-		if (full.Count == 0) return;
-		var one = full[(int)(GD.Randi() % (uint)full.Count)];
-		var hand = _sorter != null && IsInstanceValid(_sorter) ? _sorter.HandAt(false) + new Vector2(0, 98) : new Vector2(1300, 200);
-		_sorter?.Look(new Vector2(0.6f, 0.1f));
-		_air.Send(hand, one.Position + new Vector2(one.Size.X / 2, 70), 0, 0.42f, 34, 160, new Vector2(46, 29), true, () => { if (IsInstanceValid(one)) one.Jolt(); });
-	}
-	private Puppet? _sorter;
+	/// <summary>Who's hurt by it, if anybody is, in a few words, and in black, whether or not it's known how many of them there are.</summary>
+	private static Chip? Kills(IEnumerable<Chip> chips) => chips.FirstOrDefault(c => c.Icon is "grave" or "query") is { } c ? c.Icon == "grave" ? c : c with { Text = T("some of these will have a weak heart"), Look = ChipLook.Hurts } : null;
+
+	/// <summary>Whoever's at the rack goes on with it, whether or not anybody's looking.</summary>
+	private Sorter? _sorter;
 
 	private void Swap(int a, int b, string focus)
 	{
@@ -166,21 +157,17 @@ public partial class PostScreen
 		_hole = Math.Clamp(_hole, 0, G.S.Holes);
 		var n = G.S.Holes + 1;
 		var gap = n > 6 ? 8f : 12f;
-		var w = Math.Min(230f, (1232 - gap * (n - 1)) / n);
-		var left = 24 + (1232 - (w * n + gap * (n - 1))) / 2;
+		// (there's always somebody at the end of it)
+		const float hers = 150, foot = 368;
+		var w = Math.Min(230f, (1256 - hers - gap * (n - 1)) / n);
+		var left = hers + (1256 - hers - (w * n + gap * (n - 1))) / 2;
 		// how many each would catch, going by the words, with whatever has only been half put up left out
 		var order = G.Order();
 		var (drop, read) = G.Drop(order);
 		var total = Math.Max(1.0, G.Letters);
 		Control? grab = null;
-		_sorter = null;
-		if (left > 150)
-		{
-			// there's room for the boy
-			var on = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
-			_body.AddChild(Kit.At(on, 0, 98, left - 8, 288));
-			on.AddChild(_sorter = new Puppet("wc_boy", 300, new Vector2(left / 2 - 6, 322)) { Halo = 3 });
-		}
+		var lucia = G.S.Flags.Contains("lucia_bench") && G.P("lucia").Alive;
+		_body.AddChild(Kit.At(_sorter = new Sorter(lucia ? "wc_girl" : "wc_boy", lucia ? 262 : 290, left - 8, foot - 98, _air), 0, 98, left - 8, foot - 98));
 		var told = false;
 		var holes = new List<Pigeonhole>();
 		var now = new List<int>();
@@ -195,11 +182,11 @@ public partial class PostScreen
 			var count = at < 0 ? 0 : drop.Sum(d => d.Holes[at]);
 			var word = rest ? T("THE REST") : h.Word.Length == 0 ? "—" : T(h.Word);
 			var plate = Kit.Slip(Kit.Wood(word, w < 150 && word.Length > 7 ? 15 : 20, HorizontalAlignment.Center, wrap: false), on ? 5 : 2, 6, on ? Kit.White : Print.Paper);
-			_body.AddChild(Kit.At(plate, x, 102, w, 38));
-			var hole = new Pigeonhole(count, (float)total, on, () => { _hole = k; Sfx.Play("card"); Draw("hole" + k); });
+			_body.AddChild(Kit.At(plate, x, 100, w, 36));
+			var hole = new Pigeonhole(count, (float)total, on, () => { _hole = k; Sfx.Play("card"); Draw("hole" + k); }) { Hurts = h.Answer.Length > 0 && count > 0 && Kills(G.HoleFor(i, rest ? "" : h.Word, h.Answer).Chips) is { } kills ? kills.Icon : "" };
 			holes.Add(hole); now.Add(count);
 			hole.SetMeta("card", $"{word} | {(h.Answer.Length > 0 ? G.Printed1(h.Answer).Label : "")} | {count}");
-			_body.AddChild(Kit.At(hole, x, 143, w, 112));
+			_body.AddChild(Kit.At(hole, x, 139, w, 100));
 			if (focus == "hole" + k) grab = hole;
 			var under = Kit.Column(2);
 			under.AddChild(OnBlack(Kit.Roman(h.Answer.Length > 0 ? G.Printed1(h.Answer).Label + Dot : T("Nothing to send."), 17, HorizontalAlignment.Center, Print.Paper)));
@@ -212,9 +199,9 @@ public partial class PostScreen
 				told = true;
 				under.AddChild(OnBlack(Kit.Italic(T("marked Deceased"), 17, HorizontalAlignment.Center, Print.Paper)));
 			}
-			_body.AddChild(Kit.At(under, x, 260, w));
+			_body.AddChild(Kit.At(under, x, 244, w));
 		}
-		_body.AddChild(Kit.At(Print.Rule(2f, 0, color: Print.Paper), 24, 386, 1232));
+		_body.AddChild(Kit.At(Print.Rule(2f, 0, color: Print.Paper), 24, foot, 1232));
 		Sorted(holes, now);
 
 		// the hole in hand
@@ -231,7 +218,7 @@ public partial class PostScreen
 			Button Chip(string text, bool on, Action pressed, string key)
 			{
 				var b = Print.Button(text, 15, sound: "pigeonhole");
-				b.CustomMinimumSize = new Vector2(98, 34);
+				b.CustomMinimumSize = new Vector2(96, 34);
 				b.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Paper : Print.Ink, Print.Paper, on ? 2 : 1, 3));
 				b.AddThemeStyleboxOverride("hover", Print.Box(on ? Print.Paper : new Color("3a3434"), Print.Paper, 2, 3));
 				foreach (var c in new[] { "font_color", "font_hover_color", "font_focus_color" }) b.AddThemeColorOverride(c, on ? Print.Ink : Print.Paper);
@@ -251,7 +238,7 @@ public partial class PostScreen
 			void Mover(string text, int to, string key)
 			{
 				var b = Print.Button(text, 14, sound: "pigeonhole");
-				b.CustomMinimumSize = new Vector2(150, 34);
+				b.CustomMinimumSize = new Vector2(147, 34);
 				b.Disabled = to < 0 || to >= G.S.Holes;
 				Dark(b);
 				b.Pressed += () => Swap(_hole, to, key);
@@ -263,76 +250,107 @@ public partial class PostScreen
 			side.AddChild(move);
 			side.AddChild(OnBlack(Kit.Italic(T("A letter goes in the first hole that it has the word for, from the left."), 17, color: Print.Paper)));
 		}
-		_body.AddChild(Kit.At(side, 24, 394, 312));
+		_body.AddChild(Kit.At(side, 24, 376, 300));
 
-		var list = Kit.Column(5);
-		list.AddChild(OnBlack(Kit.Wood(T("What they’re sent"), 20, color: Print.Paper)));
+		// what they could be sent: what it's called, how many of them would write again, and what it clears; and under that, always, whoever it hurts
+		const float lx = 336, lw = 448;
+		Label Head(string text, float x, float w, HorizontalAlignment way, bool wood = false)
+		{
+			var l = OnBlack(wood ? Kit.Wood(text, 20, way, Print.Paper, wrap: false) : Kit.Italic(text, 17, way, Print.Paper, wrap: false));
+			_body.AddChild(Kit.At(l, x, wood ? 374 : 376, w, 24));
+			return l;
+		}
+		Head(T("What they’re sent"), lx, Long(T("What they’re sent"), Print.Rye, 20), HorizontalAlignment.Left, true);
+		foreach (var (text, end) in new[] { (T("write again"), lx + lw - 56), (T("each"), lx + lw - 8) }) { var wide = Long(text, Print.FellIt, LargePrint.Size(17)); Head(text, end - wide, wide, HorizontalAlignment.Left); }
 		// what's printed on it, and what it does: of the one that's in the hole, or of whichever is pointed at
 		var sheet = new Control { MouseFilter = MouseFilterEnum.Ignore };
-		_body.AddChild(Kit.At(sheet, 748, 394, 508));
+		_body.AddChild(Kit.At(sheet, 792, 376, 464));
+		var sent = G.LastSort?.Holes.Sum(h => h.Dead) ?? 0;
 		void Sheet(string answer)
 		{
 			Kit.Clear(sheet);
-			var show = Kit.Column(9);
+			var show = Kit.Column(8);
 			if (answer.Length == 0) show.AddChild(Kit.Italic(it.Word.Length == 0 && !isRest ? T("Put up a word, and then say what they’re to be sent. They’ll all have the same.") : T("Nothing’s been put in here to send them."), 21));
 			else
 			{
 				var a = G.Printed1(answer);
-				show.AddChild(Kit.Roman(G.Printing(a, isRest ? "" : T(it.Word)), 21));
+				var chips = G.HoleFor(_hole, isRest ? "" : it.Word, answer).Chips.Skip(1).Where(c => c.Icon != "back").ToList();
+				// (what it does to them, before what it does for him)
+				if (Kills(chips) is { } kills) { chips.RemoveAll(c => c.Text == kills.Text); chips.Insert(0, kills); }
+				var does = new Tickets(chips, 434, 4);
+				var (says, aside) = (G.Printing(a, isRest ? "" : T(it.Word)), G.Fill(a.Aside));
+				// all of it's to be read, over whatever's under it
+				var px = 21;
+				float Tall(int px) => Kit.Lines(says, Print.Fell, px, 434) * (Print.Fell.GetHeight(px) - 2) + Kit.Lines(aside, Print.FellIt, 19, 434) * (Print.FellIt.GetHeight(19) - 2) + Print.Fell.GetHeight(20) + does.Size.Y + 26 + 32 + 4;
+				while (px > 17 && Tall(px) > (sent > 0 ? 680 : 716) - 376) px--;
+				show.AddChild(Kit.Roman(says, px));
 				show.AddChild(Kit.Roman("—" + G.Fill(T("Dr. {dr}")), 20, HorizontalAlignment.Right));
 				show.AddChild(Print.Rule(1.4f, 0));
-				show.AddChild(Kit.Italic(G.Fill(a.Aside), 19));
-				show.AddChild(new Tickets(G.HoleFor(_hole, isRest ? "" : it.Word, answer).Chips.Skip(1).Where(c => c.Icon != "back").ToList(), 478, 3));
+				show.AddChild(Kit.Italic(aside, 19));
+				show.AddChild(does);
 			}
 			// (one that isn't in it yet is only held up to the light)
-			sheet.AddChild(Kit.At(Kit.Slip(show, 3, 13, answer == it.Answer ? Kit.White : Print.Paper), 0, 0, 508));
+			sheet.AddChild(Kit.At(Kit.Slip(show, 3, 13, answer == it.Answer ? Kit.White : Print.Paper), 0, 0, 464));
 		}
 		Sheet(it.Answer);
 		var printed = G.Printed.ToList();
 		var tells = printed.ToDictionary(a => a.Id, a => G.HoleFor(_hole, isRest ? "" : it.Word, a.Id).Chips);
-		// a ticket or two of its own on each, while there's room for them on the table
-		var own = printed.ToDictionary(a => a.Id, a => tells[a.Id].Skip(1).Where(c => c.Icon is not ("back" or "coin")).ToList());
-		var room = own.Values.Sum(c => c.Count > 0 ? 62f : 39) <= 300;
+		var hurts = tells.ToDictionary(t => t.Key, t => Kills(t.Value));
+		// as roomy as there's room for: there are five to begin with, and there may be eight
+		var (low, high, between) = (36f, 62f, 6f);
+		var (some, all) = (hurts.Values.Count(h => h != null), printed.Count);
+		float Down() => some * high + (all - some) * low + (all - 1) * between;
+		while (Down() > 732 - 403 && low > 30) { low -= 1; high -= 1; between = Math.Max(3, between - 0.5f); }
+		if (Down() > 732 - 403) high = 54;
+		var at_ = 403f;
 		foreach (var a in printed)
 		{
 			var id = a.Id;
 			var on = id == it.Answer;
-			var tall = room && own[id].Count > 0;
+			var tall = hurts[id] != null ? high : low;
 			var b = Print.Button("", 16, sound: "pigeonhole");
 			b.SetMeta("card", (on ? "☞ " : "") + a.Label);
-			b.CustomMinimumSize = new Vector2(372, tall ? 57 : 34);
 			b.AddThemeStyleboxOverride("normal", Print.Box(on ? Kit.White : Print.Paper, Print.Ink, on ? 3 : 1, 4));
 			b.AddThemeStyleboxOverride("disabled", Print.Box(Print.Paper, Print.Ink, 1, 4));
 			Dark(b);
 			b.Disabled = G.Grains == 0 && a.Sends is "powder" or "leave" && G.Grains == 0;
 			b.Pressed += () => Put(_hole, it.Word, id, "answer" + id);
 			var ink = new Color(Print.Ink, b.Disabled ? 0.6f : 1);
-			var name = Kit.Roman((on ? "☞ " : "") + a.Label, 19, color: ink, wrap: false);
+			var line = hurts[id] != null ? (high - Tickets.High - 26) / 2 : (low - 26) / 2;
+			var again = G.AgainFor(a) is { } n100 ? new Tickets(new[] { new Chip("envelope", F($"{n100} in 100"), ChipLook.Likely, "") }, 130) { MouseFilter = MouseFilterEnum.Ignore } : null;
+			// (and no longer than there's room for, beside what's at the end of it)
+			var words = (on ? "☞ " : "") + a.Label;
+			var room = lw - 10 - 6 - (again != null ? 56 + again.Wide : 52);
+			var px = 19;
+			while (px > 14 && Long(words, Print.Fell, px) > room) px--;
+			var name = Kit.Roman(words, px, color: ink, wrap: false);
+			if (px < 19) Held(name, px);
 			var clear = Kit.Wood(Game.Signed(G.Clears(a)), 15, HorizontalAlignment.Right, ink, wrap: false);
 			foreach (var l in new Control[] { name, clear }) l.MouseFilter = MouseFilterEnum.Ignore;
-			b.AddChild(Kit.At(name, 10, 4, 300, 26));
-			b.AddChild(Kit.At(clear, 262, 7, 100, 22));
-			if (tall) b.AddChild(Kit.At(new Tickets(own[id], 356) { MouseFilter = MouseFilterEnum.Ignore }, 8, 28, 356, Tickets.High));
-			KeyboardAid.Note(b, Tickets.Spoken(tells[id]));
+			b.AddChild(Kit.At(name, 10, line, room, 26));
+			b.AddChild(Kit.At(clear, lw - 58, line + 3, 50, 22));
+			if (again != null) b.AddChild(Kit.At(again, lw - 56 - again.Wide, line, 130, Tickets.High));
+			if (hurts[id] is { } who) b.AddChild(Kit.At(new Tickets(new[] { who }, lw - 16) { MouseFilter = MouseFilterEnum.Ignore }, 8, high - Tickets.High - Math.Max(1, line - 1), lw - 16, Tickets.High));
+			KeyboardAid.Note(b, (b.Disabled ? T("There isn’t a powder weighed out.") + Space : "") + Tickets.Spoken(tells[id]));
 			b.MouseEntered += () => Sheet(id);
 			b.MouseExited += () => { if (IsInstanceValid(sheet) && sheet.IsInsideTree()) Sheet(it.Answer); };
 			b.FocusEntered += () => Sheet(id);
 			b.FocusExited += () => { if (IsInstanceValid(sheet) && sheet.IsInsideTree()) Sheet(it.Answer); };
-			list.AddChild(b);
+			_body.AddChild(Kit.At(b, lx, at_, lw, tall));
+			at_ += tall + between;
 			if (focus == "answer" + id) grab = b;
 		}
-		if (G.Grains == 0) list.AddChild(OnBlack(Kit.Italic(T("There’s nothing in the box to send yet. That’s done at the scales."), 17, color: Print.Paper)));
-		_body.AddChild(Kit.At(list, 352, 394, 380));
 
 		if (G.LastSort is { } sort && sort.Holes.Sum(h => h.Dead) is > 0 and var dead)
 		{
 			var b = Print.Button(F($"SENT BACK BY THE POSTMASTERS: {dead:#,0} ☞"), 17);
 			Dark(b);
 			b.Pressed += () => _main.ShowCard(new ReturnedCard(_main, sort));
-			_body.AddChild(Kit.At(b, 748, 686, 508, 34));
+			_body.AddChild(Kit.At(b, 792, 686, 464, 34));
 		}
 		// what all of it comes to, with whatever has been put up as it stands
-		Foot(false, G.RackNow().Words + (read > 0 ? Space + F($"The girl who reads takes {Game.Count(read)} out of the sack first. Those aren’t in the holes.") : ""));
+		Foot(false, (G.Grains == 0 ? T("There’s nothing in the box to send yet. That’s done at the scales.") + Space : "") + G.RackNow().Words + (read > 0 ? Space + F($"The girl who reads takes {Game.Count(read)} out of the sack first. Those aren’t in the holes.") : ""));
+		_moth.About(_table.Flame, holes.Select(h => h.Position + new Vector2(h.Size.X - 26, -38)).Append(_table.Flame + new Vector2(16, -44)));
 		if (!tab && (grab ?? _body.GetChildren().OfType<Pigeonhole>().ElementAtOrDefault(_hole)) is { } start) YearMain.Start(start);
 	}
 }

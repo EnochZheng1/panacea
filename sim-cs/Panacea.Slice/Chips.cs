@@ -42,6 +42,8 @@ public sealed partial class Game
         // five hearts are all that there are: it's only said if there's nothing else to say
         bool Full(Chip c) => c.Of is { Kind: Stat.Trust, Amount: > 0 } e && S.People.TryGetValue(e.Who, out var p) && p.Trust >= 5 * HeartIs;
         if (all.Any(c => !Full(c))) all.RemoveAll(Full);
+        // (and that a name won't rise is said once, however many things would have raised it)
+        all = all.DistinctBy(c => c.Of is { Kind: Stat.Name } && c.Text == T("good name won’t rise") ? c.Text : (object)c).ToList();
         if (most == 0 || all.Count <= most) return all;
         // what can best be spared goes into the last one; what matters most is never in the small print
         var over = all.Select((c, i) => (c, i)).OrderBy(x => Matters(x.c)).ThenByDescending(x => x.i).Take(all.Count - most + 1).Select(x => x.c).ToHashSet();

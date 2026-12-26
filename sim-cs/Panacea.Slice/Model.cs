@@ -152,6 +152,8 @@ public sealed class MonthBook
     public int PutByEnd { get; set; }
     public long HeadingEnd => Goal?.Heading ?? 0;
     public BigGoal? Goal { get; set; }
+    /// <summary>In 1887: how many were the better for what they were sent, about.</summary>
+    public int Eased { get; set; }
     /// <summary>The bar before that one, with its stamp on, if there's been one.</summary>
     public BigGoal? Filled { get; set; }
     /// <summary>How many of the sums that changed hands had been written down by then.</summary>
@@ -216,6 +218,12 @@ public sealed class State
     internal List<(int Month, string Cut)> Leads { get; } = new();
     /// <summary>What Mr. Tuttle has written on the note in all, whatever has come off it since; and the last thing that was said of how it's going, and of which bar.</summary>
     internal int Noted { get; set; } = Game.StartDebt;
+    /// <summary>The most that a good name could be when the last book was shut, and how many had died of the bottle by then.</summary>
+    internal double Best { get; set; } = 100;
+    internal int BestDead { get; set; }
+    /// <summary>What's asked in 1887 for the dearest thing that there is, and what the one that was chosen costs, in cents.</summary>
+    internal int Dear { get; set; }
+    internal int AimCost { get; set; }
     internal (string Bar, Pace Pace) Course { get; set; } = ("", Pace.None);
 
     // ---------- from 1886 ----------

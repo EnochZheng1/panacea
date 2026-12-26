@@ -140,7 +140,7 @@ public sealed partial class Game
     private static string Crowds(string audience) => audience switch { "mothers" => T("mothers"), "workers" => T("workers"), "nerves" => T("nerves"), "cough" => T("coughs"), _ => T("everyone") };
 
     /// <summary>What a notice clears for each person that it brings, on the average.</summary>
-    private double Each(Remedy r, string audience)
+    internal double Each(Remedy r, string audience)
     {
         if (Year != 1887) return r.Price - CostOf(r);
         // by the holes that such letters would drop into
@@ -206,7 +206,7 @@ public sealed partial class Game
         var truth = !whole ? "" : Read(new Copy(r.Id, headline!, claim!, quote, size)).Truth;
         var guess = Guess(n);
         var words = post ? F($"ABOUT {guess:#,0} LETTERS") : guess == 1 ? T("ABOUT ONE PERSON") : F($"ABOUT {guess:#,0} PEOPLE");
-        return new(audience, guess, words, Guess(back), post ? T("They come next quarter.") : back < 0.5 ? T("Hardly any of them come back.") : F($"About {Count(Guess(back))} of them come{(Guess(back) == 1 ? "s" : "")} back."), cents, brings, F($"Costs {Cents(cents)}. Brings in about {Cents(brings)}."),
+        return new(audience, guess, words, Guess(back), post ? S.Month == Last87 ? T("They’d write in January, and it’ll be next year.") : T("They come next quarter.") : back < 0.5 ? T("Hardly any of them come back.") : F($"About {Count(Guess(back))} of them come{(Guess(back) == 1 ? "s" : "")} back."), cents, brings, F($"Costs {Cents(cents)}. Brings in about {Cents(brings)}."),
             (int)Math.Min(100, Math.Round(belief / BelievedMost * 100)), F($"{Math.Min(100, Math.Round(belief / BelievedMost * 100)):0} in 100"), why, whole, !lie && !quoteLie, lie || quoteLie ? truth.Length > 0 ? F($"NOT SO: {truth}") : T("NOT SO.") : T("ALL SO"), does, says, shut);
     }
 
@@ -220,6 +220,9 @@ public sealed partial class Game
         return new(stops, F($"Stops {stops} headaches in 100."), again, F($"About {again} in 100 write again."), hearts, hearts < 1 ? F($"Stops fewer than one weak heart in 100. Every hour, it’s near twice that.") : F($"Stops {hearts:0.#} weak hearts in 100; one every hour, {hearts * HourlyWorse:0.#}."),
             S.Words.Contains("STAIRS") ? F($"{T("STAIRS")} would find two in three of the ones who have one.") : T("You can’t tell how many of them have one."));
     }
+
+    /// <summary>How many in a hundred would write again, sent this: for powders, with a headache, and for the drops, with a cough. Null for whatever isn't meant to bring them back.</summary>
+    public int? AgainFor(AnswerDef a) => a.Sends is "powder" or "drops" ? (int)Math.Round(100 * Fate(a.Sends == "powder" ? "head" : "cough", a).Again) : null;
 
     /// <summary>What a hole would catch if this were put up over it, what that comes to, and what'll be said of it; the last hole is the one that's as many as there are holes.</summary>
     public HoleView HoleFor(int hole, string word, string answer)
@@ -237,7 +240,11 @@ public sealed partial class Game
         chips.Add(new("coin", each >= 0 ? F($"clears {Cents(each)} on each") : F($"costs you {Cents(-each)} on each"), ChipLook.Certain, F($"{Signed((long)each * caught)}, for all of them.")));
         if (a.Sends is "powder") chips.Add(new("envelope", F($"about {(int)Math.Round(100 * Fate("head", a).Again)} in 100 write again"), ChipLook.Likely, T("With a headache.")));
         else if (a.Sends is "drops") chips.Add(new("envelope", F($"about {(int)Math.Round(100 * Fate("cough", a).Again)} in 100 write again"), ChipLook.Likely, T("With a cough.")));
-        if (a.Sends is "powder" && word != "STAIRS") chips.Add(S.Words.Contains("STAIRS") && now.All(h => h.Word != "STAIRS") ? new("query", F($"{T("STAIRS")} would find two in three of the weak hearts"), ChipLook.Unknown, T("Give it a hole, and don’t send it powders.")) : new("query", T("some of these will have a weak heart"), ChipLook.Unknown, T("You can’t tell how many.")));
+        // what's in either of them is weighed for somebody grown
+        if (word is "BABY" or "HOT" && (a.Sends is "powder" || a.Sends is "drops" && Drops.Opiate >= 1))
+            chips.Add(new("grave", T("these are infants"), ChipLook.Hurts, a.Sends is "powder" ? T("It’s weighed out for somebody grown.") : word == "HOT" ? T("There’s opium in the drops. A hot one sleeps through it.") : T("There’s opium in the drops, and it’s worst for infants. Some of them will be hot, and will sleep through it.")));
+        else if (a.Sends is "drops" && Drops.Opiate >= 1) chips.Add(new("query", T("there’s opium in the drops"), ChipLook.Unknown, T("Some of these will be infants, or have a weak chest. You can’t tell how many.")));
+        else if (a.Sends is "powder" && word != "STAIRS") chips.Add(S.Words.Contains("STAIRS") && now.All(h => h.Word != "STAIRS") ? new("query", F($"{T("STAIRS")} would find two in three of the weak hearts"), ChipLook.Unknown, T("Give it a hole, and don’t send it powders.")) : new("query", T("some of these will have a weak heart"), ChipLook.Unknown, T("You can’t tell how many.")));
         if (a.Sends is "powder" && word == "STAIRS") chips.Add(new("grave", T("these are the weak hearts"), ChipLook.Hurts, T("They stop on the stairs, and say so.")));
         if (LastSort?.Holes.FirstOrDefault(h => h.Word == word) is { } was) chips.Add(new("back", was.Dead == 0 ? F($"last time {was.Count:#,0}, and none sent back") : F($"last time {was.Count:#,0}, and {was.Dead:#,0} sent back"), was.Dead > 0 ? ChipLook.Hurts : ChipLook.Certain, T("By a postmaster. They’re marked Deceased.")));
         return new(hole, word, answer, caught, each, each * caught, each * caught >= 0 ? F($"{caught:#,0} letters, at {Cents(each)}: {Cents((long)each * caught)}") : F($"{caught:#,0} letters, at {Cents(-each)}: costs you {Cents(-(long)each * caught)}"), chips);

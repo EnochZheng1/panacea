@@ -11,21 +11,21 @@
       {
         "id": "works",
         "label": "A works on Water street, with an engine in it",
-        "note": "$700 by Christmas. Nine thousand bottles a month.",
+        "note": "{price:works} by Christmas. Nine thousand bottles a month.",
         "do": ["flag goal_works"],
         "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
       },
       {
         "id": "ward",
         "label": "Six beds for infants, at the Dispensary",
-        "note": "$190 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "note": "{price:ward} by Christmas. Miss Haviland has the room. She hasn’t the beds.",
         "do": ["flag goal_ward"],
         "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
       },
       {
         "id": "house",
         "label": "This house, so that nobody can put me out of it",
-        "note": "$330 by Christmas. The drains go with it.",
+        "note": "{price:house} by Christmas. The drains go with it.",
         "do": ["flag goal_house"],
         "reply": "“I was hoping that you’d say that,” says Mr. Tuttle. “I’d have been hurt if you had wanted somebody else’s.”"
       }
@@ -43,21 +43,21 @@
       {
         "id": "works",
         "label": "A works on Water street, with an engine in it",
-        "note": "$700 by Christmas. Nine thousand bottles a month.",
+        "note": "{price:works} by Christmas. Nine thousand bottles a month.",
         "do": ["flag goal_works"],
         "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
       },
       {
         "id": "ward",
         "label": "Six beds for infants, at the Dispensary",
-        "note": "$190 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "note": "{price:ward} by Christmas. Miss Haviland has the room. She hasn’t the beds.",
         "do": ["flag goal_ward"],
         "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
       },
       {
         "id": "house",
         "label": "The house next door",
-        "note": "$330 by Christmas. There are nine families in it, and one tap.",
+        "note": "{price:house} by Christmas. There are nine families in it, and one tap.",
         "do": ["flag goal_house"],
         "reply": "“And then the one after,” says Mr. Tuttle. His eyes are wet. “I never had a son.”"
       }
@@ -75,21 +75,21 @@
       {
         "id": "works",
         "label": "A works on Water street, with an engine in it",
-        "note": "$700 by Christmas. Nine thousand bottles a month.",
+        "note": "{price:works} by Christmas. Nine thousand bottles a month.",
         "do": ["flag goal_works"],
         "reply": "“Ah,” says Mr. Tuttle. He is relieved. “It’s only that, then.”"
       },
       {
         "id": "ward",
         "label": "Six beds for infants, at the Dispensary",
-        "note": "$190 by Christmas. Miss Haviland has the room. She hasn’t the beds.",
+        "note": "{price:ward} by Christmas. Miss Haviland has the room. She hasn’t the beds.",
         "do": ["flag goal_ward"],
         "reply": "He waits for the rest of it. There isn’t any more. “You’ll want your name over the door,” says Mr. Tuttle, helping you."
       },
       {
         "id": "house",
         "label": "This house, so that nobody can put me out of it",
-        "note": "$330 by Christmas. The drains go with it.",
+        "note": "{price:house} by Christmas. The drains go with it.",
         "do": ["flag goal_house"],
         "reply": "“I was hoping that you’d say that,” says Mr. Tuttle. “I’d have been hurt if you had wanted somebody else’s.”"
       }

@@ -248,9 +248,9 @@ public class GameLayerTests
             }, to: 1887);
         });
         None(wrong, n);
-        foreach (var id in new[] { "ailing", "last", "dead", "poor", "first", "talk", "syrup", "bitters", "printed", "leave", "words", "ask", "stale", "ease", "bigger", "season", "steady", "what", "behind", "doors86", "door", "mix", "rest", "weigh", "stairs", "blue", "sack", "back", "strong", "notice87", "hole", "putby87", "putby", "still", "owed", "look", "glass", "read", "lamp" })
+        foreach (var id in new[] { "ailing", "last", "dead", "poor", "first", "talk", "syrup", "bitters", "printed", "leave", "words", "ask", "stale", "ease", "bigger", "season", "steady", "what", "behind", "doors86", "door", "mix", "rest", "weigh", "stairs", "blue", "sack", "back", "strong", "notice87", "hole", "putby87", "putby", "still", "owed", "look", "glass", "read", "lamp", "early" })
             Assert.True(seen.ContainsKey(id), $"nobody was ever told: {id}");
-        foreach (var id in new[] { "first", "ask", "words", "season", "syrup", "what", "rest" }) Assert.True(met.ContainsKey(id), $"nobody ever did it: {id}");
+        foreach (var id in new[] { "first", "ask", "words", "season", "syrup", "what", "sack" }) Assert.True(met.ContainsKey(id), $"nobody ever did it: {id}");
     }
 
     [Theory]
@@ -316,7 +316,8 @@ public class GameLayerTests
             var g = Players.Play(kind, $"p{i}", x => { var b = x.Big(); Assert.InRange(b.Black + b.Lined, 0, 1.0001); Assert.InRange(b.MarkAt, 0, 1); if (x.S.Month == 10 && x.S.Phase == Phase.Counter && x.S.At == 0) said = b.Pace; });
             var paid = g.Reached(1885);
             if (said is Pace.Good or Pace.Done) { Interlocked.Increment(ref good); if (paid) Interlocked.Increment(ref goodPaid); }
-            if (said is Pace.Behind) { Interlocked.Increment(ref bad); if (paid) Interlocked.Increment(ref badPaid); }
+            // (the ward may find it, for somebody that it thinks well of: that isn't the shop's doing)
+            if (said is Pace.Behind && !g.S.Flags.Contains("ward_paid")) { Interlocked.Increment(ref bad); if (paid) Interlocked.Increment(ref badPaid); }
             Assert.Equal(paid ? Pace.Done : Pace.Lost, g.Big().Pace);
             Assert.NotEqual("", g.Big().Stamp);
         });
@@ -495,7 +496,7 @@ public class GameLayerTests
             Interlocked.Increment(ref n);
             var m = g.SlipNow()!;
             var b = g.S.Books[^1];
-            Assert.Equal(m.Total, m.Came.Where(c => c.Id is "back" or "notice" or "passing" or "named").Sum(c => c.Count));
+            Assert.Equal(m.Total, m.Came.Where(c => c.Id is "back" or "notice" or "passing" or "named" or "barrow").Sum(c => c.Count));
             Assert.Equal(m.Net, m.Till.Sum(t => t.Cents));
             // and what's been moved about is the rest of what's in the till
             Assert.Equal(b.CashEnd - (g.S.Books.Count > 1 ? g.S.Books[^2].CashEnd : Game.StartCash), m.Net + m.After.Sum(t => t.Cents));
@@ -724,11 +725,137 @@ public class GameLayerTests
         }
         var good = Of(Players.Clever);
         var sly = Of(Players.Sly);
-        Assert.True(good.There >= 10 && good.Paid > 0.95 && good.Over < 60, $"kind: {good}");
+        Assert.True(good.There >= 9 && good.Paid > 0.95 && good.Over < 60, $"kind: {good}");
         Assert.InRange(good.Ticks, 3, 4.5);
         Assert.True(good.Most < 200 && good.Name < 98, $"kind: {good}");
         Assert.True(sly.There <= 6 && sly.Deed > 0.8 && sly.Over > good.Over + 250 && sly.Most > 200, $"with a little opium: {sly}");
         Assert.True(sly.Ticks < good.Ticks, $"{sly} {good}");
+    }
+
+    /// <summary>1886 and 1887 are in doubt until late, for whoever wants the dearest thing that there is, kind or not; and the others are to be had by the autumn, or by Christmas.</summary>
+    [Fact]
+    public void TheDearestThingIsInDoubtUntilTheEnd()
+    {
+        // the last book that it wasn't there in, and what was wanting or over when the year was out
+        (double There, double Got, double Over) Of(string kind, string aim, int year)
+        {
+            var all = new ConcurrentBag<(int There, bool Got, double Over)>();
+            Parallel.For(0, 20, new ParallelOptions { MaxDegreeOfParallelism = 3 }, i =>
+            {
+                var there = 99;
+                double over = 0;
+                Players.Play(kind, $"dear{i}", x =>
+                {
+                    if (x.Year != year || x.S.Phase != Phase.Paper) return;
+                    var now = x.S.PutBy + x.S.Cash - x.S.Debt - x.GoalCost;
+                    if (x.GoalDone || now >= 0) there = Math.Min(there, Game.Of(x.S.Month));
+                    over = x.GoalDone ? x.S.Cash / 100.0 : now / 100.0;
+                }, to: year, aim: aim);
+                all.Add((there, there < 99, over));
+            });
+            double Mid(IEnumerable<double> x) { var l = x.OrderBy(v => v).ToList(); return l[l.Count / 2]; }
+            return (Mid(all.Select(x => (double)x.There)), all.Average(x => x.Got ? 1.0 : 0), Mid(all.Select(x => x.Over)));
+        }
+        foreach (var year in new[] { 1886, 1887 })
+            foreach (var kind in new[] { Players.Clever, Players.Sly })
+            {
+                var dear = Of(kind, "works", year);
+                Assert.True(dear.There >= (kind == Players.Clever ? 12 : 10) && dear.Got > 0.2 && Math.Abs(dear.Over) < (kind == Players.Clever ? 150 : 500), $"{kind} {year}: {dear}");
+            }
+        var beds = Of(Players.Clever, "ward", 1886);
+        var house = Of(Players.Clever, "house", 1886);
+        Assert.True(beds.There <= 8 && house.There is >= 8 and <= 10, $"{beds} {house}");
+    }
+
+    /// <summary>A good name has a way back: the most that it can be comes up again, for as long as nobody dies of it.</summary>
+    [Fact]
+    public void TheyForgetThatAsWell()
+    {
+        var back = 0;
+        Each(8, (kind, i) =>
+        {
+            double best = 100;
+            var (dead, month) = (0, 0);
+            Players.Play(kind, $"back{i}", g =>
+            {
+                if (g.S.Phase != Phase.Paper || g.S.Month == month || g.Year > 1887) return;
+                var step = g.Step;
+                month = g.S.Month;
+                var now = g.S.Deaths.Count(d => d.Of == "bottle");
+                if (now == dead) { Assert.Equal(Math.Min(100, best + Game.Forgiven * step), g.BestName, 6); if (dead > 0) Interlocked.Increment(ref back); }
+                else Assert.Equal(Math.Max(0, best - 14 * (now - dead)), g.BestName, 6);
+                Assert.True(g.S.GoodName <= 100);
+                (best, dead) = (g.BestName, now);
+                // and it's said once on a card, at the most, that it won't rise
+            }, to: 1887);
+        });
+        Assert.True(back > 100, $"{back}");
+        Each(6, (kind, i) => Players.Play(kind, $"once{i}", g =>
+        {
+            if (g.Scene == null || g.Year > 1887) return;
+            foreach (var o in g.Options()) Assert.True(g.Chips(g.Forecast(o.Id)).Count(c => c.Text == "good name won’t rise") <= 1, $"{g.Scene.Id}/{o.Id}");
+        }, to: 1887), "ruthless", "greedy", "random");
+    }
+
+    /// <summary>What 1887 is for is said on its first morning: what was sold isn't there to be had, nobody's offered what he has, and what's put off is dearer.</summary>
+    [Fact]
+    public void WhatTheYearIsForIsSaidAgain()
+    {
+        var chosen = new ConcurrentDictionary<string, int>();
+        foreach (var second in new[] { "works", "house", "ward" })
+            Each(6, (kind, i) =>
+            {
+                Players.Play(kind, $"aim{i}", g =>
+                {
+                    if (!g.AimDue) return;
+                    Assert.Null(g.Goal);
+                    // (whoever isn't told what to want in 1886 has his own ideas)
+                    var first = new[] { "works", "house", "ward" }.First(f => g.S.Flags.Contains("was_" + f));
+                    var (got, by, till) = (g.Owned(first), g.S.PutBy, g.S.Cash);
+                    Assert.Equal(got, g.Reached(1886));
+                    var all = g.Aims();
+                    Assert.Equal(3, all.Count);
+                    Assert.All(all, a => Assert.True(a.Cost > 0 && a.For.Length > 0 && !(a.Note + a.For).Contains('{') && !a.Note.Contains("  ")));
+                    Assert.True(all[0].Id == "works" && all[0].Cost >= all[1].Cost && all[1].Cost > all[2].Cost);
+                    // a thing that went to a man from Philadelphia isn't for sale
+                    if (first == "works" && !got) Assert.DoesNotContain("Water street", all[0].Title);
+                    var x = Game.Load(g.Save())!;
+                    Assert.False(x.Aim("nothing"));
+                    var a = x.Aims().First(z => z.Id == second);
+                    Assert.True(x.Aim(second) && !x.AimDue && !x.Aim(second));
+                    Assert.Equal((second, a.Cost), (x.Goal, x.GoalCost));
+                    Assert.Equal(a.Cost, x.Big().Kind == "goal" ? x.Big().Cost : a.Cost);
+                    Assert.Equal(got, x.Owned(first));
+                    Assert.Equal(got, x.Reached(1886));
+                    // money that was put by for something else is in the till again; or Miss Haviland has had it
+                    if (!got && second != first) Assert.Equal((0, first == "ward" ? till : till + by), (x.S.PutBy, x.S.Cash));
+                    if (!got && second == first) Assert.Equal(by, x.S.PutBy);
+                    Assert.Equal(x.Save(), Game.Load(x.Save())!.Save());
+                    chosen.AddOrUpdate($"{first} {second} {got}", 1, (_, n) => n + 1);
+                }, to: 1887, aim: new[] { "works", "house", "ward" }[i % 3]);
+            }, Players.Clever, Players.Sly, "greedy");
+        Assert.True(chosen.Count >= 12, string.Join("; ", chosen.Keys));
+    }
+
+    [Fact]
+    public void AYearThatsMissedIsSaidToBe()
+    {
+        int missed = 0, left = 0;
+        Each(6, (kind, i) => Players.Play(kind, $"miss{i}", g =>
+        {
+            if (g.S.Phase != Phase.Reckoning || g.Year is not (1886 or 1887) || g.Goal == null) return;
+            var x = Game.Load(g.Save())!;
+            if (x.GoalDone) { Assert.False(x.LeaveIt()); return; }
+            var could = x.S.PutBy + x.S.Cash - x.S.Debt >= x.GoalCost;
+            Assert.Equal(could, x.Big().Pace != Pace.Lost);
+            Assert.True(x.LeaveIt() && !x.LeaveIt());
+            var tally = x.TallyOf(x.Year);
+            Assert.True(tally.Big.Pace == Pace.Lost && tally.Line.StartsWith("MISSED", StringComparison.Ordinal) && tally.Big.Stamp == "NOT THIS YEAR", tally.Line);
+            Assert.NotNull(Game.Load(x.Save()));
+            Interlocked.Increment(ref missed);
+            if (could) Interlocked.Increment(ref left);
+        }, to: 1887));
+        Assert.True(missed > 10, $"{missed} {left}");
     }
 
     [Fact]

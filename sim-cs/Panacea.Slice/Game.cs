@@ -125,7 +125,10 @@ public sealed partial class Game
     private bool Infant(Death d) => d.Person == "thomas" || (C.Copy["dead:infant"].Contains(d.Name) || C.Copy["dead86:infant"].Contains(d.Name)) || d.Name == T("ELLSWORTH, Rose, nine weeks, of Mulberry street");
 
     /// <summary>How good a name can be: kindness adds to it, but not past what the dead allow.</summary>
-    public double BestName => Math.Max(0, 100 - 14 * S.Deaths.Count(d => d.Of == "bottle"));
+    public double BestName => BestWith(S.Deaths.Count(d => d.Of == "bottle"));
+    private double BestWith(int dead) => Rules == 1 ? Math.Max(0, 100 - 14 * dead) : Math.Max(0, S.Best - 14 * (dead - S.BestDead));
+    /// <summary>What comes back of that, for every month that goes by without anybody dying of it.</summary>
+    public const int Forgiven = 4;
 
     public bool CanMix => S.Phase is Phase.Mix or Phase.Desk || S.Phase == Phase.Round && S.Visiting == null || S.Phase == Phase.Post && S.Reading == null || S.Phase == Phase.Label || S.Phase == Phase.Counter && S.At == 0 && !_midScene;
     private bool _midScene;
@@ -191,7 +194,7 @@ public sealed partial class Game
 
     private string Fill(string text, Remedy? r)
     {
-        var t = text.Replace("{dr}", Doctor).Replace("{DR}", Doctor.ToUpperInvariant()).Replace("{putby}", Money(S.PutBy)).Replace("{debt}", Money(S.Debt)).Replace("{cash}", Money(S.Cash)).Replace("{early}", Rules > 1 ? Space + T("Whatever I’ve had by the autumn, I take a tenth off. It’s a weakness.") : "").Replace("{rent}", Money(S.Rent)).Replace("{newrent}", Money(S.Rent + 750));
+        var t = text.Replace("{dr}", Doctor).Replace("{DR}", Doctor.ToUpperInvariant()).Replace("{putby}", Money(S.PutBy)).Replace("{debt}", Money(S.Debt)).Replace("{cash}", Money(S.Cash)).Replace("{early}", Rules > 1 ? Space + T("Whatever I’ve had by the autumn, I take a tenth off. It’s a weakness.") : "").Replace("{rent}", Money(S.Rent)).Replace("{newrent}", Money(S.Rent + 750)).Replace("{price:works}", Cents(Price86("works"))).Replace("{price:ward}", Cents(Price86("ward"))).Replace("{price:house}", Cents(Price86("house")));
         if (t.Contains('{', StringComparison.Ordinal)) t = Owing(t);
         if (r != null) t = t.Replace("{remedy}", r.Name);
         if (S.Month >= First87) t = Later(t);
@@ -464,6 +467,7 @@ public sealed partial class Game
             case "shut": return ShutLast.Count;
             case "looks": return S.Doors.Values.Sum(d => d.Looks);
             case "putby": return S.PutBy / 100.0;
+            case "rules": return Rules;
             case "capacity": return S.Capacity;
             // by post: the grains in a paper; how many letters came, and how many people have written; and how many of them the post has killed
             case "white": return Grains;
@@ -499,6 +503,8 @@ public sealed partial class Game
             // whether the till covers the note: asked on Christmas Eve
             case "f" when tail == "canpay": return B(S.Cash >= PayOff);
             case "f": return B(S.Flags.Contains(tail));
+            // what was bought to do it all for, whichever year that was
+            case "own": return B(Owned(tail));
             // somebody's words, printed over a bottle with opium in it
             case "misused": return S.Ads.Count(a => a.Quote == tail && a.Opiate >= 1);
             case "printed": return S.Ads.Count(a => a.Headline == tail || a.Claim == tail || a.Quote == tail);
@@ -686,6 +692,8 @@ public sealed partial class Game
                     "order" => g.TakeOrder(w[1] == "take"),
                     "evening" => g.Evening(w[1], w.Length > 2 ? w[2] : ""),
                     "putby" => g.PutBy(int.Parse(w[1], Inv)),
+                    "leave" => g.LeaveIt(),
+                    "aim" => g.Aim(w[1]),
                     "settle" => g.Settle(int.Parse(w[1], Inv)),
                     "desk" => g.ToDesk(),
                     "round" => g.ToRound(),

@@ -123,9 +123,9 @@ public sealed partial class Game
     private static string Whole(long cents) => Cents(cents / 100 * 100);
 
     /// <summary>The one big thing that the year is for just now: what goes in the strip.</summary>
-    public BigGoal Big() => Year switch { 1885 => Bars85()[^1], 1886 or 1887 => Big86(), 1906 => Big06(), _ => BigName() };
-    /// <summary>All of the year's bars, in their order: those that have been filled, with their stamps on; and the last of them, which is the one in the strip. In 1885 there's always a next thing.</summary>
-    public List<BigGoal> Bars() => Year == 1885 ? Bars85() : [Big()];
+    public BigGoal Big() => Year switch { 1885 => Bars85()[^1], 1886 or 1887 => Bars86()[^1], 1906 => Big06(), _ => BigName() };
+    /// <summary>All of the year's bars, in their order: those that have been filled, with their stamps on; and the last of them, which is the one in the strip. Until 1888 there's always a next thing.</summary>
+    public List<BigGoal> Bars() => Year switch { 1885 => Bars85(), 1886 or 1887 => Bars86(), _ => [Big()] };
 
     /// <summary>What he'd take for the house; and what it's worth having over, when he's had his.</summary>
     public const int HousePrice = 24000, Hundred = 10000;
@@ -212,21 +212,40 @@ public sealed partial class Game
         ? Goal switch { "works" => T("A second engine"), "ward" => T("Six more beds"), _ => S.Flags.Contains("owns") ? T("Another house") : T("Next door") }
         : Goal switch { "works" => T("The works"), "ward" => T("Six beds"), _ => S.Flags.Contains("owns") ? T("Next door") : T("This house") };
 
+    /// <summary>What the year's for; and once it's paid for, what there might be over.</summary>
+    private List<BigGoal> Bars86()
+    {
+        var goal = Big86();
+        if (Rules == 1 || goal.Pace != Pace.Done || S.Phase is Phase.Reckoning or Phase.Closed) return [goal];
+        long net = S.Cash - Math.Max(0, S.Debt);
+        var over = Math.Max(1, net / Hundred + (MonthsLeft == 0 ? 0 : 1));
+        var words = over == 1 ? T("a hundred") : F($"{Count((int)over)} hundred");
+        long cost = over * Hundred, have = Math.Clamp(net, 0, cost), heading = net + (long)MonthsLeft * Earns;
+        var pace = Course("over", cost, heading, cost);
+        var till = S.Cash > 0 ? F($"There’s {Cents(S.Cash)} in the till.") : T("There’s nothing in the till.");
+        return [goal, new(Wants(F($"And {words} over"), cost - have), F($"And {words} dollars over, by New Year’s Eve"), T("New Year’s Eve"), cost, 0, have, Math.Clamp(cost - (long)MonthsLeft * Earns, 0, cost), heading, pace, WordOf(pace),
+            till + Space + (Year == 1886 ? T("It’s what you’d have to begin 1887 with.") : T("What you take now is your own.")), BarNote(cost - have, false), "", "over")];
+    }
+
     private BigGoal Big86()
     {
         var eve = T("New Year’s Eve");
         if (Goal == null)
-            return new(T("What’s it for?"), T("Something to save for"), eve, 0, 0, 0, 0, 0, Pace.None, WordOf(Pace.None), T("Mr. Tuttle’s first in, and he’ll ask."), T("Mr. Tuttle’s first in, and he’ll ask."), "", "goal");
+        {
+            var ask = Year == 1887 ? T("It’s for you to say.") : T("Mr. Tuttle’s first in, and he’ll ask.");
+            return new(T("What’s it for?"), T("Something to save for"), eve, 0, 0, 0, 0, 0, Pace.None, WordOf(Pace.None), ask, ask, "", "goal");
+        }
         // (what was put off until 1887 has had its price said, and there isn't the room)
         var name = Year == 1887 ? GoalShort : F($"{GoalShort}, {Cents(GoalCost)}");
         var title = F($"{Cap(GoalName)}, by New Year’s Eve");
         if (GoalDone) return new(name, title, eve, GoalCost, GoalCost, 0, 0, 0, Pace.Done, WordOf(Pace.Done), T("What you take now is your own."), T("It’s paid for."), Goal == "ward" ? T("PAINTED, AND PAID FOR") : T("BOUGHT"), "goal");
         long spare = Math.Max(0, S.Cash - S.Debt), to = S.PutBy + spare + (long)MonthsLeft * Earns;
-        // the last of it can be put by until the last day is over
-        var late = S.Phase == Phase.Closed;
+        // the last of it can be put by until the last day is over; or until it's been said that it won't be, or there isn't enough
+        var late = S.Phase == Phase.Closed || Rules > 1 && S.Phase == Phase.Reckoning && (S.PutBy + spare < GoalCost || S.Flags.Contains("left" + Year));
         var pace = late ? Pace.Lost : Course("goal", GoalCost, to, GoalCost);
         var line = S.Debt > 0 ? F($"Mr. Tuttle comes first. You owe him {Cents(S.Debt)}.") : S.PutBy == 0 ? spare == 0 ? T("There’s nothing put by.") : F($"There’s nothing put by, and {Cents(Math.Min(spare, GoalCost))} in the till that could be.") : F($"There’s {Cents(S.PutBy)} put by, and {Cents(Math.Min(spare, GoalCost - S.PutBy))} in the till that could be.");
         var find = Math.Max(0, GoalCost - S.PutBy - spare);
+        if (late && Rules > 1) line = MissedBy;
         return new(late ? name : Wants(name, find), title, eve, GoalCost, S.PutBy, Math.Min(spare, GoalCost - S.PutBy), Math.Clamp(GoalCost - (long)MonthsLeft * Earns, 0, GoalCost), to, pace, WordOf(pace), line,
             BarNote(find), late ? T("NOT THIS YEAR") : "", "goal");
     }
@@ -384,7 +403,7 @@ public sealed partial class Game
     public bool Reached(int year) => year switch
     {
         1885 => S.Flags.Contains("free") && !S.Flags.Contains("lost"),
-        1886 => Year == 1886 ? GoalDone : S.Flags.Contains("goal2"),
+        1886 => Year == 1886 ? GoalDone : (Rules > 1 ? Goal86 is { } g && S.Flags.Contains("have_" + g) : S.Flags.Contains("goal2")),
         1887 => S.Flags.Contains(S.Flags.Contains("goal2") ? "goal2_done" : "goal_done"),
         _ => _worth88 > 0 && NameWorth >= Worth06,
     };
@@ -402,9 +421,15 @@ public sealed partial class Game
             : paid && trade == 2 && plain == 0 ? year < 1888 ? T("It was a very good year. It’s been kept, all of it.") : T("They were very good years. They’ve been kept, all of them.")
             : paid ? year < 1888 ? T("It’s done. It’s what the year was for.") : T("It’s done. It’s what they were for.")
             : plain == 2 ? T("You haven’t got it. You could say how you didn’t.")
-            : all == 0 && year < 1888 ? T("There’s next year.") : "";
+            : all == 0 && year < 1888 ? T("There’s next year.") : year < 1888 ? T("It isn’t yours. The year was, more or less.") : T("It never did come to that.");
+        // a year that's been missed is said to have been, and by how much
+        if (Rules > 1 && !paid && year == Year && year is 1886 or 1887 && Goal != null) line = MissedBy;
         return new(year < 1888 ? F($"What {year} was for") : T("What the years were for"), year == ListYear && year < 1888 ? Big() : Past(year), six, line);
     }
+
+    /// <summary>What it was that wasn't got, and what it wanted, on the last night: so that nobody has to work it out.</summary>
+    private string MissedBy => S.PutBy + S.Cash - S.Debt >= GoalCost ? F($"MISSED. It was in the till, all {Cents(GoalCost)} of it, and that’s where it stayed.")
+        : F($"MISSED, by {Near(GoalCost - S.PutBy - Math.Max(0, S.Cash - S.Debt))}. It was to have been {GoalName}.");
 
     /// <summary>A goal, once its year is over.</summary>
     private BigGoal Past(int year)
@@ -413,7 +438,7 @@ public sealed partial class Game
         var (name, title) = year switch
         {
             1885 => (T("Pay Mr. Tuttle"), T("Pay Mr. Tuttle by Christmas Eve")),
-            1886 => Goal switch { "works" => (T("The works"), T("The works on Water street")), "ward" => (T("Six beds"), T("The six white beds")), "house" => (T("The house"), S.Flags.Contains("owns") ? T("The house next door") : T("Mr. Tuttle’s house")), _ => (T("What’s it for?"), T("It was never said.")) },
+            1886 => Goal86 switch { "works" => (T("The works"), T("The works on Water street")), "ward" => (T("Six beds"), T("The six white beds")), "house" => (T("The house"), S.Flags.Contains("owns") ? T("The house next door") : T("Mr. Tuttle’s house")), _ => (T("What’s it for?"), T("It was never said.")) },
             1887 => (GoalShort, Cap(GoalName)),
             _ => (F($"The name: {Cents(Worth06 * 100)}"), F($"Make the name worth {Cents(Worth06 * 100)} by 1906")),
         };
@@ -421,7 +446,7 @@ public sealed partial class Game
         {
             1885 => S.Flags.Contains("ward_paid") ? T("THE WARD PAID") : ok ? T("PAID") : T("NOT PAID"),
             1888 => ok ? T("AND MORE") : T("NOT QUITE"),
-            _ => !ok ? T("NOT THIS YEAR") : Goal == "ward" ? T("PAINTED, AND PAID FOR") : T("BOUGHT"),
+            _ => !ok ? T("NOT THIS YEAR") : (year == 1886 ? Goal86 : Goal) == "ward" ? T("PAINTED, AND PAID FOR") : T("BOUGHT"),
         };
         long cost = year == 1888 ? Worth06 * 100 : 1, done = ok ? cost : year == 1888 ? NameWorth * 100 : 0;
         return new(name, title, "", cost, done, 0, 0, done, ok ? Pace.Done : Pace.Lost, WordOf(ok ? Pace.Done : Pace.Lost), "", "", stamp);

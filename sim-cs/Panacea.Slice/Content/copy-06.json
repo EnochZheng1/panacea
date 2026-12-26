@@ -145,7 +145,7 @@
   "theend": [
     "f.end_sell & all>=1 :: THE FACE ON THE BOTTLE|They still have you on it. You’ve been made a little younger every ten years. The figure in the last column is somebody else’s now. You look for it, in the paper, on the first of the year, as another man might look for the weather.",
     "f.end_sell :: THE FACE ON THE BOTTLE|They still have you on it. You’ve been made a little younger every ten years. They’ve put something in it. You’d have to turn it round to see.",
-    "f.end_shut & f.goal_ward & f.goal_done :: TWO SHOPS TO LET|You’ve a chair, at the Dispensary, by the door. They wanted somebody to say where to go. You ask people what’s the matter with them, and then you wait. It turns out that it’s most of it.",
+    "f.end_shut & own.ward>=1 :: TWO SHOPS TO LET|You’ve a chair, at the Dispensary, by the door. They wanted somebody to say where to go. You ask people what’s the matter with them, and then you wait. It turns out that it’s most of it.",
     "f.end_shut & all>=1 :: THE HAT SHOP|You printed nothing. You sold what there was in the window, and gave back the key. It has been said that you ought to have been made to say something. You’ve thought of it a good deal, by the stove. It’s hard to know who’d want to hear it that’s left.",
     "f.end_shut & f.thomas_wait | f.end_shut & f.lucia_hurt | f.end_shut & f.b_bottles | f.end_shut & f.b_island | f.end_shut & f.opr_nine :: THE HAT SHOP|Nobody died of it. You’ve looked into it. It’s a thing that you can say, and you’ve said it once or twice. They’ve waited, with the hat half on, for you to go on.",
     "f.end_shut :: THE HAT SHOP|You never hurt anybody. You’ve looked into it. It’s a thing that you can say, and you’ve said it once or twice, and they’ve gone on trying on the hats.",
@@ -222,7 +222,7 @@
     "month>=1 :: Miss Lucia Marino|She does the books. They always come out."
   ],
   "fate06:haviland": [
-    "f.goal_ward & f.goal_done :: Miss Cora Haviland|She’s got the beds, and the law, and a gold watch. She says that it’s the noise she likes.",
+    "own.ward>=1 :: Miss Cora Haviland|She’s got the beds, and the law, and a gold watch. She says that it’s the noise she likes.",
     "month>=1 :: Miss Cora Haviland|She has gone back to Washington. It’s about milk."
   ],
   "fate06:pell": [
@@ -259,7 +259,7 @@
   ],
   "fate06:men": [
     "f.end_sell :: Dr. {dr}|You’re on the bottle. They say that you’re looking very well.",
-    "f.end_shut & f.goal_ward & f.goal_done :: Dr. {dr}|You have the chair by the door, at the Dispensary. If they’ve come in alone, you ask what’s the matter, and then you wait.",
+    "f.end_shut & own.ward>=1 :: Dr. {dr}|You have the chair by the door, at the Dispensary. If they’ve come in alone, you ask what’s the matter, and then you wait.",
     "f.end_shut :: Dr. {dr}|You’re by the stove. If they’ve come in alone, you ask what’s the matter, and then you show them the hats.",
     "month>=1 :: Dr. {dr}|You come in, still. You’re on the stool, mostly. If they’ve come in alone, you ask what’s the matter."
   ],

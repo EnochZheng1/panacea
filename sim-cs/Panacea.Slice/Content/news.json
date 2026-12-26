@@ -835,5 +835,21 @@
     "body": "A gentleman knocked down by a dray in Canal street on Monday had a good deal to say to the driver. He’d a bottle of Dr. {dr}’s in each pocket. Neither was broken. There’s nothing in them, it seems, that would have made him like it.",
     "weight": 30,
     "cut": "wc_clerk_c"
+  },
+  {
+    "id": "verdict_told",
+    "weight": 60,
+    "head": "HE SAID WHAT WAS IN IT",
+    "deck": "The Jury Had Expected Worse.",
+    "body": "At the inquest on Tuesday Dr. {dr} was asked what was in the bottle, and said, and spelled one of them. The jury has found that it wasn’t enough to do it. The foreman thanked him. He said that people don’t, as a rule.",
+    "cut": "wc_proprietor"
+  },
+  {
+    "id": "verdict_told_2",
+    "weight": 60,
+    "head": "READ OUT IN FULL",
+    "deck": "The Clerk Asked Him to Go Slower.",
+    "body": "Dr. {dr} has read out everything in his bottle to the coroner’s jury, down to the sugar. It has found for a weak chest and a cold room, and against nobody. One of the jury wished to know if this would be a regular thing.",
+    "cut": "wc_policeman"
   }
 ]

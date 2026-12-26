@@ -30,7 +30,9 @@ public sealed partial class Game
     private void Talk(double to, string why) { var was = S.Talk; S.Talk = Rules == 1 ? to : Math.Clamp(to, 0, 100); Note(Stat.Talk, "", S.Talk - was, why); }
     private void Name(double to, string why) { var was = S.GoodName; S.GoodName = Rules == 1 ? to : Math.Clamp(to, 0, 100); Note(Stat.Name, "", S.GoodName - was, why); }
 
-    private void Trust(string who, int by, string why) { P(who).Trust += by; Note(Stat.Trust, who, by, why); }
+    // (five hearts are all that there are: what's over isn't kept, or booked)
+    private int Trusts(int was, int by) => Rules == 1 ? was + by : Math.Min(was + by, Math.Max(was, KeyAt));
+    private void Trust(string who, int by, string why) { var p = P(who); by = Trusts(p.Trust, by) - p.Trust; p.Trust += by; Note(Stat.Trust, who, by, why); }
     private void Harm(string who, int to, string why) { var p = P(who); var was = p.Harm; p.Harm = Math.Max(0, to); Note(Stat.Body, who, p.Harm - was, why); }
     private void Habit(string who, double to, string why) { var p = P(who); var was = p.Habit; p.Habit = Math.Max(0, to); Note(Stat.Habit, who, p.Habit - was, why); }
 

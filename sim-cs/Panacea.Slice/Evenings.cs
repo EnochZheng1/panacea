@@ -162,7 +162,7 @@ public sealed partial class Game
             var does = new List<Effect>();
             if (p.Harm > 0) does.Add(new(Stat.Body, who, -1, Sure.Certain, "better"));
             if (p.Habit > 0) does.Add(new(Stat.Habit, who, Math.Max(0, p.Habit - 2) - p.Habit, Sure.Certain, Wants(p.Habit, Math.Max(0, p.Habit - 2)) is { Length: > 0 } w ? w : "less"));
-            does.Add(new(Stat.Trust, Thanks(who), 2));
+            if (Trusts(P(Thanks(who)).Trust, 2) - P(Thanks(who)).Trust is > 0 and var more) does.Add(new(Stat.Trust, Thanks(who), more));
             var (note, after) = who switch
             {
                 "kraus" => (T("He’s on Water street. He’ll say that he’s well."), T("He shows you the ice tongs. He falls asleep in the middle of them.")),

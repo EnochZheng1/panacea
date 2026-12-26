@@ -134,5 +134,13 @@
     "deck": "Dr. {dr} Is Working Along the Row.",
     "body": "The tenants have sent him a clock. It’s said that he goes up and down the stairs at night, in his stockings, to hear if anybody’s complaining.",
     "cut": "wc_oldman"
+  },
+  {
+    "id": "goal87_sugar",
+    "weight": 46,
+    "head": "SOUTH STREET IS TO HAVE POWDERS",
+    "deck": "It Has Had Molasses.",
+    "body": "Dr. {dr} has taken the old sugar house, with the engine in it. The first four thousand powders came out brown, and stuck together, and were very well spoken of.",
+    "cut": "wc_proprietor"
   }
 ]

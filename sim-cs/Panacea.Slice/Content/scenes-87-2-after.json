@@ -1087,7 +1087,7 @@
         "id": "works",
         "label": "Tell him that it was for the works",
         "note": "There was going to be an engine in it.",
-        "when": "f.goal_works & !f.goal_done",
+        "when": "f.goal_works & own.works=0",
         "do": ["name 1", "flag z_for"],
         "reply": "“Was that it?” says Mr. Tuttle. He thinks about it. “And did it go?”"
       },
@@ -1095,7 +1095,7 @@
         "id": "ward",
         "label": "Tell him that it was for six beds",
         "note": "They’re still there. They’re painted every spring. It still shows the dirt.",
-        "when": "f.goal_ward & f.goal_done",
+        "when": "own.ward>=1",
         "do": ["name 4", "flag z_for"],
         "reply": "“You never put your name up,” says Mr. Tuttle. “I went to look. I was that annoyed.” He shuts his eyes. “I told the matron that it was you,” he says."
       },
@@ -1103,7 +1103,7 @@
         "id": "house",
         "label": "Tell him that it was for the house",
         "note": "You’re in it. So’s he.",
-        "when": "f.goal_house & f.goal_done & !f.owns",
+        "when": "own.house>=1 & !f.owns",
         "do": ["name 2", "flag z_for"],
         "reply": "“I lie awake, still,” says Mr. Tuttle, “and I think, there’s that ceiling.” He looks up at it. “It’s yours,” he says, with great satisfaction."
       },
@@ -1111,7 +1111,7 @@
         "id": "works2",
         "label": "Tell him that it was for the works",
         "note": "It’s in. You can feel it through your boots.",
-        "when": "f.goal_works & f.goal_done",
+        "when": "own.works>=1",
         "do": ["name 1", "flag z_for"],
         "reply": "“Was that it?” says Mr. Tuttle. He thinks about it. “And did it go?” You say that it hasn’t stopped."
       },
@@ -1119,7 +1119,7 @@
         "id": "ward2",
         "label": "Tell him that it was for six beds",
         "note": "You got as far as two, and a kettle.",
-        "when": "f.goal_ward & !f.goal_done",
+        "when": "f.goal_ward & own.ward=0",
         "do": ["name 2", "flag z_for"],
         "reply": "“I went to look,” says Mr. Tuttle. “I counted them. I thought that there must be another room.” He shuts his eyes. “It was a good kettle,” he says."
       },
@@ -1127,7 +1127,7 @@
         "id": "house2",
         "label": "Tell him that it was for the house",
         "note": "You still pay him for it, by the month.",
-        "when": "f.goal_house & !f.goal_done & !f.owns",
+        "when": "f.goal_house & own.house=0 & !f.owns",
         "do": ["name 2", "flag z_for"],
         "reply": "“I lie awake, still,” says Mr. Tuttle, “and I think, there’s that ceiling.” He looks up at it. “It’s still mine,” he says, with great satisfaction."
       },
@@ -1135,7 +1135,7 @@
         "id": "house3",
         "label": "Tell him that it was for the house next door",
         "note": "You’ve both of them now. It’s twice the pipes.",
-        "when": "f.goal_house & f.goal_done & f.owns",
+        "when": "own.house>=1 & f.owns",
         "do": ["name 2", "flag z_for"],
         "reply": "“Nine families, and the one tap,” says Mr. Tuttle. He looks at the wall, on that side. “It’s yours,” he says, with great satisfaction."
       },
@@ -1143,7 +1143,7 @@
         "id": "house4",
         "label": "Tell him that it was for the house next door",
         "note": "You never did get it.",
-        "when": "f.goal_house & !f.goal_done & f.owns",
+        "when": "f.goal_house & own.house=0 & f.owns",
         "do": ["name 2", "flag z_for"],
         "reply": "“No,” says Mr. Tuttle. He looks at the wall, on that side. “I’d have held out for more, too,” he says, and seems to feel a good deal better."
       },

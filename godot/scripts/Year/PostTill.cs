@@ -106,7 +106,7 @@ public partial class TillPage : Control
 				row.AddChild(b);
 				if (focus == key) grab = b;
 			}
-			if (row.GetChildCount() > 0) { v.AddChild(row); v.AddChild(new Foretold(row, 424, Kit.Sums(most, 3).Select(c => G.Chips(does(c))).ToList())); } else v.AddChild(Kit.Italic(T("There’s nothing to do it with."), 18));
+			if (row.GetChildCount() > 0) { v.AddChild(row); v.AddChild(new Foretold(row, 412, Kit.Sums(most, 3).Select(c => G.Chips(does(c))).ToList())); } else v.AddChild(Kit.Italic(T("There’s nothing to do it with."), 18));
 		}
 		if (G.S.Debt > 0) Pay("settle", F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}. Pay him:"), Math.Min(G.S.Cash, G.S.Debt), c => G.Settle(c), G.ForecastSettle);
 		if (G.Goal != null)
@@ -138,12 +138,16 @@ public partial class TillPage : Control
 			var both = Kit.Column(2);
 			both.AddChild(row);
 			// what it brings in, and what won't go there
-			both.AddChild(new Tickets(G.Chips(G.ForecastShut(id)), 424));
+			both.AddChild(new Tickets(G.Chips(G.ForecastShut(id)), 412));
 			v.AddChild(both);
 		}
 		var lsc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
 		v.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		lsc.AddChild(v);
+		// (nothing goes under the bar)
+		var clear = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+		clear.AddThemeConstantOverride("margin_right", 16);
+		clear.AddChild(v);
+		lsc.AddChild(clear);
 		Print.InkScrollbar(lsc);
 		_page.AddChild(Kit.At(lsc, 48, 118, 440, 586));
 		var r = Kit.Column(8);

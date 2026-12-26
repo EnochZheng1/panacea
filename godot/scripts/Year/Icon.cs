@@ -124,7 +124,8 @@ public static class Icon
 		var mid = at + new Vector2(size / 2, size * 0.47f);
 		var p = Heart1.Select(v => mid + v * size / 2 * swell).ToArray();
 		if (full >= 1) c.DrawColoredPolygon(p, ink);
-		else if (full > 0)
+		// (a sliver of one, as it goes, is no shape at all)
+		else if (full > 0.05f)
 		{
 			var x = mid.X + (full - 0.5f) * size * swell;
 			var half = Geometry2D.IntersectPolygons(p, new[] { new Vector2(at.X - size, at.Y - size), new Vector2(x, at.Y - size), new Vector2(x, at.Y + size * 2), new Vector2(at.X - size, at.Y + size * 2) });

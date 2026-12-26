@@ -373,9 +373,9 @@ public sealed partial class YearsStreet : Control
 			case 1899: c.At(t, () => { _flags?.QueueFree(); _flags = null; }); break;
 			// a new century: it was thought that there'd be more in it
 			case 1900:
-				var up = new YearsRocket { Position = new Vector2(1000, 210) };
+				var up = new YearsRocket { Position = new Vector2(350, 236) };
 				c.At(t + 0.1f, () => _near.AddChild(up));
-				c.Sound(t + 0.1f, "match", -2, at: 1000);
+				c.Sound(t + 0.1f, "match", -2, at: 350);
 				c.Over(t + 0.1f, seconds * 0.6f, f => { if (IsInstanceValid(up)) up.Up = f; }, Ease.Even);
 				c.At(t + 0.2f + seconds * 0.6f, up.QueueFree);
 				break;
@@ -389,7 +389,7 @@ public sealed partial class YearsStreet : Control
 	{
 		on.AddChild(one);
 		_go.Add(one);
-		if (Motion.Now == Motion.Level.None) one.Still = true;
+		one.Still = true;
 	}
 
 	private void Raise(Cues c, float t, (string Id, string How, Func<Control> Make) part, float seconds)
@@ -442,6 +442,7 @@ public sealed partial class YearsStreet : Control
 		var one = new YearsGoer(what, pic, foot, right ? speed : -speed, bob) { Feet = right ? -20 : 1300 };
 		_road.AddChild(one);
 		_go.Add(one);
+		one.Still = true;
 	}
 
 	/// <summary>Whatever there is in the road that year: horses; then a car with none; then a motor, with a man walking in front, since that's the law.</summary>
@@ -664,16 +665,17 @@ public sealed partial class YearsRocket : Prop
 	public float Up { set { _up = value; QueueRedraw(); } }
 	public override void _Draw()
 	{
-		var rise = Math.Min(1, _up / 0.45f);
-		var tip = new Vector2(38 * rise, -178 * (1 - (1 - rise) * (1 - rise)));
-		if (_up < 0.5f) { for (var i = 0; i < 9; i++) { var at = tip * (1 - i * 0.05f * (1 + rise)); DrawCircle(at, 3.4f - i * 0.3f, Print.Ink); DrawCircle(at, 2.2f - i * 0.2f, Kit.White); } return; }
+		var rise = Math.Min(1, _up / 0.4f);
+		var tip = new Vector2(30 * rise, -160 * (1 - (1 - rise) * (1 - rise)));
+		void Spark(Vector2 at, float r) { DrawCircle(at, r + 2, Print.Ink); DrawCircle(at, r, Kit.White); }
+		if (_up < 0.4f) { for (var i = 9; i >= 0; i--) Spark(tip * (1 - i * 0.045f * (1 + rise)), 5 - i * 0.42f); return; }
 		// that's all there is of it
-		var f = (_up - 0.5f) / 0.5f;
-		for (var i = 0; i < 9; i++)
+		var f = (_up - 0.4f) / 0.6f;
+		for (var i = 0; i < 14; i++)
 		{
-			var a = i * 0.7f; var from = tip + new Vector2(MathF.Cos(a), MathF.Sin(a)) * (8 + 34 * f) + new Vector2(0, 40 * f * f);
-			if (f > 0.55f + i % 3 * 0.15f) continue;
-			DrawCircle(from, 3.4f * (1 - f * 0.6f), Print.Ink); DrawCircle(from, 2 * (1 - f * 0.6f), Kit.White);
+			if (f > 0.6f + i % 4 * 0.12f) continue;
+			var a = i * MathF.Tau / 14; var far = 12 + (i % 2 == 0 ? 74 : 44) * (1 - (1 - f) * (1 - f));
+			Spark(tip + new Vector2(MathF.Cos(a), MathF.Sin(a)) * far + new Vector2(0, 46 * f * f), 5.6f * (1 - f * 0.6f));
 		}
 	}
 }

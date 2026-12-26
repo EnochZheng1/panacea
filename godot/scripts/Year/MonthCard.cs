@@ -92,14 +92,16 @@ public partial class MonthCard : Control
 		_last.Add(line);
 		if (_s.Now.MarkAt > 0 && Wide(Print.FellIt, _s.GoalLine, 21) + MarkSays.Wide < W - 80) { var says = new MarkSays(); Put(says, X + W - 24 - MarkSays.Wide, y, MarkSays.Wide, 28); _last.Add(says); }
 		y += 29;
-		var ticked = _s.List.Select(a => (a.Title, a.Lost)).ToList();
-		if (_s.Filled is { } full) ticked.Insert(0, (full.Title, false));
+		var ticked = _s.List.Select(a => (Title: a.Title, Lost: a.Lost, Open: false)).ToList();
+		if (_s.Filled is { } full) ticked.Insert(0, (full.Title, false, false));
+		// (and what was so when the presses were started, and isn't)
+		foreach (var what in _main.Undone.Take(Math.Max(0, 3 - ticked.Count))) ticked.Add((what + T(": ") + T("it isn’t so any more"), false, true));
 		var tp = 21;
 		while (tp > 15 && ticked.Sum(k => Wide(Print.Fell, k.Title, tp) + 60) > W - 48) tp--;
 		var tx = C1;
-		foreach (var (what, lost) in ticked)
+		foreach (var (what, lost, open) in ticked)
 		{
-			var t = new TickLine(what, lost, tp);
+			var t = new TickLine(what, lost, open, tp);
 			Put(t, tx, y, t.Wide, 26);
 			_ticks.Add(t);
 			tx += Math.Max(t.Wide + 24, ticked.Count < 3 ? (W - 48) / 2 : 0);
@@ -411,7 +413,7 @@ public partial class MonthCard : Control
 		foreach (var k in _ticks)
 		{
 			show.Over(t, 0.26f, f => k.In = f);
-			show.Sound(t, k.Lost ? "struck_out" : "stamp");
+			show.Sound(t, k.Lost || k.Open ? "struck_out" : "stamp");
 			t += 0.18f;
 		}
 		In(t + 0.05f, _last.Skip(first.Count), 0.25f);
@@ -596,15 +598,17 @@ public partial class MonthCard : Control
 		private float _in;
 		public float Wide { get; }
 		public bool Lost { get; }
+		/// <summary>It was so, and may be again.</summary>
+		public bool Open { get; }
 		public float In { set { _in = value; QueueRedraw(); } }
-		public TickLine(string what, bool lost, int px) { (_what, Lost, _px) = (what, lost, px); Wide = MonthCard.Wide(Print.Fell, what, px) + 36; MouseFilter = MouseFilterEnum.Ignore; }
+		public TickLine(string what, bool lost, bool open, int px) { (_what, Lost, Open, _px) = (what, lost, open, px); Wide = MonthCard.Wide(Print.Fell, what, px) + 36; MouseFilter = MouseFilterEnum.Ignore; }
 		public override void _Draw()
 		{
 			if (_in <= 0) return;
 			DrawRect(new Rect2(1, 3, 19, 19), Print.Ink, false, 2);
 			DrawString(Print.Fell, new Vector2(30, 20), _what, HorizontalAlignment.Left, -1, _px, Print.Ink);
 			if (Lost) DrawLine(new Vector2(-4, 13), new Vector2(-4 + (Wide + 4) * _in, 11), Print.Ink, 2.6f, true);
-			else Icon.Tick(this, new Vector2(2, -4), 25, Print.Ink, _in);
+			else if (!Open) Icon.Tick(this, new Vector2(2, -4), 25, Print.Ink, _in);
 		}
 	}
 }

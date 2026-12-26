@@ -258,7 +258,7 @@ public partial class StripView : Control
 		};
 	}
 	/// <summary>Another game: nothing in it has ever moved, as far as anybody has been told.</summary>
-	public void Forget(bool all) { if (all) { _known.Clear(); _now = null; _goal.Forget(); } _note.Away(); _banner.Away(); }
+	public void Forget(bool all) { if (all) { _known.Clear(); _now = null; _set = ""; _goal.Forget(); } _note.Away(); _banner.Away(); }
 	/// <summary>It has never been set: a game that was put away in the middle of a page.</summary>
 	public bool Fresh => _now == null;
 
@@ -437,7 +437,7 @@ public partial class StripView : Control
 		private readonly Rolling _figure = new(Face.Wood, 18), _name = new(Face.Italic, 19);
 		private readonly Control _in = new() { MouseFilter = MouseFilterEnum.Ignore };
 		private bool _turned, _to;
-		private float _flip = 1, _hop = 1, _stamp = 1;
+		private float _flip = 1, _hop = 1, _stamp = 1, _fell = 1;
 
 		public FigureCell(Cell now)
 		{
@@ -465,7 +465,9 @@ public partial class StripView : Control
 
 		public void Set(Cell c)
 		{
-			Now = c; _turned = _to = c.Turned; _flip = _hop = _stamp = 1;
+			// (one more of them, or one fewer, is always to be seen; and what's being seen is let be)
+			if (c.Id == "list" && Motion.S(1) > 0 && (_fell < 1 || Math.Abs(c.Value - Now.Value) > 0.01)) { Move(c); return; }
+			Now = c; _turned = _to = c.Turned; _flip = _hop = _stamp = _fell = 1;
 			_in.Scale = Vector2.One; _in.Position = Vector2.Zero;
 			_figure.Set(c.Figure); _name.Set(c.Name);
 			Colors_();
@@ -475,7 +477,7 @@ public partial class StripView : Control
 		{
 			if (Motion.S(1) <= 0) { Set(c); return; }
 			var way = c.Value >= Now.Value ? 1 : -1;
-			if (c.Figure != Now.Figure || Math.Abs(c.Value - Now.Value) > 0.01) { _hop = 0; if (c.Id == "list" && way > 0) _stamp = 0; }
+			if (c.Figure != Now.Figure || Math.Abs(c.Value - Now.Value) > 0.01) { _hop = 0; if (c.Id == "list") { if (way > 0) _stamp = 0; else { _fell = 0; Sfx.Play("down"); } } }
 			_figure.Turn(c.Figure, way);
 			if (c.Turned != _to) { _to = c.Turned; _flip = 0; if (_to) Sfx.Play("warning"); }
 			else if (!_to || c.Name != Now.Name) _name.Turn(c.Name, 1);
@@ -488,6 +490,15 @@ public partial class StripView : Control
 			base._Process(delta);
 			if (_hop < 1) { _hop = Math.Min(1, _hop + (float)delta / Math.Max(0.01f, Motion.S(0.42f))); _in.Position = new Vector2(0, -3.4f * MathF.Sin(_hop * MathF.PI)); }
 			if (_stamp < 1) { _stamp = Math.Min(1, _stamp + (float)delta / Math.Max(0.01f, Motion.S(0.4f))); _in.QueueRedraw(); }
+			// (one fewer: it's black for as long as it takes to see it, and shaken)
+			if (_fell < 1)
+			{
+				_fell = Math.Min(1, _fell + (float)delta / Math.Max(0.01f, Motion.S(1.5f)));
+				var on = _fell < 0.72f;
+				if (on != _turned && _to == Now.Turned && !Now.Turned) { _turned = on; Colors_(); }
+				_in.Position = new Vector2(_fell < 0.3f ? 3 * MathF.Sin(_fell * 90) * (1 - _fell / 0.3f) : 0, _in.Position.Y);
+				_in.QueueRedraw();
+			}
 			if (_flip >= 1) return;
 			_flip = Math.Min(1, _flip + (float)delta / Math.Max(0.01f, Motion.S(0.34f)));
 			if (_flip >= 0.5f && _turned != _to) { _turned = _to; _name.Set(Now.Name); Colors_(); }
@@ -576,6 +587,8 @@ public partial class StripView : Control
 			Lines();
 			_short.Turn(g.Short, g.Kind == was.Kind && g.Have + g.Done >= was.Have + was.Done ? -1 : 1);
 			_word.Turn(Word(g), 1);
+			// (and if it isn't all there any more, it's seen to go down from where it was full)
+			if (g.Stamp.Length == 0 && was.Kind is "over" or "wish" && g.Kind is "note" or "goal") (_b, _l) = ((float)g.Black, 1 - (float)g.Black);
 			(_b0, _l0, _m0) = (_b, _l, _m);
 			_f = 0;
 			if (g.Stamp.Length > 0 && g.Stamp != _stamp) 

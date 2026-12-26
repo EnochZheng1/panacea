@@ -29,8 +29,10 @@ public partial class Tickets : Control
 	public int Rows { get; }
 	/// <summary>How many of them have only their picture to say it, or had to be put away under another.</summary>
 	public int Folded { get; private set; }
+	/// <summary>How many that cost something, or hurt somebody, have only their picture to say so: there oughtn't to be any.</summary>
+	public int Mute { get; private set; }
 	/// <summary>How far from as they should be: another row's better than two points off, and that's better than a picture with nothing said.</summary>
-	public int Worse => Folded * 10 + (Type - Px > 1 ? 1 : 0);
+	public int Worse => Mute * 100 + Folded * 10 + (Type - Px > 1 ? 1 : 0);
 	/// <summary>What's on them, as they're set: for the test of every card there is.</summary>
 	public string Said => string.Join(" / ", _set.Select(s => s.Chip.Text.Length > 0 ? s.Chip.Text : $"({s.Chip.Icon})"));
 	/// <summary>How wide the widest row is.</summary>
@@ -67,22 +69,36 @@ public partial class Tickets : Control
 		}
 		if (Goes(all, out var set)) return set;
 		// the least of them are only their pictures, one after another
-		var least = all.Select((c, i) => (Chip: c, At: i)).Where(x => Pictured(x.Chip) && x.Chip.Look != ChipLook.Hurts).OrderByDescending(x => Least(x.Chip, chips)).ThenBy(x => chips[x.At].Text[0] is '+' or '−' ? 1 : 0).ThenByDescending(x => x.At).ToList();
-		var some = all.ToList();
+		var may = all.Select((c, i) => (Chip: c, At: i)).Where(x => Pictured(x.Chip) && x.Chip.Look != ChipLook.Hurts).ToList();
 		string Whole(Chip c) => c.Text + (c.Note.Length > 0 ? T(": ") + c.Note : "");
-		bool bare = false;
-		foreach (var (c, i) in least)
+		bool Figure(int i) => chips[i].Text.Length > 0 && chips[i].Text[0] is '+' or '−';
+		var some = all.ToList();
+		List<(Chip, Rect2)>? Pictures(IEnumerable<(Chip Chip, int At)> order)
 		{
-			// (a figure's worth more than its name is, when its picture's beside it)
-			if (!bare && Least(c, chips) <= 1)
+			some = all.ToList();
+			(Folded, Mute) = (0, 0);
+			var bare = false;
+			foreach (var (c, i) in order)
 			{
-				bare = true;
-				for (var k = 0; k < some.Count; k++) if (some[k].Text.Length > 0 && some[k].Text != chips[k].Text) { some[k] = chips[k] with { Note = Whole(some[k]) }; if (Goes(some, out set)) { Folded++; return set; } }
+				// (a figure's worth more than its name is, when its picture's beside it)
+				if (!bare && Least(c, chips) <= 1)
+				{
+					bare = true;
+					for (var k = 0; k < some.Count; k++) if (some[k].Text.Length > 0 && some[k].Text != chips[k].Text) { some[k] = chips[k] with { Note = Whole(some[k]) }; if (Goes(some, out var at)) { Folded++; return at; } }
+				}
+				Folded++;
+				if (Least(c, chips) == 0) Mute++;
+				some[i] = c with { Text = "", Note = Whole(c) };
+				if (Goes(some, out var set)) return set;
 			}
-			Folded++;
-			some[i] = c with { Text = "", Note = Whole(c) };
-			if (Goes(some, out set)) return set;
+			return null;
 		}
+		if (Pictures(may.Where(x => Least(x.Chip, chips) > 0).OrderByDescending(x => Least(x.Chip, chips)).ThenBy(x => Figure(x.At)).ThenByDescending(x => x.At)) is { } fits) return fits;
+		// (and if there isn't room for all of what it costs in words, there is for the figures)
+		if (Pictures(may.OrderBy(x => Figure(x.At)).ThenByDescending(x => Least(x.Chip, chips)).ThenByDescending(x => x.At)) is { } figures) return figures;
+		// (what hurts is better small than put away, even for somebody who's asked for large type)
+		for (Px--; Px >= 13; Px--) if (Try(some, width, rows, Px) is { } small) return small;
+		Px = LargePrint.Wood(13);
 		// and if it's as narrow as that, whatever's over goes into one
 		return Pack(some, width, rows);
 	}
@@ -106,7 +122,8 @@ public partial class Tickets : Control
 			var fold = new Chip("", F($"and {Game.Count(n)} more"), ChipLook.Certain, string.Join(T("; "), over.Select(c => Away(c) is { } || c.Text.Length == 0 ? c.Note : c.Text)));
 			if (Try(kept.Append(fold).ToList(), width, rows, Px) is { } set) return set;
 		}
-		return Try(order.Take(1).Select(x => x.Chip).ToList(), width, rows, Px) ?? new();
+		// (it's as wide as its words, wherever that is: nothing's ever printed outside of its box)
+		return order.Take(1).Select(x => (x.Chip, new Rect2(0, 0, Width(x.Chip, Px), High))).ToList();
 	}
 
 	/// <summary>How little it would matter if it had to be looked for: a hurt never is, and what will only come up again some day goes first.</summary>
@@ -114,12 +131,23 @@ public partial class Tickets : Control
 	{
 		// (nor's what may turn out to: a weak heart that nobody has asked about)
 		{ Look: ChipLook.Hurts } or { Icon: "grave" } or { Of.Kind: Stat.Body } or { Look: ChipLook.Unknown, Of: null } => 0,
+		// (nor's whatever it costs)
+		{ Of: { } e } when Costs(e) => 0,
 		{ Of.Kind: Stat.Later or Stat.Kept } => 5,
 		{ Of: { Kind: Stat.Name, Why: "cap" } } => 4,
 		{ Of.Kind: Stat.News or Stat.Line or Stat.Word } => 3,
 		// (to have paid so much is to owe so much less)
 		{ Of.Kind: Stat.Debt } when among.Any(o => o.Of?.Kind == Stat.Till) => 2,
 		_ => 1,
+	};
+
+	private static bool Costs(Effect e) => e.Kind switch
+	{
+		Stat.Till or Stat.Trust or Stat.Name or Stat.Regulars or Stat.Walkins or Stat.Firm or Stat.Growth or Stat.DoorPrice => e.Amount < 0,
+		Stat.Talk or Stat.Costs => e.Amount > 0,
+		Stat.Away or Stat.Leaves or Stat.Feeneys or Stat.Shuts or Stat.SentBack => true,
+		Stat.Habit => e.Why is "wants" or "can't",
+		_ => false,
 	};
 
 	/// <summary>Whether they'd all go into so many rows, with nothing put away, and no more than a point off.</summary>
@@ -135,8 +163,8 @@ public partial class Tickets : Control
 		{
 			var w = Width(c, px);
 			var r = Array.FindIndex(at, x => x == 0 || x + w <= width);
-			if (r < 0 || w > width && some.Count > 1) return null;
-			set.Add((c, new Rect2(at[r], r * Row, Math.Min(w, width), High)));
+			if (r < 0 || w > width) return null;
+			set.Add((c, new Rect2(at[r], r * Row, w, High)));
 			at[r] += w + gap;
 		}
 		return set;

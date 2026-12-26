@@ -262,6 +262,11 @@ public partial class YearMain : Control
 	private int _mark;
 	private HashSet<string> _ticked = new(), _missed = new(), _met = new();
 	private bool _bought;
+	/// <summary>What was so on the list when it was last looked at, done or only holding: when one of them isn't any more, that's to be seen.</summary>
+	private Dictionary<string, string> _so = new();
+	/// <summary>What stopped being so while the presses were running, for the month's slip to say. (What's gone for good is on the rules' own list.)</summary>
+	public List<string> Undone { get; private set; } = new();
+	private List<string> NotSo() => _so.Where(o => _g!.Ambitions().FirstOrDefault(a => a.Id == o.Key) is { Done: false, Holds: false, Lost: false }).Select(o => o.Value).ToList();
 
 	/// <summary>What has been told of already: whatever's ticked, struck out, or done, from here on, is news.</summary>
 	private void Known()
@@ -269,6 +274,7 @@ public partial class YearMain : Control
 		if (_g == null) return;
 		_mark = _g.S.Changes.Count;
 		_bought = _g.GoalDone;
+		_so = _g.Ambitions().Where(a => a.Done || a.Holds).ToDictionary(a => a.Id, a => a.Title);
 		_ticked = _g.Ticked.Keys.ToHashSet();
 		_missed = _g.Ambitions().Where(a => a.Lost).Select(a => a.Id).ToHashSet();
 		_met = _g.ThisMonth.Where(h => h.Met).Select(h => $"{_g.S.Month}{h.Id}").ToHashSet();
@@ -297,6 +303,7 @@ public partial class YearMain : Control
 		foreach (var a in _g.Ambitions())
 			if (a.Done && !_ticked.Contains(a.Id) && a.Group.Length > 0) Strip.Announce(a.Title, false, T("ticked, on the list"), after);
 			else if (a.Lost && !_missed.Contains(a.Id)) Strip.Announce(a.Title, true, T("struck off the list"), after);
+		foreach (var what in NotSo()) Strip.Announce(what, true, T("it isn’t so any more"), after);
 		foreach (var h in _g.ThisMonth)
 			if (_g.S.Phase != Phase.Years && h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(First(h.Say), false, T("that’s done"), after);
 		Known();
@@ -318,6 +325,7 @@ public partial class YearMain : Control
 		Quiet();
 		Strip.Held = G.S.Phase == Phase.Paper && !_night;
 		Strips(Deciding);
+		if (G.S.Phase == Phase.Paper) Undone = NotSo();
 		Known();
 		LabelledCut.Remedy = G.S.Remedies[0].Name;
 		LabelledCut.PriceCents = 50;

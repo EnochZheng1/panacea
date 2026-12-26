@@ -179,6 +179,10 @@ public partial class Music : Node
 	private static bool Breather(Deck k) => k.Round % 3 == 2 && k.Stems.Any(s => s is "bed" or "bed+");
 
 	/// <summary>How loud each stem is wanted.</summary>
+	/// <summary>Only what's underneath, with nobody playing the tune: while something waits to be done.</summary>
+	public static void Bare(bool on) { if (_i == null || _i._bare == on) return; _i._bare = on; _i.Balance(1.2f); }
+	private bool _bare;
+
 	private void Balance(float seconds)
 	{
 		if (_deck == null) return;
@@ -190,7 +194,7 @@ public partial class Music : Node
 				// what goes on under somebody talking, and when nobody plays the tune
 				"bed+" or "bed" => _talk || breather ? -1 : 0,
 				"" => _talk ? -9 : 0,
-				"tune+" or "tune" => _talk || breather || _mood.Mourning ? Off : _mood.Shade > 0.5f ? -3 : 0,
+				"tune+" or "tune" => _talk || breather || _bare || _mood.Mourning ? Off : _mood.Shade > 0.5f ? -3 : 0,
 				"fair" => _talk || breather || _mood.Mourning || _mood.Fair <= 0 ? Off : -9 + 9 * _mood.Fair,
 				"shade" => _mood.Shade <= 0 && !_mood.Mourning ? Off : (_talk ? -8 : 0) - 9 + 9 * Math.Max(_mood.Shade, _mood.Mourning ? 1 : 0),
 				_ => _talk || _mood.Mourning ? Off : _brought.TryGetValue(_deck.Stems[k].TrimStart('?'), out var b) ? b.Db : _deck.Stems[k][0] == '?' ? Off : 0,

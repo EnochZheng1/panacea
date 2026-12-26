@@ -121,8 +121,8 @@ public partial class PressRoom : Control
 	{
 		if (_copy is { } c) _set.GetNode<DeskPage>("page").Set(new DeskCopy(c.Remedy, c.Headline, c.Claim, c.Quote, c.Size), true);
 		if (Motion.S(1) <= 0) { End(); return; }
-		// the music goes; and the press doesn't run till the platen has come down
-		_main.Sound("slip", 0.3f);
+		// nobody plays the tune while the press waits; and with the platen, the rest of it stops
+		_main.Sound("wait", 0.3f);
 		Pose();
 		var (page, side) = _carried;
 		_carried = (null, null);

@@ -116,7 +116,7 @@ public partial class YearMain : Control
 			Engine.MaxFps = DisplayServer.GetName() == "headless" ? 0 : 20;
 			Driver.Start(this, port, StateOf);
 		}
-		if (_dev && _g != null) { _title = false; Show(); if (Arg("--try-bought", "") is { Length: > 0 } what) GetTree().CreateTimer(0.5).Timeout += () => ShowCard(new BoughtCard(this, what)); } else if (_dev) ShowOpening(); else ShowTitle();
+		if (_dev && _g != null) { _title = false; Known(); Show(); if (Arg("--try-bought", "") is { Length: > 0 } what) GetTree().CreateTimer(0.5).Timeout += () => ShowCard(new BoughtCard(this, what)); } else if (_dev) ShowOpening(); else ShowTitle();
 	}
 
 	/// <summary>For a build that has just been made: that every language is in it, with the type to print it, and is the same game.</summary>
@@ -298,7 +298,7 @@ public partial class YearMain : Control
 			if (a.Done && !_ticked.Contains(a.Id) && a.Group.Length > 0) Strip.Announce(a.Title, false, T("ticked, on the list"), after);
 			else if (a.Lost && !_missed.Contains(a.Id)) Strip.Announce(a.Title, true, T("struck off the list"), after);
 		foreach (var h in _g.ThisMonth)
-			if (h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(First(h.Say), false, T("that’s done"), after);
+			if (_g.S.Phase != Phase.Years && h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(First(h.Say), false, T("that’s done"), after);
 		Known();
 	}
 

@@ -339,26 +339,7 @@ public partial class PressRoom : Control
 		if (_now == Doing.Over) return;
 		_now = Doing.Over;
 		_count.N = 4000;
-		if (Motion.S(1) > 0) _main.AddChild(new PressShield());
 		Callable.From(_done).CallDeferred();
-	}
-}
-
-/// <summary>
-/// Stands between a hand that's still pulling and the page that has just landed: for as long as it's kept up, and a moment after, a press doesn't
-/// reach it. (The menu and the list are to be had all the same.)
-/// </summary>
-internal sealed partial class PressShield : Node
-{
-	private const double Least = 0.6, After = 0.35, Most = 2;
-	private double _t, _last = -1;
-	public override void _Process(double delta) { _t += delta; if (_t > Most || _t > Least && _t - _last > After) QueueFree(); }
-	public override void _Input(InputEvent e)
-	{
-		var mine = e is InputEventKey { Keycode: Key.Space or Key.Enter or Key.KpEnter } || e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m && m.Position.Y > StripView.High;
-		if (!mine) return;
-		if (e.IsPressed()) _last = _t;
-		GetViewport().SetInputAsHandled();
 	}
 }
 

@@ -93,6 +93,8 @@ public partial class Prompter : Node
 	{
 		// (the menu, the list, the notes and the Book are always to be had: G, H, ? and Esc aren't for this)
 		if (Away?.Invoke() == true) { Let(); return; }
+		// (what's finished may be the end of the whole page, and of this with it)
+		var page = GetViewport();
 		if (e is InputEventKey k)
 		{
 			if (!k.Pressed) { if (Runs(k.Keycode)) Let(); return; }
@@ -104,13 +106,13 @@ public partial class Prompter : Node
 				var before = dealt;
 				if (Cues.Busy) End();
 				if (before) Digit((int)n);
-				GetViewport().SetInputAsHandled();
+				page.SetInputAsHandled();
 				return;
 			}
 			if (Runs(k.Keycode)) { _down = true; _held = 0; }
 			// the arrows and Tab walk about among the cards whoever's talking
 			if (dealt && k.Keycode is Key.Tab or Key.Up or Key.Down or Key.Left or Key.Right) return;
-			if (Cues.Busy || _ended < 0.12) { End(); GetViewport().SetInputAsHandled(); }
+			if (Cues.Busy || _ended < 0.12) { End(); page.SetInputAsHandled(); }
 		}
 		else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)
 		{
@@ -118,11 +120,11 @@ public partial class Prompter : Node
 			_down = true; _held = 0;
 			if (!Cues.Busy && _ended >= 0.12) return;
 			// a card that's lying there may be taken in the middle of a word, and so may the menu
-			var on = GetViewport().GuiGetHoveredControl();
+			var on = page.GuiGetHoveredControl();
 			while (on is not null and not Button) on = on.GetParentControl();
 			var ok = on is Button b && !b.Disabled && Year1885.Cards.Ready(b);
 			if (Cues.Busy) End();
-			if (!ok) GetViewport().SetInputAsHandled(); else _ended = 1;
+			if (!ok) page.SetInputAsHandled(); else _ended = 1;
 		}
 	}
 

@@ -514,9 +514,11 @@ public partial class StripView : Control
 		private string _stamp = "";
 		private float _stamped = 1;
 
-		public bool Cut => _g != null && _short.Wide(_g.Short) + _word.Wide(_g.Word) + 6 > _wide || _g is { Cost: <= 0 } && Print.FellIt.GetStringSize(_g.Line, HorizontalAlignment.Left, -1, 19).X > _wide;
+		public bool Cut => _g != null && _short.Wide(_g.Short) + _word.Wide(Word(_g)) + 6 > _wide || _g is { Cost: <= 0 } && Print.FellIt.GetStringSize(_g.Line, HorizontalAlignment.Left, -1, 19).X > _wide;
 
 		public GoalCell() { AddChild(_short); AddChild(_word); }
+		/// <summary>How it's going; or nothing, when that's what is stamped on it.</summary>
+		private static string Word(BigGoal g) => g.Stamp.Length > 0 || g is { Cost: <= 0, Pace: Pace.None } ? "" : g.Word;
 
 		public void Put(float x, float w)
 		{
@@ -529,7 +531,7 @@ public partial class StripView : Control
 
 		private void Lines()
 		{
-			var word = _word.Wide(_g?.Word ?? "");
+			var word = _word.Wide(_g == null ? "" : Word(_g));
 			_short.Less = 0;
 			while (_short.Less < 3 && _g != null && _short.Wide(_g.Short) + word + 10 > _wide) _short.Less++;
 			_short.Put(6, 2, _wide - word - (word > 0 ? 8 : 0), 25, 19);
@@ -559,7 +561,7 @@ public partial class StripView : Control
 			_g = g; _f = 1; _count = 1; _stamped = 1; _stamp = g.Stamp;
 			(_b, _l, _m) = ((float)g.Black, (float)g.Lined, (float)g.MarkAt);
 			Lines();
-			_short.Set(g.Short); _word.Set(g.Word);
+			_short.Set(g.Short); _word.Set(Word(g));
 			QueueRedraw();
 		}
 
@@ -573,10 +575,17 @@ public partial class StripView : Control
 			_g = g;
 			Lines();
 			_short.Turn(g.Short, g.Kind == was.Kind && g.Have + g.Done >= was.Have + was.Done ? -1 : 1);
-			_word.Turn(g.Word, 1);
+			_word.Turn(Word(g), 1);
 			(_b0, _l0, _m0) = (_b, _l, _m);
 			_f = 0;
-			if (g.Stamp.Length > 0 && g.Stamp != _stamp) { _stamped = 0; if (_rung.Add(g.Kind + g.Cost + g.Stamp)) { Sfx.Play("goal"); Music.Sting("goal", 0, -10); } else Sfx.Play("stamp"); }
+			if (g.Stamp.Length > 0 && g.Stamp != _stamp) 
+			{
+				_stamped = 0;
+				// (what a later year's for has a card of its own when it's bought, and the band's there)
+				if (g.Pace == Pace.Lost) Sfx.Play("struck_out");
+				else if (_rung.Add(g.Kind + g.Cost + g.Stamp) && g.Kind != "goal") { Sfx.Play("goal"); Music.Sting("goal", 0, -10); }
+				else Sfx.Play("stamp");
+			}
 			_stamp = g.Stamp;
 			if (g.Kind == was.Kind && g.MarkAt > 0 && was.MarkAt > 0 && was.Black + was.Lined < was.MarkAt && g.Black + g.Lined >= g.MarkAt) Sfx.Play("mark");
 		}
@@ -613,7 +622,7 @@ public partial class StripView : Control
 				DrawString(Print.FellIt, new Vector2(6, 44), _g.Line, HorizontalAlignment.Left, _wide, 19, Print.Ink);
 				return;
 			}
-			Icon.Bar(this, new Rect2(6, 28.5f, _wide, 14.5f), _b * _count, _l * _count, _m * (_count >= 1 ? 1 : 0));
+			Icon.Bar(this, new Rect2(6, 28.5f, _wide, 14.5f), _b * _count, _l * _count, _stamp.Length > 0 ? 0 : _m * (_count >= 1 ? 1 : 0));
 			if (_stamp.Length == 0) return;
 			var w = Print.Rye.GetStringSize(_stamp, HorizontalAlignment.Left, -1, 19).X + 22;
 			var big = 1 + 0.9f * (1 - _stamped);

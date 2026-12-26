@@ -250,6 +250,7 @@ public partial class CardFace : Control
 	/// <summary>Whether everything on it went in. For the test of every card there is.</summary>
 	public bool Fits { get; private set; } = true;
 	public int Folded => _tickets.Folded;
+	public string Said => _tickets.Said;
 	public int TitleSize { get; private set; }
 	public int NoteSize { get; private set; }
 
@@ -293,13 +294,13 @@ public partial class CardFace : Control
 		if (Low) { Along(); return; }
 		var asked = _upright ? Math.Min(2, _rows) : _rows;
 		var ways = new List<Way> { new(_tickets, false) };
-		if (_tickets.Folded > 0 && !(_upright && _rows < 3))
+		if (_tickets.Worse > 0 && !(_upright && _rows < 3))
 		{
 			var more = new Tickets(_chips, Across, asked + 1);
 			ways.Add(new(more, false));
 			if (!_upright) ways.Add(new(more, true));
 		}
-		var on = ways.OrderBy(w => w.Tickets.Folded).FirstOrDefault(w => Room(w, true)) ?? ways[0];
+		var on = ways.OrderBy(w => w.Tickets.Worse).FirstOrDefault(w => Room(w, true)) ?? ways[0];
 		if (_tickets != on.Tickets) { RemoveChild(_tickets); _tickets.QueueFree(); AddChild(_tickets = on.Tickets); }
 		else if (ways.Count > 1) ways[1].Tickets.Free();
 		Fits = Room(on, false);
@@ -362,6 +363,30 @@ public partial class CardFace : Control
 			px = Math.Min(_size, 17);
 			RemoveChild(_tickets); _tickets.QueueFree();
 			AddChild(_tickets = new Tickets(_chips, right - 24 - W(px), _rows));
+		}
+		// two rows of them at the right, with the words beside them, before any of them's only a picture
+		if (_tickets.Worse > 0 && _h >= 66)
+		{
+			px = Math.Min(_size, 17);
+			var two = new Tickets(_chips, right - 30 - W(px), 2);
+			var side = right - 26 - two.Wide;
+			NoteSize = LargePrint.Pick(18, 18, 19);
+			_b = Tall(_note, side, NoteSize);
+			while (_b + 30 > _h && NoteSize > LargePrint.Pick(16, 17, 18)) _b = Tall(_note, side, --NoteSize);
+			if (two.Worse < _tickets.Worse && _b + 30 <= _h)
+			{
+				RemoveChild(_tickets); _tickets.QueueFree(); AddChild(_tickets = two);
+				Fits = true; TitleSize = px;
+				_title.AutowrapMode = TextServer.AutowrapMode.Off;
+				_title.AddThemeFontSizeOverride("font_size", px);
+				var top = Math.Max(3, (_h - 26 - _b) / 2);
+				_title.Position = new Vector2(12, top); _title.Size = new Vector2(side, 26);
+				_note.Position = new Vector2(12, top + 25); _note.Size = new Vector2(side, _b);
+				_tickets.Position = new Vector2(right - two.Wide, (_h - two.Size.Y) / 2);
+				QueueRedraw();
+				return;
+			}
+			two.Free();
 		}
 		TitleSize = px;
 		_title.AutowrapMode = TextServer.AutowrapMode.Off;
@@ -448,7 +473,7 @@ public static class CardLay
 		var rows = (int)Math.Ceiling(rest.Count / (double)cols);
 		var cw = (w - Gap * (cols - 1)) / cols;
 		// which row has a card that can't say all of it on one line, if it's only one of them
-		var deep = rows != 2 || chips == null || many ? new List<int>() : Enumerable.Range(0, 2).Where(r => rest.Skip(r * cols).Take(cols).Any(o => !Tickets.Go(chips(o), cw - 24, 1))).ToList();
+		var deep = rows != 2 || chips == null || many ? new List<int>() : Enumerable.Range(0, 2).Where(r => rest.Skip(r * cols).Take(cols).Any(o => o.Shut == null && !Tickets.Go(chips(o), cw - 24, 1))).ToList();
 		var tall = many || deep.Count == 1 ? Tall + 20 : Tall;
 		for (var i = 0; i < sells.Count; i++) all.Add((sells[i], new Rect2(Left + i * (sw + Gap), Top, sw, tall)));
 		if (rest.Count == 0) return all;

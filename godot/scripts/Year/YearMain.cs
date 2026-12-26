@@ -116,7 +116,7 @@ public partial class YearMain : Control
 			Engine.MaxFps = DisplayServer.GetName() == "headless" ? 0 : 20;
 			Driver.Start(this, port, StateOf);
 		}
-		if (_dev && _g != null) { _title = false; Show(); } else if (_dev) ShowOpening(); else ShowTitle();
+		if (_dev && _g != null) { _title = false; Show(); if (Arg("--try-bought", "") is { Length: > 0 } what) GetTree().CreateTimer(0.5).Timeout += () => ShowCard(new BoughtCard(this, what)); } else if (_dev) ShowOpening(); else ShowTitle();
 	}
 
 	/// <summary>For a build that has just been made: that every language is in it, with the type to print it, and is the same game.</summary>
@@ -261,12 +261,14 @@ public partial class YearMain : Control
 	private bool _hang;
 	private int _mark;
 	private HashSet<string> _ticked = new(), _missed = new(), _met = new();
+	private bool _bought;
 
 	/// <summary>What has been told of already: whatever's ticked, struck out, or done, from here on, is news.</summary>
 	private void Known()
 	{
 		if (_g == null) return;
 		_mark = _g.S.Changes.Count;
+		_bought = _g.GoalDone;
 		_ticked = _g.Ticked.Keys.ToHashSet();
 		_missed = _g.Ambitions().Where(a => a.Lost).Select(a => a.Id).ToHashSet();
 		_met = _g.ThisMonth.Where(h => h.Met).Select(h => $"{_g.S.Month}{h.Id}").ToHashSet();
@@ -277,6 +279,12 @@ public partial class YearMain : Control
 	{
 		if (_g == null) return;
 		var mark = _mark;
+		// what the year's for has just been bought: that's an occasion
+		if (_g.GoalDone && !_bought && !_title && !Rehearsal.Scripted)
+		{
+			var of = _g;
+			GetTree().CreateTimer(Motion.S(0.9f)).Timeout += () => { if (_g == of && !HasCard) ShowCard(new BoughtCard(this)); };
+		}
 		// (what the presses bring is for the month's slip to say)
 		if (Strip.Held || !Strip.Visible) { Known(); return; }
 		var counter = _screen.GetChildOrNull<Control>(0) is CounterScreen;
@@ -316,6 +324,7 @@ public partial class YearMain : Control
 		Control next = G.S.Phase switch
 		{
 			Phase.Mix => new BackRoom(this, "panacea", () => { G.Open(); Show(); }),
+			Phase.Counter when G.AimDue => new AimScreen(this),
 			Phase.Counter => new CounterScreen(this),
 			Phase.Round => G.S.Visiting != null ? new CounterScreen(this) : new RoundScreen(this),
 			Phase.Desk => new CopyDesk(this),

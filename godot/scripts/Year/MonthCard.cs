@@ -59,6 +59,7 @@ public partial class MonthCard : Control
 		Put(Kit.Wood(T("WHAT MOVED, AND WHY"), 17, wrap: false), C3, Head + 2, 334, 24);
 		Who();
 		_net = Till(out var under);
+		if (_s.Far.Count > 0) under = Far(under);
 		_bars = new Bars(_s.Bars);
 		var tall = Math.Min(86, Foot - under - 34);
 		Put(_bars, C2, Foot - 26 - tall, 300, tall + 24);
@@ -121,6 +122,8 @@ public partial class MonthCard : Control
 			Put(say, C1, top, 650, a); Put(why, C1, top + a, 650, z);
 			_last.Add(say); _last.Add(why);
 		}
+		// (whoever goes past in the street goes over this as well)
+		if (Motion.Boils) _slip.AddChild(Kit.At(new ShadowsOver(560, 1.6f), X + 5, Y + 5, W - 10, H - 10));
 		_on = Kit.Lever(on, 346, 64, Go, Fit(Print.Rye, on, 23, 316));
 		_on.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 7, 0));
 		Put(_on, X + W - 370, Math.Min(Y + H - 78, _rule + 12), 346, 64);
@@ -136,7 +139,7 @@ public partial class MonthCard : Control
 	private readonly List<Control> _next = new();
 
 	/// <summary>What doesn't go into its column, if there's anything: for the test of every month there is.</summary>
-	public string? Spills => _total + 52 > Foot + 2 ? $"who came in, to {_total + 52 - Foot:0} below" : _why > Foot + 3 ? $"what moved, to {_why - Foot:0} below" : _sum + 40 + 23 * Math.Min(2, _s.After.Count) > Foot ? "the till" : null;
+	public string? Spills => _total + 52 > Foot + 2 ? $"who came in, to {_total + 52 - Foot:0} below" : _why > Foot + 3 ? $"what moved, to {_why - Foot:0} below" : _sum + 40 + 23 * Math.Min(2, _s.After.Count) > Foot ? "the till" : _far > 0 ? "those who wrote" : null;
 	private float _why;
 
 	private void Put(Control c, float x, float y, float w, float h) { if (c is Label) c.MouseFilter = MouseFilterEnum.Ignore; _slip.AddChild(Kit.At(c, x, y, w, h)); }
@@ -234,6 +237,39 @@ public partial class MonthCard : Control
 		under = y + 6;
 		return net;
 	}
+	/// <summary>In the year of the letters: what came of them, as far as anybody could know, and who was sent back. Whoever's dead of it is in black.</summary>
+	private float Far(float y)
+	{
+		var head = Kit.Wood(T("OF THOSE WHO WROTE"), 16, wrap: false);
+		Put(head, C2, y, 300, 22);
+		_net2.Add(head);
+		y += 23;
+		string N(Came f) => f.Count.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
+		var w = Math.Max(44, _s.Far.Max(f => Wide(Print.Rye, N(f), 16)) + 14);
+		// (what they'd had is said of as many of them as there's room for)
+		var (px, told) = (18, _s.Far.Count);
+		string Says(int i) => _s.Far[i].Why.Length > 0 && i < told ? F($"{_s.Far[i].What}: {_s.Far[i].Why}") : _s.Far[i].What;
+		int Deep(int i) => Math.Min(3, Broken(Says(i), px, 296 - w));
+		bool Over() => y + _s.Far.Select((_, i) => Deep(i) * (px + 2) + 2).Sum() > Foot + 1;
+		while (Over() && px > LargePrint.Pick(17, 17, 18)) px--;
+		while (Over() && told > 0) told--;
+		_far = Over() ? 1 : 0;
+		for (var i = 0; i < _s.Far.Count; i++)
+		{
+			var f = _s.Far[i];
+			var (n, says, lines) = (N(f), Says(i), Deep(i));
+			var fig = new Control();
+			fig.Draw += () => { if (f.Lost) fig.DrawRect(new Rect2(0, 1, w - 6, 20), Print.Ink); fig.DrawString(Print.Rye, new Vector2(0, 17), n, HorizontalAlignment.Center, w - 6, 16, f.Lost ? Kit.White : Print.Ink); };
+			Put(fig, C2, y, w, 22);
+			var what = Kit.Italic(says, px);
+			what.AddThemeConstantOverride("line_spacing", -5);
+			Put(what, C2 + w + 2, y - 1, 298 - w, lines * (px + 2) + 3);
+			_net2.Add(fig); _net2.Add(what);
+			y += lines * (px + 2) + 2;
+		}
+		return y + 4;
+	}
+	private int _far;
 	private readonly List<Control> _net2 = new();
 	private float _sum;
 
@@ -254,6 +290,9 @@ public partial class MonthCard : Control
 		int Left(int i) => Math.Max(1, named[i] - (named[i] == _s.Moved[i].Reasons.Count ? 2 : 1));
 		double Loss(int i) => Math.Abs(_s.Moved[i].Reasons[Left(i)].By) * (_s.Moved[i].Stat switch { Stat.Regulars => 0.4, Stat.Trust => 2, _ => 1 });
 		while (Over() && Enumerable.Range(0, named.Length).Where(n => named[n] > 1 && _s.Moved[n].Reasons.Count > 2).OrderBy(Loss).ThenByDescending(High).FirstOrDefault(-1) is >= 0 and var least) named[least] = Left(least);
+		// (when they're all long ones, and there's nothing more to be left out)
+		while (Over() && px > 17) px--;
+		if (Over()) gap = 1;
 		var y = Head + 30;
 		for (var i = 0; i < named.Length; i++)
 		{
@@ -463,6 +502,19 @@ public partial class MonthCard : Control
 			TextureFilter = TextureFilterEnum.LinearWithMipmaps;
 		}
 
+		// having been counted, they stand about: one shifts from foot to foot, and another looks round to see who's behind him
+		private readonly float[] _turn = new float[12], _sway = new float[12];
+		private float _t, _next = 0.4f, _drawn;
+		public override void _Process(double delta)
+		{
+			if (_at < 1 || !Motion.Boils || _all.Count == 0) return;
+			var d = (float)Math.Min(delta, 0.05);
+			_t += d; _next -= d;
+			if (_next <= 0) { _next = 0.3f + 0.8f * GD.Randf(); var i = (int)(GD.Randi() % (uint)_all.Count); if (GD.Randf() < 0.3f && !_lost) _turn[i] = 1 - _turn[i]; else _sway[i] = 1; }
+			for (var i = 0; i < _sway.Length; i++) _sway[i] = Math.Max(0, _sway[i] - d / 0.7f);
+			if (_t - _drawn > 1 / 14f) { _drawn = _t; QueueRedraw(); }
+		}
+
 		public override void _Draw()
 		{
 			if (_at <= 0) return;
@@ -480,8 +532,11 @@ public partial class MonthCard : Control
 				var hop = f < 1 ? Math.Abs(MathF.Sin(f * 14)) * 2.6f : 0;
 				if (_lost) { x = Mathf.Lerp(home, home + 6, f); }
 				var r = new Rect2(x, foot - _tall - hop, w, _tall);
-				DrawTextureRect(pic, _lost ? new Rect2(r.Position + new Vector2(r.Size.X, 0), new Vector2(-r.Size.X, r.Size.Y)) : r, false, new Color(1, 1, 1, _lost ? 0.42f : 1));
+				var lean = f < 1 ? 0 : 0.022f * MathF.Sin(_t * 2.1f + i * 1.9f) + 0.1f * MathF.Sin(_sway[i] * MathF.Tau) * _sway[i];
+				DrawSetTransform(new Vector2(r.GetCenter().X, foot), lean, new Vector2(_lost != _turn[i] > 0.5f ? -1 : 1, 1));
+				DrawTextureRect(pic, new Rect2(-w / 2, -_tall - hop, w, _tall), false, new Color(1, 1, 1, _lost ? 0.42f : 1));
 			}
+			DrawSetTransform(Vector2.Zero);
 		}
 	}
 

@@ -73,7 +73,7 @@ public partial class PostDecember : Control
 		var most = Math.Min(G.S.Cash, wants);
 		void On() => Tallied();
 		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 380, 140, () => { G.PutBy(most); Sfx.Play("nickels"); _main.Save(); On(); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
-		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 140, On, titleSize: 24, chips: new List<Chip>());
+		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 380, 140, () => { if (G.LeaveIt()) _main.Save(); On(); }, titleSize: 24, chips: new List<Chip>());
 		
 		AddChild(Kit.At(pay, 250, 420, 380, 140));
 		AddChild(Kit.At(keep, 650, 420, 380, 140));

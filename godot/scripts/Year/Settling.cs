@@ -59,9 +59,9 @@ public partial class Settling : Node
 		else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } m) press = m.Position.Y > StripView.High;
 		if (!press || Done) return;
 		// whatever was landing has landed; but that's all that it does
-		if (Cues.Busy) Cues.FinishAll();
-		_for = Math.Min(Most, Math.Max(_for, _been + More));
 		GetViewport().SetInputAsHandled();
+		_for = Math.Min(Most, Math.Max(_for, _been + More));
+		if (Cues.Busy) Cues.FinishAll();
 	}
 
 	public override void _Process(double delta)

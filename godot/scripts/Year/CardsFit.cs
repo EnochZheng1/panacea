@@ -35,7 +35,7 @@ public partial class CardsFit : Control
 			var key = $"title {f.TitleSize}, note {f.NoteSize}";
 			small[key] = small.GetValueOrDefault(key) + 1;
 			if (!f.Fits) { bad++; if (bad <= 40) GD.Print($"HUD card {w:0}x{h:0} {where}: “{label}” “{note}” {warning}"); }
-			if (f.Folded > 0) { folded++; if (folded <= 25) GD.Print($"HUD folded {f.Folded} at {w:0}x{h:0} {where}: “{label}”: {string.Join(" / ", chips.Select(c => c.Text))}"); }
+			if (f.Folded > 0) { folded++; if (folded <= 25) GD.Print($"HUD folded {f.Folded} at {w:0}x{h:0} {where}: “{label}”: {f.Said}"); }
 			RemoveChild(box); box.Free();
 		}
 		foreach (var kind in Players.Kinds)
@@ -52,7 +52,10 @@ public partial class CardsFit : Control
 					foreach (var (o, r) in CardLay.Of(options, o => g.Chips(g.Forecast(o.Id))))
 					{
 						var narrow = r.Size.X < 260;
-						Try($"{kind} fits{seed} {g.S.Month}:{g.S.Phase.ToString().ToLowerInvariant()}:{s.Id}.{o.Id}", o.Label, o.Note, o.Warning, o.Remedy == null ? null : "wc_bottle_syrup", r.Size.X, r.Size.Y, narrow ? 19 : 20, g.Chips(g.Forecast(o.Id)), CardLay.Rows(o, r));
+						// (one that's shut has only why on it)
+						var says = o.Shut is { } why ? new Chip("", why, ChipLook.Likely, "") : null;
+						var fits = says != null && Tickets.Width(says) < r.Size.X - 40;
+						Try($"{kind} fits{seed} {g.S.Month}:{g.S.Phase.ToString().ToLowerInvariant()}:{s.Id}.{o.Id}", o.Label, o.Shut == null || fits ? o.Note : o.Shut, o.Warning, o.Remedy == null ? null : "wc_bottle_syrup", r.Size.X, r.Size.Y, narrow ? 19 : 20, says == null ? g.Chips(g.Forecast(o.Id)) : fits ? new List<Chip> { says } : new(), says == null ? CardLay.Rows(o, r) : 2);
 					}
 				}, to: 1906);
 		GD.Print($"HUD {n} cards from {steps} steps: {bad} hadn’t room, {folded} put a ticket away");

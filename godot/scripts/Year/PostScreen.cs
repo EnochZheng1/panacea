@@ -10,7 +10,7 @@ namespace Year1885;
 
 /// <summary>
 /// 1887, at the table: the sack, tipped out; the rack that the letters are sorted by; the scales; and the
-/// till. Eight letters are face up, and there is oil enough to open a few of them. All of the others are
+/// till. Some of the letters are face up, and there is oil enough to open a few of them. All of the others are
 /// answered by the rack.
 /// </summary>
 public partial class PostScreen : Control
@@ -22,6 +22,7 @@ public partial class PostScreen : Control
 	private readonly PostTable _table = new();
 	/// <summary>Whatever's in the air over it: letters, for the most part.</summary>
 	private readonly PostFlight _air = new();
+	private readonly LampMoth _moth = new();
 	private Game G => _main.G;
 	/// <summary>Where the proprietor was at the table, when he went off to the back room, and which hole he was at.</summary>
 	private static int _month;
@@ -41,6 +42,8 @@ public partial class PostScreen : Control
 		AddChild(_table);
 		AddChild(_body);
 		AddChild(_air);
+		AddChild(_moth);
+		_table.Moth = _moth;
 		AddChild(new Prompter { Away = () => _main.HasCard, Cards = () => _body.GetChildren().OfType<Button>(), Hurries = false });
 		// the sack's only tipped out once in a quarter
 		_tip = fresh && G.S.Sack.All(id => !G.S.Opened.Contains(id));
@@ -62,7 +65,10 @@ public partial class PostScreen : Control
 		Music.Bring("sack", _side == Side.Sack ? 0 : null);
 		Music.Bring("rack", _side == Side.Rack ? 0 : null);
 		_air.Finish();
-		_table.Lay(G.Letter == null && _side == Side.Sack, G.Letter != null || _side == Side.Sack, G.Letters, G.S.Lamp, G.S.Sack.Count(G.IsOpen) - (_from != null && _shut && Motion.Now == Motion.Level.All ? 1 : 0));
+		_table.Lay(G.Letter != null ? Lies.Letter : _side switch { Side.Sack => Lies.Sack, Side.Rack => Lies.Rack, _ => Lies.Nothing }, G.Letters, G.S.Lamp, G.S.Sack.Count(G.IsOpen) - (_from != null && _shut && Motion.Now == Motion.Level.All ? 1 : 0));
+		_moth.Visible = G.Letter != null || _side is Side.Sack or Side.Rack;
+		// (the glass; and, while there's a letter being read, the corner of it, and of what it came in)
+		_moth.About(_table.Flame, G.Letter != null ? new[] { new Vector2(722, 76), new Vector2(352, 640), _table.Flame + new Vector2(18, -46) } : new[] { _table.Flame + new Vector2(18, -46) });
 		if (G.Letter != null) { Reading(); return; }
 		var tabs = new (Side Side, string Name)[] { (Side.Sack, T("THE SACK")), (Side.Rack, T("THE RACK")), (Side.Scales, T("THE SCALES")), (Side.Till, T("THE TILL")) };
 		var x = 24f;
@@ -98,6 +104,27 @@ public partial class PostScreen : Control
 		return l;
 	}
 
+	private static float Long(string text, Font font, int px) => font.GetStringSize(text, HorizontalAlignment.Left, -1, px).X;
+
+	/// <summary>Puts down one line of words, no larger than there's room for; with its end at a place, if that's given. Says how long it is.</summary>
+	private float Sets(Label l, float x, float y, float room, float end = 0)
+	{
+		var font = l.GetThemeFont("font");
+		var px = LargePrint.Size(l.GetThemeFontSize("font_size"));
+		while (px > 12 && Long(l.Text, font, px) > room) px--;
+		Held(l, px);
+		var w = MathF.Ceiling(Long(l.Text, font, px));
+		_body.AddChild(Kit.At(l, end > 0 ? end - w : x, y, w, 26));
+		return w;
+	}
+
+	/// <summary>Keeps it to a size, once the type has been made larger for whoever wants it larger: it still can't be longer than there's room for.</summary>
+	private static void Held(Label l, int px)
+	{
+		l.AddThemeFontSizeOverride("font_size", px);
+		l.Ready += () => Callable.From(() => { if (IsInstanceValid(l)) l.AddThemeFontSizeOverride("font_size", px); }).CallDeferred();
+	}
+
 	private static void Dark(Button b)
 	{
 		var ring = Print.Box(new Color(0, 0, 0, 0), Print.Paper, 2, 0);
@@ -105,13 +132,13 @@ public partial class PostScreen : Control
 		b.AddThemeStyleboxOverride("focus", ring);
 	}
 
-	/// <summary>The way on, along the foot, and what is still wanted before the post can go.</summary>
+	/// <summary>The way on, along the foot, and what is still wanted before the post can go. (At the rack, the lamp's at the end of it.)</summary>
 	private void Foot(bool start, string want = "")
 	{
 		var sack = _side == Side.Sack;
 		if (!G.CanSend) want = G.S.Rest.Length == 0 ? T("Whoever hasn’t used one of your words goes in the last hole, and there’s nothing in it to send them.") : T("There’s a hole that sends powders, and there isn’t a powder weighed out.");
 		// (the heap's where it would be, at the sack)
-		if (sack) _body.AddChild(Kit.At(OnBlack(Kit.Italic(want, 18, color: Print.Paper)), 836, 676, 420)); else _body.AddChild(Kit.At(OnBlack(Kit.Italic(want, 19, color: Print.Paper)), 24, 736, 800));
+		if (want.Length == 0) { } else if (sack) _body.AddChild(Kit.At(OnBlack(Kit.Italic(want, 18, color: Print.Paper)), 836, 676, 420)); else { var x = _side == Side.Rack ? 136 : 24; _body.AddChild(Kit.At(OnBlack(Kit.Italic(want, 19, color: Print.Paper)), x, 738, 822 - x)); }
 		var on = Kit.Lever(sack ? T("TO THE RACK ☞") : T("TO THE COPY DESK ☞"), 420, 60, () => { if (sack) { To(Side.Rack); return; } if (G.ToDesk()) _main.Show(); }, 23);
 		on.Disabled = !sack && !G.CanSend;
 		on.AddThemeColorOverride("font_disabled_color", new Color(Print.Paper, 0.6f));
@@ -133,25 +160,29 @@ public partial class PostScreen : Control
 
 	private void Sack(bool tab)
 	{
-		var v = Kit.Column(2);
-		v.AddChild(OnBlack(Kit.Roman(F($"{Game.Cap(Game.Count(G.Letters))} letters, and a quarter in each. These are the eight that landed face up."), 19, color: Print.Paper)));
-		_body.AddChild(Kit.At(v, 24, 102, 840));
 		// it's the same of all of them, so it's said once
+		var ends = 1256f;
 		if (G.S.Sack.FirstOrDefault(id => !G.S.Opened.Contains(id)) is { } any && G.S.Lamp > 0)
 		{
-			var opens = G.Chips(G.ForecastOpen(any));
-			var row = new Tickets(opens, 400);
-			_body.AddChild(Kit.At(row, 1256 - row.Wide, 100, 400, Tickets.High));
-			_body.AddChild(Kit.At(OnBlack(Kit.Italic(T("To open one:"), 20, HorizontalAlignment.Right, Print.Paper, wrap: false)), 1256 - row.Wide - 208, 101, 200));
+			var row = new Tickets(G.Chips(G.ForecastOpen(any)), 400);
+			_body.AddChild(Kit.At(row, ends -= row.Wide, 100, 400, Tickets.High));
+			ends -= 10 + Sets(OnBlack(Kit.Italic(T("To open one:"), 20, color: Print.Paper, wrap: false)), 0, 101, 200, ends - 10);
 		}
-		else _body.AddChild(Kit.At(OnBlack(Kit.Italic(T("There’s no more oil until the next sack."), 19, HorizontalAlignment.Right, Print.Paper)), 756, 102, 500));
+		else ends -= Sets(OnBlack(Kit.Italic(T("There’s no more oil until the next sack."), 19, color: Print.Paper, wrap: false)), 0, 102, 420, ends);
+		// how many there are is said in full, if there's room for it
+		var many = Game.Count(G.S.Sack.Count);
+		string Says(string letters) => F($"{letters} letters, and a quarter in each. These are the {many} that landed face up.");
+		var spelt = Says(Game.Cap(Game.Count(G.Letters)));
+		var room = ends - 24 - 24;
+		Sets(OnBlack(Kit.Roman(Long(spelt, Print.Fell, 19) <= room ? spelt : Says(G.Letters.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture)), 19, color: Print.Paper, wrap: false)), 24, 101, room);
 		Control? first = null;
 		var places = new List<Rect2>();
 		var lying = new List<(Envelope Face, Label Says)>();
 		for (var i = 0; i < G.S.Sack.Count; i++)
 		{
 			var l = G.C.LetterBy[G.S.Sack[i]];
-			var x = 26 + i % 4 * 312f; var y = 140 + i / 4 * 292f;
+			// (an opened one has its flap up, and there's a line of print over the top row)
+			var x = 26 + i % 4 * 312f; var y = 153 + i / 4 * 281f;
 			Envelope? it = null;
 			it = new Envelope(G, l, () => Open(l, it!));
 			_body.AddChild(Kit.At(it, x, y, 292, 166));
@@ -162,6 +193,8 @@ public partial class PostScreen : Control
 			lying.Add((it, says));
 			if (!it.Disabled) first ??= it;
 		}
+		// what there is for a moth to sit on: a corner of each, clear of the stamp and of what's written there
+		_moth.About(_table.Flame, places.Select(p => new Vector2(p.Position.X + 206, p.Position.Y + 3)).Concat(new[] { _table.Flame + new Vector2(18, -46) }));
 		if (_tip && Motion.Now == Motion.Level.All)
 		{
 			// (they can be taken up from the first, whatever they look like)

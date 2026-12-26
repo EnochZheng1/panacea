@@ -1,37 +1,133 @@
 {
   "feet": [300, 862],
-  "eyes": [{"at": [277, 302], "w": 23, "h": 13, "like": "99/8"}, {"at": [323, 302], "w": 23, "h": 13, "like": "99/8"}],
+  "eyes": [
+    { "at": [277, 302], "w": 23, "h": 13, "like": "99/8" },
+    { "at": [323, 302], "w": 23, "h": 13, "like": "99/8" }
+  ],
   "pieces": [
-    {"id": "shadow", "items": "0"},
-    {"id": "legs", "items": "1-21", "pivot": [300, 850]},
-    {"id": "torso", "items": "22-49", "pivot": [300, 600]},
-    {"id": "arm_r", "items": "50-83", "pivot": [354, 432], "parent": "torso", "hand": [326, 552]},
-    {"id": "arm_l", "items": "84-86,90#0,90#1,90#3", "pivot": [246, 432], "parent": "torso"},
-    {"id": "fore_l", "items": "87-89,90#2,91-98", "pivot": [194, 555], "parent": "arm_l", "hand": [252, 520], "draw": [
-      {"tag": "path", "class": "ln", "d": "M188.64,534.58 C186.46,536.84 184.86,539.42 184,542", "stroke-width": "1.9"}
-    ]},
-    {"id": "hat", "items": "99/0", "pivot": [296, 250], "parent": "head"},
-    {"id": "head", "items": "99/1-7,99/22", "pivot": [296, 374], "parent": "torso"},
-    {"id": "eyes", "items": "99/8-9,99/11-12", "parent": "head"},
-    {"id": "pupils", "items": "99/10,99/13", "parent": "head"},
-    {"id": "eyelids", "items": "99/14-15", "parent": "head"},
-    {"id": "lids", "parent": "head", "draw": [
-      {"tag": "ellipse", "cx": 277, "cy": 301, "rx": 14.0, "ry": 9.6, "fill": "#efece4", "transform": "translate(0,-2) rotate(-3 300 380)"},
-      {"tag": "path", "d": "M264.0,301 Q277,309.8 290.0,301", "fill": "none", "stroke": "#141212", "stroke-width": 3, "stroke-linecap": "round", "transform": "translate(0,-2) rotate(-3 300 380)"},
-      {"tag": "ellipse", "cx": 323, "cy": 301, "rx": 14.0, "ry": 9.6, "fill": "#efece4", "transform": "translate(0,-2) rotate(-3 300 380)"},
-      {"tag": "path", "d": "M310.0,301 Q323,309.8 336.0,301", "fill": "none", "stroke": "#141212", "stroke-width": 3, "stroke-linecap": "round", "transform": "translate(0,-2) rotate(-3 300 380)"}
-    ]},
-    {"id": "brows", "items": "99/17", "parent": "head"},
-    {"id": "face", "items": "99/16,99/18,99/21", "parent": "head"},
-    {"id": "mouth", "items": "99/19-20", "parent": "head"},
-    {"id": "open2", "parent": "head", "draw": [
-      {"tag": "ellipse", "cx": 301, "cy": 346, "rx": 14.16, "ry": 13.04, "fill": "#efece4", "transform": "translate(0,-2) rotate(-3 300 380)"},
-      {"tag": "ellipse", "cx": 301, "cy": 346, "rx": 11.76, "ry": 10.64, "fill": "#141212", "transform": "translate(0,-2) rotate(-3 300 380)"},
-      {"tag": "path", "d": "M293.7,339.4 Q301,336.8 308.3,339.4 L306.9,342.8 Q301,341.1 295.1,342.8 Z", "fill": "#efece4", "transform": "translate(0,-2) rotate(-3 300 380)"}
-    ]},
-    {"id": "open1", "parent": "head", "draw": [
-      {"tag": "ellipse", "cx": 301, "cy": 346, "rx": 12.48, "ry": 7.16, "fill": "#efece4", "transform": "translate(0,-2) rotate(-3 300 380)"},
-      {"tag": "ellipse", "cx": 301, "cy": 346, "rx": 10.08, "ry": 4.76, "fill": "#141212", "transform": "translate(0,-2) rotate(-3 300 380)"}
-    ]}
+    { "id": "shadow", "items": "0" },
+    { "id": "legs", "items": "1-21", "pivot": [300, 850] },
+    { "id": "torso", "items": "22-49", "pivot": [300, 600] },
+    { "id": "arm_r", "items": "50-83", "pivot": [354, 432], "parent": "torso", "hand": [326, 552] },
+    { "id": "arm_l", "items": "84-86,90#0,90#1,90#3", "pivot": [246, 432], "parent": "torso" },
+    {
+      "id": "fore_l",
+      "items": "87-89,90#2,91-98",
+      "pivot": [194, 555],
+      "parent": "arm_l",
+      "hand": [252, 520],
+      "draw": [
+        {
+          "tag": "path",
+          "class": "ln",
+          "d": "M188.64,534.58 C186.46,536.84 184.86,539.42 184,542",
+          "stroke-width": "1.9"
+        }
+      ]
+    },
+    { "id": "hat", "items": "99/0", "pivot": [296, 250], "parent": "head" },
+    { "id": "head", "items": "99/1-7,99/22", "pivot": [296, 374], "parent": "torso" },
+    { "id": "eyes", "items": "99/8-9,99/11-12", "parent": "head" },
+    { "id": "pupils", "items": "99/10,99/13", "parent": "head" },
+    { "id": "eyelids", "items": "99/14-15", "parent": "head" },
+    {
+      "id": "lids",
+      "parent": "head",
+      "draw": [
+        {
+          "tag": "ellipse",
+          "cx": 277,
+          "cy": 301,
+          "rx": 14.0,
+          "ry": 9.6,
+          "fill": "#efece4",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        },
+        {
+          "tag": "path",
+          "d": "M264.0,301 Q277,309.8 290.0,301",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 3,
+          "stroke-linecap": "round",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        },
+        {
+          "tag": "ellipse",
+          "cx": 323,
+          "cy": 301,
+          "rx": 14.0,
+          "ry": 9.6,
+          "fill": "#efece4",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        },
+        {
+          "tag": "path",
+          "d": "M310.0,301 Q323,309.8 336.0,301",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 3,
+          "stroke-linecap": "round",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        }
+      ]
+    },
+    { "id": "brows", "items": "99/17", "parent": "head" },
+    { "id": "face", "items": "99/16,99/18,99/21", "parent": "head" },
+    { "id": "mouth", "items": "99/19-20", "parent": "head" },
+    {
+      "id": "open2",
+      "parent": "head",
+      "draw": [
+        {
+          "tag": "ellipse",
+          "cx": 301,
+          "cy": 346,
+          "rx": 14.16,
+          "ry": 13.04,
+          "fill": "#efece4",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        },
+        {
+          "tag": "ellipse",
+          "cx": 301,
+          "cy": 346,
+          "rx": 11.76,
+          "ry": 10.64,
+          "fill": "#141212",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        },
+        {
+          "tag": "path",
+          "d": "M293.7,339.4 Q301,336.8 308.3,339.4 L306.9,342.8 Q301,341.1 295.1,342.8 Z",
+          "fill": "#efece4",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        }
+      ]
+    },
+    {
+      "id": "open1",
+      "parent": "head",
+      "draw": [
+        {
+          "tag": "ellipse",
+          "cx": 301,
+          "cy": 346,
+          "rx": 12.48,
+          "ry": 7.16,
+          "fill": "#efece4",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        },
+        {
+          "tag": "ellipse",
+          "cx": 301,
+          "cy": 346,
+          "rx": 10.08,
+          "ry": 4.76,
+          "fill": "#141212",
+          "transform": "translate(0,-2) rotate(-3 300 380)"
+        }
+      ]
+    }
   ]
 }

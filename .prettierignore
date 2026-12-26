@@ -9,3 +9,9 @@ godot/assets/polyhaven
 godot/.godot
 # agents' worktrees
 .claude
+# sounds that other people gave away, with their pages, as they were downloaded
+godot/tools/sound/cc0
+# written by tools/build_rigs.py
+godot/assets/art/rigs
+# games of the first beta, exactly as it saved them
+sim-cs/Panacea.Slice.Tests/Saves

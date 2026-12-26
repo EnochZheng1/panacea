@@ -1,902 +1,727 @@
 {
- "k1": {
-  "gait": "fill"
- },
- "k_off": {
-  "cues": [
-   "put:bottle_empty:hard"
-  ]
- },
- "k_free": {
-  "gait": "stride"
- },
- "k86_off": {
-  "gait": "stride"
- },
- "k2s": {
-  "gait": "stride"
- },
- "k2w": {
-  "gait": "stride",
-  "cues": [
-   "wipe_feet"
-  ]
- },
- "k2h": {
-  "enter": "peek"
- },
- "k3": {
-  "enter": "backward",
-  "gait": "hop",
-  "cues": [
-   "sit:barrel"
-  ]
- },
- "k4": {
-  "gait": "slow",
-  "cues": [
-   "lean"
-  ]
- },
- "k5": {
-  "cues": [
-   "pace:2"
-  ],
-  "gait": "stride"
- },
- "k6": {
-  "hold": "parcel"
- },
- "b_end": {
-  "hold": "carpetbag",
-  "gait": "slow"
- },
- "b_clock": {
-  "hold": "shawl_bundle",
-  "gait": "slow",
-  "cues": [
-   "put:clock_wrapped"
-  ]
- },
- "b_fee": {
-  "enter": "back_lane"
- },
- "b2w": {
-  "hold": "bottle_empty"
- },
- "b3": {
-  "enter": "there",
-  "hour": 8
- },
- "b4": {
-  "cues": [
-   "shut_door",
-   "turn_card"
-  ]
- },
- "b5": {
-  "hold": "clock"
- },
- "e_dead1": {
-  "gait": "slow",
-  "life": 0.7,
-  "still": true
- },
- "e_dead2": {
-  "gait": "slow",
-  "life": 0.7,
-  "still": true
- },
- "e_warn3": {
-  "enter": "window_first",
-  "hour": 7
- },
- "e_strong": {
-  "gait": "stride"
- },
- "e_mild": {
-  "cues": [
-   "sway_baby"
-  ]
- },
- "e_summer": {
-  "weather": "heat",
-  "gait": "slow"
- },
- "e_shoes": {
-  "cues": [
-   "set_down_child"
-  ]
- },
- "e_quiet": {
-  "cues": [
-   "set_down_child"
-  ]
- },
- "e_saw": {
-  "hold": "cutting"
- },
- "m_clip": {
-  "hold": "cutting"
- },
- "m1": {
-  "stop_short": 70
- },
- "m2w": {
-  "gait": "slow",
-  "cues": [
-   "rest:0.6"
-  ]
- },
- "m3": {
-  "cues": [
-   "sit:chair"
-  ],
-  "gait": "slow"
- },
- "p2": {
-  "hold": "cutting"
- },
- "p2c": {
-  "hold": "cutting"
- },
- "p_read": {
-  "hat": "on"
- },
- "p4": {
-  "cues": [
-   "put:scrapbook"
-  ]
- },
- "t1": {
-  "cues": [
-   "hat_off",
-   "look:ceiling",
-   "look:floor",
-   "look:still"
-  ],
-  "gait": "slow"
- },
- "t2": {
-  "hold": "chair",
-  "cues": [
-   "sit:own_chair"
-  ],
-  "gait": "slow"
- },
- "t3": {
-  "weather": "rain",
-  "dry": true,
-  "gait": "slow"
- },
- "t4": {
-  "weather": "snow",
-  "hour": 17,
-  "gait": "slow"
- },
- "t5": {
-  "cues": [
-   "wipe_feet"
-  ]
- },
- "h1": {
-  "weather": "rain",
-  "gait": "stride"
- },
- "h2": {
-  "hold": "cards"
- },
- "h4": {
-  "cues": [
-   "put:list"
-  ]
- },
- "h5": {
-  "hold": "bottle_half"
- },
- "h6": {
-  "hold": "card"
- },
- "c1": {
-  "hold": "bag"
- },
- "c2": {
-  "bell": false,
-  "enter": "mine",
-  "cues": [
-   "sit:stool"
-  ]
- },
- "c3": {
-  "hat": "on",
-  "cues": [
-   "no_sit"
-  ]
- },
- "c3b": {
-  "hold": "forms"
- },
- "f1": {
-  "cues": [
-   "look:shelf"
-  ],
-  "gait": "stroll"
- },
- "f2": {
-  "hold": "cigar"
- },
- "f86_better": {
-  "hold": "cigar",
-  "enter": "doorway"
- },
- "s_captain": {
-  "cues": [
-   "stick_along_bottles"
-  ]
- },
- "s_strong": {
-  "cues": [
-   "look:door"
-  ]
- },
- "s_plain": {
-  "cues": [
-   "look:door"
-  ]
- },
- "s_empty": {
-  "cues": [
-   "put:bottle_empty"
-  ],
-  "hold": "bottle_empty"
- },
- "statement": {
-  "enter": "doorway"
- },
- "s_wagon": {
-  "cues": [
-   "horse_in_door"
-  ]
- },
- "s_sign": {
-  "enter": "window_first",
-  "cues": [
-   "horsecar:close"
-  ]
- },
- "s_labels": {
-  "cues": [
-   "put:case_of_medals"
-  ]
- },
- "s_soldier": {
-  "gait": "march"
- },
- "s_actress": {
-  "gait": "sweep",
-  "cues": [
-   "door_wide"
-  ]
- },
- "s_sister": {
-  "cues": [
-   "baby_cries"
-  ]
- },
- "s_lodger": {
-  "gait": "run",
-  "hold": "spoon"
- },
- "b_none": {
-  "enter": "window_first",
-  "linger": 1.2
- },
- "b_none2": {
-  "hold": "jug"
- },
- "b_none3": {
-  "cues": [
-   "look:glove"
-  ]
- },
- "k8": {
-  "cues": [
-   "look:shelf"
-  ],
-  "gait": "stroll"
- },
- "e_word": {
-  "gait": "towed"
- },
- "k_same": {
-  "cues": [
-   "coin_first"
-  ],
-  "gait": "stride"
- },
- "k_same2": {
-  "enter": "there",
-  "cues": [
-   "lean"
-  ],
-  "hour": 7
- },
- "k_same4": {
-  "enter": "window_twice"
- },
- "k_same5": {
-  "cues": [
-   "stand_by_stove"
-  ]
- },
- "b_same4": {
-  "cues": [
-   "look:shelf"
-  ]
- },
- "p_same3": {
-  "enter": "window_first",
-  "linger": 1.6
- },
- "p_same2": {
-  "hat": "off"
- },
- "a_letters": {
-  "cues": [
-   "put:row_of_letters"
-  ]
- },
- "b_room": {
-  "hold": "carpetbag",
-  "cues": [
-   "put_down_by_door"
-  ]
- },
- "f3": {
-  "gait": "stride",
-  "hold": "gazette",
-  "react": "angry"
- },
- "t86_free": {
-  "cues": [
-   "sit:chair"
-  ],
-  "gait": "slow"
- },
- "t86_owns": {
-  "cues": [
-   "knock"
-  ],
-  "gait": "slow"
- },
- "t86_lost": {
-  "cues": [
-   "key_in_lock"
-  ]
- },
- "t86_up": {
-  "cues": [
-   "small_dog"
-  ]
- },
- "t86_room": {
-  "hold": "bag",
-  "hat": "off"
- },
- "p86_ruin": {
-  "life": 0.6,
-  "gait": "slow"
- },
- "p86_liar": {
-  "hold": "parcel"
- },
- "p86_plain": {
-  "gait": "run"
- },
- "p86_glove": {
-  "gait": "run"
- },
- "p86_bribed": {
-  "cues": [
-   "put:envelope"
-  ]
- },
- "k86_hand": {
-  "enter": "mine"
- },
- "k86_hand0": {
-  "enter": "mine"
- },
- "k86_hand2": {
-  "enter": "mine"
- },
- "k86_ear": {
-  "enter": "mine",
-  "cues": [
-   "ear_to_still"
-  ]
- },
- "k86_ice": {
-  "weather": "snow"
- },
- "k86_back": {
-  "weather": "snow"
- },
- "k86_summer": {
-  "weather": "heat",
-  "hold": "ice_block"
- },
- "b86_door": {
-  "hold": "list"
- },
- "b86_door2": {
-  "hold": "list"
- },
- "b86_sick": {
-  "gait": "totter",
-  "life": 0.6
- },
- "b86_step": {
-  "cues": [
-   "empty_step"
-  ],
-  "hold": "bag"
- },
- "b86_clock": {
-  "hold": "clock"
- },
- "z06_clock": {
-  "hold": "clock"
- },
- "z06_clock2": {
-  "hold": "clock"
- },
- "e86_five": {
-  "cues": [
-   "child_first",
-   "sit:floor_scale"
-  ]
- },
- "e86_girl": {
-  "cut": "wc_mother_cry",
-  "cues": [
-   "baby_cries:before_door"
-  ]
- },
- "e86_small": {
-  "cut": "wc_ellsworth_quiet"
- },
- "e86_small2": {
-  "cut": "wc_ellsworth_quiet"
- },
- "e86_quiet": {
-  "cut": "wc_ellsworth_quiet",
-  "life_child": 0.0
- },
- "e86_quiet2": {
-  "cut": "wc_mother_cry",
-  "life_child": 0.0
- },
- "e86_quiet3": {
-  "cut": "wc_mother_awake",
-  "life_child": 0.0
- },
- "e86_yours": {
-  "cues": [
-   "put:bottle_syrup"
-  ],
-  "gait": "slow"
- },
- "m86_post": {
-  "hold": "letter"
- },
- "l86_asleep": {
-  "enter": "there",
-  "cues": [
-   "asleep:crates"
-  ]
- },
- "h86_butter": {
-  "hold": "gazette"
- },
- "c86_again": {
-  "cues": [
-   "no_sit"
-  ]
- },
- "c86_again2": {
-  "cues": [
-   "no_sit"
-  ]
- },
- "c86_last": {
-  "enter": "window_first",
-  "cues": [
-   "card_in"
-  ]
- },
- "w86_open": {
-  "weather": "rain"
- },
- "h86_open": {
-  "weather": "snow"
- },
- "d86_kehoe": {
-  "cues": [
-   "hand_to_mouth"
-  ]
- },
- "d86_grady": {
-  "hold": "infant"
- },
- "d86_ship": {
-  "gait": "sway"
- },
- "x_driver": {
-  "cues": [
-   "reins"
-  ]
- },
- "x_driver2": {
-  "cues": [
-   "reins"
-  ]
- },
- "x_girl": {
-  "cues": [
-   "sit:chair"
-  ]
- },
- "x_girl3": {
-  "cues": [
-   "sit:chair"
-  ]
- },
- "x_tray": {
-  "hold": "tray"
- },
- "s86_like": {
-  "hold": "tray"
- },
- "s86_eight": {
-  "hold": "banner",
-  "gait": "slow"
- },
- "s86_bride": {
-  "cues": [
-   "shut_door"
-  ]
- },
- "s86_debt": {
-  "enter": "window_first"
- },
- "s86_boat": {
-  "weather": "rain",
-  "gait": "slow"
- },
- "s86_alderman": {
-  "cues": [
-   "look:window"
-  ]
- },
- "y86_phil": {
-  "cues": [
-   "wipe_feet",
-   "look:shelf"
-  ]
- },
- "y86_phil3": {
-  "cues": [
-   "wipe_feet",
-   "look:shelf"
-  ]
- },
- "y87_phil": {
-  "cues": [
-   "wipe_feet",
-   "look:shelf"
-  ],
-  "enter": "there",
-  "at": "rack"
- },
- "n87_bunce": {
-  "enter": "backward",
-  "cues": [
-   "shut_door"
-  ]
- },
- "n87_jar2": {
-  "cues": [
-   "put:jar_white"
-  ]
- },
- "n87_rack": {
-  "enter": "there",
-  "at": "rack"
- },
- "l87_rack": {
-  "enter": "there",
-  "at": "rack"
- },
- "p87_rack": {
-  "enter": "there",
-  "at": "rack"
- },
- "p87_rack2": {
-  "enter": "there",
-  "at": "rack"
- },
- "l87_count": {
-  "enter": "there",
-  "at": "rack",
-  "hold": "ledger"
- },
- "l87_none": {
-  "enter": "there",
-  "at": "rack",
-  "hold": "ledger"
- },
- "e87_late": {
-  "enter": "there",
-  "hold": "letter"
- },
- "e87_late2": {
-  "enter": "there",
-  "hold": "letter"
- },
- "e87_late3": {
-  "enter": "there",
-  "hold": "letter"
- },
- "k87_ice": {
-  "hold": "sacks",
-  "gait": "slow"
- },
- "k87_machine": {
-  "hat": "off"
- },
- "k87_sick": {
-  "enter": "there"
- },
- "n87_cope1": {
-  "cues": [
-   "put:small_scale"
-  ]
- },
- "n87_cope2": {
-  "cues": [
-   "put:small_scale"
-  ]
- },
- "n87_cope3": {
-  "cues": [
-   "put:small_scale"
-  ]
- },
- "n87_real": {
-  "cues": [
-   "husband_by_door"
-  ]
- },
- "f87_weight": {
-  "weather": "rain",
-  "hold": "letter"
- },
- "f87_one": {
-  "hold": "sack"
- },
- "e87_post": {
-  "cues": [
-   "child_first"
-  ]
- },
- "e87_slow": {
-  "cut": "wc_mother_walk",
-  "cues": [
-   "child_first"
-  ],
-  "gait": "slow"
- },
- "n87_god": {
-  "hold": "envelopes"
- },
- "n87_postman": {
-  "cues": [
-   "horse_in_door"
-  ]
- },
- "y88_ells": {
-  "weather": "blizzard",
-  "cues": [
-   "walk_on_snow"
-  ]
- },
- "y88_kraus": {
-  "weather": "blizzard",
-  "cues": [
-   "walk_on_snow"
-  ]
- },
- "y88_other": {
-  "weather": "blizzard",
-  "cues": [
-   "walk_on_snow"
-  ]
- },
- "y90_barn": {
-  "hold": "ladder"
- },
- "y04_bought": {
-  "cues": [
-   "put:bundle"
-  ]
- },
- "z01_law": {
-  "cues": [
-   "mother_by_door"
-  ]
- },
- "z05_kraus2": {
-  "cues": [
-   "window_far_side"
-  ]
- },
- "k86_wife": {
-  "cues": [
-   "window_far_side"
-  ]
- },
- "z04_marino": {
-  "cues": [
-   "three_children"
-  ],
-  "gait": "slow"
- },
- "z06_bradford": {
-  "gait": "totter"
- },
- "z06_bradford2": {
-  "gait": "totter"
- },
- "z06_bradford3": {
-  "gait": "totter"
- },
- "z12_tuttle": {
-  "enter": "carried"
- },
- "zz_sell": {
-  "weather": "rain"
- },
- "zz_holm": {
-  "cues": [
-   "door_held"
-  ]
- },
- "zz_reader": {
-  "cues": [
-   "door_held"
-  ]
- },
- "v_grady1": {
-  "crowd": 0.0
- },
- "v_grady2": {
-  "crowd": 0.1
- },
- "v_grady3": {
-  "crowd": 1.2,
-  "eyes": "open"
- },
- "v_grady3s": {
-  "crowd": 1.2,
-  "eyes": "open"
- },
- "v_grady3c": {
-  "crowd": 1.6,
-  "eyes": "wide"
- },
- "v_grady4": {
-  "crowd": 1.0,
-  "eyes": "open"
- },
- "v_kehoe1": {
-  "crowd": 0.6,
-  "cues": [
-   "blind_down"
-  ]
- },
- "v_kehoe2": {
-  "crowd": 0.0,
-  "cues": [
-   "blind_down",
-   "clock_loud"
-  ]
- },
- "v_cars1": {
-  "crowd": 1.6,
-  "hour": 4
- },
- "v_cars2": {
-  "crowd": 1.0,
-  "cues": [
-   "tarpaulin"
-  ]
- },
- "v_cars3": {
-  "crowd": 0.5,
-  "cut": "wc_foreman",
-  "hour": 4
- },
- "v_store1": {
-  "crowd": 0.4,
-  "hour": 22
- },
- "v_store2": {
-  "crowd": 0.4,
-  "hour": 22
- },
- "v_store3": {
-  "crowd": 0.3
- },
- "v_store4": {
-  "crowd": 1.6
- },
- "v_store5": {
-  "crowd": 1.0
- },
- "v_ship1": {
-  "weather": "rain",
-  "crowd": 0.9
- },
- "v_ship2": {
-  "crowd": 0.25
- },
- "v_ship2b": {
-  "crowd": 0.25
- },
- "v_ship3": {
-  "crowd": 1.0
- },
- "v_disp1": {
-  "crowd": 1.0
- },
- "v_disp2": {
-  "crowd": null,
-  "empty": true,
-  "hour": 21
- },
- "v_weiss1": {
-  "crowd": 1.0
- },
- "v_weiss3": {
-  "crowd": 1.0
- },
- "v_weiss2": {
-  "crowd": 0.5
- },
- "v_feeney1": {
-  "crowd": 1.0,
-  "mirror": true
- },
- "k86_sick": {
-  "gait": "slow"
- },
- "z05_kraus": {
-  "gait": "slow"
- },
- "s_monday": {
-  "gait": "slow"
- },
- "t87_wrote": {
-  "gait": "slow"
- },
- "y98_red": {
-  "gait": "slow"
- },
- "z10_pett": {
-  "gait": "slow"
- },
- "b1b": {
-  "cut": "wc_widow_chair"
- }
+  "k1": {
+    "gait": "fill"
+  },
+  "k_off": {
+    "cues": ["put:bottle_empty:hard"]
+  },
+  "k_free": {
+    "gait": "stride"
+  },
+  "k86_off": {
+    "gait": "stride"
+  },
+  "k2s": {
+    "gait": "stride"
+  },
+  "k2w": {
+    "gait": "stride",
+    "cues": ["wipe_feet"]
+  },
+  "k2h": {
+    "enter": "peek"
+  },
+  "k3": {
+    "enter": "backward",
+    "gait": "hop",
+    "cues": ["sit:barrel"]
+  },
+  "k4": {
+    "gait": "slow",
+    "cues": ["lean"]
+  },
+  "k5": {
+    "cues": ["pace:2"],
+    "gait": "stride"
+  },
+  "k6": {
+    "hold": "parcel"
+  },
+  "b_end": {
+    "hold": "carpetbag",
+    "gait": "slow"
+  },
+  "b_clock": {
+    "hold": "shawl_bundle",
+    "gait": "slow",
+    "cues": ["put:clock_wrapped"]
+  },
+  "b_fee": {
+    "enter": "back_lane"
+  },
+  "b2w": {
+    "hold": "bottle_empty"
+  },
+  "b3": {
+    "enter": "there",
+    "hour": 8
+  },
+  "b4": {
+    "cues": ["shut_door", "turn_card"]
+  },
+  "b5": {
+    "hold": "clock"
+  },
+  "e_dead1": {
+    "gait": "slow",
+    "life": 0.7,
+    "still": true
+  },
+  "e_dead2": {
+    "gait": "slow",
+    "life": 0.7,
+    "still": true
+  },
+  "e_warn3": {
+    "enter": "window_first",
+    "hour": 7
+  },
+  "e_strong": {
+    "gait": "stride"
+  },
+  "e_mild": {
+    "cues": ["sway_baby"]
+  },
+  "e_summer": {
+    "weather": "heat",
+    "gait": "slow"
+  },
+  "e_shoes": {
+    "cues": ["set_down_child"]
+  },
+  "e_quiet": {
+    "cues": ["set_down_child"]
+  },
+  "e_saw": {
+    "hold": "cutting"
+  },
+  "m_clip": {
+    "hold": "cutting"
+  },
+  "m1": {
+    "stop_short": 70
+  },
+  "m2w": {
+    "gait": "slow",
+    "cues": ["rest:0.6"]
+  },
+  "m3": {
+    "cues": ["sit:chair"],
+    "gait": "slow"
+  },
+  "p2": {
+    "hold": "cutting"
+  },
+  "p2c": {
+    "hold": "cutting"
+  },
+  "p_read": {
+    "hat": "on"
+  },
+  "p4": {
+    "cues": ["put:scrapbook"]
+  },
+  "t1": {
+    "cues": ["hat_off", "look:ceiling", "look:floor", "look:still"],
+    "gait": "slow"
+  },
+  "t2": {
+    "hold": "chair",
+    "cues": ["sit:own_chair"],
+    "gait": "slow"
+  },
+  "t3": {
+    "weather": "rain",
+    "dry": true,
+    "gait": "slow"
+  },
+  "t4": {
+    "weather": "snow",
+    "hour": 17,
+    "gait": "slow"
+  },
+  "t5": {
+    "cues": ["wipe_feet"]
+  },
+  "h1": {
+    "weather": "rain",
+    "gait": "stride"
+  },
+  "h2": {
+    "hold": "cards"
+  },
+  "h4": {
+    "cues": ["put:list"]
+  },
+  "h5": {
+    "hold": "bottle_half"
+  },
+  "h6": {
+    "hold": "card"
+  },
+  "c1": {
+    "hold": "bag"
+  },
+  "c2": {
+    "bell": false,
+    "enter": "mine",
+    "cues": ["sit:stool"]
+  },
+  "c3": {
+    "hat": "on",
+    "cues": ["no_sit"]
+  },
+  "c3b": {
+    "hold": "forms"
+  },
+  "f1": {
+    "cues": ["look:shelf"],
+    "gait": "stroll"
+  },
+  "f2": {
+    "hold": "cigar"
+  },
+  "f86_better": {
+    "hold": "cigar",
+    "enter": "doorway"
+  },
+  "s_captain": {
+    "cues": ["stick_along_bottles"]
+  },
+  "s_strong": {
+    "cues": ["look:door"]
+  },
+  "s_plain": {
+    "cues": ["look:door"]
+  },
+  "s_empty": {
+    "cues": ["put:bottle_empty"],
+    "hold": "bottle_empty"
+  },
+  "statement": {
+    "enter": "doorway"
+  },
+  "s_wagon": {
+    "cues": ["horse_in_door"]
+  },
+  "s_sign": {
+    "enter": "window_first",
+    "cues": ["horsecar:close"]
+  },
+  "s_labels": {
+    "cues": ["put:case_of_medals"]
+  },
+  "s_soldier": {
+    "gait": "march"
+  },
+  "s_actress": {
+    "gait": "sweep",
+    "cues": ["door_wide"]
+  },
+  "s_sister": {
+    "cues": ["baby_cries"]
+  },
+  "s_lodger": {
+    "gait": "run",
+    "hold": "spoon"
+  },
+  "b_none": {
+    "enter": "window_first",
+    "linger": 1.2
+  },
+  "b_none2": {
+    "hold": "jug"
+  },
+  "b_none3": {
+    "cues": ["look:glove"]
+  },
+  "k8": {
+    "cues": ["look:shelf"],
+    "gait": "stroll"
+  },
+  "e_word": {
+    "gait": "towed"
+  },
+  "k_same": {
+    "cues": ["coin_first"],
+    "gait": "stride"
+  },
+  "k_same2": {
+    "enter": "there",
+    "cues": ["lean"],
+    "hour": 7
+  },
+  "k_same4": {
+    "enter": "window_twice"
+  },
+  "k_same5": {
+    "cues": ["stand_by_stove"]
+  },
+  "b_same4": {
+    "cues": ["look:shelf"]
+  },
+  "p_same3": {
+    "enter": "window_first",
+    "linger": 1.6
+  },
+  "p_same2": {
+    "hat": "off"
+  },
+  "a_letters": {
+    "cues": ["put:row_of_letters"]
+  },
+  "b_room": {
+    "hold": "carpetbag",
+    "cues": ["put_down_by_door"]
+  },
+  "f3": {
+    "gait": "stride",
+    "hold": "gazette",
+    "react": "angry"
+  },
+  "t86_free": {
+    "cues": ["sit:chair"],
+    "gait": "slow"
+  },
+  "t86_owns": {
+    "cues": ["knock"],
+    "gait": "slow"
+  },
+  "t86_lost": {
+    "cues": ["key_in_lock"]
+  },
+  "t86_up": {
+    "cues": ["small_dog"]
+  },
+  "t86_room": {
+    "hold": "bag",
+    "hat": "off"
+  },
+  "p86_ruin": {
+    "life": 0.6,
+    "gait": "slow"
+  },
+  "p86_liar": {
+    "hold": "parcel"
+  },
+  "p86_plain": {
+    "gait": "run"
+  },
+  "p86_glove": {
+    "gait": "run"
+  },
+  "p86_bribed": {
+    "cues": ["put:envelope"]
+  },
+  "k86_hand": {
+    "enter": "mine"
+  },
+  "k86_hand0": {
+    "enter": "mine"
+  },
+  "k86_hand2": {
+    "enter": "mine"
+  },
+  "k86_ear": {
+    "enter": "mine",
+    "cues": ["ear_to_still"]
+  },
+  "k86_ice": {
+    "weather": "snow"
+  },
+  "k86_back": {
+    "weather": "snow"
+  },
+  "k86_summer": {
+    "weather": "heat",
+    "hold": "ice_block"
+  },
+  "b86_door": {
+    "hold": "list"
+  },
+  "b86_door2": {
+    "hold": "list"
+  },
+  "b86_sick": {
+    "gait": "totter",
+    "life": 0.6
+  },
+  "b86_step": {
+    "cues": ["empty_step"],
+    "hold": "bag"
+  },
+  "b86_clock": {
+    "hold": "clock"
+  },
+  "z06_clock": {
+    "hold": "clock"
+  },
+  "z06_clock2": {
+    "hold": "clock"
+  },
+  "e86_five": {
+    "cues": ["child_first", "sit:floor_scale"]
+  },
+  "e86_girl": {
+    "cut": "wc_mother_cry",
+    "cues": ["baby_cries:before_door"]
+  },
+  "e86_small": {
+    "cut": "wc_ellsworth_quiet"
+  },
+  "e86_small2": {
+    "cut": "wc_ellsworth_quiet"
+  },
+  "e86_quiet": {
+    "cut": "wc_ellsworth_quiet",
+    "life_child": 0.0
+  },
+  "e86_quiet2": {
+    "cut": "wc_mother_cry",
+    "life_child": 0.0
+  },
+  "e86_quiet3": {
+    "cut": "wc_mother_awake",
+    "life_child": 0.0
+  },
+  "e86_yours": {
+    "cues": ["put:bottle_syrup"],
+    "gait": "slow"
+  },
+  "m86_post": {
+    "hold": "letter"
+  },
+  "l86_asleep": {
+    "enter": "there",
+    "cues": ["asleep:crates"]
+  },
+  "h86_butter": {
+    "hold": "gazette"
+  },
+  "c86_again": {
+    "cues": ["no_sit"]
+  },
+  "c86_again2": {
+    "cues": ["no_sit"]
+  },
+  "c86_last": {
+    "enter": "window_first",
+    "cues": ["card_in"]
+  },
+  "w86_open": {
+    "weather": "rain"
+  },
+  "h86_open": {
+    "weather": "snow"
+  },
+  "d86_kehoe": {
+    "cues": ["hand_to_mouth"]
+  },
+  "d86_grady": {
+    "hold": "infant"
+  },
+  "d86_ship": {
+    "gait": "sway"
+  },
+  "x_driver": {
+    "cues": ["reins"]
+  },
+  "x_driver2": {
+    "cues": ["reins"]
+  },
+  "x_girl": {
+    "cues": ["sit:chair"]
+  },
+  "x_girl3": {
+    "cues": ["sit:chair"]
+  },
+  "x_tray": {
+    "hold": "tray"
+  },
+  "s86_like": {
+    "hold": "tray"
+  },
+  "s86_eight": {
+    "hold": "banner",
+    "gait": "slow"
+  },
+  "s86_bride": {
+    "cues": ["shut_door"]
+  },
+  "s86_debt": {
+    "enter": "window_first"
+  },
+  "s86_boat": {
+    "weather": "rain",
+    "gait": "slow"
+  },
+  "s86_alderman": {
+    "cues": ["look:window"]
+  },
+  "y86_phil": {
+    "cues": ["wipe_feet", "look:shelf"]
+  },
+  "y86_phil3": {
+    "cues": ["wipe_feet", "look:shelf"]
+  },
+  "y87_phil": {
+    "cues": ["wipe_feet", "look:shelf"],
+    "enter": "there",
+    "at": "rack"
+  },
+  "n87_bunce": {
+    "enter": "backward",
+    "cues": ["shut_door"]
+  },
+  "n87_jar2": {
+    "cues": ["put:jar_white"]
+  },
+  "n87_rack": {
+    "enter": "there",
+    "at": "rack"
+  },
+  "l87_rack": {
+    "enter": "there",
+    "at": "rack"
+  },
+  "p87_rack": {
+    "enter": "there",
+    "at": "rack"
+  },
+  "p87_rack2": {
+    "enter": "there",
+    "at": "rack"
+  },
+  "l87_count": {
+    "enter": "there",
+    "at": "rack",
+    "hold": "ledger"
+  },
+  "l87_none": {
+    "enter": "there",
+    "at": "rack",
+    "hold": "ledger"
+  },
+  "e87_late": {
+    "enter": "there",
+    "hold": "letter"
+  },
+  "e87_late2": {
+    "enter": "there",
+    "hold": "letter"
+  },
+  "e87_late3": {
+    "enter": "there",
+    "hold": "letter"
+  },
+  "k87_ice": {
+    "hold": "sacks",
+    "gait": "slow"
+  },
+  "k87_machine": {
+    "hat": "off"
+  },
+  "k87_sick": {
+    "enter": "there"
+  },
+  "n87_cope1": {
+    "cues": ["put:small_scale"]
+  },
+  "n87_cope2": {
+    "cues": ["put:small_scale"]
+  },
+  "n87_cope3": {
+    "cues": ["put:small_scale"]
+  },
+  "n87_real": {
+    "cues": ["husband_by_door"]
+  },
+  "f87_weight": {
+    "weather": "rain",
+    "hold": "letter"
+  },
+  "f87_one": {
+    "hold": "sack"
+  },
+  "e87_post": {
+    "cues": ["child_first"]
+  },
+  "e87_slow": {
+    "cut": "wc_mother_walk",
+    "cues": ["child_first"],
+    "gait": "slow"
+  },
+  "n87_god": {
+    "hold": "envelopes"
+  },
+  "n87_postman": {
+    "cues": ["horse_in_door"]
+  },
+  "y88_ells": {
+    "weather": "blizzard",
+    "cues": ["walk_on_snow"]
+  },
+  "y88_kraus": {
+    "weather": "blizzard",
+    "cues": ["walk_on_snow"]
+  },
+  "y88_other": {
+    "weather": "blizzard",
+    "cues": ["walk_on_snow"]
+  },
+  "y90_barn": {
+    "hold": "ladder"
+  },
+  "y04_bought": {
+    "cues": ["put:bundle"]
+  },
+  "z01_law": {
+    "cues": ["mother_by_door"]
+  },
+  "z05_kraus2": {
+    "cues": ["window_far_side"]
+  },
+  "k86_wife": {
+    "cues": ["window_far_side"]
+  },
+  "z04_marino": {
+    "cues": ["three_children"],
+    "gait": "slow"
+  },
+  "z06_bradford": {
+    "gait": "totter"
+  },
+  "z06_bradford2": {
+    "gait": "totter"
+  },
+  "z06_bradford3": {
+    "gait": "totter"
+  },
+  "z12_tuttle": {
+    "enter": "carried"
+  },
+  "zz_sell": {
+    "weather": "rain"
+  },
+  "zz_holm": {
+    "cues": ["door_held"]
+  },
+  "zz_reader": {
+    "cues": ["door_held"]
+  },
+  "v_grady1": {
+    "crowd": 0.0
+  },
+  "v_grady2": {
+    "crowd": 0.1
+  },
+  "v_grady3": {
+    "crowd": 1.2,
+    "eyes": "open"
+  },
+  "v_grady3s": {
+    "crowd": 1.2,
+    "eyes": "open"
+  },
+  "v_grady3c": {
+    "crowd": 1.6,
+    "eyes": "wide"
+  },
+  "v_grady4": {
+    "crowd": 1.0,
+    "eyes": "open"
+  },
+  "v_kehoe1": {
+    "crowd": 0.6,
+    "cues": ["blind_down"]
+  },
+  "v_kehoe2": {
+    "crowd": 0.0,
+    "cues": ["blind_down", "clock_loud"]
+  },
+  "v_cars1": {
+    "crowd": 1.6,
+    "hour": 4
+  },
+  "v_cars2": {
+    "crowd": 1.0,
+    "cues": ["tarpaulin"]
+  },
+  "v_cars3": {
+    "crowd": 0.5,
+    "cut": "wc_foreman",
+    "hour": 4
+  },
+  "v_store1": {
+    "crowd": 0.4,
+    "hour": 22
+  },
+  "v_store2": {
+    "crowd": 0.4,
+    "hour": 22
+  },
+  "v_store3": {
+    "crowd": 0.3
+  },
+  "v_store4": {
+    "crowd": 1.6
+  },
+  "v_store5": {
+    "crowd": 1.0
+  },
+  "v_ship1": {
+    "weather": "rain",
+    "crowd": 0.9
+  },
+  "v_ship2": {
+    "crowd": 0.25
+  },
+  "v_ship2b": {
+    "crowd": 0.25
+  },
+  "v_ship3": {
+    "crowd": 1.0
+  },
+  "v_disp1": {
+    "crowd": 1.0
+  },
+  "v_disp2": {
+    "crowd": null,
+    "empty": true,
+    "hour": 21
+  },
+  "v_weiss1": {
+    "crowd": 1.0
+  },
+  "v_weiss3": {
+    "crowd": 1.0
+  },
+  "v_weiss2": {
+    "crowd": 0.5
+  },
+  "v_feeney1": {
+    "crowd": 1.0,
+    "mirror": true
+  },
+  "k86_sick": {
+    "gait": "slow"
+  },
+  "z05_kraus": {
+    "gait": "slow"
+  },
+  "s_monday": {
+    "gait": "slow"
+  },
+  "t87_wrote": {
+    "gait": "slow"
+  },
+  "y98_red": {
+    "gait": "slow"
+  },
+  "z10_pett": {
+    "gait": "slow"
+  },
+  "b1b": {
+    "cut": "wc_widow_chair"
+  }
 }

@@ -1,68 +1,313 @@
 {
   "drop": "38,39",
   "feet": [300, 866],
-  "eyes": [{"at": [273.1, 294.2], "w": 28.0, "h": 12.8}, {"at": [326.9, 294.2], "w": 28.0, "h": 12.8}],
-  "mouth": {"at": [301, 342], "w": 32},
+  "eyes": [
+    { "at": [273.1, 294.2], "w": 28.0, "h": 12.8 },
+    { "at": [326.9, 294.2], "w": 28.0, "h": 12.8 }
+  ],
+  "mouth": { "at": [301, 342], "w": 32 },
   "pieces": [
-    {"id": "shadow", "items": "0"},
-    {"id": "legs", "items": "1-5", "pivot": [300, 850]},
-    {"id": "torso", "items": "6-17", "pivot": [300, 640]},
-    {"id": "bottle", "items": "43-53", "pivot": [398.6, 418.8], "parent": "torso"},
-    {"id": "arm_r", "pivot": [398.6, 418.8], "parent": "torso", "when": "empty", "draw": [
-      {"d": "M388.0,412.0 C409.8,429.7 420.3,458.7 422.5,491.5", "fill": "none", "stroke": "#141212", "stroke-width": 44, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"d": "M388.0,412.0 C409.8,429.7 420.3,458.7 422.5,491.5", "fill": "none", "stroke": "#efece4", "stroke-width": 36, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"class": "p", "d": "M404,420 L368,404 L360,428 L396,444 Z", "like": "1"},
-      {"class": "ln", "d": "M404,420 L368,404 L360,428 L396,444 Z", "stroke-width": 2.2, "like": "1"}
-    ]},
-    {"id": "fore_r", "pivot": [437.2, 497.1], "parent": "arm_r", "when": "empty", "hand": [416.5, 625.7], "draw": [
-      {"d": "M422.5,491.5 C424.6,521.8 419.6,555.3 410.0,586.0", "fill": "none", "stroke": "#141212", "stroke-width": 44, "stroke-linecap": "butt", "stroke-linejoin": "round", "like": "1"},
-      {"tag": "circle", "class": "k", "cx": 410, "cy": 586, "r": 22.0, "like": "1"},
-      {"d": "M422.5,491.5 C424.6,521.8 419.6,555.3 410.0,586.0", "fill": "none", "stroke": "#efece4", "stroke-width": 36, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"class": "ln", "d": "M423,508 L422,540 M414,515 L431,517 M411,533 C415,544 427,545 433,535", "stroke-width": 2.2, "like": "1"},
-      {"d": "M418.8,621.2 C419.7,633.8 418.8,641.8 413.9,648.8", "fill": "none", "stroke": "#141212", "stroke-width": 15.3, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"d": "M418.8,621.2 C419.7,633.8 418.8,641.8 413.9,648.8", "fill": "none", "stroke": "#efece4", "stroke-width": 10.5, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"d": "M385.3,614.9 C379.0,627.7 376.6,637.4 378.3,647.1", "fill": "none", "stroke": "#141212", "stroke-width": 16.3, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"d": "M385.3,614.9 C379.0,627.7 376.6,637.4 378.3,647.1", "fill": "none", "stroke": "#efece4", "stroke-width": 11.5, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"d": "M406.6,624.3 C404.7,640.3 402.3,650.0 397.4,657.1", "fill": "none", "stroke": "#141212", "stroke-width": 16.3, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"d": "M406.6,624.3 C404.7,640.3 402.3,650.0 397.4,657.1", "fill": "none", "stroke": "#efece4", "stroke-width": 11.5, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"d": "M395.0,621.4 C390.1,636.7 386.3,648.1 386.3,656.4", "fill": "none", "stroke": "#141212", "stroke-width": 16.3, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"d": "M395.0,621.4 C390.1,636.7 386.3,648.1 386.3,656.4", "fill": "none", "stroke": "#efece4", "stroke-width": 11.5, "stroke-linecap": "round", "stroke-linejoin": "round", "like": "1"},
-      {"class": "p", "d": "M424.6,585.5 C424.1,599.8 429.4,611.5 426.0,625.0 L422.9,633.5 L376.3,621.9 L378.0,611.0 C380.9,599.4 390.1,591.3 397.4,578.7 Z", "like": "1"},
-      {"class": "ln", "d": "M424.1,587.4 C424.1,599.8 429.4,611.5 425.5,629.0 M396.9,580.7 C390.1,591.3 380.9,599.4 376.4,616.8", "stroke-width": 2.4, "like": "1"},
-      {"class": "ln", "d": "M411.0,631.6 L411.7,626.6 M399.1,629.7 L400.6,623.8 M387.7,625.8 L389.4,621.1", "stroke-width": 1.9, "like": "1"},
-      {"class": "p", "d": "M397.4,587.0 C379.9,590.9 366.4,604.0 362.2,620.5 C359.8,630.2 370.3,633.8 373.4,625.3 C376.5,616.8 380.9,611.7 390.9,609.1 Z", "like": "1"},
-      {"class": "ln", "d": "M395.0,586.4 C379.9,590.9 366.4,604.0 362.2,620.5 C359.8,630.2 370.3,633.8 373.4,625.3 C376.5,616.8 380.9,611.7 388.7,609.5", "stroke-width": 2.4, "like": "1"}
-    ]},
-    {"id": "head", "items": "18-24", "pivot": [300, 362], "parent": "torso"},
-    {"id": "brows", "items": "25", "parent": "head"},
-    {"id": "eyes", "parent": "head", "draw": [
-      {"class": "p", "d": "M264,284.5 C270,278 282,278 288,284.5 C284,293.5 268,293.5 264,284.5 Z M312,284.5 C318,278 330,278 336,284.5 C332,293.5 316,293.5 312,284.5 Z", "like": "1"},
-      {"class": "ln", "d": "M264,285 C268,293.5 284,293.5 288,285 M312,285 C316,293.5 332,293.5 336,285", "stroke-width": 1.8, "like": "1"},
-      {"class": "ln", "d": "M264,284 C270,278 282,278 288,284 M312,284 C318,278 330,278 336,284", "stroke-width": 3, "like": "1"}
-    ]},
-    {"id": "pupils", "parent": "head", "draw": [
-      {"tag": "circle", "class": "k", "cx": 276, "cy": 285.4, "r": 4.1, "like": "1"},
-      {"tag": "circle", "class": "k", "cx": 324, "cy": 285.4, "r": 4.1, "like": "1"}
-    ]},
-    {"id": "lids", "items": "26", "parent": "head", "draw": [
-      {"class": "p", "d": "M262.5,285 C268,279 284,279 289.5,285 C287,296 265,296 262.5,285 Z M310.5,285 C316,279 332,279 337.5,285 C335,296 313,296 310.5,285 Z", "under": 1, "like": "1"}
-    ]},
-    {"id": "mouth", "items": "31,32", "parent": "head"},
-    {"id": "face", "items": "27-30,37", "parent": "head"},
-    {"id": "pipe", "items": "33-36", "parent": "head"},
-    {"id": "arm_l", "items": "40,41", "pivot": [201.4, 420.8], "parent": "torso", "draw": [
-      {"d": "M212.0,412.0 C188.5,433.3 180.0,468.4 185.2,498.6", "fill": "none", "stroke": "#141212", "stroke-width": 44, "stroke-linecap": "round", "stroke-linejoin": "round", "under": 1, "like": "1"},
-      {"d": "M212.0,412.0 C188.5,433.3 180.0,468.4 185.2,498.6", "fill": "none", "stroke": "#efece4", "stroke-width": 36, "stroke-linecap": "round", "stroke-linejoin": "round", "under": 1, "like": "1"}
-    ]},
-    {"id": "fore_l", "items": "42", "pivot": [171.4, 504.1], "parent": "arm_l", "by": -1, "hand": [219.4, 553.8], "draw": [
-      {"d": "M185.2,498.6 C189.3,522.4 201.8,543.2 222.0,552.0", "fill": "none", "stroke": "#141212", "stroke-width": 44, "stroke-linecap": "butt", "stroke-linejoin": "round", "under": 1, "like": "1"},
-      {"tag": "circle", "class": "k", "cx": 222, "cy": 552, "r": 22.0, "under": 1, "like": "1"},
-      {"d": "M185.2,498.6 C189.3,522.4 201.8,543.2 222.0,552.0", "fill": "none", "stroke": "#efece4", "stroke-width": 36, "stroke-linecap": "round", "stroke-linejoin": "round", "under": 1, "like": "1"}
-    ]},
-    {"id": "fist_l", "parent": "fore_l", "draw": [
-      {"class": "p", "d": "M205,546 C205,531 220,526 234,530 C247,534 249,548 245,558 C239,570 220,573 211,565 C206,560 204,552 205,546 Z", "like": "1"},
-      {"class": "ln", "d": "M205,546 C205,531 220,526 234,530 C247,534 249,548 245,558 C239,570 220,573 211,565 C206,560 204,552 205,546 Z", "stroke-width": 2.4, "like": "1"},
-      {"class": "ln", "d": "M246,540 C239,541 233,540 228,538 M247.5,549 C240,550 233,549.5 227,548 M244,558 C237,559 231,558.5 226,557", "stroke-width": 1.8, "like": "1"}
-    ]}
+    { "id": "shadow", "items": "0" },
+    { "id": "legs", "items": "1-5", "pivot": [300, 850] },
+    { "id": "torso", "items": "6-17", "pivot": [300, 640] },
+    { "id": "bottle", "items": "43-53", "pivot": [398.6, 418.8], "parent": "torso" },
+    {
+      "id": "arm_r",
+      "pivot": [398.6, 418.8],
+      "parent": "torso",
+      "when": "empty",
+      "draw": [
+        {
+          "d": "M388.0,412.0 C409.8,429.7 420.3,458.7 422.5,491.5",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 44,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "d": "M388.0,412.0 C409.8,429.7 420.3,458.7 422.5,491.5",
+          "fill": "none",
+          "stroke": "#efece4",
+          "stroke-width": 36,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        { "class": "p", "d": "M404,420 L368,404 L360,428 L396,444 Z", "like": "1" },
+        {
+          "class": "ln",
+          "d": "M404,420 L368,404 L360,428 L396,444 Z",
+          "stroke-width": 2.2,
+          "like": "1"
+        }
+      ]
+    },
+    {
+      "id": "fore_r",
+      "pivot": [437.2, 497.1],
+      "parent": "arm_r",
+      "when": "empty",
+      "hand": [416.5, 625.7],
+      "draw": [
+        {
+          "d": "M422.5,491.5 C424.6,521.8 419.6,555.3 410.0,586.0",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 44,
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        { "tag": "circle", "class": "k", "cx": 410, "cy": 586, "r": 22.0, "like": "1" },
+        {
+          "d": "M422.5,491.5 C424.6,521.8 419.6,555.3 410.0,586.0",
+          "fill": "none",
+          "stroke": "#efece4",
+          "stroke-width": 36,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "class": "ln",
+          "d": "M423,508 L422,540 M414,515 L431,517 M411,533 C415,544 427,545 433,535",
+          "stroke-width": 2.2,
+          "like": "1"
+        },
+        {
+          "d": "M418.8,621.2 C419.7,633.8 418.8,641.8 413.9,648.8",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 15.3,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "d": "M418.8,621.2 C419.7,633.8 418.8,641.8 413.9,648.8",
+          "fill": "none",
+          "stroke": "#efece4",
+          "stroke-width": 10.5,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "d": "M385.3,614.9 C379.0,627.7 376.6,637.4 378.3,647.1",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 16.3,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "d": "M385.3,614.9 C379.0,627.7 376.6,637.4 378.3,647.1",
+          "fill": "none",
+          "stroke": "#efece4",
+          "stroke-width": 11.5,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "d": "M406.6,624.3 C404.7,640.3 402.3,650.0 397.4,657.1",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 16.3,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "d": "M406.6,624.3 C404.7,640.3 402.3,650.0 397.4,657.1",
+          "fill": "none",
+          "stroke": "#efece4",
+          "stroke-width": 11.5,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "d": "M395.0,621.4 C390.1,636.7 386.3,648.1 386.3,656.4",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 16.3,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "d": "M395.0,621.4 C390.1,636.7 386.3,648.1 386.3,656.4",
+          "fill": "none",
+          "stroke": "#efece4",
+          "stroke-width": 11.5,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "like": "1"
+        },
+        {
+          "class": "p",
+          "d": "M424.6,585.5 C424.1,599.8 429.4,611.5 426.0,625.0 L422.9,633.5 L376.3,621.9 L378.0,611.0 C380.9,599.4 390.1,591.3 397.4,578.7 Z",
+          "like": "1"
+        },
+        {
+          "class": "ln",
+          "d": "M424.1,587.4 C424.1,599.8 429.4,611.5 425.5,629.0 M396.9,580.7 C390.1,591.3 380.9,599.4 376.4,616.8",
+          "stroke-width": 2.4,
+          "like": "1"
+        },
+        {
+          "class": "ln",
+          "d": "M411.0,631.6 L411.7,626.6 M399.1,629.7 L400.6,623.8 M387.7,625.8 L389.4,621.1",
+          "stroke-width": 1.9,
+          "like": "1"
+        },
+        {
+          "class": "p",
+          "d": "M397.4,587.0 C379.9,590.9 366.4,604.0 362.2,620.5 C359.8,630.2 370.3,633.8 373.4,625.3 C376.5,616.8 380.9,611.7 390.9,609.1 Z",
+          "like": "1"
+        },
+        {
+          "class": "ln",
+          "d": "M395.0,586.4 C379.9,590.9 366.4,604.0 362.2,620.5 C359.8,630.2 370.3,633.8 373.4,625.3 C376.5,616.8 380.9,611.7 388.7,609.5",
+          "stroke-width": 2.4,
+          "like": "1"
+        }
+      ]
+    },
+    { "id": "head", "items": "18-24", "pivot": [300, 362], "parent": "torso" },
+    { "id": "brows", "items": "25", "parent": "head" },
+    {
+      "id": "eyes",
+      "parent": "head",
+      "draw": [
+        {
+          "class": "p",
+          "d": "M264,284.5 C270,278 282,278 288,284.5 C284,293.5 268,293.5 264,284.5 Z M312,284.5 C318,278 330,278 336,284.5 C332,293.5 316,293.5 312,284.5 Z",
+          "like": "1"
+        },
+        {
+          "class": "ln",
+          "d": "M264,285 C268,293.5 284,293.5 288,285 M312,285 C316,293.5 332,293.5 336,285",
+          "stroke-width": 1.8,
+          "like": "1"
+        },
+        {
+          "class": "ln",
+          "d": "M264,284 C270,278 282,278 288,284 M312,284 C318,278 330,278 336,284",
+          "stroke-width": 3,
+          "like": "1"
+        }
+      ]
+    },
+    {
+      "id": "pupils",
+      "parent": "head",
+      "draw": [
+        { "tag": "circle", "class": "k", "cx": 276, "cy": 285.4, "r": 4.1, "like": "1" },
+        { "tag": "circle", "class": "k", "cx": 324, "cy": 285.4, "r": 4.1, "like": "1" }
+      ]
+    },
+    {
+      "id": "lids",
+      "items": "26",
+      "parent": "head",
+      "draw": [
+        {
+          "class": "p",
+          "d": "M262.5,285 C268,279 284,279 289.5,285 C287,296 265,296 262.5,285 Z M310.5,285 C316,279 332,279 337.5,285 C335,296 313,296 310.5,285 Z",
+          "under": 1,
+          "like": "1"
+        }
+      ]
+    },
+    { "id": "mouth", "items": "31,32", "parent": "head" },
+    { "id": "face", "items": "27-30,37", "parent": "head" },
+    { "id": "pipe", "items": "33-36", "parent": "head" },
+    {
+      "id": "arm_l",
+      "items": "40,41",
+      "pivot": [201.4, 420.8],
+      "parent": "torso",
+      "draw": [
+        {
+          "d": "M212.0,412.0 C188.5,433.3 180.0,468.4 185.2,498.6",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 44,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "under": 1,
+          "like": "1"
+        },
+        {
+          "d": "M212.0,412.0 C188.5,433.3 180.0,468.4 185.2,498.6",
+          "fill": "none",
+          "stroke": "#efece4",
+          "stroke-width": 36,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "under": 1,
+          "like": "1"
+        }
+      ]
+    },
+    {
+      "id": "fore_l",
+      "items": "42",
+      "pivot": [171.4, 504.1],
+      "parent": "arm_l",
+      "by": -1,
+      "hand": [219.4, 553.8],
+      "draw": [
+        {
+          "d": "M185.2,498.6 C189.3,522.4 201.8,543.2 222.0,552.0",
+          "fill": "none",
+          "stroke": "#141212",
+          "stroke-width": 44,
+          "stroke-linecap": "butt",
+          "stroke-linejoin": "round",
+          "under": 1,
+          "like": "1"
+        },
+        { "tag": "circle", "class": "k", "cx": 222, "cy": 552, "r": 22.0, "under": 1, "like": "1" },
+        {
+          "d": "M185.2,498.6 C189.3,522.4 201.8,543.2 222.0,552.0",
+          "fill": "none",
+          "stroke": "#efece4",
+          "stroke-width": 36,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "under": 1,
+          "like": "1"
+        }
+      ]
+    },
+    {
+      "id": "fist_l",
+      "parent": "fore_l",
+      "draw": [
+        {
+          "class": "p",
+          "d": "M205,546 C205,531 220,526 234,530 C247,534 249,548 245,558 C239,570 220,573 211,565 C206,560 204,552 205,546 Z",
+          "like": "1"
+        },
+        {
+          "class": "ln",
+          "d": "M205,546 C205,531 220,526 234,530 C247,534 249,548 245,558 C239,570 220,573 211,565 C206,560 204,552 205,546 Z",
+          "stroke-width": 2.4,
+          "like": "1"
+        },
+        {
+          "class": "ln",
+          "d": "M246,540 C239,541 233,540 228,538 M247.5,549 C240,550 233,549.5 227,548 M244,558 C237,559 231,558.5 226,557",
+          "stroke-width": 1.8,
+          "like": "1"
+        }
+      ]
+    }
   ]
 }

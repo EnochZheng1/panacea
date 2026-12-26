@@ -4,8 +4,20 @@
     { "id": "shadow", "items": "1" },
     { "id": "legs", "items": "2-23", "pivot": [300, 850] },
     { "id": "torso", "items": "24-32", "pivot": [300, 640] },
-    { "id": "fore_l", "items": "33,34", "pivot": [197, 546], "parent": "arm_l", "hand": [228, 640] },
-    { "id": "fore_r", "items": "40/0,40/1", "pivot": [403, 546], "parent": "arm_r", "hand": [372, 634] },
+    {
+      "id": "fore_l",
+      "items": "33,34",
+      "pivot": [197, 546],
+      "parent": "arm_l",
+      "hand": [228, 640]
+    },
+    {
+      "id": "fore_r",
+      "items": "40/0,40/1",
+      "pivot": [403, 546],
+      "parent": "arm_r",
+      "hand": [372, 634]
+    },
     { "id": "arm_l", "items": "36-39", "pivot": [256, 436], "parent": "torso" },
     { "id": "arm_r", "items": "40/3-6", "pivot": [344, 436], "parent": "torso" },
     { "id": "held", "items": "41/0-9", "parent": "fore_l" },
@@ -19,6 +31,9 @@
     { "id": "face", "items": "68-70,72,73", "parent": "head" },
     { "id": "mouth", "items": "71", "parent": "head" }
   ],
-  "eyes": [{ "at": [277, 284.5], "w": 27, "h": 15 }, { "at": [323, 284.5], "w": 27, "h": 15 }],
+  "eyes": [
+    { "at": [277, 284.5], "w": 27, "h": 15 },
+    { "at": [323, 284.5], "w": 27, "h": 15 }
+  ],
   "mouth": { "at": [300, 346], "w": 28 }
 }

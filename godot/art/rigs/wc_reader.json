@@ -1,31 +1,77 @@
 {
   "feet": [300, 866],
   "pieces": [
-    {"id": "shadow", "items": "0"},
-    {"id": "legs", "items": "1-5", "pivot": [290, 850]},
-    {"id": "far_arm", "items": "6,7", "parent": "arm_l"},
-    {"id": "torso", "items": "8-13", "pivot": [288, 560]},
-    {"id": "head", "items": "14/0-2,14/5-11", "pivot": [286, 392], "parent": "torso"},
-    {"id": "face", "items": "14/3", "parent": "head"},
-    {"id": "mouth", "items": "14/4", "parent": "head"},
-    {"id": "eyes", "items": "14/12,14/13", "parent": "head"},
-    {"id": "pupils", "items": "14/14", "parent": "head"},
-    {"id": "lids", "parent": "head", "draw": [
-      {"tag": "path", "class": "p", "d": "M300,305 C305,294 316,293 323.5,296 L322.5,311 C316,313.5 307,312.5 300,305 Z", "transform": "translate(8,6) rotate(13 290 380)"},
-      {"tag": "path", "class": "ln", "d": "M302,304 C307,310.5 316,311.5 322.5,307.5", "stroke-width": 2.8, "transform": "translate(8,6) rotate(13 290 380)"}
-    ]},
-    {"id": "half", "parent": "head", "draw": [
-      {"class": "p", "d": "M299.5,309.5 L300.5,300 C305,294.5 316,293.5 324,295.5 L323.5,310 Q312,307 299.5,309.5 Z", "transform": "translate(8,6) rotate(13 290 380)"},
-      {"class": "ln", "d": "M300,309.5 Q312,307 323.5,310", "stroke-width": 2.6, "transform": "translate(8,6) rotate(13 290 380)"}
-    ]},
-    {"id": "brows", "items": "14/15", "parent": "head"},
-    {"id": "open1", "parent": "head", "draw": [
-      {"tag": "path", "class": "k", "d": "M334.5,338.8 L321,339.4 C317.5,342 319.5,345.8 324,345.9 C328,346.2 331,345 333,344.6 Z", "transform": "translate(8,6) rotate(13 290 380)"}
-    ]},
-    {"id": "open2", "parent": "head", "draw": [
-      {"tag": "path", "class": "k", "d": "M335,338 L319,338.4 C313.5,343 316.5,351.6 324,352 C328,352.4 331.5,350.6 334,348 Z", "transform": "translate(8,6) rotate(13 290 380)"}
-    ]},
-    {"id": "hat", "items": "14/16-19", "pivot": [318, 256], "parent": "head"},
-    {"id": "arm_l", "items": "15-40", "pivot": [292, 430], "parent": "torso", "hand": [395, 390]}
+    { "id": "shadow", "items": "0" },
+    { "id": "legs", "items": "1-5", "pivot": [290, 850] },
+    { "id": "far_arm", "items": "6,7", "parent": "arm_l" },
+    { "id": "torso", "items": "8-13", "pivot": [288, 560] },
+    { "id": "head", "items": "14/0-2,14/5-11", "pivot": [286, 392], "parent": "torso" },
+    { "id": "face", "items": "14/3", "parent": "head" },
+    { "id": "mouth", "items": "14/4", "parent": "head" },
+    { "id": "eyes", "items": "14/12,14/13", "parent": "head" },
+    { "id": "pupils", "items": "14/14", "parent": "head" },
+    {
+      "id": "lids",
+      "parent": "head",
+      "draw": [
+        {
+          "tag": "path",
+          "class": "p",
+          "d": "M300,305 C305,294 316,293 323.5,296 L322.5,311 C316,313.5 307,312.5 300,305 Z",
+          "transform": "translate(8,6) rotate(13 290 380)"
+        },
+        {
+          "tag": "path",
+          "class": "ln",
+          "d": "M302,304 C307,310.5 316,311.5 322.5,307.5",
+          "stroke-width": 2.8,
+          "transform": "translate(8,6) rotate(13 290 380)"
+        }
+      ]
+    },
+    {
+      "id": "half",
+      "parent": "head",
+      "draw": [
+        {
+          "class": "p",
+          "d": "M299.5,309.5 L300.5,300 C305,294.5 316,293.5 324,295.5 L323.5,310 Q312,307 299.5,309.5 Z",
+          "transform": "translate(8,6) rotate(13 290 380)"
+        },
+        {
+          "class": "ln",
+          "d": "M300,309.5 Q312,307 323.5,310",
+          "stroke-width": 2.6,
+          "transform": "translate(8,6) rotate(13 290 380)"
+        }
+      ]
+    },
+    { "id": "brows", "items": "14/15", "parent": "head" },
+    {
+      "id": "open1",
+      "parent": "head",
+      "draw": [
+        {
+          "tag": "path",
+          "class": "k",
+          "d": "M334.5,338.8 L321,339.4 C317.5,342 319.5,345.8 324,345.9 C328,346.2 331,345 333,344.6 Z",
+          "transform": "translate(8,6) rotate(13 290 380)"
+        }
+      ]
+    },
+    {
+      "id": "open2",
+      "parent": "head",
+      "draw": [
+        {
+          "tag": "path",
+          "class": "k",
+          "d": "M335,338 L319,338.4 C313.5,343 316.5,351.6 324,352 C328,352.4 331.5,350.6 334,348 Z",
+          "transform": "translate(8,6) rotate(13 290 380)"
+        }
+      ]
+    },
+    { "id": "hat", "items": "14/16-19", "pivot": [318, 256], "parent": "head" },
+    { "id": "arm_l", "items": "15-40", "pivot": [292, 430], "parent": "torso", "hand": [395, 390] }
   ]
 }

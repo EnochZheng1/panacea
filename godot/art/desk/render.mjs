@@ -9,10 +9,16 @@ const src = join(dirname(fileURLToPath(import.meta.url)), 'src');
 const [out, ...names] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
-const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1400, height: 1000 } });
+const page = await browser.newPage({
+  deviceScaleFactor: 2,
+  viewport: { width: 1400, height: 1000 },
+});
 for (const name of names) {
   await page.goto(pathToFileURL(join(src, `${name}.svg`)).href);
   await page.evaluate(() => document.fonts.ready);
-  await page.locator('svg').first().screenshot({ path: join(out, `${name}.png`), omitBackground: true });
+  await page
+    .locator('svg')
+    .first()
+    .screenshot({ path: join(out, `${name}.png`), omitBackground: true });
 }
 await browser.close();

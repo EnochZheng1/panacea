@@ -121,6 +121,8 @@ public partial class MonthCard : Control
 			Put(say, C1, top, 650, a); Put(why, C1, top + a, 650, z);
 			_last.Add(say); _last.Add(why);
 		}
+		// (whoever goes past in the street goes over this as well)
+		if (Motion.Boils) _slip.AddChild(Kit.At(new ShadowsOver(560, 1.6f), X + 5, Y + 5, W - 10, H - 10));
 		_on = Kit.Lever(on, 346, 64, Go, Fit(Print.Rye, on, 23, 316));
 		_on.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 7, 0));
 		Put(_on, X + W - 370, Math.Min(Y + H - 78, _rule + 12), 346, 64);
@@ -463,6 +465,19 @@ public partial class MonthCard : Control
 			TextureFilter = TextureFilterEnum.LinearWithMipmaps;
 		}
 
+		// having been counted, they stand about: one shifts from foot to foot, and another looks round to see who's behind him
+		private readonly float[] _turn = new float[12], _sway = new float[12];
+		private float _t, _next = 0.4f, _drawn;
+		public override void _Process(double delta)
+		{
+			if (_at < 1 || !Motion.Boils || _all.Count == 0) return;
+			var d = (float)Math.Min(delta, 0.05);
+			_t += d; _next -= d;
+			if (_next <= 0) { _next = 0.3f + 0.8f * GD.Randf(); var i = (int)(GD.Randi() % (uint)_all.Count); if (GD.Randf() < 0.3f && !_lost) _turn[i] = 1 - _turn[i]; else _sway[i] = 1; }
+			for (var i = 0; i < _sway.Length; i++) _sway[i] = Math.Max(0, _sway[i] - d / 0.7f);
+			if (_t - _drawn > 1 / 14f) { _drawn = _t; QueueRedraw(); }
+		}
+
 		public override void _Draw()
 		{
 			if (_at <= 0) return;
@@ -480,8 +495,11 @@ public partial class MonthCard : Control
 				var hop = f < 1 ? Math.Abs(MathF.Sin(f * 14)) * 2.6f : 0;
 				if (_lost) { x = Mathf.Lerp(home, home + 6, f); }
 				var r = new Rect2(x, foot - _tall - hop, w, _tall);
-				DrawTextureRect(pic, _lost ? new Rect2(r.Position + new Vector2(r.Size.X, 0), new Vector2(-r.Size.X, r.Size.Y)) : r, false, new Color(1, 1, 1, _lost ? 0.42f : 1));
+				var lean = f < 1 ? 0 : 0.022f * MathF.Sin(_t * 2.1f + i * 1.9f) + 0.1f * MathF.Sin(_sway[i] * MathF.Tau) * _sway[i];
+				DrawSetTransform(new Vector2(r.GetCenter().X, foot), lean, new Vector2(_lost != _turn[i] > 0.5f ? -1 : 1, 1));
+				DrawTextureRect(pic, new Rect2(-w / 2, -_tall - hop, w, _tall), false, new Color(1, 1, 1, _lost ? 0.42f : 1));
 			}
+			DrawSetTransform(Vector2.Zero);
 		}
 	}
 

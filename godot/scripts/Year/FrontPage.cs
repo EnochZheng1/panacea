@@ -23,6 +23,8 @@ public partial class FrontPage : Control
 		var g = main.G;
 		var p = g.Paper!;
 		AddChild(new ColorRect { Color = Print.Ink, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
+		// (it's on the counter)
+		AddChild(Cutout.Pic("shop_counter", -20, 640, 1320, 1, 0, 0));
 		var sheet = Kit.At(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }, 24, 64, 1232, 660);
 		_sheet = sheet;
 		sheet.AddChild(new ColorRect { Color = Print.Paper, AnchorRight = 1, AnchorBottom = 1, MouseFilter = MouseFilterEnum.Ignore });
@@ -90,6 +92,10 @@ public partial class FrontPage : Control
 		right.AddChild(Kit.Slip(rival, 3, 10));
 		sheet.AddChild(Kit.At(right, 892, 72, 316));
 		right.Ready += () => Fit(right, 574, (right.GetChild(0) as Notice)?.Cut, rival);
+
+		// and what's alive beside it: the print keeps still
+		if (Motion.Boils) { AddChild(Kit.At(new ShadowsOver(), 24, 64, 1232, 660)); AddChild(new FlyOn(new Rect2(50, 90, 1180, 610))); }
+		AddChild(new CatBy(66, 797, 150));
 
 		// what it came to is for the slip to say
 		var next = g.S.Month is Game.LastMonth or Game.Last86 or Game.Last87 ? T("THE LAST DAY OF THE YEAR ☞") : $"{Next(g)} ☞";

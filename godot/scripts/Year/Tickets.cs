@@ -31,6 +31,8 @@ public partial class Tickets : Control
 	public int Folded { get; private set; }
 	/// <summary>How far from as they should be: another row's better than two points off, and that's better than a picture with nothing said.</summary>
 	public int Worse => Folded * 10 + (Type - Px > 1 ? 1 : 0);
+	/// <summary>What's on them, as they're set: for the test of every card there is.</summary>
+	public string Said => string.Join(" / ", _set.Select(s => s.Chip.Text.Length > 0 ? s.Chip.Text : $"({s.Chip.Icon})"));
 	/// <summary>How wide the widest row is.</summary>
 	public float Wide { get; private set; }
 
@@ -65,7 +67,7 @@ public partial class Tickets : Control
 		}
 		if (Goes(all, out var set)) return set;
 		// the least of them are only their pictures, one after another
-		var least = all.Select((c, i) => (Chip: c, At: i)).Where(x => Pictured(x.Chip) && x.Chip.Look != ChipLook.Hurts).OrderByDescending(x => Least(x.Chip, chips)).ThenByDescending(x => x.At).ToList();
+		var least = all.Select((c, i) => (Chip: c, At: i)).Where(x => Pictured(x.Chip) && x.Chip.Look != ChipLook.Hurts).OrderByDescending(x => Least(x.Chip, chips)).ThenBy(x => chips[x.At].Text[0] is '+' or '−' ? 1 : 0).ThenByDescending(x => x.At).ToList();
 		var some = all.ToList();
 		string Whole(Chip c) => c.Text + (c.Note.Length > 0 ? T(": ") + c.Note : "");
 		bool bare = false;
@@ -86,7 +88,7 @@ public partial class Tickets : Control
 	}
 
 	/// <summary>How wide a ticket is.</summary>
-	public static float Width(Chip c, int px = Type) => c.Text.Length == 0 ? 28 : MathF.Ceiling(Print.Rye.GetStringSize(c.Text, HorizontalAlignment.Left, -1, px).X) + (Pictured(c) ? 32 : 16);
+	public static float Width(Chip c, int px = Type) => c.Text.Length == 0 ? 26 : MathF.Ceiling(Print.Rye.GetStringSize(c.Text, HorizontalAlignment.Left, -1, px).X) + (Pictured(c) ? 32 : 16);
 	private static bool Pictured(Chip c) => c.Icon.Length > 0;
 
 	/// <summary>Sets them in rows, and puts away under one that says how many whatever matters least, and leaves the rest as they were.</summary>
@@ -110,7 +112,8 @@ public partial class Tickets : Control
 	/// <summary>How little it would matter if it had to be looked for: a hurt never is, and what will only come up again some day goes first.</summary>
 	private static int Least(Chip c, IReadOnlyList<Chip> among) => c switch
 	{
-		{ Look: ChipLook.Hurts } => 0,
+		// (nor's what may turn out to: a weak heart that nobody has asked about)
+		{ Look: ChipLook.Hurts } or { Icon: "grave" } or { Of.Kind: Stat.Body } or { Look: ChipLook.Unknown, Of: null } => 0,
 		{ Of.Kind: Stat.Later or Stat.Kept } => 5,
 		{ Of: { Kind: Stat.Name, Why: "cap" } } => 4,
 		{ Of.Kind: Stat.News or Stat.Line or Stat.Word } => 3,
@@ -126,6 +129,7 @@ public partial class Tickets : Control
 	private static List<(Chip, Rect2)>? Try(IReadOnlyList<Chip> some, float width, int rows, int px)
 	{
 		var at = new float[rows];
+		var gap = some.Any(c => c.Text.Length == 0) ? 4 : Gap;
 		var set = new List<(Chip, Rect2)>();
 		foreach (var c in some)
 		{
@@ -133,7 +137,7 @@ public partial class Tickets : Control
 			var r = Array.FindIndex(at, x => x == 0 || x + w <= width);
 			if (r < 0 || w > width && some.Count > 1) return null;
 			set.Add((c, new Rect2(at[r], r * Row, Math.Min(w, width), High)));
-			at[r] += w + Gap;
+			at[r] += w + gap;
 		}
 		return set;
 	}
@@ -163,7 +167,7 @@ public partial class Tickets : Control
 		if (c.Look == ChipLook.Likely) Dashes(on, r.Grow(-0.6f), Print.Ink);
 		else if (!hurts) on.DrawRect(r.Grow(-0.5f), Print.Ink, false, 1.2f);
 		var x = r.Position.X + 8;
-		if (Pictured(c)) { Icon.Draw(on, c.Icon, r.Position + new Vector2(6, 5), 16, ink, paper); x = r.Position.X + 26; }
+		if (Pictured(c)) { Icon.Draw(on, c.Icon, r.Position + new Vector2(c.Text.Length > 0 ? 6 : 5, 5), 16, ink, paper); x = r.Position.X + 26; }
 		if (c.Text.Length > 0) on.DrawString(Print.Rye, new Vector2(x, r.Position.Y + 18.6f - (Type - px) * 0.4f), c.Text, HorizontalAlignment.Left, -1, px, ink);
 	}
 

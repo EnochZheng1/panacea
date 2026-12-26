@@ -250,6 +250,7 @@ public partial class CardFace : Control
 	/// <summary>Whether everything on it went in. For the test of every card there is.</summary>
 	public bool Fits { get; private set; } = true;
 	public int Folded => _tickets.Folded;
+	public string Said => _tickets.Said;
 	public int TitleSize { get; private set; }
 	public int NoteSize { get; private set; }
 

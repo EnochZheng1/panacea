@@ -35,7 +35,7 @@ public partial class CardsFit : Control
 			var key = $"title {f.TitleSize}, note {f.NoteSize}";
 			small[key] = small.GetValueOrDefault(key) + 1;
 			if (!f.Fits) { bad++; if (bad <= 40) GD.Print($"HUD card {w:0}x{h:0} {where}: “{label}” “{note}” {warning}"); }
-			if (f.Folded > 0) { folded++; if (folded <= 25) GD.Print($"HUD folded {f.Folded} at {w:0}x{h:0} {where}: “{label}”: {string.Join(" / ", chips.Select(c => c.Text))}"); }
+			if (f.Folded > 0) { folded++; if (folded <= 25) GD.Print($"HUD folded {f.Folded} at {w:0}x{h:0} {where}: “{label}”: {f.Said}"); }
 			RemoveChild(box); box.Free();
 		}
 		foreach (var kind in Players.Kinds)

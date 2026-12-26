@@ -131,7 +131,7 @@ public sealed partial class Game
     public const int HousePrice = 24000, Hundred = 10000;
 
     /// <summary>"a hundred", "three hundred", "thirteen hundred"; in Chinese, which has no such thing as thirteen hundred, the sum itself.</summary>
-    private static string Hundreds(int n) => n == 1 ? T("a hundred") : IsEnglish ? F($"{Count(n)} hundred") : Count(n * Hundred / 100);
+    private static string Hundreds(int n) => n == 1 ? T("a hundred") : !IsEnglish ? Count(n * Hundred / 100) : n == 10 ? T("a thousand") : n % 10 == 0 ? F($"{Count(n / 10)} thousand") : F($"{Count(n)} hundred");
 
     private List<BigGoal> Bars85()
     {
@@ -214,8 +214,6 @@ public sealed partial class Game
     private string GoalShort => S.Flags.Contains("goal2")
         ? Goal switch { "works" => T("A second engine"), "ward" => T("Six more beds"), _ => S.Flags.Contains("owns") ? T("Another house") : T("Next door") }
         : Goal switch { "works" => S.Flags.Contains("sugar") ? T("The sugar house") : T("The works"), "ward" => T("Six beds"), _ => S.Flags.Contains("owns") ? T("Next door") : T("This house") };
-
-    private static string Hundreds(int n) => n == 1 ? T("a hundred") : n == 10 ? T("a thousand") : n % 10 == 0 ? F($"{Count(n / 10)} thousand") : F($"{Count(n)} hundred");
 
     /// <summary>What the year's for; and once it's paid for, what there might be over.</summary>
     private List<BigGoal> Bars86()

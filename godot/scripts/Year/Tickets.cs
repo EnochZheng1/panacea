@@ -86,6 +86,9 @@ public partial class Tickets : Control
 			some[i] = c with { Text = "", Note = Whole(c) };
 			if (Goes(some, out set)) return set;
 		}
+		// (what hurts is better small than put away, even for somebody who's asked for large type)
+		for (Px--; Px >= 13; Px--) if (Try(some, width, rows, Px) is { } small) return small;
+		Px = LargePrint.Wood(13);
 		// and if it's as narrow as that, whatever's over goes into one
 		return Pack(some, width, rows);
 	}

@@ -467,7 +467,7 @@ public static class CardLay
 		var rest = options.Where(o => o.Remedy == null).ToList();
 		// (three bottles, and three other things: everybody moves up a little)
 		var many = sells.Count == 3 && rest.Count > 2;
-		var sw = sells.Count == 0 ? 0 : sells.Count == 1 ? 300f : sells.Count == 2 ? 252f : many ? rest.Count == 3 ? 184 : 196 : 226f;
+		var sw = sells.Count == 0 ? 0 : sells.Count == 1 ? 300f : sells.Count == 2 ? 252f : many ? 196 : 226f;
 		var x = Left + sells.Count * (sw + Gap);
 		var w = Right - x;
 		var cols = rest.Count <= 1 ? 1 : sells.Count == 0 && rest.Count is 3 or 5 or 6 ? 3 : sells.Count == 0 || rest.Count > 2 ? 2 : 1;
@@ -479,10 +479,9 @@ public static class CardLay
 		for (var i = 0; i < sells.Count; i++) all.Add((sells[i], new Rect2(Left + i * (sw + Gap), Top, sw, tall)));
 		if (rest.Count == 0) return all;
 		var ch = (tall - Gap * (rows - 1)) / rows;
-		// (of three in two rows, the two that are side by side have the more to say, and the other's along the foot of them, all the way)
-		var foot = many && rest.Count == 3;
-		var first = foot ? tall - Gap - 64 : deep.Count != 1 ? ch : deep[0] == 0 ? ch + 15 : ch - 15;
-		for (var i = 0; i < rest.Count; i++) all.Add((rest[i], new Rect2(x + i % cols * (cw + Gap), Top + (i / cols == 0 ? 0 : first + Gap + (i / cols - 1) * (ch + Gap)), foot && i == 2 ? w : cw, i / cols == 0 ? first : 2 * ch - first)));
+		// (of three in two rows, the two that are side by side have the more to say)
+		var first = many && rest.Count == 3 ? ch + 18 : deep.Count != 1 ? ch : deep[0] == 0 ? ch + 15 : ch - 15;
+		for (var i = 0; i < rest.Count; i++) all.Add((rest[i], new Rect2(x + i % cols * (cw + Gap), Top + (i / cols == 0 ? 0 : first + Gap + (i / cols - 1) * (ch + Gap)), cw, i / cols == 0 ? first : 2 * ch - first)));
 		return all;
 	}
 

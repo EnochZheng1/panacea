@@ -26,7 +26,8 @@ takes two or three hours.
 | **1887**         | **The post.** You sell by mail, to people whom you'll never see. They write to you, thousands of them. There's a rack, with a word over each hole, and a printed answer for each word. Something has to go over the last hole.                          |
 | **1888 to 1906** | **What became of it.** The years, one line at a time, with somebody at the door in some of them; then a magazine has a look at everything that you printed, there's a law, and you have a last label to set.                                            |
 
-There's no score. The game remembers what was in every bottle, who had it, what you promised in print and whether it
+There's no score, but there's a list: what the year is for, and six other things that it might be, which pull against one another. Nobody
+checks it but you. Every choice says what it will do. The game remembers what was in every bottle, who had it, what you promised in print and whether it
 was so, and it's all brought up again, mostly by people who were there. Selling the truth is a way to play it. So is
 the other thing.
 
@@ -51,6 +52,8 @@ the other thing.
 
 - **English and Simplified Chinese (简体中文)**, all of it, and it can be changed in the middle of a game. Another
   language is a set of files: see [Languages](sim-cs/Panacea.Slice/Languages/README.md).
+- **Everybody has a voice**, and it changes with what they've been sold. There's music for every place and season, and separate volumes for
+  voices, music and the rest.
 - **Three sizes of type**, strong contrast, nothing told by color alone, and every screen worked from the keyboard if
   you'd rather.
 - **It keeps your place by itself**, one shop at a time.
@@ -67,7 +70,7 @@ the other thing.
 | macOS   | Open `Panacea.app` (Intel or Apple silicon). It isn't notarized, so the first time it has to be allowed under **System Settings → Privacy & Security → Open Anyway**. It hasn't been tried on a real Mac yet. |
 | Linux   | `tar -xzf` the archive, and run `./Panacea.x86_64` (x86-64).                                                                                                                                                  |
 
-**F11** is full screen, **Esc** is the menu, and the menu has the settings: the language, the size of type, the sound.
+**F11** is full screen, **Esc** is the menu, and the menu has the settings: the language, the size of type, the sound, and how much moves.
 The game needs a graphics card that can do Vulkan, Direct3D 12 or Metal; without one, it falls back on OpenGL.
 
 Your shop is kept in Godot's folder for the game:
@@ -79,7 +82,7 @@ Your shop is kept in Godot's folder for the game:
 | Linux   | `~/.local/share/godot/app_userdata/Panacea/`                |
 
 `year-1885.save` in it is a list of what you did, in plain text. If something goes wrong, that file is the best thing
-that you could send with the report. A save from one beta may not open in the next.
+that you could send with the report. A shop from the first beta opens in the second.
 
 Every change to the game is also built, and the builds are attached to each run of the
 [**Build the game** workflow](https://github.com/EnochZheng1/panacea/actions/workflows/build.yml) for thirty days.

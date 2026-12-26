@@ -10,7 +10,7 @@ namespace Year1885;
 /// <summary>The title page: the shop as it was left, or a new one, and the language that it's all to be read in. Behind the words is <see cref="TitleStage"/>.</summary>
 public partial class TitleScreen : Control
 {
-	public static string Version => T("0.9 beta");
+	public static string Version => T("0.9 beta 2");
 
 	/// <summary>The one that's up, so that a setting that's pressed doesn't bring the curtain down.</summary>
 	private static TitleScreen? _here;

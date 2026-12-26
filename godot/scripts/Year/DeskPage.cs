@@ -117,7 +117,7 @@ internal sealed partial class DeskNotice : Control
 		float hh = 0, ch = 0, qh = 0, sh = 0, nh = 0, th = 0, high = pic;
 		for (var less = 0; less < 14; less++)
 		{
-			hh = copy.Head == null ? DeskArt.Tall(_head, inner, S(23)) : Lines(_head, inner, headMost - less * 2, 17, lines);
+			hh = copy.Head == null ? DeskArt.Tall(_head, inner, S(23)) : Lines(_head, inner, headMost - less * 2, 17, lines, L(copy.Head));
 			ch = copy.Claim == null ? DeskArt.Tall(_claim, inner, S(20)) : Lines(_claim, inner, R(20 - less * 0.4f), 13, 3);
 			qh = q == null ? 0 : DeskArt.Tall(_quote, inner, Math.Max(16, S(20 - less * 0.4f)));
 			sh = q == null ? 0 : DeskArt.Tall(_signed, inner, Math.Max(15, S(16)));
@@ -161,12 +161,23 @@ internal sealed partial class DeskNotice : Control
 
 	private Rect2 Now_(Part p) => new(p.From.Position.Lerp(p.To.Position, Eased), p.From.Size.Lerp(p.To.Size, Eased));
 
-	/// <summary>In the largest type that goes in so many lines.</summary>
-	private static float Lines(Label l, float w, int from, int least, int lines)
+	/// <summary>In the largest type that goes in so many lines; and, if it's a headline, broken at its comma.</summary>
+	private static float Lines(Label l, float w, int from, int least, int lines, string? headline = null)
 	{
 		var font = l.GetThemeFont("font");
+		// (it's set a good deal smaller, or has a line more, sooner than be broken in the wrong place)
+		if (headline != null && DeskArt.Breaths(headline).Any())
+			foreach (var most in new[] { lines, lines + 1 })
+			for (var s = Math.Max(least, from); s >= Math.Max(least, from * 0.6f); s--)
+			{
+				var text = DeskArt.Breathe(headline, font, s, w, most);
+				if (DeskArt.Wide(text, font, s) > w && !text.Contains('\n') || DeskArt.Set(text, font, s, w).Lines > most || DeskArt.Broken(text, font, s, w)) continue;
+				l.Text = text;
+				return DeskArt.Tall(l, w, s);
+			}
 		for (var s = Math.Max(least, from); ; s--)
 		{
+			if (headline != null) l.Text = DeskArt.Breathe(headline, font, s, w, lines);
 			var tall = DeskArt.Tall(l, w, s);
 			if (s <= least || DeskArt.Set(l.Text, font, s, w).Lines <= lines && !DeskArt.Broken(l.Text, font, s, w)) return tall;
 		}

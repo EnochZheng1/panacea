@@ -14,8 +14,9 @@ public partial class Envelope : Button
 	private readonly LetterDef _l;
 	private readonly bool _open, _done;
 	private readonly HashSet<string> _look;
-	/// <summary>Lines ruled under the address, or through it.</summary>
-	private readonly List<(Vector2 From, Vector2 To)> _pen = new();
+	/// <summary>The lines of the address, and how long each is; and which was for the city.</summary>
+	private readonly List<(Label Line, float Wide)> _address = new();
+	private int _city;
 
 	public Envelope(Game g, LetterDef l, Action pressed)
 	{
@@ -63,31 +64,28 @@ public partial class Envelope : Button
 		var ink = _look.Contains("brown") ? new Color("6e4f33") : new Color(Print.Ink, pale);
 		var (font, size) = _l.Hand switch { "child" or "black" => (Print.Fell, 28), "copper" => (Print.FellIt, 29), "type" => (Print.Rye, 19), "pencil" => (Print.FellIt, 24), _ => (Print.FellIt, 26) };
 		if (_look.Contains("small")) size = _l.Hand == "type" ? 13 : 12;
+		// (there's a line more, for whoever has had to have it corrected)
+		var mended = _look.Contains("mended");
+		if (mended) size -= 3;
 		var text = (_l.To.Length > 0 ? _l.To.Split('/') : new[] { g.Fill(T("Dr. {dr}")) }).Append(T("New-York")).Select(t => _l.Hand == "type" ? t.ToUpperInvariant() : t).ToArray();
-		var at = new Vector2(child ? 34 : _look.Contains("small") ? 96 : 62, child ? 74 : _look.Contains("small") ? 88 : text.Length > 2 ? 66 : 78);
+		var at = new Vector2(child ? 34 : _look.Contains("small") ? 96 : 62, child ? 74 : _look.Contains("small") ? 88 : text.Length > 2 ? 66 : mended ? 60 : 78);
 		float Width(string t, int s) => font.GetStringSize(t, HorizontalAlignment.Left, -1, s).X;
 		var room = 292 - at.X - 18;
 		while (size > 11 && text.Any(t => Width(t, size) > room)) size--;
 		var lines = Kit.Column(child ? 4 : 0);
-		var y = at.Y;
 		for (var i = 0; i < text.Length; i++)
 		{
 			var last = i == text.Length - 1;
 			var s = last ? size - (_look.Contains("small") ? 1 : 3) : size;
 			var line = Print.Label(text[i], font, s, color: last && _look.Contains("fade") ? new Color(Print.Ink, 0.5f) : ink, wrap: false);
 			lines.AddChild(line);
-			var h = line.GetCombinedMinimumSize().Y;
-			var w = Width(text[i], s);
-			if (i == 0 && _look.Contains("under")) foreach (var d in new[] { 0f, 5f }) _pen.Add((new Vector2(at.X, y + h - 3 + d), new Vector2(at.X + w * 0.5f, y + h - 5 + d)));
-			if (_look.Contains("ruled")) _pen.Add((new Vector2(30, y + h - 2), new Vector2(262, y + h - 2)));
-			if (last && _look.Contains("mended"))
-			{
-				// struck through, and put right underneath
-				_pen.Add((new Vector2(at.X - 3, y + h * 0.56f), new Vector2(at.X + w + 3, y + h * 0.5f)));
-				lines.AddChild(Print.Label("^ " + text[i].Replace('-', ' '), font, s - 4, color: ink, wrap: false));
-			}
-			y += h;
+			_address.Add((line, Width(text[i], s)));
+			if (last) _city = i;
+			// struck through, and put right underneath
+			if (last && mended) lines.AddChild(Print.Label("^ " + text[i].Replace('-', ' '), font, s - 4, color: ink, wrap: false));
 		}
+		// (they're ruled where the words are, once it's known where that is)
+		lines.SortChildren += QueueRedraw;
 		AddChild(Kit.At(lines, at.X, at.Y, 210));
 		if (child) lines.RotationDegrees = -4;
 	}
@@ -110,13 +108,13 @@ public partial class Envelope : Button
 		var w = Size.X; var h = Size.Y;
 		var ink = Print.Ink;
 		var fill = _done ? new Color("cdc9bf") : IsHovered() && !Disabled ? Kit.White : Print.Paper;
-		// an opened one has its flap up, and the sheet showing
+		// an opened one has its flap up, and the sheet showing (not so far up that it's over the line above it)
 		if (_open)
 		{
-			DrawColoredPolygon(new[] { new Vector2(0, 2), new Vector2(w / 2, -34), new Vector2(w, 2) }, fill);
-			DrawPolyline(new[] { new Vector2(0, 2), new Vector2(w / 2, -34), new Vector2(w, 2) }, ink, 2.5f, true);
-			DrawRect(new Rect2(26, -12, w - 52, 16), Kit.White);
-			DrawRect(new Rect2(26, -12, w - 52, 16), ink, false, 1.5f);
+			DrawColoredPolygon(new[] { new Vector2(0, 2), new Vector2(w / 2, -24), new Vector2(w, 2) }, fill);
+			DrawPolyline(new[] { new Vector2(0, 2), new Vector2(w / 2, -24), new Vector2(w, 2) }, ink, 2.5f, true);
+			DrawRect(new Rect2(26, -9, w - 52, 13), Kit.White);
+			DrawRect(new Rect2(26, -9, w - 52, 13), ink, false, 1.5f);
 		}
 		DrawRect(new Rect2(0, 0, w, h), fill);
 		// the black line is ruled inside the edge, or on a dark table nobody could see it
@@ -166,7 +164,14 @@ public partial class Envelope : Button
 			DrawCircle(c + new Vector2(0, -11), 5, ink);
 			DrawColoredPolygon(new[] { c + new Vector2(4, -14), c + new Vector2(12, -10), c + new Vector2(4, -8) }, ink);
 		}
-		foreach (var (from, to) in _pen) DrawLine(from, to, new Color(ink, Has("ruled") ? 0.45f : 1), Has("ruled") ? 1.2f : 1.8f, true);
+		for (var i = 0; i < _address.Count; i++)
+		{
+			var (line, wide) = _address[i];
+			var at = ((Control)line.GetParent()).Position + line.Position; var high = line.Size.Y;
+			if (i == 0 && Has("under")) foreach (var d in new[] { 0f, 4.5f }) DrawLine(at + new Vector2(0, high - 3 + d), at + new Vector2(wide * 0.5f, high - 5 + d), ink, 1.8f, true);
+			if (Has("ruled")) DrawLine(new Vector2(30, at.Y + high - 2), new Vector2(262, at.Y + high - 2), new Color(ink, 0.45f), 1.2f, true);
+			if (i == _city && Has("mended")) DrawLine(at + new Vector2(-3, high * 0.56f), at + new Vector2(wide + 3, high * 0.5f), ink, 1.8f, true);
+		}
 	}
 
 	private bool Has(string look) => _look.Contains(look);

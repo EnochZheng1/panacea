@@ -47,7 +47,7 @@ public partial class PostDecember : Control
 	{
 		var t = new PostTable();
 		AddChild(t);
-		t.Lay(false, true, 0, 4, 0);
+		t.Lay(Lies.Letter, 0, 4, 0);
 		return t;
 	}
 

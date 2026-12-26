@@ -14,6 +14,9 @@ public static class PostArt
 	public static TextureRect Pic(string art, float x, float y, float w, float halo = 1.5f, float life = 0.15f, bool flip = false) => TitleArt.Hang(Of(art), x, y, w, 1, halo, life, flip);
 }
 
+/// <summary>What there is on the table, besides the words.</summary>
+public enum Lies { Sack, Letter, Rack, Nothing }
+
 /// <summary>
 /// The table, at night: one lamp on it, and dark all round. It stays where it is while what's lying on it changes. What there is of the
 /// lamp's ring is what there is of the oil: with each evening that's used, it draws in.
@@ -21,20 +24,22 @@ public static class PostArt
 public sealed partial class PostTable : Control
 {
 	/// <summary>The foot of the lamp.</summary>
-	public static readonly Vector2 Foot = new(766, 800);
+	public static readonly Vector2 Foot = new(742, 800);
 	/// <summary>Where the quarters go.</summary>
-	public static readonly Vector2 Dish = new(664, 772);
+	public static readonly Vector2 Dish = new(640, 772);
 
 	private readonly ColorRect _wood;
 	private readonly TextureRect _lamp, _heap, _sack, _dish;
 	private readonly Control _coins = new() { MouseFilter = MouseFilterEnum.Ignore };
 	private readonly TitleStage.Flame _flame;
+	private readonly LampCat _cat;
+	private readonly Slides _slides = new();
+	private Lies _what = Lies.Nothing;
+	/// <summary>Where the lamp is at the rack: it's been pushed to the end of the table, and half of it's off the page.</summary>
+	private static readonly Vector2 End = new(74, 846);
 	private float _reach, _to;
 	private int _oil = -1;
 	private float _high = 0.8f;
-
-	/// <summary>Where the mouth of the sack is, when it's lying down.</summary>
-	public static readonly Vector2 Mouth = new(214, 726);
 
 	public PostTable()
 	{
@@ -51,19 +56,28 @@ public sealed partial class PostTable : Control
 		AddChild(_sack = PostArt.Pic("sack", -44, 624, 250, 1.5f, 0.1f));
 		AddChild(_dish = PostArt.Pic("dish", Dish.X - 52, Dish.Y - 10, 104, 1.5f, 0));
 		AddChild(_coins);
-		_lamp = PostArt.Pic("lamp", Foot.X - 48, Foot.Y - 168, 96, 2, 0.1f);
+		_lamp = PostArt.Pic("lamp", Foot.X - 43, Foot.Y - 150, 86, 2, 0.1f);
 		AddChild(_lamp);
-		_lamp.AddChild(_flame = new TitleStage.Flame { Position = new Vector2(48, 74), Tall = 26 });
+		_lamp.AddChild(_flame = new TitleStage.Flame { Position = new Vector2(43, 67), Tall = 28 });
+		AddChild(_slides);
+		AddChild(_cat = new LampCat(118) { Position = new Vector2(474, 730), Size = new Vector2(118, 66) });
 	}
 
-	/// <summary>What's lying on it: the sack and all that came out of it; or, for the rack and the rest, nothing but the light.</summary>
-	public void Lay(bool sack, bool lamp, int letters, int oil, int quarters)
+	/// <summary>Whatever's going round the lamp.</summary>
+	public LampMoth? Moth { get => _cat.Moth; set => _cat.Moth = value; }
+
+	/// <summary>What's lying on it: the sack and all that came out of it; or a letter; or, for the rack and the rest, only the light.</summary>
+	public void Lay(Lies what, int letters, int oil, int quarters)
 	{
-		_heap.Visible = _sack.Visible = sack;
-		_lamp.Visible = lamp;
-		_dish.Visible = _coins.Visible = lamp;
+		_heap.Visible = _sack.Visible = what == Lies.Sack;
+		_lamp.Visible = what != Lies.Nothing;
+		_cat.Visible = _dish.Visible = _coins.Visible = what is Lies.Sack or Lies.Letter;
+		_lamp.Position = (what == Lies.Rack ? End : Foot) - new Vector2(43, 150);
+		if (what != _what) { _slides.Clear(); _settles = 1.6; }
+		_what = what;
 		_high = Math.Clamp(0.62f + letters / 1500f, 0.62f, 1.2f);
-		_heap.Scale = new Vector2(Math.Min(1.12f, 0.8f + _high * 0.25f), _high);
+		_wide = Math.Min(1.12f, 0.8f + _high * 0.25f);
+		_heap.Scale = new Vector2(_wide, _high);
 		Quarters(quarters);
 		_to = 280 + 118 * Math.Clamp(oil, 0, 7);
 		if (_oil < 0 || Motion.Now == Motion.Level.None) _reach = _to;
@@ -71,8 +85,13 @@ public sealed partial class PostTable : Control
 		_oil = oil;
 		_flame.Modulate = new Color(1, 1, 1, oil > 0 ? 1 : 0.55f);
 		_flame.Scale = Vector2.One * Math.Clamp(0.55f + oil * 0.08f, 0.55f, 1.05f);
+		((ShaderMaterial)_wood.Material).SetShaderParameter("lamp", Flame - _wood.Position);
 		Light();
 	}
+	private float _wide = 1;
+
+	/// <summary>Where the light comes from.</summary>
+	public Vector2 Flame => (_what == Lies.Rack ? End : Foot) - new Vector2(0, 94);
 
 	/// <summary>How many there are in the dish.</summary>
 	public void Quarters(int quarters)
@@ -85,9 +104,45 @@ public sealed partial class PostTable : Control
 
 	public override void _Process(double delta)
 	{
+		Shade();
+		Settle(delta);
 		if (Math.Abs(_reach - _to) < 1) return;
 		_reach = Mathf.Lerp(_reach, _to, 1 - MathF.Exp(-(float)Math.Min(delta, 0.1) * 2.6f * Math.Max(1, Motion.Rush)));
 		Light();
+	}
+
+	/// <summary>The moth's between the lamp and the table, and what isn't lit is a good deal larger than the moth.</summary>
+	private void Shade()
+	{
+		var m = (ShaderMaterial)_wood.Material;
+		if (Moth is not { Visible: true } moth || Motion.Now != Motion.Level.All || _what == Lies.Nothing) { m.SetShaderParameter("moth", new Vector4(-9999, 0, 1, 1)); return; }
+		var off = moth.At - Flame;
+		var far = off.Length();
+		m.SetShaderParameter("moth", new Vector4(Flame.X + off.X * 1.7f - _wood.Position.X, Flame.Y + off.Y * 1.7f - _wood.Position.Y, 34 + Math.Max(0, 210 - far) * 0.42f, moth.Open));
+	}
+
+	private double _settles = 1.6, _since = 9;
+	private bool _tipped;
+
+	/// <summary>A heap of letters is never quite still: one goes down the side of it, and the rest sit down after it.</summary>
+	private void Settle(double delta)
+	{
+		if (_what != Lies.Sack || _tipped || Motion.Now != Motion.Level.All || Cues.Held) return;
+		_since += delta; _settles -= delta;
+		if (_settles <= 0)
+		{
+			_settles = GD.RandRange(1.5, 2.9);
+			_since = 0;
+			var top = 806 - _heap.Size.Y * _high;
+			var from = (float)GD.RandRange(0.1, 0.34);
+			_slides.Send(new Vector2(150 + 330 * _wide * from, top + 24 * _high), new Vector2(150 + 330 * _wide * (float)GD.RandRange(0.55, 0.95), (float)GD.RandRange(772, 792)));
+			Sfx.Play("slip", -16, 0.2f, 0.9f, 260);
+		}
+		if (_since > 1.4) return;
+		var f = (float)_since;
+		var give = MathF.Exp(-f * 3.4f) * MathF.Sin(MathF.Min(f, 1.4f) * 15);
+		_heap.Scale = new Vector2(_wide * (1 + 0.022f * give), _high * (1 - 0.05f * give));
+		_sack.Scale = new Vector2(1 - 0.012f * give, 1 + 0.02f * give);
 	}
 
 	/// <summary>
@@ -97,6 +152,7 @@ public sealed partial class PostTable : Control
 	public void Tip(Cues c, PostFlight air, IReadOnlyList<Rect2> places, Action<int> lands)
 	{
 		var rest = _sack.Position;
+		_tipped = true;
 		var up = new Vector2(236, 236);
 		_sack.PivotOffset = _sack.Size / 2;
 		MoveChild(_sack, -1);
@@ -132,6 +188,7 @@ public sealed partial class PostTable : Control
 			c.At(at + 0.9f, coin.QueueFree);
 		}
 		c.Over(0.84f, 0.22f, f => { _sack.Position = up.Lerp(rest, f); _sack.Scale = Vector2.One * (1.35f - 0.35f * f); _sack.RotationDegrees = 34 * (1 - f); }, Ease.Both);
+		c.At(1.07f, () => { _tipped = false; _settles = 0.9; _since = 9; });
 	}
 }
 

@@ -27,7 +27,7 @@ public partial class ListCard : Control
 		var card = new Panel { MouseFilter = MouseFilterEnum.Stop };
 		card.AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, 5, 0));
 		AddChild(Kit.At(card, X, Y, W, H));
-		string[] names = { T("THE LIST"), T("THE FIGURES"), T("THIS MONTH") }, keys = { "G", "?", "H" };
+		string[] names = { T("THE LIST"), T("THE FIGURES"), G.ThisStep.ToUpperInvariant() }, keys = { "G", "?", "H" };
 		var x = X + W - Pad;
 		for (var i = 2; i >= 0; i--)
 		{
@@ -40,7 +40,7 @@ public partial class ListCard : Control
 			x -= 8;
 		}
 		AddChild(_leaf);
-		var head = leaf switch { 0 => G.Year < 1888 ? T("What the year is for") : T("What the years are for"), 1 => T("What the figures are"), _ => G.Step switch { 1 => T("This month"), 2 => T("These two months"), _ => T("This quarter") } };
+		var head = leaf switch { 0 => G.Year < 1888 ? T("What the year is for") : T("What the years are for"), 1 => T("What the figures are"), _ => G.ThisStep };
 		AddChild(Kit.At(Kit.Wood(head, 27, wrap: false), X + Pad, Y + 17, 400, 36));
 		AddChild(Kit.At(new ColorRect { Color = Print.Ink, MouseFilter = MouseFilterEnum.Ignore }, X + Pad, Y + 63, W - 2 * Pad, 3));
 		var at = new Rect2(X + Pad, Y + 76, W - 2 * Pad, H - 76 - 76);

@@ -28,14 +28,15 @@ public partial class BoughtCard : Control
 	{
 		_main = main;
 		var g = main.G;
-		_goal = g.Big();
+		// (there's another thing to be after already)
+		_goal = g.Bars().FirstOrDefault(b => b.Kind == "goal") ?? g.Big();
 		MouseFilter = MouseFilterEnum.Stop;
 		LargePrint.NoFit(this);
 		AddChild(_slip);
 		var card = new Panel { MouseFilter = MouseFilterEnum.Ignore };
 		card.AddThemeStyleboxOverride("panel", Print.Box(Kit.White, Print.Ink, 6, 0));
 		_slip.AddChild(Kit.At(card, X, Y, W, H));
-		var picture = Kit.At(new BoughtPicture(what.Length > 0 ? what : g.Goal ?? "", g.S.Flags.Contains("goal2")), X + 34, Y + 30, W - 68, 330);
+		var picture = Kit.At(new BoughtPicture(what.Length > 0 ? what : g.Goal ?? "", g.S.Flags.Contains("goal2")), X + 34, Y + 30, BoughtPicture.Wide, BoughtPicture.High);
 		_slip.AddChild(picture);
 		var C = HorizontalAlignment.Center;
 		var name = Game.Cap(g.GoalName);
@@ -120,6 +121,8 @@ public partial class BoughtCard : Control
 /// <summary>What was bought, with somebody in it.</summary>
 public partial class BoughtPicture : Control
 {
+	/// <summary>What size it's drawn, whatever size it's shown.</summary>
+	public const float Wide = 672, High = 306;
 	private readonly TextureRect[] _wheels = Array.Empty<TextureRect>();
 	private double _t;
 
@@ -127,7 +130,7 @@ public partial class BoughtPicture : Control
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		ClipContents = true;
-		var floor = 306f;
+		var floor = High;
 		Puppet Somebody(string cut, float tall, float x, bool left = false) { var p = new Puppet(cut, tall, new Vector2(x, floor), 1, left) { TalksWith = false, Halo = 2.5f }; return p; }
 		switch (what)
 		{
@@ -139,7 +142,7 @@ public partial class BoughtPicture : Control
 				AddChild(Somebody("wc_proprietor", 214, 330, true));
 				break;
 			case "ward":
-				AddChild(new Wall { Size = new Vector2(700, 330) });
+				AddChild(new Wall { Size = new Vector2(Wide, High) });
 				// six of them, in two rows; or twelve, in three
 				for (var row = second ? 0 : 1; row < 3; row++)
 				{
@@ -173,9 +176,9 @@ public partial class BoughtPicture : Control
 	public override void _Ready()
 	{
 		var frame = new Control { MouseFilter = MouseFilterEnum.Ignore, Size = Size };
-		frame.Draw += () => { frame.DrawRect(new Rect2(0, 303, Size.X, 3), Print.Ink); frame.DrawRect(new Rect2(0, 306, Size.X, Size.Y), Kit.White); frame.DrawRect(new Rect2(Vector2.Zero, new Vector2(Size.X, 306)), Print.Ink, false, 6); };
+		frame.Draw += () => { frame.DrawRect(new Rect2(0, 303, Size.X, 3), Print.Ink); frame.DrawRect(new Rect2(Vector2.Zero, Size), Print.Ink, false, 6); };
 		AddChild(frame);
 	}
 
-	public override void _Draw() => DrawRect(new Rect2(Vector2.Zero, new Vector2(Size.X, 306)), Print.Paper);
+	public override void _Draw() => DrawRect(new Rect2(Vector2.Zero, Size), Print.Paper);
 }

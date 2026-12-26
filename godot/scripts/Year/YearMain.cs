@@ -324,6 +324,7 @@ public partial class YearMain : Control
 		Control next = G.S.Phase switch
 		{
 			Phase.Mix => new BackRoom(this, "panacea", () => { G.Open(); Show(); }),
+			Phase.Counter when G.AimDue => new AimScreen(this),
 			Phase.Counter => new CounterScreen(this),
 			Phase.Round => G.S.Visiting != null ? new CounterScreen(this) : new RoundScreen(this),
 			Phase.Desk => new CopyDesk(this),

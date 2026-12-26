@@ -70,7 +70,9 @@ const rows = await page.evaluate(() => {
           height: Math.max(...ys) - Math.min(...ys),
         };
       }
-    } catch {}
+    } catch {
+      /* it has no box: it is drawn nowhere */
+    }
     const t = document.createElementNS(NS, 'text');
     t.setAttribute('x', b.x + b.width / 2);
     t.setAttribute('y', b.y + b.height / 2 + 3);

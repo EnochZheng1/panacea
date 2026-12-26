@@ -16,9 +16,14 @@ export default defineConfig(
   tseslint.configs.recommended,
   {
     // Art tooling: a Node script that drives a browser page.
-    files: ['godot/tools/**/*.mjs'],
+    files: ['godot/tools/**/*.mjs', 'godot/art/**/*.mjs'],
     languageOptions: {
-      globals: { process: 'readonly', console: 'readonly', document: 'readonly' },
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+        document: 'readonly',
+        getComputedStyle: 'readonly',
+      },
     },
   },
   {

@@ -150,7 +150,7 @@ public partial class ReckoningScreen : Control
 			dead == 0 ? T("Nobody died of it.") : dead == 1 ? T("One person died of it.") : F($"{Game.Cap(Game.Count(dead))} people died of it."),
 		};
 		v.AddChild(Kit.Roman(string.Join(Space, sum), 24, C));
-		v.AddChild(Kit.Roman(G.S.Flags.Contains("lost") ? F($"Mr. Tuttle has the key. There was {Game.Money(G.S.Cash)} in the till.") : (G.S.Flags.Contains("owns") ? T("The house is yours, and everybody in it. ") : T("The shop is nobody’s but yours. ")) + F($"There is {Game.Money(G.S.Cash)} in the till."), 24, C));
+		v.AddChild(Kit.Roman(G.S.Flags.Contains("lost") ? F($"Mr. Tuttle has the key. There was {Game.Money(G.S.Cash)} in the till.") : (G.S.Flags.Contains("owns") ? T("The house is yours, and everybody in it. ") : G.S.Flags.Contains("building") ? T("The shop’s paid for. The building’s Mr. Tuttle’s. ") : T("The shop is nobody’s but yours. ")) + F($"There is {Game.Money(G.S.Cash)} in the till."), 24, C));
 		sheet.AddChild(Kit.At(v, 190, 40, 900));
 		// the people who came in, those who are gone in gray
 		var x = 340f;

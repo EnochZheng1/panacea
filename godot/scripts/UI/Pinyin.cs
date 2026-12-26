@@ -33,19 +33,19 @@ public static class Pinyin
 		lou3:搂 lou4:漏 lu1:噜 lu2:卢炉 lu3:鲁 lu4:录璐路露 lun2:伦轮 lun4:论 luo2:罗骡 luo4:摞洛珞络落骆 lv3:旅 lv4:律氯绿虑 ma1:妈 ma2:麻 ma3:玛码马 ma4:骂 ma5:吗嘛 mai2:埋 mai3:买 mai4:卖迈麦
 		man2:瞒 man3:满 man4:慢 mang2:忙 mao1:猫 mao2:毛 mao4:冒帽貌 me5:么 mei2:枚梅没煤莓 mei3:每美 mei4:妹 men2:门 men4:闷 men5:们 meng2:檬蒙 meng3:猛 meng4:梦 mi2:弥迷 mi3:米 mi4:密秘蜜
 		mian2:绵 mian3:免勉缅 mian4:面 miao2:描 miao4:妙 mie4:灭 ming2:名明 ming4:命 mo1:摸 mo2:摩磨 mo3:抹 mo4:墨末莫默 mou2:缪 mou3:某 mu2:模 mu3:亩姆拇母牡 mu4:募墓幕木牧目 n2:嗯 na2:拿
-		na3:哪 na4:娜纳那 nai3:奶 nan2:男难 nao3:恼脑 nao4:闹 ne5:呢 nei4:内 neng2:能 ni1:妮 ni2:尼 ni3:你 nian2:年 nian4:念 niang2:娘 niao3:鸟 nie1:捏 nin2:您 ning2:柠 ning4:宁
-		niu2:牛 niu3:扭纽 nong2:农浓 nong4:弄 nuan3:暖 nuo2:挪 nuo4:诺 nv3:女 o1:噢 o2:哦 pa1:趴 pa2:爬 pa4:帕怕 pai1:拍 pai2:排牌 pai4:派 pan2:盘 pan4:判盼 pang2:旁 pang4:胖 pao3:跑
-		pao4:泡炮 pei2:赔陪 pei4:佩配 pen1:喷 pen2:盆 peng2:朋棚 peng3:捧 peng4:碰 pi1:批披 pi2:啤皮脾 pi3:匹 pi4:屁 pian1:偏篇 pian4:片骗 piao4:漂票 pie1:撇 pin3:品 ping2:屏平瓶苹 po2:婆
-		po3:颇 po4:珀破 pou1:剖 pu1:扑 pu3:普 pu4:铺 qi1:七妻期漆 qi2:其奇旗淇骑齐 qi3:启岂起 qi4:器契气汽砌 qia1:掐 qian1:千牵签谦铅 qian2:前钱钳 qian3:浅 qian4:欠歉 qiang2:墙强 qiang3:抢 qiang4:呛
-		qiao1:敲锹 qiao2:桥瞧 qiao3:巧 qiao4:俏撬窍翘 qie3:且 qie4:切 qin1:亲 qin2:琴 qing1:清轻青 qing2:情擎晴 qing3:请 qiu1:秋 qiu2:求球酋 qu1:区 qu3:取曲 qu4:去趣 quan1:圈 quan2:全拳权泉痊醛
-		quan4:劝 que1:缺 que4:却确雀 qun2:群裙 ran2:然 ran3:染 rang3:嚷 rang4:让 rao2:饶 rao4:绕 re4:热 ren2:人仁 ren3:忍 ren4:任纫认 reng1:扔 reng2:仍 ri4:日 rong2:容绒荣 rou2:柔
-		rou4:肉 ru2:如 ru4:入褥 ruan3:软 run4:润 ruo4:弱 sa1:撒 sa3:洒 sa4:萨 sai1:塞 sai4:赛 san1:三 san3:伞 san4:散 sang1:桑 sang3:嗓 sang4:丧 sao3:扫 se4:瑟色 sen1:森 sha1:杀沙砂纱莎
-		sha3:傻 shai4:晒 shan1:山衫 shan4:善扇疝 shang1:伤商 shang3:晌 shang4:上尚 shang5:裳 shao1:捎烧 shao2:勺 shao3:少 shao4:哨绍 she1:赊 she2:舌 she3:舍 she4:社设 shen1:伸深申身
-		shen2:什神 shen3:审 shen4:甚肾 sheng1:声生 sheng2:绳 sheng3:省 sheng4:剩圣盛 shi1:失尸师施湿诗 shi2:十实拾时石识食 shi3:使始 shi4:世事似士室市式是氏示誓试适释 shi5:匙 shou1:收 shou3:守手首
-		shou4:受售瘦绶 shu1:书叔梳疏舒 shu2:熟 shu3:属暑署鼠 shu4:恕数术束树竖 shua1:刷 shua3:耍 shuai1:衰 shuai3:甩 shuai4:率 shuan1:拴闩 shuan4:涮 shuang1:双霜 shui2:谁 shui3:水 shui4:睡
-		shun4:顺 shuo1:说 si1:丝司思撕斯私 si3:死 si4:四 song1:松 song4:宋送 sou4:嗽 su1:苏 su4:素诉 suan1:酸 suan4:算 sui1:虽 sui2:随 sui4:岁碎 sun1:孙 sun3:损 suo1:缩 suo3:所索锁
-		ta1:他她它 ta3:塔 ta4:踏 tai1:胎 tai2:台抬 tai4:太泰 tan1:摊 tan2:弹谈 tan3:坦毯 tan4:探 tang1:汤蹚 tang2:堂糖 tang3:淌躺 tang4:烫趟 tao1:掏 tao2:桃 tao3:讨 tao4:套 te4:特
-		teng2:疼腾 ti1:梯踢 ti2:提题 ti3:体 ti4:屉替 tian1:天添 tian2:填甜 tian3:舔 tiao1:挑 tiao2:条 tiao4:跳 tie1:贴 tie3:铁 ting1:厅听 ting2:亭停庭廷 ting3:挺 tong1:通 tong2:同铜
+		na3:哪 na4:娜纳那 nai3:奶 nan2:南男难 nao3:恼脑 nao4:闹 ne5:呢 nei4:内 neng2:能 ni1:妮 ni2:尼 ni3:你 nian1:蔫 nian2:年 nian4:念 niang2:娘 niao3:鸟 nie1:捏 nin2:您 ning2:柠
+		ning4:宁 niu2:牛 niu3:扭纽 nong2:农浓 nong4:弄 nuan3:暖 nuo2:挪 nuo4:诺 nv3:女 o1:噢 o2:哦 pa1:趴 pa2:爬 pa4:帕怕 pai1:拍 pai2:排牌 pai4:派 pan2:盘 pan4:判盼 pang2:旁 pang4:胖
+		pao3:跑 pao4:泡炮 pei2:赔陪 pei4:佩配 pen1:喷 pen2:盆 peng2:朋棚 peng3:捧 peng4:碰 pi1:批披 pi2:啤皮脾 pi3:匹 pi4:屁 pian1:偏篇 pian4:片骗 piao4:漂票 pie1:撇 pin3:品 ping2:屏平瓶苹评
+		po2:婆 po3:颇 po4:珀破 pou1:剖 pu1:扑 pu3:普 pu4:铺 qi1:七妻期漆 qi2:其奇旗淇骑齐 qi3:启岂起 qi4:器契气汽砌 qia1:掐 qian1:千牵签谦铅 qian2:前钱钳 qian3:浅 qian4:欠歉 qiang2:墙强 qiang3:抢
+		qiang4:呛 qiao1:敲锹 qiao2:桥瞧 qiao3:巧 qiao4:俏撬窍翘 qie3:且 qie4:切 qin1:亲 qin2:琴 qing1:清轻青 qing2:情擎晴 qing3:请 qiu1:秋 qiu2:求球酋 qu1:区 qu3:取曲 qu4:去趣 quan1:圈
+		quan2:全拳权泉痊醛 quan4:劝 que1:缺 que4:却确雀 qun2:群裙 ran2:然 ran3:染 rang3:嚷 rang4:让 rao2:饶 rao4:绕 re4:热 ren2:人仁 ren3:忍 ren4:任纫认 reng1:扔 reng2:仍 ri4:日 rong2:容绒荣
+		rou2:柔 rou4:肉 ru2:如 ru4:入褥 ruan3:软 run4:润 ruo4:弱 sa1:撒 sa3:洒 sa4:萨 sai1:塞 sai4:赛 san1:三 san3:伞 san4:散 sang1:桑 sang3:嗓 sang4:丧 sao3:扫 se4:瑟色 sen1:森
+		sha1:杀沙砂纱莎 sha3:傻 shai4:晒 shan1:山衫 shan4:善扇疝 shang1:伤商 shang3:晌 shang4:上尚 shang5:裳 shao1:捎烧 shao2:勺 shao3:少 shao4:哨绍 she1:赊 she2:舌 she3:舍 she4:社设
+		shen1:伸深申身 shen2:什神 shen3:审 shen4:甚肾 sheng1:声生 sheng2:绳 sheng3:省 sheng4:剩圣盛 shi1:失尸师施湿狮诗 shi2:十实拾时石识食 shi3:使始 shi4:世事似士室市式是氏示誓试适释 shi5:匙 shou1:收
+		shou3:守手首 shou4:受售瘦绶 shu1:书叔梳疏舒 shu2:熟 shu3:属暑署鼠 shu4:恕数术束树竖 shua1:刷 shua3:耍 shuai1:衰 shuai3:甩 shuai4:率 shuan1:拴闩 shuan4:涮 shuang1:双霜 shui2:谁 shui3:水
+		shui4:睡 shun4:顺 shuo1:说 si1:丝司思撕斯私 si3:死 si4:四 song1:松 song4:宋送 sou4:嗽 su1:苏 su4:素诉 suan1:酸 suan4:算 sui1:虽 sui2:随 sui4:岁碎 sun1:孙 sun3:损 suo1:缩
+		suo3:所索锁 ta1:他她它 ta3:塔 ta4:踏 tai1:胎 tai2:台抬 tai4:太泰 tan1:摊 tan2:弹谈 tan3:坦毯 tan4:探 tang1:汤蹚 tang2:堂糖 tang3:淌躺 tang4:烫趟 tao1:掏 tao2:桃 tao3:讨 tao4:套
+		te4:特 teng2:疼腾 ti1:梯踢 ti2:提题 ti3:体 ti4:屉替 tian1:天添 tian2:填甜 tian3:舔 tiao1:挑 tiao2:条 tiao4:跳 tie1:贴 tie3:铁 ting1:厅听 ting2:亭停庭廷 ting3:挺 tong1:通 tong2:同铜
 		tong3:桶筒统 tong4:痛 tou1:偷 tou2:投 tou4:透 tou5:头 tu1:秃 tu2:图徒 tu3:吐土 tuan2:团 tui1:推 tui3:腿 tui4:退 tun1:吞 tuo1:托拖脱 tuo2:驼 tuo3:妥 wa1:挖 wa2:娃 wa3:瓦 wa4:袜
 		wai1:歪 wai4:外 wan1:弯 wan2:丸完玩顽 wan3:挽晚碗 wan4:万 wang1:汪 wang2:亡王 wang3:往枉 wang4:忘旺望 wei1:威微 wei2:围维韦 wei3:委尾 wei4:为位卫味喂未胃 wen1:温 wen2:文闻 wen3:稳 wen4:问
 		wo1:窝 wo3:我 wo4:握沃 wu1:乌屋 wu2:无 wu3:五伍午捂舞鹉 wu4:务勿物误雾鹜 xi1:吸夕希息悉惜熄膝西锡 xi2:习媳席 xi3:喜洗禧 xi4:戏系细 xia1:瞎 xia2:匣霞 xia4:下吓夏 xian1:先掀酰 xian2:嫌弦闲 xian3:显险

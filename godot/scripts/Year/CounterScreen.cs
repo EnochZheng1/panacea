@@ -118,7 +118,7 @@ public partial class CounterScreen : Control
 		if (G.S.Month == 1) news.Add(T("None of them has been in before. None of them knows what is in the bottle."));
 		// (until there's a strip to say it)
 		if (!late && Bare) news.Add(F($"In the till, {Game.Money(G.S.Cash)}. ") + (G.S.Debt > 0 ? G.Year == 1885 ? F($"Owed on Christmas Eve, {Game.Money(G.S.Debt)}.") : F($"Owed to Mr. Tuttle, {Game.Money(G.S.Debt)}.") : T("Nothing is owed to anyone.")));
-		var slate = new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : T("This month"), news, late ? Array.Empty<Hint>() : G.ThisMonth);
+		var slate = new Slate(G.S.Month == 1 ? T("The first morning") : late ? T("Twenty-one years") : G.S.Month is Game.First86 or Game.First87 ? T("Another year") : G.ThisStep, news, late ? Array.Empty<Hint>() : G.ThisMonth);
 		_words.AddChild(slate);
 		// a leaf comes off the calendar, and the slate's let down
 		if (_when != null && _when != G.When && G.S.Month > 1)

@@ -145,7 +145,7 @@ public partial class RoundScreen : Control
 		AddChild(_face);
 		AddChild(_over);
 		// whoever has only just asked comes first, and then the door he has been to
-		_door = main.Door is { } d && (d == "" || G.D(d).Open) ? main.Door : G.Doors.FirstOrDefault(x => G.D(x.Id) is { Remedy: null, Changed: 0, Shut: false })?.Id;
+		_door = main.Door is { } d && (d == "" || G.D(d).Open) ? main.Door : G.DoorFirst is { } most ? most : G.Doors.FirstOrDefault(x => G.D(x.Id) is { Remedy: null, Changed: 0, Shut: false })?.Id;
 		if (_door == "") _door = null;
 		Draw(null);
 		// (back from behind a door: up out of the street)

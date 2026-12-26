@@ -168,7 +168,7 @@ public partial class Shop : StageSet
 	public void Dress(Game g)
 	{
 		if (_g != g) { Empty(); _g = g; _dressed = _month = ""; }
-		var month = $"{g.S.Month}|{g.Year}|{Lang.Code}";
+		var month = $"{MonthOf(g)}|{g.Year}|{Lang.Code}";
 		if (month != _month)
 		{
 			_month = month;

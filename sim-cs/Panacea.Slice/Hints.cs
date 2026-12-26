@@ -105,7 +105,7 @@ public sealed partial class Game
         }
         if (Year == 1886)
         {
-            Add("what", 96, Goal == null, () => T("Decide what the money’s for."), () => T("Mr. Tuttle’s first in, and he’ll ask. Whatever you tell him is what the year is for."), () => Goal != null, Phase.Counter);
+            Add("what", 96, Goal == null, () => T("Decide what the money’s for."), () => T("Mr. Tuttle will be in, and he’ll ask. Whatever you tell him is what the year is for."), () => Goal != null, Phase.Counter);
             if (S.Doors.Values.Where(d => d.Remedy != null && d.Dead > 0 && d.Opiate >= 1).OrderByDescending(d => d.Dead).FirstOrDefault() is { } bad)
             {
                 var (id, dead, was) = (bad.Id, bad.Dead, bad.Opiate);
@@ -136,13 +136,22 @@ public sealed partial class Game
                 if (Open(a) is { } open) Add("list:" + a.Id, 30 - k, true, () => open.Say, () => open.Why, () => S.Ticked.ContainsKey(a.Id), Phase.Counter);
         // when there's nothing pressing, how the year is going: and nobody who's behind the mark is told to go on as he is
         var short1 = big.ToFind > 0 && big.Pace is Pace.Close or Pace.Behind;
-        Add("steady", 5, month > 1 && !(Year == 1885 && month == LastMonth && S.Debt > 0), () => short1 ? big.Pace == Pace.Behind ? Step == 1 ? T("Something will have to be different this month.") : T("Something will have to be different this time.") : Step == 1 ? T("A little more than last month would do it.") : T("A little more than last time would do it.")
+        Add("steady", 5, month > 1 && !(Year == 1885 && month == LastMonth && S.Debt > 0), () => short1 ? big.Pace == Pace.Behind || !LikeLast(big.ToFind) ? Step == 1 ? T("Something will have to be different this month.") : T("Something will have to be different this time.") : Step == 1 ? T("A little more than last month would do it.") : T("A little more than last time would do it.")
                 : won ? T("There’s nothing that you have to do.") : T("Go on as you are."),
             () => won ? S.Debt > 0 || big.Pace != Pace.Done && big.Kind == "goal" ? T("It’s all there. It’s a good time to be kind, or to be richer.") : T("What you take now is your own.")
                 : big.Cost == 0 ? big.Line : short1 || big.ToFind <= 0 || big.Heading < big.Cost ? SumBy(big.ToFind)
                 // (what he has had is in it, and it's said that it is)
                 : big.Kind is "note" or "deed" && big.Done > 0 ? F($"At this rate he’d have had {Whole(big.Heading)} by then.") : F($"At this rate there’d be {Whole(big.Heading)} by then."), null, Phase.Counter);
         return l.OrderByDescending(h => h.Rank).ToList();
+    }
+
+    /// <summary>Whether a little more than last month, every month that's left, would come to it: a third more, or a few dollars.</summary>
+    private bool LikeLast(long toFind)
+    {
+        if (S.Books.LastOrDefault() is not { } b) return true;
+        // (what was given away, or came in as a present, isn't to be counted on either way)
+        double cleared = b.Net - b.Had + b.Gave, wanted = toFind / (double)Math.Max(1, MonthsLeft) * Step;
+        return cleared > 0 && wanted <= Math.Max(cleared * 1.34, cleared + 400);
     }
 
     /// <summary>Something on the list that isn't done, and how it's got.</summary>

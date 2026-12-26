@@ -286,9 +286,9 @@ public sealed partial class Game
     /// What each of them costs in 1886. By the rules of the second beta, whoever's kind and plays as well as a person does
     /// has the price of the works in the last edition, or misses it by a little; and of the house, or the beds, by the autumn.
     /// </summary>
-    private int Price86(string goal) => Rules == 1 ? goal switch { "works" => 70000, "ward" => 19000, _ => 33000 } : goal switch { "works" => 110000, "ward" => 30000, _ => S.Flags.Contains("owns") ? 62000 : 48000 };
+    private int Price86(string goal) => Rules == 1 ? goal switch { "works" => 70000, "ward" => 19000, _ => 33000 } : goal switch { "works" => 110000, "ward" => 42000, _ => S.Flags.Contains("owns") ? 62000 : 48000 };
     /// <summary>What a second lot of beds costs in 1887, and another house, at the least; and what part a house is of the dearest thing that there is, and that of what the shop has and will have taken.</summary>
-    private const int MoreBeds = 40000, MoreHouse = 70000;
+    private const int MoreBeds = 46000, MoreHouse = 70000;
     private const double HouseOf = 0.5, DearOf = 0.84;
     /// <summary>The first thing it is for, and when that is done, the next; what was put off until 1887 is dearer.</summary>
     public int GoalCost => Goal == null ? 0 : Year == 1887 && Rules > 1 ? S.AimCost : S.Flags.Contains("goal2") ? Goal switch { "works" => 65000, "ward" => 16000, _ => 28000 } : Price86(Goal) * (Year == 1887 ? 115 : 100) / 100;

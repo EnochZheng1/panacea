@@ -305,7 +305,7 @@ public partial class YearMain : Control
 			else if (a.Lost && !_missed.Contains(a.Id)) Strip.Announce(a.Title, true, T("struck off the list"), after);
 		foreach (var what in NotSo()) Strip.Announce(what, true, T("it isn’t so any more"), after);
 		foreach (var h in _g.ThisMonth)
-			if (_g.S.Phase != Phase.Years && h.Met && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(First(h.Say), false, T("that’s done"), after);
+			if (_g.S.Phase != Phase.Years && h.Met && h.Id != "eve" && !_met.Contains($"{_g.S.Month}{h.Id}") && h.Say.Length > 0 && Panacea.UI.Settings.Suggestions) Strip.Announce(First(h.Say), false, T("that’s done"), after);
 		Known();
 	}
 

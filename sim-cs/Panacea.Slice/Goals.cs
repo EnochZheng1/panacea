@@ -92,6 +92,8 @@ public sealed partial class Game
     {
         var r = cost <= 0 ? 1 : (there - mark) / cost;
         if (Year == 1885 && S.Books.Count < TellingFrom) return Pace.None;
+        // (nor on the morning that it's chosen, with the whole of the year to come)
+        if (Year is 1886 or 1887 && S.Books.All(b => b.Month < (Year == 1886 ? First86 : First87))) return r >= PlainlyGood ? Pace.Good : Pace.None;
         if (Year == 1885 && S.Books.Count == TellingFrom) return r >= PlainlyGood ? Pace.Good : r <= PlainlyBehind ? Pace.Behind : Pace.None;
         if (r >= 0) return Pace.Good;
         return (S.Course.Bar == Bar(kind, cost) ? S.Course.Pace : Pace.None) switch
@@ -249,7 +251,7 @@ public sealed partial class Game
         var eve = T("New Year’s Eve");
         if (Goal == null)
         {
-            var ask = Year == 1887 ? T("It’s for you to say.") : T("Mr. Tuttle’s first in, and he’ll ask.");
+            var ask = Year == 1887 ? T("It’s for you to say.") : T("Mr. Tuttle will be in, and he’ll ask.");
             return new(T("What’s it for?"), T("Something to save for"), eve, 0, 0, 0, 0, 0, Pace.None, WordOf(Pace.None), ask, ask, "", "goal");
         }
         // (what was put off until 1887 has had its price said, and there isn't the room)

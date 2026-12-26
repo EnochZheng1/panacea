@@ -193,7 +193,7 @@ public partial class PostDecember : Control
 			{
 				var way = Ways[j];
 				var on = _what[k] == way;
-				var text = way switch { "sell" => F($"SELL {Game.Money(x.Cents)}"), "keep" => T("KEEP"), "burn" => T("BURN"), _ => F($"WRITE −{Game.Money(Game.ToWrite(x))}") };
+				var text = way switch { "sell" => F($"SELL {Game.Money(x.Cents)}"), "keep" => T("KEEP"), "burn" => T("BURN"), _ => F($"WRITE −{(Game.ToWrite(x) < 100 ? Game.Cents(Game.ToWrite(x)) : Game.Money(Game.ToWrite(x)))}") };
 				var c = Print.Button(text, 15, sound: "string");
 				c.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Ink : Kit.White, Print.Ink, 2, 3));
 				c.AddThemeStyleboxOverride("hover", Print.Box(on ? Print.Ink : Print.Paper, Print.Ink, 3, 3));

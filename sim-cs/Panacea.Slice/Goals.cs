@@ -286,7 +286,7 @@ public sealed partial class Game
             var full = now >= want;
             var pace = full ? Pace.Done : k > 0 ? Pace.Can : Course("name", want, now, mark);
             l.Add(new(full ? F($"The name, {Cents(want)}") : F($"The name, {Cents(want)}: {Cents(want - now)} to go"), F($"Make the name worth {Cents(want)} by 1906"), "1906", want, Math.Min(want, now), 0, mark, now, pace, WordOf(pace),
-                F($"What the name’s worth is what Philadelphia would give for it. It was {Cents(_worth88 * 100)} when 1888 began, and it’s {Cents(now)} now."), F($"Black is what it’s worth. The mark is where it ought to be by now, if one year were like another."), full ? T("ALL OF IT") : "", "name"));
+                F($"What the name’s worth is what Philadelphia would give for it. It was {Cents(_worth88 * 100)} when 1888 began, and it’s {Cents(now)} now."), F($"Black is what it’s worth. The mark is where it ought to be by now, if one year were like another."), full ? T("WORTH IT") : "", "name"));
             if (!full) return l;
         }
     }

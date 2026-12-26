@@ -56,7 +56,7 @@ public sealed partial class Game
     }
 
     /// <summary>What the board's headed with: how long it is till the next book's shut.</summary>
-    public string ThisStep => Step switch { 1 => T("This month"), 2 => T("These two months"), _ => T("This quarter") };
+    public string ThisStep => Year >= 1888 ? T("This year") : Step switch { 1 => T("This month"), 2 => T("These two months"), _ => T("This quarter") };
     /// <summary>Whether what's in the till wouldn't meet the rent, now that the year's half over, or whether there's nothing in it.</summary>
     private bool Shortish => !(Year == 1885 && S.Flags.Contains("free")) && (S.Cash <= 0 || Of(S.Month) > 6 && S.Cash < S.Rent * Step && !Shut);
 

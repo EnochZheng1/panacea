@@ -92,9 +92,9 @@ internal sealed partial class DeskSlug : DeskButton
 		_num = DeskArt.Fit($"{s.About:#,0}", Print.Rye, Right - 26, 20, 13);
 		var room = _w - Right - Pad * 2 + 2;
 
-		// what has to be said on it, and what's said if there's room
-		var must = new List<(string Text, Look Look, string Icon)>();
-		var may = new List<(string Text, Look Look, string Icon)>();
+		// what there is to know about it. All of it's on every one of them, whatever that does to the size of it: a thing that's said of one and
+		// left off the next is as good as saying that it isn't so of that one
+		var all = new List<(string Text, Look Look, string Icon)>();
 		Notes.Clear();
 		var later = new List<string>();
 		foreach (var c in s.Chips)
@@ -103,12 +103,12 @@ internal sealed partial class DeskSlug : DeskButton
 			if (c.Of?.Kind == Stat.Truth)
 			{
 				var so = c.Of.Amount > 0;
-				must.Insert(0, (so ? T("SO") : T("NOT SO"), so ? Look.So : Look.NotSo, ""));
+				all.Insert(0, (so ? T("SO") : T("NOT SO"), so ? Look.So : Look.NotSo, ""));
 				if (c.Note.Length > 0) Notes.Insert(0, c.Note);
 			}
-			else if (c.Icon == "speech") { if (_talk.Length > 0) { must.Add((_talk, Look.Word, "speech")); later.Add(c.Note); } }
-			else if (s.Used > 0 && c == s.Chips[^1]) { must.Add((T("stale"), Look.Word, "")); Notes.Add($"{char.ToUpper(c.Text[0])}{c.Text[1..]}{Dot}{Space}{c.Note}"); }
-			else { may.Add((c.Text, Look.Word, c.Icon)); if (c.Note.Length > 0) later.Add(c.Note); }
+			else if (c.Icon == "speech") { if (_talk.Length > 0) { all.Add((_talk, Look.Word, "speech")); later.Add(c.Note); } }
+			else if (s.Used > 0 && c == s.Chips[^1]) { all.Add((T("stale"), Look.Word, "")); Notes.Add($"{char.ToUpper(c.Text[0])}{c.Text[1..]}{Dot}{Space}{c.Note}"); }
+			else { all.Add((c.Text, Look.Word, "")); if (c.Note.Length > 0) later.Add(c.Note); }
 		}
 		Notes.AddRange(later);
 		if (s.In) Notes.Insert(0, T("It’s in the frame. Press to lift it out."));
@@ -120,19 +120,18 @@ internal sealed partial class DeskSlug : DeskButton
 		var least = s.Kind == "quote" ? 99 : Math.Min(14, LargePrint.Wood(14));
 		var size = LargePrint.Wood(16);
 		float Need(IEnumerable<(string, Look, string)> tags) => tags.Sum(t => Wide(t) + 9);
-		while (size >= least && DeskArt.Wide(Title, Face, size) + 6 + Need(must) > room) size--;
+		while (size >= least && DeskArt.Wide(Title, Face, size) + 6 + Need(all) > room) size--;
 		if (size >= least)
 		{
 			// all of it on the one line: its words at the left, and what there is to know about it at the right
 			_size = size;
 			_text.Width = -1;
 			_text.AddString(Title, Face, _size);
-			var have = room - DeskArt.Wide(Title, Face, _size) - 6 - Need(must);
-			foreach (var t in may) { var w = Wide(t) + 9; if (w > have) break; must.Add(t); have -= w; }
 			var x = Pad + room - 2;
 			var y = 3f;
 			High = LargePrint.Pick(31, 32, 34);
-			foreach (var t in must.Where(t => t.Look == Look.Word).Concat(must.Where(t => t.Look != Look.Word)).ToList())
+			// (from the right: whether it's so, whether it's stale, and then whom it's to)
+			foreach (var t in all.Where(t => t.Look != Look.Word).Concat(all.Where(t => t.Look == Look.Word).Reverse()))
 			{
 				x -= Wide(t);
 				_set.Add((t.Text, t.Look, t.Icon, new Vector2(x, y), t.Look == Look.Word ? _small : LargePrint.Wood(12), false));
@@ -148,32 +147,30 @@ internal sealed partial class DeskSlug : DeskButton
 			// (what won't go on one line in a size that can be read is on two)
 			if (DeskArt.Wide(Title, Face, _size) > room) _size = s.Kind == "quote" ? 17 : 14;
 			_text.Width = room;
-			_text.AddString(Title, Face, _size);
+			_text.AddString(s.Kind == "headline" ? DeskArt.Breathe(Title, Face, _size, room, 2) : Title, Face, _size);
 			_base = 0;
 			_line = _text.GetSize().Y - 2;
-			if (s.Kind == "quote") must.Insert(Math.Min(1, must.Count), (s.Note, Look.Word, ""));
-			// set along a second line, for as long as there's room on it: what's least to the purpose gives way
-			float x = Pad, edge = _w - Right - 3;
+			if (s.Kind == "quote") all.Insert(Math.Min(1, all.Count), (s.Note, Look.Word, ""));
+			// along a second line, a little smaller if that gets them all on to it; and on to a third if it doesn't
+			float edge = _w - Right - 3;
+			var small = _small;
+			float Long(int px) { var sum = 0f; var last = false; foreach (var t in all) { var word = t.Look == Look.Word; if (word && last) sum += 11; sum += word ? DeskArt.Wide(t.Text, Print.FellIt, px) + (t.Icon.Length > 0 ? 18 : 0) : Wide(t) + 8; last = word; } return Pad + sum; }
+			while (small > 14 && Long(small) > edge) small--;
+			if (Long(small) > edge) small = _small;
+			var row = Print.FellIt.GetHeight(_small) - 2;
+			float x = Pad, y = 0;
 			var dot = false;
-			for (var i = 0; i < must.Count + may.Count; i++)
+			foreach (var t in all)
 			{
-				var t = i < must.Count ? must[i] : may[i - must.Count];
-				var need = Wide(t);
-				var small = _small;
-				// (whatever has to come after it has to go in as well)
-				var end = edge - must.Skip(i + 1).Sum(m => Wide(m) + 11);
-				if (t.Look == Look.Word && x + (dot ? 11 : 0) + need > end)
-				{
-					if (i >= must.Count) continue;
-					small = DeskArt.Fit(t.Text, Print.FellIt, end - x - (dot ? 11 : 0) - (t.Icon.Length > 0 ? 18 : 0), _small, 12);
-					need = DeskArt.Wide(t.Text, Print.FellIt, small) + (t.Icon.Length > 0 ? 18 : 0);
-				}
+				var word = t.Look == Look.Word;
+				var need = word ? DeskArt.Wide(t.Text, Print.FellIt, small) + (t.Icon.Length > 0 ? 18 : 0) : Wide(t);
+				if (word && x > Pad && x + (dot ? 11 : 0) + need > edge) { x = Pad; y += row; dot = false; }
 				if (dot) x += 11;
-				_set.Add((t.Text, t.Look, t.Icon, new Vector2(x, 0), t.Look == Look.Word ? small : LargePrint.Wood(12), dot));
-				x += need + (t.Look == Look.Word ? 0 : 8);
-				dot = t.Look == Look.Word;
+				_set.Add((t.Text, t.Look, t.Icon, new Vector2(x, y), word ? small : LargePrint.Wood(12), dot));
+				x += need + (word ? 0 : 8);
+				dot = word;
 			}
-			High = MathF.Ceiling(_line + Print.FellIt.GetHeight(_small) + 5);
+			High = MathF.Ceiling(_line + y + Print.FellIt.GetHeight(_small) + 5);
 		}
 		Size = CustomMinimumSize = new Vector2(_w, High);
 		SetMeta("card", string.Join(" | ", new[] { Title + (s.Used > 0 ? $"  ({s.Used})" : ""), s.AboutWords, string.Join("; ", s.Chips.Where(c => c.Text.Length > 0).Select(c => c.Icon == "speech" ? F($"talk {(_talk.Length > 0 ? _talk : c.Text)}") : c.Text)), s.Kind == "quote" ? s.Note : "" }.Where(x => x.Length > 0)));
@@ -388,8 +385,17 @@ internal sealed partial class DeskSize : DeskButton
 			Net(r.Size.X - nw - 11, 38, ns2);
 			return;
 		}
-		var size = DeskArt.Fit(_name, Print.Rye, w, LargePrint.Wood(14), 11);
+		// (a Chinese letter's as tall as its type; a line of these is set so that the tallest thing in it is clear of the frame, and of the line above)
+		var han = _name.Any(c => c > 0x2e80);
+		var size = DeskArt.Fit(_name, Print.Rye, w, han ? 14 : LargePrint.Wood(14), 11);
 		var top = r.Size.Y / 2 - (_sum && _s.Shut.Length == 0 ? 27 : 17);
+		if (_sum && _s.Shut.Length == 0 && han)
+		{
+			DrawString(Print.Rye, new Vector2(X, 19.5f), _name, HorizontalAlignment.Left, -1, size, ink);
+			DrawString(Print.FellIt, new Vector2(X, 37), gets, HorizontalAlignment.Left, -1, DeskArt.Fit(gets, Print.FellIt, w, 16, 12), ink);
+			Net(X, 54, DeskArt.Fit(net, Print.Rye, w - 6, 16, 12));
+			return;
+		}
 		DrawString(Print.Rye, new Vector2(X, top + 13), _name, HorizontalAlignment.Left, -1, size, ink);
 		if (!_sum || _s.Shut.Length > 0)
 		{

@@ -367,6 +367,7 @@ public partial class YearMain : Control
 		if (_g == null) return;
 		var (bed, piece) = SoundCues.Place(G);
 		Sfx.Bed(bed);
+		Music.Bare(false);
 		Music.Play(piece, SoundCues.Mood(G));
 		SoundCues.Stems(G);
 	}
@@ -376,6 +377,7 @@ public partial class YearMain : Control
 	{
 		var (bed, piece) = SoundCues.Place(where);
 		Sfx.Bed(bed, fade);
+		Music.Bare(where == "wait");
 		Music.Play(piece, _g == null ? default : SoundCues.Mood(_g), fade);
 	}
 

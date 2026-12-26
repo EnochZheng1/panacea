@@ -238,7 +238,18 @@ public partial class ListLeaf : Control
 			if (big.MarkAt > 0 && big.Stamp.Length == 0 && Print.FellIt.GetStringSize(big.Line, HorizontalAlignment.Left, -1, 20).X + MarkSays.Wide < w - 24) AddChild(Kit.At(new MarkSays(), x + w - MarkSays.Wide, y, MarkSays.Wide, 26));
 			y += 24 * lines + 8;
 		}
-		if (and.Length > 0) { AddChild(Kit.At(Kit.Wood(and, 21, wrap: false), x, y, w, 28)); y += 32; }
+		if (and.Length > 0)
+		{
+			AddChild(Kit.At(Kit.Wood(and, 21, wrap: false), x, y, w, 28));
+			// (what a ruled box is, for as long as there's one)
+			if (six.Any(a => a.Holds))
+			{
+				var so = Kit.Italic(T("so, as far as it’s gone"), 18, HorizontalAlignment.Right, wrap: false);
+				AddChild(Kit.At(so, x + w - 400, y + 2, 400, 26));
+				_ruled = new Vector2(x + w - Print.FellIt.GetStringSize(so.Text, HorizontalAlignment.Left, -1, 18).X - 26, y + 6);
+			}
+			y += 32;
+		}
 		string? group = null;
 		// the rows give a little, if there's a long line over them
 		var room = at.End.Y - y;
@@ -255,6 +266,7 @@ public partial class ListLeaf : Control
 		Foot = y;
 	}
 	private readonly float _slow;
+	private readonly Vector2? _ruled;
 
 	public override void _Ready()
 	{
@@ -286,6 +298,7 @@ public partial class ListLeaf : Control
 	{
 		float x = _at.Position.X, w = _at.Size.X;
 		if (_bar > 0) Icon.Bar(this, new Rect2(x, _bar, w, 21), (float)_big.Black * _in, (float)_big.Lined * _in, _big.Stamp.Length > 0 ? 0 : (float)_big.MarkAt);
+		if (_ruled is { } at) { DrawRect(new Rect2(at, new Vector2(17, 17)), Print.Ink, false, 1.8f); for (var k = 3.5f; k < 16; k += 3.4f) DrawRect(new Rect2(at.X + k, at.Y + 2.5f, 1.6f, 12), Print.Ink); }
 		foreach (var (p, y) in _past)
 		{
 			DrawRect(new Rect2(x + 1, y + 2, 22, 22), Print.Ink, false, 2);

@@ -69,23 +69,33 @@ public partial class Tickets : Control
 		}
 		if (Goes(all, out var set)) return set;
 		// the least of them are only their pictures, one after another
-		var least = all.Select((c, i) => (Chip: c, At: i)).Where(x => Pictured(x.Chip) && x.Chip.Look != ChipLook.Hurts).OrderByDescending(x => Least(x.Chip, chips)).ThenBy(x => chips[x.At].Text[0] is '+' or '−' ? 1 : 0).ThenByDescending(x => x.At).ToList();
-		var some = all.ToList();
+		var may = all.Select((c, i) => (Chip: c, At: i)).Where(x => Pictured(x.Chip) && x.Chip.Look != ChipLook.Hurts).ToList();
 		string Whole(Chip c) => c.Text + (c.Note.Length > 0 ? T(": ") + c.Note : "");
-		bool bare = false;
-		foreach (var (c, i) in least)
+		bool Figure(int i) => chips[i].Text.Length > 0 && chips[i].Text[0] is '+' or '−';
+		var some = all.ToList();
+		List<(Chip, Rect2)>? Pictures(IEnumerable<(Chip Chip, int At)> order)
 		{
-			// (a figure's worth more than its name is, when its picture's beside it)
-			if (!bare && Least(c, chips) <= 1)
+			some = all.ToList();
+			(Folded, Mute) = (0, 0);
+			var bare = false;
+			foreach (var (c, i) in order)
 			{
-				bare = true;
-				for (var k = 0; k < some.Count; k++) if (some[k].Text.Length > 0 && some[k].Text != chips[k].Text) { some[k] = chips[k] with { Note = Whole(some[k]) }; if (Goes(some, out set)) { Folded++; return set; } }
+				// (a figure's worth more than its name is, when its picture's beside it)
+				if (!bare && Least(c, chips) <= 1)
+				{
+					bare = true;
+					for (var k = 0; k < some.Count; k++) if (some[k].Text.Length > 0 && some[k].Text != chips[k].Text) { some[k] = chips[k] with { Note = Whole(some[k]) }; if (Goes(some, out var at)) { Folded++; return at; } }
+				}
+				Folded++;
+				if (Least(c, chips) == 0) Mute++;
+				some[i] = c with { Text = "", Note = Whole(c) };
+				if (Goes(some, out var set)) return set;
 			}
-			Folded++;
-			if (Least(c, chips) == 0) Mute++;
-			some[i] = c with { Text = "", Note = Whole(c) };
-			if (Goes(some, out set)) return set;
+			return null;
 		}
+		if (Pictures(may.Where(x => Least(x.Chip, chips) > 0).OrderByDescending(x => Least(x.Chip, chips)).ThenBy(x => Figure(x.At)).ThenByDescending(x => x.At)) is { } fits) return fits;
+		// (and if there isn't room for all of what it costs in words, there is for the figures)
+		if (Pictures(may.OrderBy(x => Figure(x.At)).ThenByDescending(x => Least(x.Chip, chips)).ThenByDescending(x => x.At)) is { } figures) return figures;
 		// (what hurts is better small than put away, even for somebody who's asked for large type)
 		for (Px--; Px >= 13; Px--) if (Try(some, width, rows, Px) is { } small) return small;
 		Px = LargePrint.Wood(13);

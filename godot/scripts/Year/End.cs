@@ -347,10 +347,10 @@ public partial class EndCall : Control
 	public sealed record One(string Cut, string Head, string Says, Body Body);
 
 	/// <summary>Somebody as high as a finger, cut out in one piece and stood up.</summary>
-	private sealed class Figure { public TextureRect Pic = null!; public Vector2 Feet; public float Life, Lean, Hop, Phase, Bow; public bool Going; }
+	private sealed class Figure { public TextureRect Pic = null!; public Vector2 Feet; public float Life, Lean, Hop, Phase, Bow, Side, Step, Turn = 1, Faces = 1; public bool Going, Chair; }
 	private readonly List<Figure> _on = new();
 	private readonly RandomNumberGenerator _rng = new();
-	private double _next = 2, _t;
+	private double _next = 0.6, _t;
 
 	/// <param name="top">Where they begin, down the page.</param>
 	/// <param name="high">How much of it there is for them.</param>
@@ -382,7 +382,7 @@ public partial class EndCall : Control
 			pic.PivotOffset = new Vector2(pic.Size.X / 2, pic.Size.Y);
 			AddChild(pic);
 			var stone = thing || one.Cut == "wc_gravestone";
-			var f = new Figure { Pic = pic, Feet = new Vector2(x + 36, y + h - 10), Life = stone ? 0 : one.Body.Life, Phase = _rng.Randf() * 6 };
+			var f = new Figure { Pic = pic, Feet = new Vector2(x + 36, y + h - 10), Life = stone ? 0 : one.Body.Life, Phase = _rng.Randf() * 6, Chair = one.Cut is "wc_widow_c" or "wc_tuttle_chair" };
 			_on.Add(f);
 			Put(f);
 			// nothing comes on for the dead. It's there
@@ -408,24 +408,54 @@ public partial class EndCall : Control
 	{
 		var t = (float)_t;
 		var breath = f.Going ? 0 : f.Life * MathF.Sin(t * 1.9f + f.Phase);
-		f.Pic.Position = f.Feet - f.Pic.PivotOffset - new Vector2(0, f.Hop);
-		f.Pic.Scale = new Vector2(1, 1 + 0.009f * breath);
-		f.Pic.RotationDegrees = f.Lean + (f.Going ? 0 : 0.8f * f.Life * MathF.Sin(t * 0.8f + f.Phase) + f.Bow);
+		// (whoever's in a chair rocks)
+		var sway = f.Going ? 0 : f.Chair ? 4.2f * MathF.Sin(t * 1.7f + f.Phase) : 1.7f * f.Life * MathF.Sin(t * 0.9f + f.Phase);
+		f.Pic.Position = f.Feet - f.Pic.PivotOffset - new Vector2(-f.Side, f.Hop);
+		f.Pic.Scale = new Vector2(f.Turn, 1 + 0.012f * breath);
+		f.Pic.RotationDegrees = f.Lean + sway + f.Bow;
 	}
+
+	/// <summary>Something that people do while they're stood there.</summary>
+	private void Does(Figure f, int what)
+	{
+		if (f.Life <= 0 || f.Going) return;
+		if (f.Chair) { f.Bow = 6; return; }
+		switch (what)
+		{
+			case 0: f.Bow = f.Faces * 11; break;
+			case 1: f.Hop = 9; break;
+			case 2: f.Faces = -f.Faces; break;
+			default: f.Step = f.Step > 0 ? -9 : 9; break;
+		}
+	}
+
+	private Figure? _under;
 
 	public override void _Process(double delta)
 	{
 		if (Motion.Now == Motion.Level.None) return;
 		var dt = (float)Math.Min(delta, 0.1);
 		_t += dt;
-		foreach (var f in _on) { if (f.Life <= 0) continue; f.Bow = Mathf.MoveToward(f.Bow, 0, dt * 9); if (!f.Going) f.Hop = Mathf.MoveToward(f.Hop, 0, dt * 30); Put(f); }
-		_next -= dt;
-		if (_next > 0 || Cues.Busy) return;
+		foreach (var f in _on)
+		{
+			if (f.Life <= 0) continue;
+			f.Bow = Mathf.MoveToward(f.Bow, 0, dt * 13);
+			// round, as a piece of card goes round
+			if (f.Turn != f.Faces) f.Turn = Mathf.MoveToward(f.Turn, f.Faces, dt * 5);
+			if (!f.Going) { f.Hop = Mathf.MoveToward(f.Hop, 0, dt * 34); if (f.Side != f.Step) { f.Side = Mathf.MoveToward(f.Side, f.Step, dt * 26); f.Hop = Math.Max(f.Hop, 2.4f * Math.Abs(MathF.Sin(f.Side * 0.7f))); } }
+			Put(f);
+		}
+		if (Cues.Busy) return;
+		// whoever's pointed at knows it
+		var at = GetViewport().GetMousePosition();
+		var under = _on.FirstOrDefault(f => f.Life > 0 && new Rect2(f.Feet - new Vector2(38, 110), new Vector2(76, 114)).HasPoint(at));
+		if (under != _under) { _under = under; if (under != null) { Does(under, 0); under.Hop = 7; Sfx.Play("shuffle", -6, at: under.Feet.X); } }
+		_next -= dt * (Motion.Now == Motion.Level.Less ? 0.4f : 1);
+		if (_next > 0) return;
 		// one or other of them does something about it, now and then
-		_next = _rng.RandfRange(0.8f, 2);
+		_next = _rng.RandfRange(0.25f, 0.7f);
 		var one = _on[(int)(_rng.Randi() % (uint)_on.Count)];
-		if (one.Life < 0.5f) return;
-		if (_rng.Randf() < 0.5f) one.Bow = 7; else one.Hop = 4;
+		if (one.Life >= 0.5f || _rng.Randf() < 0.3f) Does(one, (int)(_rng.Randi() % 4));
 	}
 }
 

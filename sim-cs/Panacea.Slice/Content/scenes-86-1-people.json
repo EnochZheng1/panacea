@@ -686,7 +686,13 @@
         "label": "Put her on the ferry yourself, now, in the hat",
         "note": "It’s a nickel. The man at the gate will have to have one.",
         "when": "cash<0.05 & rules>=2",
-        "do": ["habit bradford -20", "harm bradford -4", "name 6", "flag b_sister", "gone bradford"],
+        "do": [
+          "habit bradford -20",
+          "harm bradford -4",
+          "name 6",
+          "flag b_sister",
+          "gone bradford"
+        ],
         "reply": "She waves from the rail. She isn’t waving quite at you. But it’s the right ferry, and she’s on it."
       },
       {
@@ -730,7 +736,14 @@
         "label": "Send word up to Bellevue, how her name’s spelled",
         "note": "It’s two miles, in the snow, and the policeman’s going that way.",
         "when": "cash<2 & rules>=2",
-        "do": ["habit bradford -20", "harm bradford -9", "name 2", "flag b_found", "unflag b_step", "gone bradford"],
+        "do": [
+          "habit bradford -20",
+          "harm bradford -9",
+          "name 2",
+          "flag b_found",
+          "unflag b_step",
+          "gone bradford"
+        ],
         "reply": "She’s in the ninth bed. It has her name over it, with the d in. “Somebody must have told them,” she says, to the eighth."
       },
       {

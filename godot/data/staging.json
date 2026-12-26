@@ -15,7 +15,7 @@
     "gait": "stride"
   },
   "k2w": {
-  "weather": "fair",
+    "weather": "fair",
     "gait": "stride",
     "cues": ["wipe_feet"]
   },
@@ -603,18 +603,18 @@
     "enter": "carried"
   },
   "zz_shut": {
-  "hour": 15
- },
- "zz_sell": {
-  "hour": 14,
+    "hour": 15
+  },
+  "zz_sell": {
+    "hour": 14,
     "weather": "rain"
   },
   "zz_holm": {
-  "hour": 10,
+    "hour": 10,
     "cues": ["door_held"]
   },
   "zz_reader": {
-  "hour": 11,
+    "hour": 11,
     "cues": ["door_held"]
   },
   "v_grady1": {

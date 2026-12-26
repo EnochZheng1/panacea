@@ -206,7 +206,7 @@ public sealed partial class Game
         .Replace("{whose}", S.Debt > 0 ? T("It comes out of Mr. Tuttle’s money.") : T("It comes out of your own, now."))
         .Replace("{ring}", S.Debt > 0 ? Space + T("She has seen the calendar by the stove, with a ring round the twenty-fourth. “We know you’ve your own.”") : Space + T("“We heard you’d paid yours,” she says. “It was in the paper.”"))
         .Replace("{due}", S.Debt > 0 ? T("Mr. Tuttle’s is due in a month.") : T("Nobody’s is due but theirs."))
-        .Replace("{havent}", S.Cash >= 4000 ? T("You have.") : T("You very nearly haven’t."))
+        .Replace("{havent}", S.Cash >= 4000 ? T("You have.") : S.Cash < 1000 && Rules > 1 ? T("It’s true, for once.") : T("You very nearly haven’t."))
         .Replace("{paper}", S.Debt > 0 ? F($"He unfolds the paper on your counter, and turns it round so that you can read it. It says {Money(S.Debt)}. In the till there is {Money(S.Cash)}.") : T("He puts his hand in his coat for the paper, and it isn’t there. It hasn’t been there for some time. He pats the place."));
 
     public static string Money(int cents) => cents < 0 ? "−" + Money(-cents) : cents % 100 == 0 ? $"${(cents / 100).ToString("#,0", CultureInfo.InvariantCulture)}" : $"${(cents / 100).ToString("#,0", CultureInfo.InvariantCulture)}.{cents % 100:00}";

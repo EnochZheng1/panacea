@@ -225,7 +225,7 @@ public partial class CounterScreen : Control
 				b = Kit.Choice(o.Label, fits ? o.Note : why, w, h, () => { }, cut, "", narrow ? 19 : 20, fits ? new[] { says } : Array.Empty<Chip>(), 2);
 				b.Disabled = true; Print.Refuses(b);
 				b.AddThemeStyleboxOverride("disabled", Print.Box(new Color("d9d4c6"), Print.Ink, 1, 0));
-				b.SetMeta("card", F($"{o.Label} | shut: {why}"));
+				b.SetMeta("card", o.Label + " | " + F($"shut: {why}"));
 				if (b.GetChildOrNull<Control>(0) is { } face) { face.OffsetRight = -34; foreach (var l in face.GetChildren().OfType<Label>()) l.Modulate = new Color(1, 1, 1, 0.62f); }
 				if (options.Count > 1) b.AddChild(new Numeral(cards.Count + 1) { Position = new Vector2(w - 26, 6), Modulate = new Color(1, 1, 1, 0.5f) });
 				_bench.AddChild(Kit.At(b, x, y, w, h));

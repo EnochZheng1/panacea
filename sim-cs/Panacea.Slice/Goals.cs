@@ -130,6 +130,9 @@ public sealed partial class Game
     /// <summary>What he'd take for the house; and what it's worth having over, when he's had his.</summary>
     public const int HousePrice = 24000, Hundred = 10000;
 
+    /// <summary>"a hundred", "three hundred", "thirteen hundred"; in Chinese, which has no such thing as thirteen hundred, the sum itself.</summary>
+    private static string Hundreds(int n) => n == 1 ? T("a hundred") : IsEnglish ? F($"{Count(n)} hundred") : Count(n * Hundred / 100);
+
     private List<BigGoal> Bars85()
     {
         var note = Note85();

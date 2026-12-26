@@ -509,6 +509,14 @@
           "news country"
         ],
         "reply": "She writes it down: six dollars, and the date, and your name, under the heading of money owed. “I shall send it,” says Miss Marino. “I have never not sent it.”"
+      },
+      {
+        "id": "go",
+        "label": "Tell her she should go, if she has to walk",
+        "note": "Easily said. It is a hundred and ten miles.",
+        "when": "cash<6 & rules>=2",
+        "do": ["flag truth_marino", "trust marino 1", "name 2"],
+        "reply": "“Yes,” says Miss Marino. She doesn’t ask what on. It is a tactful silence, and it is meant for you."
       }
     ]
   },
@@ -586,6 +594,14 @@
           "news bed"
         ],
         "reply": "Miss Haviland comes for her in a cab, and is rude to the driver about the springs. In three weeks she has her well enough for the Vineland train, and puts her on it."
+      },
+      {
+        "id": "stove",
+        "label": "Let her do her sewing by the stove",
+        "note": "It’s warm, and it’s dry. It isn’t New Jersey.",
+        "when": "cash<6 & !f.haviland_friend & rules>=2",
+        "do": ["trust marino 2", "name 2"],
+        "reply": "She does buttonholes until the lamp goes, and pays for her place with a cuff. She coughs into it, so as not to disturb the customers."
       },
       {
         "id": "sums",

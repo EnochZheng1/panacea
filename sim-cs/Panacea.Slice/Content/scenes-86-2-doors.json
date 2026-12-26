@@ -183,6 +183,14 @@
         "note": "It costs a dollar. It’s a good chair.",
         "do": ["cash -100", "name 6", "flag no_store", "flag sent_chair"],
         "reply": "He puts it in the window, with a ticket on it. It’s sold by the Friday."
+      },
+      {
+        "id": "say",
+        "label": "Say that they might be let sit on them",
+        "note": "It costs nothing. It’ll be nothing that it does.",
+        "when": "cash<1 & rules>=2",
+        "do": ["name 3", "flag no_store"],
+        "reply": "“I could put up a notice,” says Mr. Vance. He does put one up. It says that there are seats."
       }
     ]
   },

@@ -121,6 +121,14 @@
         "reply": "On the first night he curses you. On the second he curses the ice. On the third he asks what there is to eat."
       },
       {
+        "id": "late",
+        "label": "Keep the shop open, and sit with him at night",
+        "note": "You haven’t a week to lose. It’ll be the days that are bad.",
+        "when": "cash<5 & rules>=2",
+        "do": ["habit kraus -5", "harm kraus -2", "trust kraus 3", "name 2"],
+        "reply": "You go down each morning, and sell what there is to sell. He hears it through the floor. “I counted the bell,” says Mr. Kraus. He gets most of the way."
+      },
+      {
         "id": "no",
         "label": "Refuse him",
         "note": "He will go where he is not refused.",
@@ -613,6 +621,14 @@
         "note": "$2, from the dealer on Grand street.",
         "do": ["cash -200", "name 8", "news chairs", "trust bradford 2"],
         "reply": "By October there are four, and you sell a good deal of peppermint."
+      },
+      {
+        "id": "crate",
+        "label": "Turn a crate over for her",
+        "note": "It says THIS SIDE UP. It won’t be.",
+        "when": "cash<2 & rules>=2",
+        "do": ["name 5", "trust bradford 1"],
+        "reply": "She sits on it the whole of Friday, and says that it’s very comfortable. It says GLASS, all down one side of her."
       },
       {
         "id": "shop",

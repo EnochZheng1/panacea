@@ -26,7 +26,11 @@ public partial class Notice : PanelContainer
 		var C = HorizontalAlignment.Center;
 		var h = headline == null ? null : g.C.LineBy[headline];
 		var text = h == null ? "" : g.LineText(h);
-		if (h != null) v.AddChild(Kit.Wood(text, S(Wide(text) > 34 ? 25 : Wide(text) > 22 ? 30 : 38), C));
+		if (h != null)
+		{
+			var size = S(Wide(text) > 34 ? 25 : Wide(text) > 22 ? 30 : 38);
+			v.AddChild(Kit.Wood(DeskArt.Breathe(text, Print.Rye, size, width - 2 * (int)(14 * scale) - 2, 4), size, C));
+		}
 		else v.AddChild(Kit.Italic(T("Your headline"), S(24), C, new Color(Print.Ink, 0.5f)));
 		v.AddChild(Print.Rule(2f, 0));
 		var audience = h == null || h.Audience == "" ? "everyone" : h.Audience;

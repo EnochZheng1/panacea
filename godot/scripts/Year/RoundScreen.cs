@@ -550,7 +550,7 @@ public partial class DecemberScreen : Control
 		var enough = G.S.Cash >= wants;
 		var most = Math.Min(G.S.Cash, wants);
 		var pay = Kit.Choice(enough ? T("Pay it") : F($"Put by the {Game.Money(most)}"), enough ? F($"There will be {Game.Money(G.S.Cash - wants)} left to begin the year on.") : T("It won’t be enough. It would be nearer."), 602, 150, () => { G.PutBy(most); Sfx.Play("nickels"); _main.Save(); Tallied(); }, titleSize: 24, chips: G.Chips(G.ForecastPut(most)));
-		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 602, 150, Tallied, titleSize: 24, chips: new List<Chip>());
+		var keep = Kit.Choice(T("Keep it in the till"), T("There’s always January."), 602, 150, () => { if (G.LeaveIt()) _main.Save(); Tallied(); }, titleSize: 24, chips: new List<Chip>());
 		foreach (var b in new[] { pay, keep }) b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
 		AddChild(Kit.At(pay, 32, 596, 602, 150));
 		AddChild(Kit.At(keep, 646, 596, 602, 150));

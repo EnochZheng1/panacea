@@ -20,7 +20,7 @@
 - 报纸标题按中文报纸标题写，不加句号；原文标题里分两句的，用空格或逗号隔开都行。
 - `{dr}` 是玩家取的名字，可能是中文也可能是英文，译成"{dr}医生"之类。`{n}` `{N}` 填进来的是中文数字，用在量词前面（两、三、十二、一百零五），所以后面一定要跟量词：`{n}瓶`、`{n}个人`、`{n}打`。`{0}` `{1}` 看上下文：是数字的同样处理；钱数填进来是 `$25` 这样的。
 - 只为英文单复数服务的空（`{are}` `{have}` `{were}`、填 "s" 的 `{1}`、填 "was/were" 的）一律删掉。
-- 信里的 `[方括号]` 是分拣员会停下来看的字：译文里标出同样几个，顺序相同，而且方括号里的字必须和下表"格子上的字"完全一样，例如 `[头]疼`、`[咳]得`、`上[楼梯]`。句子要为它让路。
+- 信里的 `[方括号]` 是分信的会停下来看的字：译文里标出同样几个，顺序相同，而且方括号里的字必须和下表"格子上的字"完全一样，例如 `[头]疼`、`[咳]得`、`上[楼梯]`。句子要为它让路。
 - 不要出现 `::` 和 `|`，不要出现半角引号 "。
 
 ## 钱和分量
@@ -43,7 +43,7 @@ grain 格令；ounce 盎司；dozen 打；bottle 瓶；box（药粉）盒；powd
 | the Book                                                                        | 账本                                                       |
 | the round / the barrow / the door(s)                                            | 送货 / 手推车 / 门（"一扇门"指一个主顾：杂货铺、施诊所……） |
 | the sack / the rack / a hole / the last hole / the scales                       | 邮袋 / 分信架 / 格子 / 最后一格 / 天平                     |
-| a printed letter / the sorter / returned to sender / postmaster, postmistress   | 印好的回信 / 分拣员 / 退回原处 / 邮局长                    |
+| a printed letter / the sorter / returned to sender / postmaster, postmistress   | 印好的回信 / 分信的 / 退回原处 / 邮局长                    |
 | the talk / your name in the ward                                                | 闲话 / 你在这一区的名声                                    |
 | ward / alderman / coroner / inquest / jury                                      | 区 / 市议员 / 验尸官 / 死因审理 / 陪审团                   |
 | consumption / dropsy / croup / summer complaint / teething / nerves / the liver | 肺痨 / 水肿 / 哮吼 / 夏季腹泻 / 出牙 / 神经 / 肝           |

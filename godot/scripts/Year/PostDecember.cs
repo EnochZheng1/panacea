@@ -193,7 +193,7 @@ public partial class PostDecember : Control
 			{
 				var way = Ways[j];
 				var on = _what[k] == way;
-				var text = way switch { "sell" => F($"SELL {Game.Money(x.Cents)}"), "keep" => T("KEEP"), "burn" => T("BURN"), _ => F($"WRITE −{Game.Money(Game.ToWrite(x))}") };
+				var text = way switch { "sell" => F($"SELL {Game.Money(x.Cents)}"), "keep" => T("KEEP"), "burn" => T("BURN"), _ => F($"WRITE −{(Game.ToWrite(x) < 100 ? Game.Cents(Game.ToWrite(x)) : Game.Money(Game.ToWrite(x)))}") };
 				var c = Print.Button(text, 15, sound: "string");
 				c.AddThemeStyleboxOverride("normal", Print.Box(on ? Print.Ink : Kit.White, Print.Ink, 2, 3));
 				c.AddThemeStyleboxOverride("hover", Print.Box(on ? Print.Ink : Print.Paper, Print.Ink, 3, 3));
@@ -318,7 +318,8 @@ public partial class PostDecember : Control
 		v.AddChild(Print.Rule(2f, 0));
 		v.AddChild(Kit.Italic(G.Ending87, 26, C));
 		v.AddChild(Print.Rule(2f, 0));
-		v.AddChild(Kit.Roman(F($"{G.S.Names:#,0} people wrote. You opened {Game.Count(G.S.Opened.Count)} of the letters, and the rack did the others.") + (G.Back == 0 ? "" : Space + F($"{G.Back:#,0} came back.")) + (G.ToldOf.Count == 0 ? "" : Space + (G.ToldOf.Count == 1 ? T("Somebody wrote to you about one more.") : F($"Somebody wrote to you about {Game.Count(G.ToldOf.Count)} more."))), 23, C));
+		// (how many came back, and how many you were told of, is in what’s said of the year)
+		v.AddChild(Kit.Roman(F($"{G.S.Names:#,0} people wrote. You opened {Game.Count(G.S.Opened.Count)} of the letters, and the rack did the others."), 23, C));
 		if (G.GoalText87.Length > 0) v.AddChild(Kit.Roman(G.GoalText87 + Space + F($"There is {Game.Money(G.S.Cash)} in the till."), 23, C));
 		AddChild(Kit.At(v, 150, 28, 980));
 		AddChild(Kit.At(Kit.Picture("wc_blizzard", 210), 440, 440, 400, 210));

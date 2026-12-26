@@ -52,7 +52,7 @@ public sealed partial class Game
     }
 
     /// <summary>What the board's headed with: how long it is till the next book's shut.</summary>
-    public string ThisStep => Step switch { 1 => T("This month"), 2 => T("These two months"), _ => T("This quarter") };
+    public string ThisStep => Year >= 1888 ? T("This year") : Step switch { 1 => T("This month"), 2 => T("These two months"), _ => T("This quarter") };
     /// <summary>Whether what's in the till wouldn't meet the rent, now that the year's half over, or whether there's nothing in it.</summary>
     private bool Shortish => S.Cash <= 0 || Of(S.Month) > 6 && S.Cash < S.Rent * Step && !Shut;
 
@@ -91,7 +91,7 @@ public sealed partial class Game
         }
         var six = Ambitions();
         var done = six.Count(a => a.Done);
-        Add("list", "list", F($"{done} of {six.Count}"), 0, T("the list"), F($"What the year is for, and six other things that it might be. {(done == 0 ? T("None") : Cap(Count(done)))} done."), done);
+        Add("list", "list", F($"{done} of {six.Count}"), 0, T("the list"), done == 0 ? T("What the year is for, and six other things that it might be. None done.") : F($"What the year is for, and six other things that it might be. {Cap(Count(done))} done."), done);
         return new(date, under, Big(), cells);
     }
 

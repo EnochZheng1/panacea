@@ -87,7 +87,7 @@ public sealed partial class Game
                 if (e.Why == "rent") return Of("note", T("he’ll think about the rent"), T("Whoever owes him nothing by the autumn finds that the house has gone up."));
                 return Of("coin", F($"{Signed(-(long)a)} a month"), F($"Rent and wages. They’d be {Cents(S.Rent + (long)a)} a month."));
             case Stat.Name:
-                return Of("rosette", e.Why switch { "each" => Year == 1885 ? F($"{Points(a)} every month") : F($"{Points(a)} each edition"), _ => Points(a) is "+0" or "−0" ? T("good name won’t rise") : Points(a) }, e.Why == "cap" || Points(a) is "+0" ? Capped : e.Why == "verdict" ? T("When they’ve sat.") : e.Why == "order" ? T("They’d have sent twice.") : F($"The shop’s name is {S.GoodName:0} now, of a hundred."));
+                return Of("rosette", e.Why switch { "each" => Year == 1885 ? F($"{Points(a)} every month") : F($"{Points(a)} each edition"), _ => Points(a) is not ("+0" or "−0") ? Points(a) : a < 0 || e.Why is "word" or "order" ? T("no good name to lose") : T("good name won’t rise") }, e.Why == "cap" || Points(a) is "+0" ? Capped : e.Why == "verdict" ? T("When they’ve sat.") : e.Why == "order" ? T("They’d have sent twice.") : F($"The shop’s name is {S.GoodName:0} now, of a hundred."));
             case Stat.Talk: return Of("speech", Points(a) is "+0" or "−0" ? a < 0 ? "−1" : "+1" : Points(a), e.Why == "verdict" ? T("When they’ve sat.") : F($"The talk against you is {S.Talk:0} now, of a hundred."));
             case Stat.Trust: return Of("heart", To(e.Who, Halves(a)), T("What they think of you, in hearts. There are five."));
             case Stat.Ward: return Of("coin", F($"{Signed((long)a)}, from the ward"));
@@ -117,7 +117,7 @@ public sealed partial class Game
                 return e.Why switch
                 {
                     "dozens" => Of("door", a < 0 ? F($"{n} dozen less") : F($"{n} dozen more"), C.DoorBy[e.Who].Name),
-                    "more" => Of("door", T("wants more"), T("A dozen more, the next time.")),
+                    "more" => Of("door", T("will want more"), T("A dozen more, the next time.")),
                     "full" => Of("door", T("would have more"), T("There’s none to spare. The still makes no more than it makes.")),
                     "less" => Of("door", T("wants less"), T("A dozen less, the next time.")),
                     "unfelt" => Of("door", T("wants less"), T("They’d want one that’s felt. It’ll be two dozen less.")),
@@ -131,7 +131,7 @@ public sealed partial class Game
                 : e.Why == "late" ? Of("heads", F($"{n} fewer callers"), T("It’s a third night. You’d not be down in time to open."))
                 : e.Why == "haviland" ? Of("heads", a < 0 ? F($"{n} fewer a month") : F($"{n} more a month"), a < 0 ? T("They were hers to send.") : T("Miss Haviland would send them, for as long as there’s nothing in it.")) : Of("heads", F($"{n} more a month"), T("In at the door, without a notice."));
             case Stat.BottleCost: return e.Why == "wash" ? Of("bottle", F($"{Cents(n)} less a bottle"), T("To fill, next month.")) : Of("bottle", F($"{Cents(n)} less a bottle"), T("To fill."));
-            case Stat.DoorPrice: return Of("door", a < 0 ? F($"{Cents(n)} less a bottle") : F($"{Cents(n)} more a bottle"), T("From every door."));
+            case Stat.DoorPrice: return Of("door", a < 0 ? F($"{Cents(n):0} less a bottle") : F($"{Cents(n)} more a bottle"), T("From every door."));
             case Stat.Risk:
                 return e.Why == "fewer" ? Of("grave", F($"{n} in 100 fewer hurt"), T("Of whoever buys it, and doesn’t say who it’s for."))
                     : new Chip("grave", RiskShort(e.Odds), e.Odds >= RiskyAt ? ChipLook.Hurts : ChipLook.Likely, e.Why == "edition" ? F($"Behind that door, every time you go round. {RiskWords(e.Odds)}") : RiskWords(e.Odds), e);

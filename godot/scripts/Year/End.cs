@@ -233,7 +233,7 @@ public partial class EndScreen : Control
 		}
 		foreach (var s in G.S.Sales.Where(s => s.Month == 1).Take(9))
 		{
-			leaf.AddChild(Kit.At(Kit.Italic(F($"{G.C.CastBy[s.Person].Name}. Sold, one. {Game.Money(s.Price)}."), 22, color: old, wrap: false), 300, y, 760));
+			leaf.AddChild(Kit.At(Kit.Italic(F($"{G.C.CastBy[s.Person].Name}. Sold, one. {Game.Cents(s.Price)}."), 22, color: old, wrap: false), 300, y, 760));
 			y += 33.5f;
 		}
 		y = Math.Max(y, 100 + 33.5f * 5);

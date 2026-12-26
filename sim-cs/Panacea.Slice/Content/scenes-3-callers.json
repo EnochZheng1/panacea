@@ -916,7 +916,7 @@
       {
         "id": "sit",
         "label": "Tell her you’ll ask at the Dispensary",
-        "when": "!spirit",
+        "when": "!spirit | cash<1 & rules>=2",
         "note": "It costs nothing. It’s nine blocks.",
         "do": ["name 2"],
         "reply": "“Everybody’s going to ask,” says Miss Lutz. She thanks you. She goes back, since the dinner hour is twenty minutes."

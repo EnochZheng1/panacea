@@ -142,6 +142,7 @@ public sealed partial class Game
         // an owner pays himself, and the boy
         if (S.Flags.Contains("owns")) Costs(-900, T("The house is yours"));
         S.Flags.Remove("short");
+        S.Purse = Math.Max(0, S.Cash - S.Debt);
         Talk(S.Talk * 0.75, T("A new year"));
         Slot("syrup");
         Slot("bitters");
@@ -375,6 +376,7 @@ public sealed partial class Game
         if (second) S.Flags.Add("goal2");
         else if (id == "works" && S.Flags.Contains("was_works")) S.Flags.Add("sugar");
         S.AimCost = aim.Cost;
+        S.Purse = Math.Max(0, S.Cash + S.PutBy - S.Debt);
         return true;
     }
 

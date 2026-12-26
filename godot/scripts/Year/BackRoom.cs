@@ -592,7 +592,7 @@ public partial class BackRoom : Control
 				var name = Kit.Italic("", LargePrint.Pick(18, 18, 19), wrap: false);
 				name.ClipText = true;
 				AddChild(Kit.At(name, x, y, 78, 24));
-				var bar = new Bar { Position = new Vector2(x + 80, y + 5), Size = new Vector2(62, 14) };
+				var bar = new Bar { Position = new Vector2(x + 80, y + 5), Size = new Vector2(54, 14) };
 				AddChild(bar);
 				var over = new Control { MouseFilter = MouseFilterEnum.Stop };
 				var n = i;
@@ -614,12 +614,12 @@ public partial class BackRoom : Control
 			public override void _Process(double delta) { if (Math.Abs(_shown - _has) < 0.002f) return; _shown = Mathf.Lerp(_shown, _has, 1 - MathF.Exp(-(float)delta * 12)); QueueRedraw(); }
 			public override void _Draw()
 			{
-				DrawRect(new Rect2(0, 1, 62, 12), Print.Ink);
-				DrawRect(new Rect2(1.6f, 2.6f, 58.8f, 8.8f), Print.Paper);
-				DrawRect(new Rect2(1.6f, 2.6f, 58.8f * _shown, 8.8f), Print.Ink);
+				DrawRect(new Rect2(0, 1, 54, 12), Print.Ink);
+				DrawRect(new Rect2(1.6f, 2.6f, 50.8f, 8.8f), Print.Paper);
+				DrawRect(new Rect2(1.6f, 2.6f, 50.8f * _shown, 8.8f), Print.Ink);
 				// where it begins to be the right one; and a tick, once it is
-				if (_mark > 0) { var x = 1.6f + 58.8f * _mark; DrawRect(new Rect2(x - 2.4f, -2, 4.8f, 18), Kit.White); DrawRect(new Rect2(x - 1, -2, 2, 18), Print.Ink); }
-				if (_right) DrawPolyline(new[] { new Vector2(-14, 7), new Vector2(-10, 12), new Vector2(-3, 0) }, Print.Ink, 2.4f, true);
+				if (_mark > 0) { var x = 1.6f + 50.8f * _mark; DrawRect(new Rect2(x - 2.4f, -2, 4.8f, 18), Kit.White); DrawRect(new Rect2(x - 1, -2, 2, 18), Print.Ink); }
+				if (_right) DrawPolyline(new[] { new Vector2(57, 7), new Vector2(61, 12), new Vector2(68, 0) }, Print.Ink, 2.4f, true);
 			}
 		}
 	}

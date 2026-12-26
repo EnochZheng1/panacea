@@ -139,7 +139,9 @@
     "It is not against the law, and it did no great harm, and the writer can’t say why he minds it."
   ],
   "end:close:silent": ["The writer came away with a paper of peppermints. He slept."],
-  "end:close:busy": ["He sells a good deal of it. The writer has tried to account for that, and can’t."],
+  "end:close:busy": [
+    "He sells a good deal of it. The writer has tried to account for that, and can’t."
+  ],
   "end:close:plain": [
     "He does not sell a great deal. The writer thought that ought to be said as well."
   ],

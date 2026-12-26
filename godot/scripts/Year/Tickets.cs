@@ -146,6 +146,7 @@ public partial class Tickets : Control
 		Stat.Till or Stat.Trust or Stat.Name or Stat.Regulars or Stat.Walkins or Stat.Firm or Stat.Growth or Stat.DoorPrice => e.Amount < 0,
 		Stat.Talk or Stat.Costs => e.Amount > 0,
 		Stat.Away or Stat.Leaves or Stat.Feeneys or Stat.Shuts or Stat.SentBack => true,
+		Stat.Habit => e.Why is "wants" or "can't",
 		_ => false,
 	};
 

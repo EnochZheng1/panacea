@@ -602,13 +602,19 @@
   "cut": "wc_tuttle_chair",
     "enter": "carried"
   },
-  "zz_sell": {
+  "zz_shut": {
+  "hour": 15
+ },
+ "zz_sell": {
+  "hour": 14,
     "weather": "rain"
   },
   "zz_holm": {
+  "hour": 10,
     "cues": ["door_held"]
   },
   "zz_reader": {
+  "hour": 11,
     "cues": ["door_held"]
   },
   "v_grady1": {

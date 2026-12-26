@@ -54,7 +54,7 @@ public sealed partial class Game
     /// <summary>What the board's headed with: how long it is till the next book's shut.</summary>
     public string ThisStep => Step switch { 1 => T("This month"), 2 => T("These two months"), _ => T("This quarter") };
     /// <summary>Whether what's in the till wouldn't meet the rent, now that the year's half over, or whether there's nothing in it.</summary>
-    private bool Shortish => S.Cash <= 0 || Of(S.Month) > 6 && S.Cash < S.Rent * Step && !Shut;
+    private bool Shortish => !(Year == 1885 && S.Flags.Contains("free")) && (S.Cash <= 0 || Of(S.Month) > 6 && S.Cash < S.Rent * Step && !Shut);
 
     /// <summary>Everything that the strip shows. It's cheap, and can be asked for on every change.</summary>
     public Strip StripNow()
@@ -90,10 +90,13 @@ public sealed partial class Game
             }
         }
         var six = Ambitions();
-        var done = six.Count(a => a.Done);
-        Add("list", "list", F($"{done} of {six.Count}"), 0, T("the list"), F($"What the year is for, and six other things that it might be. {(done == 0 ? T("None") : Cap(Count(done)))} done."), done);
+        // (what holds counts from the first, so that it's seen to go)
+        int done = six.Count(a => a.Done), holds = six.Count(a => a.Holds);
+        Add("list", "list", F($"{done + holds} of {six.Count}"), 0, T("the list"), F($"What the year is for, and six other things that it might be.") + Space + ListWords(done, holds), done + holds);
         return new(date, under, Big(), cells);
     }
+
+    private static string ListWords(int done, int holds) => done == 0 && holds == 0 ? T("None of them, so far.") : holds == 0 ? F($"{Cap(Count(done))} done.") : done == 0 ? F($"{Cap(Count(holds))} {(holds == 1 ? "is" : "are")} so, as things stand, and {(holds == 1 ? "has" : "have")} to be so on the last day.") : F($"{Cap(Count(done))} done; and {Count(holds)} so, as things stand, that {(holds == 1 ? "has" : "have")} to be so on the last day.");
 
     private string TillNote()
     {

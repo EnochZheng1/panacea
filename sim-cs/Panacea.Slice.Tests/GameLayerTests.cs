@@ -342,6 +342,102 @@ public class GameLayerTests
         }, to: 1887));
     }
 
+    /// <summary>The word goes by the mark, the mark only goes forward and is always there, whatever's extra is IF YOU CAN; and what's won stays won.</summary>
+    [Fact]
+    public void TheBarNeverContradictsItself()
+    {
+        int marks = 0, extra = 0, won = 0;
+        Each(6, (kind, i) =>
+        {
+            var last = new Dictionary<string, double>();
+            var count = 0;
+            Players.Play(kind, $"bar{i}", g =>
+            {
+                if (g.Year > 1905 || g.AimDue || g.Goal == null && g.Year is 1886 or 1887) return;
+                var at = $"{kind}{i} {g.S.Month} {g.S.Phase}";
+                foreach (var b in g.Bars())
+                {
+                    Assert.True(b.Kind is not ("over" or "wish") || b.Pace == Pace.Can && b.Word == "IF YOU CAN", $"{at}: {b.Short} {b.Word}");
+                    if (b.Pace == Pace.Can) Interlocked.Increment(ref extra);
+                    if (b.Pace is Pace.Done or Pace.Lost || b.Cost == 0) continue;
+                    var key = $"{g.Year} {b.Kind} {b.Cost}";
+                    Assert.True(b.MarkAt > 0 && b.MarkAt >= last.GetValueOrDefault(key) - 1e-9, $"{at}: {b.Short}, the mark at {b.MarkAt} from {last.GetValueOrDefault(key)}");
+                    last[key] = b.MarkAt;
+                    Interlocked.Increment(ref marks);
+                    // on Christmas Eve it's only whether it's there
+                    if (g.S.Month == 12) continue;
+                    var past = b.Black + b.Lined - b.MarkAt;
+                    if (b.Pace == Pace.Good) Assert.True(past >= -Game.ShortOf - 0.001, $"{at}: {b.Short}, {b.Word}, and {past}");
+                    if (b.Pace is Pace.Close or Pace.Behind) Assert.True(past < 0, $"{at}: {b.Short}, {b.Word}, and {past}");
+                }
+                // nobody who's behind is told to go on as he is, and nothing's said that isn't so any more
+                if (g.Year < 1888)
+                {
+                    var big = g.Big();
+                    foreach (var h in g.ThisMonth.Where(h => !h.Met))
+                    {
+                        if (big.Pace is Pace.Close or Pace.Behind && big.ToFind > 0) Assert.DoesNotContain("Go on as you are", h.Say);
+                        var fresh = g.Hints().First(x => x.Id == h.Id);
+                        Assert.Equal((fresh.Say, fresh.Why), (h.Say, h.Why));
+                    }
+                    // what's on the strip is what's done, and what holds; and it's what's ticked when the year's out, if nothing happens to it
+                    var six = g.Ambitions();
+                    Assert.StartsWith($"{six.Count(a => a.Done || a.Holds)} of", g.StripNow().Cells.First(c => c.Id == "list").Figure);
+                    if (g.S.Month == 1 && g.S.Phase == Phase.Counter && g.S.At == 0) Assert.Equal(3, six.Count(a => a.Holds));
+                    if (g.S.Month is 12 or 24 or 36 && g.S.Phase == Phase.Paper) count = six.Count(a => a.Done || a.Holds);
+                    if (g.S.Phase == Phase.Closed && count > 0) { Assert.InRange(six.Count(a => a.Done), count - 1, count + 2); count = 0; }
+                }
+                if (g.Year != 1885 || !g.S.Flags.Contains("free") || g.S.Phase is Phase.Reckoning or Phase.Closed) return;
+                Assert.True(g.Big().Stamp.Length > 0 && g.Bars().All(b => b.Pace == Pace.Done), $"{at}: {g.Big().Short}");
+                Assert.False(g.StripNow().Cells.First(c => c.Id == "till").Turned);
+                if (g.S.Phase == Phase.Paper) Assert.True(g.SlipNow()!.Now.Stamp.Length > 0);
+                Interlocked.Increment(ref won);
+            }, to: 1906);
+        });
+        Assert.True(marks > 5000 && extra > 500 && won > 100, $"{marks} {extra} {won}");
+    }
+
+    [Fact]
+    public void TheMorningThatHeComesSaysWhatsTrue()
+    {
+        int there = 0, ward = 0, not = 0;
+        Each(16, (kind, i) => Players.Play(kind, $"eve{i}", g =>
+        {
+            if (g.S.Month != 12 || g.S.Phase != Phase.Counter || g.S.At != 0 || g.S.Debt <= 0 || g.S.Flags.Contains("free")) return;
+            var h = g.ThisMonth[0];
+            var find = g.S.Debt - g.S.Cash;
+            Assert.True(h.Id == "eve" && h.Say.Contains(Game.Cents(g.S.Cash)) && h.Say.Contains(Game.Cents(g.S.Debt)), h.Say);
+            Assert.DoesNotContain(g.ThisMonth, x => x.Id == "steady");
+            if (find <= 0) Interlocked.Increment(ref there);
+            else if (g.S.Flags.Contains("buying")) return;
+            else if (g.S.GoodName >= Game.WardAt && find <= Game.WardGives) { Assert.Contains("Yours does", h.Why); Interlocked.Increment(ref ward); }
+            else { Assert.DoesNotContain("Yours does", h.Why); Interlocked.Increment(ref not); }
+        }));
+        Assert.True(there > 10 && ward > 3 && not > 10, $"{there} {ward} {not}");
+    }
+
+    /// <summary>Where the only kind card costs money that isn't there, there's another that costs something else.</summary>
+    [Fact]
+    public void AKindThingCanBeDoneWithNothing()
+    {
+        var c = Content.Load();
+        static double By(ChoiceDef x, string what) => x.Do.Select(d => d.Split(' ')).Where(d => d[0] == what).Sum(d => double.Parse(d[^1], System.Globalization.CultureInfo.InvariantCulture));
+        static bool Kind(ChoiceDef x) => By(x, "name") >= 0 && By(x, "trust") >= 0 && (By(x, "name") > 0 || By(x, "trust") > 0 || x.Do.Any(d => d.StartsWith("verdict truth", StringComparison.Ordinal))) && !x.Do.Any(d => d.StartsWith("feeney", StringComparison.Ordinal));
+        // somebody with nothing in his pocket: whatever else has to be so, is
+        static bool Poor(ChoiceDef x) => string.IsNullOrEmpty(x.When) || x.When.Split('|').Any(or => or.Split('&').Select(t => t.Trim()).All(t => !t.StartsWith("cash>", StringComparison.Ordinal)));
+        var wrong = new List<string>();
+        var n = 0;
+        foreach (var s in c.Scenes.Where(s => s.Year < 1888 && !(s.When ?? "").Contains("cash>=")))
+        {
+            var costs = s.Choices.Where(x => By(x, "cash") <= -50 && Kind(x) && x.Then == null).ToList();
+            if (costs.Count == 0) continue;
+            n++;
+            if (!s.Choices.Any(x => By(x, "cash") > -50 && Poor(x) && Kind(x) && x.Then == null)) wrong.Add(s.Id);
+        }
+        Assert.True(n > 15, $"{n}");
+        Assert.Equal([], wrong);
+    }
+
     [Fact]
     public void ThereIsAlwaysANextThingUntilChristmas()
     {
@@ -358,7 +454,7 @@ public class GameLayerTests
                 kinds[b.Kind] = true;
                 if (b.Pace == Pace.Lost) return;
                 // the last of them is never done with; and the others have their stamps on
-                Assert.True(b.Pace != Pace.Done && b.Stamp.Length == 0 || g.S.Month == 12 && bars.Count == 1, $"{kind}{i} {g.S.Month} {b.Short} {b.Stamp}");
+                Assert.True(b.Pace != Pace.Done && b.Stamp.Length == 0 || g.S.Flags.Contains("free"), $"{kind}{i} {g.S.Month} {b.Short} {b.Stamp}");
                 Assert.All(bars.SkipLast(1), x => Assert.NotEqual("", x.Stamp));
                 Assert.DoesNotContain("−", b.Short + b.Line + b.Note);
                 // and the word isn't changed for a dollar and a half

@@ -191,6 +191,7 @@ public sealed partial class Game
         }
         S.Remedies.Add(new Remedy { Id = "powder", Name = F($"Dr. {Doctor}’s Powders"), Price = Quarter });
         S.Words.AddRange(["HEAD", "COUGH", "BABY"]);
+        S.Purse = Math.Max(0, S.Cash + S.PutBy - S.Debt);
         S.Holes = 3 + (done && was == "house" ? 1 : 0);
         // the agent has put one plate out already, by way of a sample
         Arrive(170, "everyone");

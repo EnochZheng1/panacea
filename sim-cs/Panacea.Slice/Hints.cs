@@ -7,8 +7,8 @@ public sealed class Hint
 {
     public required string Id { get; init; }
     public required int Rank { get; init; }
-    public required string Say { get; init; }
-    public required string Why { get; init; }
+    public required string Say { get; set; }
+    public required string Why { get; set; }
     public required Phase[] On { get; init; }
     public bool Met { get; internal set; }
     internal Func<bool> Is { get; init; } = () => false;
@@ -73,14 +73,25 @@ public sealed partial class Game
         if (Year == 1885)
         {
             Add("last", 95, month == 11 && S.Cash < S.Debt, () => F($"Find {Cents(S.Debt - S.Cash)} this month."), () => T("He comes on the twenty-fourth of December, and December isn’t counted till the thirty-first."), () => S.Cash >= S.Debt, Phase.Counter, Phase.Desk);
-            Add("poor", 88, S.Cash < 500 && month > 1, () => T("Print a corner this month, or nothing."), () => F($"There’s {Cents(S.Cash)} in the till. What you can’t meet goes on the note, with fifteen cents on every dollar."), () => Pressed() && !Printed(a => a.Size > 0), Phase.Desk, Phase.Counter);
+            // on the day, what's true, and nothing that it's too late for
+            if (month == LastMonth && S.Debt > 0 && !S.Flags.Contains("free") && !S.Flags.Contains("lost"))
+            {
+                int find = Math.Max(0, S.Debt - S.Cash), up = WardGives / 100;
+                Add("eve", 102, true, () => find == 0 ? F($"Mr. Tuttle’s in today, for {Cents(S.Debt)}. There’s {Cents(S.Cash)} in the till.") : F($"Mr. Tuttle’s in today, for {Cents(S.Debt)}. There’s {Cents(S.Cash)} in the till, and {Cents(find)} wanting."),
+                    () => find == 0 ? T("It’s only to be handed over.")
+                        : S.Flags.Contains("buying") ? T("The shop is the security. The ward won’t find it for a man who’s buying a house.")
+                        : S.GoodName < WardAt ? F($"A ward that thought well of you would find up to {up} dollars of it. That wants a good name of {WardAt}, and yours is {S.GoodName:0}.")
+                        : find <= WardGives ? F($"A ward that thinks well of you will find up to {up} dollars of it. Yours does: your good name’s {S.GoodName:0}, and it wants {WardAt}.")
+                        : F($"The ward thinks well of you, and would find {up} dollars of it. It hasn’t got more."), () => S.Flags.Contains("free"), Phase.Counter, Phase.Desk);
+            }
+            Add("poor", 88, S.Cash < 500 && month > 1 && month < LastMonth, () => T("Print a corner this month, or nothing."), () => F($"There’s {Cents(S.Cash)} in the till. What you can’t meet goes on the note, with fifteen cents on every dollar."), () => Pressed() && !Printed(a => a.Size > 0), Phase.Desk, Phase.Counter);
             Add("first", 85, month == 1, () => T("Put a notice in the Gazette. A column is $5."), () => T("It’s how anybody hears of you. A column brings about fifteen."), () => Printed(), Phase.Counter, Phase.Desk);
             Add("syrup", 75, month >= 3 && !Shelf("syrup"), () => T("Put something in the small bottles."), () => T("Two bottles on the shelf bring in a fifth more than one does."), () => Shelf("syrup"), Phase.Counter, Phase.Desk);
             Add("bitters", 75, month >= 6 && Shelf("syrup") && !Shelf("bitters"), () => T("Put something in the square bottles."), () => T("It’s for stomachs, and for people who don’t drink."), () => Shelf("bitters"), Phase.Counter, Phase.Desk);
             Add("ward", 70, month >= 9 && S.GoodName is >= 40 and < WardAt && big.Kind == "note" && big.Pace is Pace.Behind or Pace.Close, () => T("Get a better name. You want sixty."), () => T("If you’re sixty dollars short, or less, on Christmas Eve, a ward that thinks well of you will find it."), () => S.GoodName >= WardAt, Phase.Counter);
             Add("leave", 65, month is >= 5 and <= 11 && S.Debt > 0 && S.Cash >= S.Debt, () => T("You’ve got it. What’s over is yours."), () => T("There’s a hundred dollars to begin the new year on. There’s the deed, if you’d sooner."), () => Pressed() && S.Cash > S.Debt, Phase.Counter);
             Add("early", 64, month is 3 or 7 && Early1(S.Debt) && S.Cash >= 3000, () => T("Give Mr. Tuttle something on account, if it can be spared."), () => T("He takes a tenth off whatever he has before the autumn. You’d want enough left for the page."), () => S.Debt < owes, Phase.Counter);
-            Add("ask", 60, month <= 3, () => T("Ask somebody something. The first question of a morning is free."), () => T("What they tell you can go in the paper, and they think better of you."), () => S.Month == month && S.Asked >= 1, Phase.Counter);
+            Add("ask", 60, month <= 3 && !S.HasAsked, () => T("Ask somebody something. The first question of a morning is free."), () => T("What they tell you can go in the paper, and they think better of you."), () => S.HasAsked, Phase.Counter);
         }
         if (Year <= 1886)
         {
@@ -118,11 +129,39 @@ public sealed partial class Game
             Add("glass", 45, Buys.Any(x => x.Id == "glass" && x.Cost <= S.Cash) && LastBook != null && LastBook.Bottles + LastBook.Round >= 300 && Repays("glass") != null, () => T("Buy glass by the gross."), () => F($"Two cents on every bottle. At this rate it’s paid for itself in {Count(Repays("glass") ?? 1)} months."), () => S.Bought.Contains("glass"), Phase.Round);
         }
         if (Year == 1887) Hints87(Add, month);
-        // when there's nothing pressing, how the year is going
-        Add("steady", 5, month > 1, () => big.Pace switch { Pace.Good => T("Go on as you are."), Pace.Done => T("Go on as you are. It’s paid for."), Pace.Close when big.ToFind > 0 => Step == 1 ? T("A little more than last month would do it.") : T("A little more than last time would do it."), Pace.None => T("Go on as you are."), _ when big.ToFind <= 0 => T("Go on as you are."), _ => Step == 1 ? T("Something will have to be different this month.") : T("Something will have to be different this time.") },
-            () => big.Pace switch { Pace.Done => T("What you take now is your own."), Pace.Good => big.Kind == "over" ? F($"At this rate there’d be {Whole(big.Heading)} over by then.") : F($"At this rate there’d be {Whole(big.Heading)} by then."), _ => big.Cost == 0 ? big.Line : SumBy(big.ToFind, big.Kind != "over") }, null, Phase.Counter);
+        // once the money's there, there's the rest of the list
+        var won = big.Kind is "over" or "wish" || big.Pace == Pace.Done || Year == 1885 && S.Debt <= 0 || Year is 1886 or 1887 && Goal != null && (GoalDone || S.PutBy + S.Cash - S.Debt >= GoalCost);
+        if (won && !(Year == 1885 && month == LastMonth))
+            foreach (var (a, k) in Six(Year).Select(Marked).Where(a => !a.Done && !a.Lost && !a.Holds).OrderByDescending(a => a.Now / Math.Max(0.01, a.Of)).Select((a, k) => (a, k)))
+                if (Open(a) is { } open) Add("list:" + a.Id, 30 - k, true, () => open.Say, () => open.Why, () => S.Ticked.ContainsKey(a.Id), Phase.Counter);
+        // when there's nothing pressing, how the year is going: and nobody who's behind the mark is told to go on as he is
+        var short1 = big.ToFind > 0 && big.Pace is Pace.Close or Pace.Behind;
+        Add("steady", 5, month > 1 && !(Year == 1885 && month == LastMonth && S.Debt > 0), () => short1 ? big.Pace == Pace.Behind ? Step == 1 ? T("Something will have to be different this month.") : T("Something will have to be different this time.") : Step == 1 ? T("A little more than last month would do it.") : T("A little more than last time would do it.")
+                : won ? T("There’s nothing that you have to do.") : T("Go on as you are."),
+            () => won ? S.Debt > 0 || big.Pace != Pace.Done && big.Kind == "goal" ? T("It’s all there. It’s a good time to be kind, or to be richer.") : T("What you take now is your own.")
+                : big.Cost == 0 ? big.Line : short1 || big.ToFind <= 0 || big.Heading < big.Cost ? SumBy(big.ToFind)
+                // (what he has had is in it, and it's said that it is)
+                : big.Kind is "note" or "deed" && big.Done > 0 ? F($"At this rate he’d have had {Whole(big.Heading)} by then.") : F($"At this rate there’d be {Whole(big.Heading)} by then."), null, Phase.Counter);
         return l.OrderByDescending(h => h.Rank).ToList();
     }
+
+    /// <summary>Something on the list that isn't done, and how it's got.</summary>
+    private (string Say, string Why)? Open(Ambition a) => a.Id switch
+    {
+        "crowd" => (T("Sell two hundred bottles in one month."), a.Line + Space + T("It’s on the list. It wants half the page, and people who come back.")),
+        "own" => S.Debt > 0 && S.Month is >= 7 and <= 10 ? (T("Have a hundred dollars over; or the deed."), T("It’s on the list. He’d sell the house, when he’s in, for $240, and the shop’s the security.")) : (T("Have a hundred dollars over, on the last day."), a.Line + Space + T("It’s on the list.")),
+        "name" => (T("Get your name to sixty."), a.Line + Space + T("The right bottle does it, and a true answer. It’s forgotten by a tenth a month.")),
+        "dozens" => (T("Send out forty dozen a month by the barrow."), a.Line + Space + T("It’s on the list.")),
+        "doors" => (T("Send to five doors."), a.Line + Space + T("It’s on the list.")),
+        "behind" => (T("Look behind three doors."), a.Line + Space + T("It’s on the list. It costs nothing to look.")),
+        "trust" => (T("Get three people to trust you with the key."), a.Line + Space + T("It’s on the list.")),
+        "free" => (T("Pay for something that doesn’t pay."), a.Line + Space + T("Two of them are on the list.")),
+        "letters" => (T("Get eight hundred letters in a quarter."), a.Line + Space + T("It’s on the list.")),
+        "till" => (T("Have five hundred dollars in the till, on the last day."), a.Line + Space + T("It’s on the list.")),
+        "hand" => (T("Answer ten letters by hand."), a.Line + Space + T("It’s on the list.")),
+        "eased" => (T("Send people what does them good."), a.Line + Space + T("Three hundred of them are on the list.")),
+        _ => null,
+    };
 
     private delegate void Adds(string id, int rank, bool when, Func<string> say, Func<string> why, Func<bool>? met, params Phase[] on);
 
@@ -154,7 +193,30 @@ public sealed partial class Game
 
     private List<Hint> _thisMonth = new();
     /// <summary>What was put up this morning: one to three things that would be sensible, and why. Those that have been done are Met.</summary>
-    public IReadOnlyList<Hint> ThisMonth { get { Tick(); return _thisMonth; } }
+    /// <remarks>What they say is worked out again after everything that's done, and one that isn't true any more isn't there any more.</remarks>
+    public IReadOnlyList<Hint> ThisMonth
+    {
+        get
+        {
+            Tick();
+            if (_shownAt == (_log.Count, S.Phase, _thisMonth)) return _shown;
+            var now = Hints();
+            var live = new List<Hint>();
+            foreach (var h in _thisMonth)
+            {
+                if (!h.Met)
+                {
+                    if (now.FirstOrDefault(n => n.Id == h.Id) is not { } fresh) continue;
+                    (h.Say, h.Why) = (fresh.Say, fresh.Why);
+                }
+                live.Add(h);
+            }
+            _shownAt = (_log.Count, S.Phase, _thisMonth);
+            return _shown = live;
+        }
+    }
+    private List<Hint> _shown = new();
+    private (int, Phase, List<Hint>?) _shownAt;
     /// <summary>Which mornings each was put up on, by their number, and how many there have been.</summary>
     private readonly Dictionary<string, List<int>> _told = new();
     private int _mornings;

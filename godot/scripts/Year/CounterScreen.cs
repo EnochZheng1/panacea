@@ -315,6 +315,8 @@ public partial class CounterScreen : Control
 		{
 			if (id == "chair") shop.GivenTheChair();
 			if (s.Id == "h2" && id == "window") shop.GivesTheWindow(c, 0.5f);
+			// (she has washed it)
+			if (s.Id == "e_dead1" && id == "truth") shop.Leaves(c, 3.2f, "bottle_empty");
 			if (s.Id == "e_shoes" && id == "kneel") shop.ThreeSteps(c, 0.5f);
 			if (ward) shop.TheWardPays(c, 0.7f, (int)Math.Abs(moved.Where(t => t.Stat == Stat.Debt).Sum(t => t.Amount)), by => Told.Send(new Told(Stat.Debt, "", by), new Vector2(480, 552)));
 		}
@@ -328,11 +330,13 @@ public partial class CounterScreen : Control
 			var t = Kit.Column(6);
 			t.AddChild(Kit.Italic(line.Kind == "quote" ? T("You write that down. It would look well in print.") : line.Kind == "claim" ? T("You could say so in print.") : T("It would make a headline."), 21, color: Print.Paper));
 			t.AddChild(Kit.Slip(Kit.Wood(line.Kind == "quote" ? $"“{G.LineText(line)}”" : G.LineText(line), 22), 0, 10));
-			_bench.AddChild(Kit.At(t, 32, 606, 700));
+			// (the lever's in the middle, if there was only the one card: then this is written down to the right of it)
+			var (tx, tw) = _alone != null ? (916f, 338f) : (32f, 700f);
+			_bench.AddChild(Kit.At(t, tx, 606, tw));
 			// it comes off what they said, and drops into the stick
 			if (Motion.Now != Motion.Level.None)
 			{
-				var tray = new Vector2(32, 606); t.Modulate = Colors.Transparent;
+				var tray = new Vector2(tx, 606); t.Modulate = Colors.Transparent;
 				talk.Finished += () => { if (IsInstanceValid(t) && t.IsInsideTree()) Cues.On(t).At(0, () => t.Modulate = Colors.White).Over(0, 0.26f, f => { t.Position = tray + new Vector2(420 * (1 - f), -250 * (1 - f)); t.RotationDegrees = -5 * (1 - f); }, Ease.In).Sound(0.1f, "taken_down", at: 300).Go(); };
 			}
 		}

@@ -40,7 +40,7 @@ public partial class Shop
 			var cut = Guest.CutOf(g, s);
 			// (a shadow is only its edge: it goes without the woodcut)
 			var p = Cutout.Stand(cut, Guest.Out(cut) * 0.98f, new Vector2(x, 322));
-			p.Material = null;
+			p.Material = null; p.Texture = Cutout.Shade(cut);
 			p.Modulate = new Color(0.08f, 0.07f, 0.07f, x > 50 ? 0.6f : 0.3f);
 			_blind.AddChild(p);
 			_blind.MoveChild(p, 0);
@@ -119,7 +119,7 @@ public partial class Shop
 	{
 		var cut = new[] { "wc_policeman", "wc_widow_c", "wc_clerk_c", "wc_topper", "wc_boy" }[_rng.RandiRange(0, 4)];
 		var p = Cutout.Stand(cut, 312, new Vector2(-70, 324));
-		p.Material = null; p.Modulate = new Color(0.08f, 0.07f, 0.07f, 0.5f);
+		p.Material = null; p.Texture = Cutout.Shade(cut); p.Modulate = new Color(0.08f, 0.07f, 0.07f, 0.5f);
 		_blind.AddChild(p); _blind.MoveChild(p, 0);
 		var from = p.Position;
 		var c = Cues.On(p); c.Idle = true;
@@ -304,14 +304,24 @@ public partial class Shop
 		public override void _Draw() => Premises.Board(this, new Rect2(470, 82, 440, 96), _name, 46);
 	}
 
-	/// <summary>A long speech covers whoever's waiting: they're printed paler behind it.</summary>
+	/// <summary>A long speech is as wide as the shop: whoever's waiting steps back out of the way of it, and so does the cat, so that nobody's hat comes out over the top.</summary>
 	public void Dim(bool on)
 	{
-		var places = Places(_queue.Count);
-		for (var i = 0; i < _queue.Count && i < places.Length; i++) _queue[i].P.Tone = on ? 0.35f : places[i].Tone;
+		if (_dimmed == on) return;
 		_dimmed = on;
+		var from = _aside; var to = on ? 1f : 0;
+		// (whoever's there already is behind the slip before it's down; and they're back again when it's gone)
+		Cues.On(this).Over(0, 0.2f, f => { _aside = Mathf.Lerp(from, to, f); Aside(); }, Ease.Both).Go();
 	}
 	private bool _dimmed;
+	private float _aside;
+	private void Aside()
+	{
+		var x = new Vector2(380 * _aside, 0);
+		foreach (var on in new[] { _queueOn, _things2, _cat }) on.Position = x;
+		// (and in 1906, when they don't all go home, all of those)
+		foreach (var on in Plane(Depth.Room).GetChildren().OfType<Control>().Where(k => k.HasMeta("end_crowd"))) on.Position = x;
+	}
 
 	// ---------- Mrs. Bradford's chair ----------
 
@@ -368,6 +378,19 @@ public partial class Shop
 		"cigar" => 22, "card" => 34, "glove" or "envelope" => 46, "row_of_letters" or "parcel" => 56, "bundle" or "shawl_bundle" or "gazette" or "case_of_medals" => 64, "ice_block" or "cutting" or "ledger" or "envelopes" or "jar_white" => 70,
 		"spoon" or "letter" or "forms" or "scrapbook" => 76, "bag" or "jug" => 84, "list" or "carpetbag" or "bottle_empty" or "bottle_half" or "small_scale" => 98, "clock" => 112, "clock_wrapped" => 130, _ => 74,
 	};
+	/// <summary>They put something down on the counter, and don't take it away with them. It's there till the next one's come up.</summary>
+	public void Leaves(Cues c, float t, string what)
+	{
+		if (Held(what) is not { } art) return;
+		var pic = Cutout.Stand(art, High(what), new Vector2(372, 566), 1, 2, 0.1f);
+		pic.Visible = false;
+		_things.AddChild(pic); _down.Add(pic);
+		var home = pic.Position;
+		c.At(t, () => { if (IsInstanceValid(pic)) pic.Visible = true; });
+		c.Over(t, 0.3f, f => { if (IsInstanceValid(pic)) { pic.Position = home + new Vector2(-60 * (1 - f), -70 * (1 - f)); pic.RotationDegrees = -9 * (1 - f); } });
+		c.Sound(t + 0.26f, "bottle_down", -6, at: 372);
+	}
+
 	private static string? Held(string what) => Print.Cut("prop_" + what) != null ? "prop_" + what : null;
 
 	/// <summary>What the scene's own stage line has them do. What hasn't been built is passed over.</summary>

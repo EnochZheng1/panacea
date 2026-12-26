@@ -66,6 +66,48 @@ public static class Cutout
 		return r;
 	}
 
+	private static readonly System.Collections.Generic.Dictionary<string, Texture2D> Shades = new();
+
+	/// <summary>
+	/// Somebody's shadow: the shape of them, with nothing left out of the middle. (In a woodcut the paper between a collar and a chin may be a hole, and
+	/// on a blind it would be a grin.) What's filled is whatever's in the middle of them, over the waist, and anything small up there; the crook of an arm stays open, and so does what's
+	/// between two legs.
+	/// </summary>
+	public static Texture2D Shade(string cut)
+	{
+		if (Shades.TryGetValue(cut, out var known)) return known;
+		var art = Art(cut);
+		if (art.GetImage() is not { } img || img.IsEmpty()) return art;
+		if (img.IsCompressed()) img.Decompress();
+		img.ClearMipmaps();
+		img.Convert(Image.Format.Rgba8);
+		const int high = 400;
+		var wide = System.Math.Max(8, img.GetWidth() * high / img.GetHeight());
+		img.Resize(wide, high, Image.Interpolation.Bilinear);
+		var px = img.GetData();
+		var seen = new bool[wide * high];
+		var todo = new System.Collections.Generic.Stack<int>();
+		for (var from = 0; from < seen.Length; from++)
+		{
+			if (seen[from] || px[from * 4 + 3] > 110) continue;
+			var hole = new List<int>(); var out_ = false; long down = 0; var (left, right) = (wide, 0);
+			todo.Push(from); seen[from] = true;
+			while (todo.Count > 0)
+			{
+				var i = todo.Pop(); hole.Add(i);
+				var (x, y) = (i % wide, i / wide);
+				down += y; left = System.Math.Min(left, x); right = System.Math.Max(right, x);
+				if (x == 0 || y == 0 || x == wide - 1 || y == high - 1) out_ = true;
+				void To(int a, int b) { if (a < 0 || b < 0 || a >= wide || b >= high) return; var j = b * wide + a; if (!seen[j] && px[j * 4 + 3] <= 110) { seen[j] = true; todo.Push(j); } }
+				To(x + 1, y); To(x - 1, y); To(x, y + 1); To(x, y - 1);
+			}
+			var middle = System.Math.Abs((left + right) / 2f / wide - 0.5f) < 0.08f;
+			if (!out_ && down / (float)hole.Count < high * 0.62f && (hole.Count < 320 || middle)) foreach (var i in hole) px[i * 4 + 3] = 255;
+		}
+		for (var i = 0; i < px.Length; i += 4) { px[i] = px[i + 1] = px[i + 2] = 255; if (px[i + 3] > 60) px[i + 3] = 255; }
+		return Shades[cut] = ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.Rgba8, px));
+	}
+
 	/// <summary>A sheet of one of the shaders, over a part of the page.</summary>
 	public static ColorRect Sheet(string shader, float x, float y, float w, float h)
 	{

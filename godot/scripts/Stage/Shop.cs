@@ -36,7 +36,7 @@ public partial class Shop : StageSet
 	private readonly Bits _bits = new();
 	private readonly (TextureRect? Pic, string Kind)[] _bays = new (TextureRect?, string)[28];
 	// the floor
-	private readonly Control _queueOn = Layer();
+	private readonly Control _queueOn = Layer(), _cat = Layer();
 	private readonly List<Guest> _queue = new();
 	private Puppet? _death;
 	// the counter
@@ -135,7 +135,8 @@ public partial class Shop : StageSet
 		_catBody = Cutout.Pic("cat_body", 1012, 496, 104, 1, 2, 0.8f); _catBody.PivotOffset = new Vector2(50, 56);
 		_catHead = Cutout.Pic("cat_head", 1012, 496, 104, 1, 2, 0.8f); _catHead.PivotOffset = new Vector2(22, 48);
 		_catUp = Cutout.Pic("cat_up", 1012, 494, 104, 1, 2, 0.8f); _catUp.PivotOffset = new Vector2(22, 48); _catUp.Visible = false;
-		foreach (var p in new[] { _catTail, _catBody, _catHead, _catUp }) counter.AddChild(p);
+		foreach (var p in new[] { _catTail, _catBody, _catHead, _catUp }) _cat.AddChild(p);
+		counter.AddChild(_cat);
 		counter.AddChild(_moving);
 		_flag.Position = new Vector2(1196, 439);
 		counter.AddChild(_flag);
@@ -152,6 +153,7 @@ public partial class Shop : StageSet
 		// (some of them may not have come in yet)
 		foreach (var q in _queue) if (IsInstanceValid(q.P) && !q.P.IsInsideTree()) q.P.Free();
 		Kit.Clear(_queueOn); _queue.Clear(); _death = null;
+		_dimmed = false; _aside = 0; Aside();
 		if (Caller != null) { if (IsInstanceValid(Caller.P)) { if (Caller.P.IsInsideTree()) Caller.P.QueueFree(); else Caller.P.Free(); } Caller = null; }
 		Kit.Clear(Plane(Depth.Front));
 		Kit.Clear(_moving); _bought = null;

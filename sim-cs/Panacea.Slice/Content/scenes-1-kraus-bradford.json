@@ -649,7 +649,7 @@
     "choices": [
       {
         "id": "hang",
-        "label": "Hang it over the door",
+        "label": "Hang it by the door",
         "note": "It says ten past two.",
         "do": ["flag clock_shop", "news clock_shop", "name 4", "trust bradford 1"],
         "reply": "It strikes nine. “There,” says Mrs. Bradford."

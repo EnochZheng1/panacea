@@ -56,7 +56,7 @@ public partial class CardsFit : Control
 						// (one that's shut has only why on it)
 						var says = o.Shut is { } why ? new Chip("", why, ChipLook.Likely, "") : null;
 						var fits = says != null && Tickets.Width(says) < r.Size.X - 40;
-						Try($"{kind} fits{seed} {g.S.Month}:{g.S.Phase.ToString().ToLowerInvariant()}:{s.Id}.{o.Id}", o.Label, o.Shut == null || fits ? o.Note : o.Shut, o.Warning, o.Remedy == null ? null : "wc_bottle_syrup", r.Size.X, r.Size.Y, narrow ? 19 : 20, says == null ? g.Chips(g.Forecast(o.Id)) : fits ? new List<Chip> { says } : new(), says == null ? CardLay.Rows(o, r) : 2);
+						Try($"{kind} fits{seed} {g.S.Month}:{g.S.Phase.ToString().ToLowerInvariant()}:{s.Id}.{o.Id}", o.Label, o.Shut == null || fits ? o.Note : o.Shut, o.Warning, o.Remedy == null ? null : "wc_bottle_syrup", r.Size.X, r.Size.Y, narrow ? 19 : 20, says == null ? g.Chips(g.Forecast(o.Id)) : fits ? new List<Chip> { says } : new(), says == null ? CounterScreen.Rows(o, r) : 2);
 					}
 				}, to: 1906);
 		GD.Print($"HUD {n} cards from {steps} steps: {bad} hadn’t room, {folded} put a ticket away");

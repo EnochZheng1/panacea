@@ -837,6 +837,40 @@ public class GameLayerTests
         Assert.True(chosen.Count >= 12, string.Join("; ", chosen.Keys));
     }
 
+    /// <summary>In 1887 the slip says what came of the letters, and it's what did; strong drops are warned of where the infants are; and trust, and talk, on the slip are what moved on the strip.</summary>
+    [Fact]
+    public void WhatCameOfTheLettersIsSaid()
+    {
+        int back = 0, eased = 0, warned = 0;
+        Each(6, (kind, i) =>
+        {
+            var (talk, year) = (0.0, 0);
+            Players.Play(kind, $"far{i}", g =>
+            {
+                if (g.S.Phase == Phase.Counter && g.S.At == 0 && year != g.Year) (talk, year) = (Math.Round(g.S.Talk, MidpointRounding.AwayFromZero), g.Year);
+                if (g.S.Phase == Phase.Post && g.Letter == null && g.Remedy("syrup") is { } drops && g.S.Words.Contains("BABY"))
+                {
+                    var strong = g.Drops.Opiate >= 1;
+                    Assert.Equal(strong, g.HoleFor(0, "BABY", "a_drops").Chips.Any(c => c.Look == ChipLook.Hurts && c.Icon == "grave"));
+                    if (strong) Interlocked.Increment(ref warned);
+                }
+                if (g.S.Phase != Phase.Paper || g.Year is not (1886 or 1887)) return;
+                var (slip, b) = (g.SlipNow()!, g.S.Books[^1]);
+                // the first of a year begins from where the bar stood when the door was opened
+                if (g.S.Month is Game.First86 or Game.First87 && slip.Moved.FirstOrDefault(m => m.Stat == Stat.Talk) is { } said) Assert.True(Math.Abs(said.From - talk) <= 1, $"{kind}{i} {g.S.Month}: {said.From}, and it was {talk}");
+                Assert.True(g.S.People.Values.All(p => p.Trust <= Game.KeyAt));
+                if (g.Year == 1886) { Assert.Empty(slip.Far); return; }
+                int Of(string id) => slip.Far.FirstOrDefault(f => f.Id == id)?.Count ?? 0;
+                Assert.Equal(b.Silent, Of("back"));
+                Assert.Equal(g.S.Far.Count(f => f.Month == g.S.Month && f.Who.Length > 0), Of("told"));
+                Assert.Equal(b.Eased, Of("eased"));
+                Interlocked.Add(ref back, Of("back"));
+                Interlocked.Add(ref eased, Of("eased"));
+            }, to: 1887);
+        });
+        Assert.True(back > 20 && eased > 500 && warned > 20, $"{back} {eased} {warned}");
+    }
+
     [Fact]
     public void AYearThatsMissedIsSaidToBe()
     {

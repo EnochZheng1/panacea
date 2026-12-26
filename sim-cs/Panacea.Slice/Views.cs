@@ -227,7 +227,13 @@ public sealed partial class Game
             Far("eased", T("the better for it, about"), b.Eased);
             Far("again", T("wrote again"), b.Again);
             var sent = S.Far.Where(f => f.Month == b.Month).ToList();
-            string Of(IEnumerable<Far> l) => string.Join(T(", "), l.GroupBy(f => f.Of).OrderByDescending(g => g.Count()).Select(g => g.Key switch { "powder" => F($"{Count(g.Count())} of the powders"), "drops" => F($"{Count(g.Count())} of the drops"), _ => F($"{Count(g.Count())} of having waited") }));
+            // (what of; and how many of each, if it wasn't all the one thing)
+            string Of(IEnumerable<Far> l)
+            {
+                var by = l.GroupBy(f => f.Of).OrderByDescending(g => g.Count()).ToList();
+                return by.Count == 1 ? by[0].Key switch { "powder" => T("of the powders"), "drops" => T("of the drops"), _ => T("of having waited") }
+                    : string.Join(T(", "), by.Select(g => g.Key switch { "powder" => F($"{Count(g.Count())} of the powders"), "drops" => F($"{Count(g.Count())} of the drops"), _ => F($"{Count(g.Count())} of having waited") }));
+            }
             Far("back", T("sent back by the postmasters"), sent.Count(f => f.Who.Length == 0), true, Of(sent.Where(f => f.Who.Length == 0)));
             Far("told", T("that you were told of"), sent.Count(f => f.Who.Length > 0), true, Of(sent.Where(f => f.Who.Length > 0)));
         }

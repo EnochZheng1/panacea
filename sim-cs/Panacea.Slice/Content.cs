@@ -52,6 +52,8 @@ public sealed class SceneDef
     public string? Door { get; init; }
     /// <summary>Only reached by asking.</summary>
     public bool Follow { get; init; }
+    /// <summary>False, if what the scene comes of isn't a thing that whoever's here would know: then nobody's reminded of it.</summary>
+    public bool Recalls { get; init; } = true;
     /// <summary>Must be seen this month, before anybody else.</summary>
     public bool Must { get; init; }
     public required string Text { get; init; }

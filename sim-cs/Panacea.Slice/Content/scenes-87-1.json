@@ -254,6 +254,7 @@
   },
   {
     "id": "b87_mother2",
+    "recalls": false,
     "who": "stranger",
     "year": 1887,
     "name": "Mr. Lysander Bunce",
@@ -281,6 +282,7 @@
   },
   {
     "id": "b87_mother3",
+    "recalls": false,
     "who": "stranger",
     "year": 1887,
     "name": "Mr. Lysander Bunce",

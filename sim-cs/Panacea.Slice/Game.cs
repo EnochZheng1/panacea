@@ -415,6 +415,7 @@ public sealed partial class Game
     /// <summary>What a scene comes of, if it comes of something that was done: "January: “Give her the chair by the stove.”" Null, if it doesn't.</summary>
     public string? Because(SceneDef s)
     {
+        if (!s.Recalls) return null;
         foreach (var or in s.When.Split('|').Where(or => Conditions.Holds(or, Value)))
             foreach (var term in or.Split('&').Select(t => t.Trim()).Where(t => t.StartsWith("f.", StringComparison.Ordinal)))
                 if (Conditions.Names(term).First()[2..] is var flag && Remembered.Contains(flag) && S.Since.TryGetValue(flag, out var was))

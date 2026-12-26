@@ -156,7 +156,7 @@ public sealed partial class Game
         {
             // (on the last night it's what there is that counts, and not what there might have been)
             var over = Math.Max(1, net / Hundred + (all == 0 ? 0 : 1));
-            var words = over == 1 ? T("a hundred") : F($"{Count((int)over)} hundred");
+            var words = Hundreds((int)over);
             bars.Add(Next("over", F($"And {words} over"), F($"And {words} dollars over, by New Year’s Eve"), T("New Year’s Eve"), over * Hundred, S.Debt > 0 ? till + Space + T("What’s over, when he has had his, is yours.") : till + Space + T("What you take now is your own."), all));
         }
         return bars;
@@ -210,7 +210,9 @@ public sealed partial class Game
     /// <summary>What the goal of 1886 or of 1887 is called where there's little room.</summary>
     private string GoalShort => S.Flags.Contains("goal2")
         ? Goal switch { "works" => T("A second engine"), "ward" => T("Six more beds"), _ => S.Flags.Contains("owns") ? T("Another house") : T("Next door") }
-        : Goal switch { "works" => T("The works"), "ward" => T("Six beds"), _ => S.Flags.Contains("owns") ? T("Next door") : T("This house") };
+        : Goal switch { "works" => S.Flags.Contains("sugar") ? T("The sugar house") : T("The works"), "ward" => T("Six beds"), _ => S.Flags.Contains("owns") ? T("Next door") : T("This house") };
+
+    private static string Hundreds(int n) => n == 1 ? T("a hundred") : n == 10 ? T("a thousand") : n % 10 == 0 ? F($"{Count(n / 10)} thousand") : F($"{Count(n)} hundred");
 
     /// <summary>What the year's for; and once it's paid for, what there might be over.</summary>
     private List<BigGoal> Bars86()
@@ -219,9 +221,9 @@ public sealed partial class Game
         if (Rules == 1 || goal.Pace != Pace.Done || S.Phase is Phase.Reckoning or Phase.Closed) return [goal];
         long net = S.Cash - Math.Max(0, S.Debt);
         var over = Math.Max(1, net / Hundred + (MonthsLeft == 0 ? 0 : 1));
-        var words = over == 1 ? T("a hundred") : F($"{Count((int)over)} hundred");
+        var words = Hundreds((int)over);
         long cost = over * Hundred, have = Math.Clamp(net, 0, cost), heading = net + (long)MonthsLeft * Earns;
-        var pace = Course("over", cost, heading, cost);
+        var pace = have >= cost ? Pace.Good : Course("over", cost, heading, cost);
         var till = S.Cash > 0 ? F($"There’s {Cents(S.Cash)} in the till.") : T("There’s nothing in the till.");
         return [goal, new(Wants(F($"And {words} over"), cost - have), F($"And {words} dollars over, by New Year’s Eve"), T("New Year’s Eve"), cost, 0, have, Math.Clamp(cost - (long)MonthsLeft * Earns, 0, cost), heading, pace, WordOf(pace),
             till + Space + (Year == 1886 ? T("It’s what you’d have to begin 1887 with.") : T("What you take now is your own.")), BarNote(cost - have, false), "", "over")];
@@ -242,7 +244,8 @@ public sealed partial class Game
         long spare = Math.Max(0, S.Cash - S.Debt), to = S.PutBy + spare + (long)MonthsLeft * Earns;
         // the last of it can be put by until the last day is over; or until it's been said that it won't be, or there isn't enough
         var late = S.Phase == Phase.Closed || Rules > 1 && S.Phase == Phase.Reckoning && (S.PutBy + spare < GoalCost || S.Flags.Contains("left" + Year));
-        var pace = late ? Pace.Lost : Course("goal", GoalCost, to, GoalCost);
+        // (what's all there isn't behind, whatever it was the last time)
+        var pace = late ? Pace.Lost : Rules > 1 && S.PutBy + spare >= GoalCost ? Pace.Good : Course("goal", GoalCost, to, GoalCost);
         var line = S.Debt > 0 ? F($"Mr. Tuttle comes first. You owe him {Cents(S.Debt)}.") : S.PutBy == 0 ? spare == 0 ? T("There’s nothing put by.") : F($"There’s nothing put by, and {Cents(Math.Min(spare, GoalCost))} in the till that could be.") : F($"There’s {Cents(S.PutBy)} put by, and {Cents(Math.Min(spare, GoalCost - S.PutBy))} in the till that could be.");
         var find = Math.Max(0, GoalCost - S.PutBy - spare);
         if (late && Rules > 1) line = MissedBy;

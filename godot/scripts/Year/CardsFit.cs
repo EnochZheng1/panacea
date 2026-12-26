@@ -50,7 +50,7 @@ public partial class CardsFit : Control
 					if (g.Scene is not { } s) return;
 					var options = g.Options();
 					shapes[$"{options.Count(o => o.Remedy != null)} to sell, {options.Count(o => o.Remedy == null)} more"] = shapes.GetValueOrDefault($"{options.Count(o => o.Remedy != null)} to sell, {options.Count(o => o.Remedy == null)} more") + 1;
-					foreach (var (o, r) in CardLay.Of(options, o => g.Chips(g.Forecast(o.Id))))
+					foreach (var (o, r) in CounterScreen.Lay(options, o => g.Chips(g.Forecast(o.Id))))
 					{
 						var narrow = r.Size.X < 260;
 						// (one that's shut has only why on it)

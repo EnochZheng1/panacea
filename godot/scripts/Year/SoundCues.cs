@@ -371,7 +371,7 @@ public static class SoundCues
 	}
 
 	/// <summary>
-	/// The bed and the piece for a place that isn't one of the rules' own: "title", "opening", "press", "evening", "slip" (what the month
+	/// The bed and the piece for a place that isn't one of the rules' own: "title", "opening", "wait" (the press, before the lever), "press", "evening", "slip" (what the month
 	/// came to). Null music is none, and is meant.
 	/// </summary>
 	public static (string? Bed, string? Piece) Place(string where) => where switch
@@ -379,7 +379,8 @@ public static class SoundCues
 		"title" => ("street_snow", "title"),
 		"opening" => ("street_snow", "title"),
 		"press" => ("press_room", null),
-		"slip" => ("composing", null),
+		"wait" => ("composing", "copy_desk"),
+		"slip" => ("composing", "reckoning"),
 		"evening" => ("shop_night", "reckoning"),
 		"back_room" => ("back_room", "back_room"),
 		_ => (null, null),

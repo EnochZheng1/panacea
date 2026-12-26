@@ -29,7 +29,7 @@ public sealed class Guest
 	}
 
 	/// <summary>Somebody who has to be seen down to the floor: there's a child on its feet, or a chair.</summary>
-	public static bool Whole(string cut) => cut is "wc_mother_walk" or "wc_widow_chair";
+	public static bool Whole(string cut) => cut is "wc_mother_walk" or "wc_widow_chair" or "wc_tuttle_chair";
 	public static bool Nobody(string cut) => cut is "wc_blizzard" or "wc_scales";
 
 	/// <summary>Where they stand at the counter, and how tall.</summary>
@@ -37,12 +37,13 @@ public sealed class Guest
 	{
 		"wc_mother_walk" => (new Vector2(240, 552), 384),
 		"wc_widow_chair" => (new Vector2(238, 604), 344),
+		"wc_tuttle_chair" => (new Vector2(236, 566), 346),
 		_ => (new Vector2(232, 660), Math.Clamp(Drawn(cut) * 0.645f, 370, 492)),
 	};
 	/// <summary>Nobody walks about in a chair: she comes on her feet, and sits down when she's there.</summary>
 	public static string OnFoot(string cut) => cut == "wc_widow_chair" ? "wc_widow" : cut;
 	/// <summary>And how tall in the queue, by the door.</summary>
-	public static float Back(string cut) => cut == "wc_widow_chair" ? 226 : Math.Clamp(Drawn(cut) * 0.42f, 240, 322);
+	public static float Back(string cut) => cut == "wc_widow_chair" ? 226 : cut == "wc_tuttle_chair" ? 222 : Math.Clamp(Drawn(cut) * 0.42f, 240, 322);
 	/// <summary>And seen through the door.</summary>
 	public static float Out(string cut) => Back(cut) * 0.96f;
 

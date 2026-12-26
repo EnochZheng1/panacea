@@ -108,13 +108,14 @@ public partial class LabelScreen : Control
 			var id = sizes[i].Id;
 			var b = Slug(sizes[i].Name + "\n" + Game.LabelReads(id), id == _size, 13, () => { if (_over) return; _size = id; Draw("size" + id); Lamp(false); }, "quoin");
 			// (as wide as their words are, in the largest type)
-			_side.AddChild(Kit.At(b, X + new[] { 0, 232, 452 }[i], 152, new[] { 228, 216, 204 }[i], 52));
+			_side.AddChild(Kit.At(b, X + new[] { 0, 232, 452 }[i], 148, new[] { 228, 216, 204 }[i], 50));
 			if (focus == "size" + id) grab = b;
 		}
-		var y = 212f;
+		var y = 202f;
 		_side.AddChild(Kit.At(Kit.Wood(T("And one line more, for yourself"), 20, color: Print.Paper), X, y, W));
-		y += 30;
-		var step = Math.Min(44f, 312f / Math.Max(1, lines.Count));
+		y += 28;
+		// (with room under them for two lines on the one that's chosen)
+		var step = Math.Min(44f, 301f / Math.Max(1, lines.Count));
 		foreach (var l in lines)
 		{
 			var id = l.Id;
@@ -125,13 +126,13 @@ public partial class LabelScreen : Control
 			var so = new Tickets(new[] { G.LabelTruth(id) }, 200);
 			so.Position = new Vector2(W - so.Wide - 7, (step - 5 - Tickets.High) / 2);
 			b.AddChild(so);
-			foreach (var st in new[] { "normal", "hover", "pressed", "hover_pressed" }) { var face = (StyleBoxFlat)b.GetThemeStylebox(st).Duplicate(); face.ContentMarginRight = so.Wide + 16; b.AddThemeStyleboxOverride(st, face); }
+			foreach (var st in new[] { "normal", "hover", "pressed", "hover_pressed" }) { var face = (StyleBoxFlat)b.GetThemeStylebox(st).Duplicate(); face.ContentMarginRight = so.Wide + 16; face.ContentMarginTop = face.ContentMarginBottom = 0; b.AddThemeStyleboxOverride(st, face); }
 			b.SetMeta("card", G.Fill(l.Text) + " | " + G.LabelTruth(id).Text);
 			_side.AddChild(Kit.At(b, X, y, W, step - 5));
 			if (focus == "line" + id) grab = b;
 			y += step;
 		}
-		_side.AddChild(Kit.At(Kit.Italic(line == null ? "" : G.Fill(line.Aside), 20, color: Print.Paper), X, y + 4, W));
+		_side.AddChild(Kit.At(Kit.Italic(line == null ? "" : G.Fill(line.Aside), 20, color: Print.Paper), X, y + 1, W));
 
 		// the back room, once more
 		var room = Print.Button(T("CHANGE WHAT’S IN IT"), 15);

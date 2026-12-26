@@ -356,11 +356,14 @@ public partial class Street : Control
 		_on.RemoveAll(w => w.Gone);
 	}
 
+	/// <summary>Whether somebody's in the shop: then they aren't in the street.</summary>
+	public Func<string, bool>? Inside { get; set; }
+
 	private string Next()
 	{
 		// (nobody's in two places at once)
-		var from = _pool.Where(c => c != _last && _on.All(w => w.Cut != c)).ToList();
-		if (from.Count == 0) from = _pool;
+		var from = _pool.Where(c => c != _last && _on.All(w => w.Cut != c) && Inside?.Invoke(c) != true).ToList();
+		if (from.Count == 0) from = Anybody.Where(c => Inside?.Invoke(c) != true && _on.All(w => w.Cut != c)).DefaultIfEmpty(Anybody[0]).ToList();
 		return _last = from[(int)(_rng.Randi() % (uint)from.Count)];
 	}
 

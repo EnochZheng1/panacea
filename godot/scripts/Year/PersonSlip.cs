@@ -23,6 +23,8 @@ public partial class PersonSlip : Control
 	private float _hearts, _heartsTo, _beat = 1, _boxes, _boxesTo, _shake = 1, _in = 1;
 	private int _crack;
 	private readonly bool _low;
+	/// <summary>How many of the boxes there were before the bottle that they've just had: that one's done nothing yet.</summary>
+	private int _done = -1;
 
 	public PersonSlip(PersonCard card) : this(card, At.Size.X) => Position = At.Position;
 
@@ -51,8 +53,8 @@ public partial class PersonSlip : Control
 		_what.Text = c.What;
 		_trusts.Text = _low ? c.TrustWord : T("trusts you");
 		_word.Text = _low ? "" : c.TrustWord;
-		_is.Text = _low ? "" : c.Is;
-		_body.Text = _low ? "" : c.BodyWord;
+		_is.Text = _low || c.Is.Length == 0 ? "" : T("harm");
+		_body.Text = _low || c.Is.Length == 0 ? "" : Harm(c, _done);
 		_needs.Text = _low ? "" : c.Needs;
 		_heartsTo = c.Hearts + (c.Half ? 0.5f : 0);
 		_boxesTo = c.Boxes;
@@ -70,6 +72,25 @@ public partial class PersonSlip : Control
 		QueueRedraw();
 	}
 
+	/// <summary>What the boxes come to, in words: they're harm, and it's well that they're empty; and one that's coming hasn't come yet.</summary>
+	public static string Harm(PersonCard c, int done) => done >= 0 && done != c.Boxes ? F($"{c.BodyWord}, by and by") : c.Boxes == 0 ? T("none so far") : c.BodyWord;
+
+	/// <summary>The four of them: black for what has been done, ruled for what's coming.</summary>
+	public static void Boxes(CanvasItem on, Vector2 at, float size, float step, float full, int done, int to)
+	{
+		for (var i = 0; i < 4; i++)
+		{
+			var r = new Rect2(at.X + i * step, at.Y, size, size);
+			on.DrawRect(r, Print.Ink, false, size < 14 ? 1.8f : 2);
+			var f = Math.Clamp(full - i, 0, 1);
+			if (f <= 0) continue;
+			var ink = new Rect2(r.Position.X, r.End.Y - size * f, size, size * f);
+			// (and if it's to be one fewer, that's the one that's going)
+			if (done >= 0 && i >= Math.Min(done, to)) { var c = ink.Grow(-1); for (var x = 2.5f; x < c.Size.X; x += 4) on.DrawLine(new Vector2(c.Position.X + x, c.Position.Y), new Vector2(c.Position.X + x, c.End.Y), Print.Ink, 1.7f); }
+			else on.DrawRect(ink, Print.Ink);
+		}
+	}
+
 	/// <summary>As it is now, with whatever's different done to it: a heart inked in, or cracked; a box filled.</summary>
 	public void Show(PersonCard c)
 	{
@@ -85,6 +106,7 @@ public partial class PersonSlip : Control
 	{
 		if (!Theirs(t)) return;
 		var c = g.CardOf(Card.Who);
+		_done = g.P(c.Body).Harm;
 		// (the slip may have been written since it happened: it's gone over again all the same)
 		if (t.Stat == Stat.Trust)
 		{
@@ -96,8 +118,29 @@ public partial class PersonSlip : Control
 	}
 	public bool Theirs(Told t) => t.Stat is Stat.Trust && t.Who == Card.Who || t.Stat is Stat.Body or Stat.Habit && (t.Who == Card.Who || t.Who == Card.Body);
 
+	/// <summary>The game that they're in, once they're on the table in it.</summary>
+	private Game? Playing { get { Node? up = this; while (up != null && up is not YearMain) up = up.GetParent(); return (up as YearMain)?.Game_; } }
+
+	public override void _Ready()
+	{
+		// (somebody who has had one already this month: what's coming of it hasn't come)
+		if (_low || Card.Is.Length == 0 || Playing is not { } g || g.P(Card.Body).Harm is var now && now == Card.Boxes) return;
+		_done = now;
+		Set(Card);
+	}
+
 	/// <summary>They've just been sold one: what the Book had to say of that is out of date.</summary>
-	public void Sold() { _justHad = true; Just(); }
+	public void Sold()
+	{
+		_justHad = true;
+		Just();
+		if (Playing is not { } g) return;
+		var c = g.CardOf(Card.Who);
+		_done = c.Is.Length > 0 ? g.P(c.Body).Harm : -1;
+		if (_done >= 0 && c.Boxes != _boxesTo) Sfx.Play("fills");
+		// (their hearts are for whatever flies to them)
+		Show(c with { Trust = Card.Trust, Hearts = Card.Hearts, Half = Card.Half, TrustWord = Card.TrustWord, Key = Card.Key });
+	}
 	private bool _justHad;
 	private void Just()
 	{
@@ -144,14 +187,7 @@ public partial class PersonSlip : Control
 		if (Card.Key) Key(new Vector2(94 + 5 * 23 + 1 + _word.GetThemeFont("font").GetStringSize(_word.Text, HorizontalAlignment.Left, -1, _word.GetThemeFontSize("font_size")).X + 12, 34));
 		if (Card.Is.Length == 0) return;
 		var boxes = Mathf.Lerp(_boxes, _boxesTo, _shake);
-		for (var i = 0; i < 4; i++)
-		{
-			var r = new Rect2(95 + i * 19, 56, 15, 15);
-			if (_shake < 1 && i >= Math.Min(_boxes, _boxesTo) && i < Math.Max(_boxes, _boxesTo)) r = r.Grow(3 * MathF.Sin(_shake * MathF.PI));
-			DrawRect(r, Print.Ink, false, 2);
-			var f = Math.Clamp(boxes - i, 0, 1);
-			if (f > 0) DrawRect(new Rect2(r.Position.X, r.End.Y - r.Size.Y * f, r.Size.X, r.Size.Y * f), Print.Ink);
-		}
+		Boxes(this, new Vector2(95, 56 - (_shake < 1 ? 3 * MathF.Sin(_shake * MathF.PI) : 0)), 15, 19, Math.Max(boxes, _done), _done, Card.Boxes);
 	}
 
 	private void Key(Vector2 at)

@@ -24,6 +24,9 @@ public partial class YearMenu : Control
 			var b = Print.Button(text, 20, solid);
 			b.CustomMinimumSize = new Vector2(0, 44);
 			b.Pressed += pressed;
+			// (it comes up under the pointer, and nothing's in hand till that's moved)
+			b.MouseFilter = MouseFilterEnum.Ignore;
+			_all.Add(b);
 			v.AddChild(b);
 		}
 		Add(T("☞ BACK TO THE SHOP"), main.CloseCard, true);
@@ -38,6 +41,12 @@ public partial class YearMenu : Control
 		c.AddChild(card);
 		AddChild(c);
 		YearMain.Start((Control)v.GetChild(2));
+	}
+	private readonly System.Collections.Generic.List<Button> _all = new();
+
+	public override void _Input(InputEvent e)
+	{
+		if (e is InputEventMouseMotion { Relative: var by } && by.LengthSquared() > 0 || e is InputEventMouseButton { Pressed: true }) foreach (var b in _all) b.MouseFilter = MouseFilterEnum.Stop;
 	}
 }
 

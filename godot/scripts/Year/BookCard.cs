@@ -75,7 +75,7 @@ public partial class BookCard : Control
 		// every sum that isn't in the columns, and who it was over
 		var by1 = g.S.Petty.Where(p => Game.YearOf(p.Month) == g.Year).ToList();
 		if (by1.Count > 0) money.AddChild(Kit.Wood(T("By hand"), 20));
-		foreach (var p in by1.TakeLast(18)) money.AddChild(Kit.Roman(F($"{Abbr(p.Month)} {(p.Who.Length == 0 ? "" : p.Who.TrimEnd('.', '。') + Dot + Space)}{p.What.TrimEnd('.', '。')}{Dot} {(p.Cents > 0 ? "+" : "")}{Game.Money(p.Cents)}."), 17));
+		foreach (var p in by1.TakeLast(18)) money.AddChild(Kit.Roman(F($"{Abbr(p.Month)} {(p.Who.Length == 0 ? "" : p.Who.TrimEnd('.', '。') + Dot + Space)}{p.What.TrimEnd('.', '。')}{Stop(p.What.TrimEnd('.', '。'))} {(p.Cents > 0 ? "+" : "")}{Game.Money(p.Cents)}."), 17));
 		if (g.Nights.Count > 0 && g.Year == 1885)
 		{
 			money.AddChild(Kit.Wood(T("Of an evening"), 20));
@@ -117,7 +117,11 @@ public partial class BookCard : Control
 		cols.AddChild(people);
 		var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(1120, 580) };
 		cols.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		sc.AddChild(cols);
+		// (clear of the bar, when there's one)
+		var clear = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		clear.AddThemeConstantOverride("margin_right", 20);
+		clear.AddChild(cols);
+		sc.AddChild(clear);
 		Print.InkScrollbar(sc);
 		v.AddChild(sc);
 		var center = new CenterContainer { AnchorRight = 1, AnchorBottom = 1 };
@@ -142,8 +146,11 @@ public partial class BookCard : Control
 				if (!alive) { Icon.Draw(head, "grave", new Vector2(228, 3), 18, Print.Ink, Kit.White); return; }
 				// (a child trusts everybody, and it's his mother who comes in)
 				if (who != "thomas") for (var i = 0; i < 5; i++) Icon.Heart(head, new Vector2(228 + i * 20, 4), 16, Print.Ink, Kit.White, Math.Clamp(card.Hearts + (card.Half ? 0.5f : 0) - i, 0, 1));
-				for (var i = 0; i < 4 && card.Is.Length > 0 && card.Body == who; i++) { var r = new Rect2(346 + i * 17, 6, 12, 12); head.DrawRect(r, Print.Ink, i < card.Boxes, i < card.Boxes ? -1 : 1.8f); }
-				if (card.BodyWord.Length > 0 && card.Body == who) head.DrawString(Print.FellIt, new Vector2(420, 19), card.BodyWord, HorizontalAlignment.Left, 120, 17, Print.Ink);
+				if (card.Is.Length == 0 || card.Body != who) return;
+				var done = g.P(who).Harm;
+				head.DrawString(Print.FellIt, new Vector2(342, 19), T("harm"), HorizontalAlignment.Left, 48, 17, Print.Ink);
+				PersonSlip.Boxes(head, new Vector2(384, 6), 12, 16, Math.Max(card.Boxes, done), done, card.Boxes);
+				head.DrawString(Print.FellIt, new Vector2(454, 19), PersonSlip.Harm(card, done), HorizontalAlignment.Left, 110, 17, Print.Ink);
 			};
 			AddChild(head);
 			AddChild(Kit.Italic(had + (alive && card.Body == who && card.Needs.Length > 0 ? Space + card.Needs : ""), 17));
@@ -165,6 +172,9 @@ public partial class BookCard : Control
 			AddChild(new Control { CustomMinimumSize = new Vector2(0, 5), MouseFilter = MouseFilterEnum.Ignore });
 		}
 	}
+
+	/// <summary>The stop that goes after it, unless it has something of the sort already, inside of the quotation.</summary>
+	private static string Stop(string s) => s.TrimEnd('”', '’', '」', '』').LastOrDefault() is '.' or '。' or '!' or '！' or '?' or '？' or '…' ? "" : Dot;
 
 	private static bool _years;
 	private static readonly string[] Short = { "", N("Jan."), N("Feb."), N("March"), N("April"), N("May"), N("June"), N("July"), N("Aug."), N("Sept."), N("Oct."), N("Nov."), N("Dec.") };

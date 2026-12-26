@@ -9,7 +9,11 @@ public sealed record Cell(string Id, string Icon, string Figure, int Trend, stri
 public sealed record Strip(string Date, string Under, BigGoal Goal, List<Cell> Cells);
 
 /// <summary>Whoever's at the counter, or in the queue, as far as the shop knows. Lines that aren't there are empty.</summary>
-public sealed record PersonCard(string Who, string Body, string What, int Trust, int Hearts, bool Half, string TrustWord, bool Key, string Is, int Boxes, string BodyWord, string Needs, string Had, bool Known);
+public sealed record PersonCard(string Who, string Body, string What, int Trust, int Hearts, bool Half, string TrustWord, bool Key, string Is, int Boxes, string BodyWord, string Needs, string Had, bool Known)
+{
+    /// <summary>How many of the four boxes are filled today: Boxes is what it'll be by the month's end, with whatever they've just been sold.</summary>
+    public int BoxesNow { get; init; }
+}
 
 /// <summary>One of the kinds of people who came in, and how many; Lost, if they went away again; and Why, if there's something to say of them.</summary>
 public sealed record Came(string Id, string What, int Count, bool Lost, string Why = "");
@@ -66,7 +70,7 @@ public sealed partial class Game
         void Add(string id, string icon, string figure, int way, string name, string note, double value, string? turned = null) => cells.Add(new(id, icon, figure, way, turned ?? name, turned != null, note, value));
         if (Year < 1888)
         {
-            Add("till", "coin", S.Cash >= 10000 ? Cents(S.Cash) : Money(S.Cash), Way(S.Cash, last?.CashEnd ?? StartCash), T("the till"), TillNote(), S.Cash, Shortish ? T("short") : null);
+            Add("till", "coin", S.Cash >= 100000 ? Cents(S.Cash) : Money(S.Cash), Way(S.Cash, last?.CashEnd ?? StartCash), T("the till"), TillNote(), S.Cash, Shortish ? T("short") : null);
             Add("name", "rosette", $"{S.GoodName:0}", Way(S.GoodName, last?.NameEnd ?? 0), T("good name"), NameNote(), S.GoodName);
             Add("talk", "speech", $"{S.Talk:0}", Way(S.Talk, last?.TalkEnd ?? 0), T("talk"), TalkNote(), S.Talk, S.Talk >= DisbelievedAt ? T("not believed") : S.Talk >= JuryAt ? T("the jury") : S.Talk >= CoronerAt ? T("the coroner") : null);
             if (Year == 1886) Add("still", "still", $"{Committed}/{Capacity}", 0, T("the still"), F($"{Cap(Count(Committed))} dozen a month {(Committed == 1 ? "is" : "are")} promised to other shops, of the {Count(Capacity)} that the still can make. What’s over is for your own counter, which wants about {Count(CounterWants)}."), Committed, Committed > Capacity - CounterWants && Committed > 0 ? T("none over") : null);
@@ -81,6 +85,8 @@ public sealed partial class Game
         }
         else
         {
+            // (it's what the cards are paid in, still)
+            if (Year < 1906) Add("name", "rosette", $"{S.GoodName:0}", 0, T("good name"), F($"What’s said for you, by whoever knew the shop: {S.GoodName:0} of 100. It doesn’t sell a box, by now. It’s only that they still come in."), S.GoodName);
             Add("worth", "coin", Cents(NameWorth * 100), 0, T("the name’s worth"), F($"What Philadelphia would give for it: {Cents(NameWorth * 100)}. It goes by the boxes."), NameWorth);
             if (Year < 1906 && Ledger.Count > 0)
             {
@@ -133,9 +139,11 @@ public sealed partial class Game
         "thomas" => T("He had a tooth, once"),
         "marino" when Year > 1887 => T("She used to have a cough"),
         "pell" when Year > 1887 => T("He used to have nerves"),
+        // (whoever's well by then, or walking, isn't what he was in January)
+        "kraus" when Year == 1885 && S.Month is >= 5 and <= 9 => T("A cough, when there’s ice"),
         "kraus" => T("A cough, from the ice"),
         "bradford" => T("A pain, and nobody to tell"),
-        "ellsworth" => P("thomas").Alive ? Year == 1885 ? T("Thomas: a tooth") : T("Thomas, who’s growing") : T("She can’t sleep"),
+        "ellsworth" => P("thomas").Alive ? Year == 1885 && S.Month < 8 ? T("Thomas: a tooth") : T("Thomas, who’s growing") : T("She can’t sleep"),
         "marino" => T("A cough that isn’t going"),
         "pell" => T("Nerves"),
         "tuttle" => S.Debt > 0 ? T("He holds the note") : T("The landlord"),
@@ -160,7 +168,7 @@ public sealed partial class Game
         string needs = "", had = "";
         // a bottle that they've just had has been handed over, and hasn't done what it's going to
         var sold = _sold.TryGetValue(body, out var h);
-        var harm = sold ? Math.Max(0, b.Harm + (h!.Opiate > 0 ? Steps(body, h.Opiate) : -1)) : b.Harm;
+        var harm = sold ? Math.Max(0, b.Harm + (h!.Opiate > 0 ? Down(body, h.Opiate) : -1)) : b.Harm;
         if (buys)
         {
             int bottles = b.Bottles + (sold ? 1 : 0), strong = b.Strong + (sold && h!.Opiate >= 1 ? 1 : 0);
@@ -179,8 +187,8 @@ public sealed partial class Game
         // a scene may say what's the matter this once, and how they are with it
         var here = Scene is { } s && s.Who == who ? s : null;
         var what = here is { Ails.Length: > 0 } ? here.Ails : Troubles(who);
-        var word = here is { State.Length: > 0 } && harm < 2 ? here.State : harm switch { 0 => Well(who, body), 1 => T("heavy-eyed"), 2 => T("hard to wake"), 3 => T("one from the last"), _ => T("past the last") };
-        return new(who, body, what, p.Trust, half / HeartIs, half % HeartIs == 1, TrustWord(p.Trust), p.Trust >= KeyAt, !buys ? "" : sold && harm != b.Harm ? T("will be") : body == who ? T("is") : T("he is"), buys ? Math.Clamp(harm, 0, 4) : 0, buys ? word : "", needs, had, true);
+        var word = here is { State.Length: > 0 } && harm < 2 && !(sold && harm > 0) ? here.State : harm switch { 0 => Well(who, body), 1 => T("heavy-eyed"), 2 => T("hard to wake"), 3 => T("one from the last"), _ => T("past the last") };
+        return new(who, body, what, p.Trust, half / HeartIs, half % HeartIs == 1, TrustWord(p.Trust), p.Trust >= KeyAt, !buys ? "" : sold && harm != b.Harm ? T("will be") : body == who ? T("is") : T("he is"), buys ? Math.Clamp(harm, 0, 4) : 0, buys ? word : "", needs, had, true) { BoxesNow = buys ? Math.Clamp(b.Harm, 0, 4) : 0 };
     }
 
     /// <summary>How somebody is whom no bottle has done anything to: which isn't always well.</summary>

@@ -80,9 +80,9 @@ public sealed partial class Game
                 Add("eve", 102, true, () => find == 0 ? F($"Mr. Tuttle’s in today, for {Cents(S.Debt)}. There’s {Cents(S.Cash)} in the till.") : F($"Mr. Tuttle’s in today, for {Cents(S.Debt)}. There’s {Cents(S.Cash)} in the till, and {Cents(find)} wanting."),
                     () => find == 0 ? T("It’s only to be handed over.")
                         : S.Flags.Contains("buying") ? T("The shop is the security. The ward won’t find it for a man who’s buying a house.")
-                        : S.GoodName < WardAt ? F($"A ward that thought well of you would find up to {up} dollars of it. That wants a good name of {WardAt}, and yours is {S.GoodName:0}.")
-                        : find <= WardGives ? F($"A ward that thinks well of you will find up to {up} dollars of it. Yours does: your good name’s {S.GoodName:0}, and it wants {WardAt}.")
-                        : F($"The ward thinks well of you, and would find {up} dollars of it. It hasn’t got more."), () => S.Flags.Contains("free"), Phase.Counter, Phase.Desk);
+                        : S.GoodName < WardAt ? F($"A ward that thought well of you would find up to {Count(up)} dollars of it. That wants a good name of {WardAt}, and yours is {S.GoodName:0}.")
+                        : find <= WardGives ? F($"A ward that thinks well of you will find up to {Count(up)} dollars of it. Yours does: your good name’s {S.GoodName:0}, and it wants {WardAt}.")
+                        : F($"The ward thinks well of you, and would find {Count(up)} dollars of it. It hasn’t got more."), () => S.Flags.Contains("free"), Phase.Counter, Phase.Desk);
             }
             Add("poor", 88, S.Cash < 500 && month > 1 && month < LastMonth, () => T("Print a corner this month, or nothing."), () => F($"There’s {Cents(S.Cash)} in the till. What you can’t meet goes on the note, with fifteen cents on every dollar."), () => Pressed() && !Printed(a => a.Size > 0), Phase.Desk, Phase.Counter);
             Add("first", 85, month == 1, () => T("Put a notice in the Gazette. A column is $5."), () => T("It’s how anybody hears of you. A column brings about fifteen."), () => Printed(), Phase.Counter, Phase.Desk);
@@ -149,6 +149,7 @@ public sealed partial class Game
     private (string Say, string Why)? Open(Ambition a) => a.Id switch
     {
         "crowd" => (T("Sell two hundred bottles in one month."), a.Line + Space + T("It’s on the list. It wants half the page, and people who come back.")),
+        "own" when S.Flags.Contains("buying") => null,
         "own" => S.Debt > 0 && S.Month is >= 7 and <= 10 ? (T("Have a hundred dollars over; or the deed."), T("It’s on the list. He’d sell the house, when he’s in, for $240, and the shop’s the security.")) : (T("Have a hundred dollars over, on the last day."), a.Line + Space + T("It’s on the list.")),
         "name" => (T("Get your name to sixty."), a.Line + Space + T("The right bottle does it, and a true answer. It’s forgotten by a tenth a month.")),
         "dozens" => (T("Send out forty dozen a month by the barrow."), a.Line + Space + T("It’s on the list.")),

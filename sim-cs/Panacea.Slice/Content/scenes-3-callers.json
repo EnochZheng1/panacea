@@ -209,7 +209,7 @@
         "id": "p20",
         "label": "Pay him $20 on account",
         "when": "cash>=20",
-        "note": "It would leave you very little to print with.",
+        "note": "{left20}",
         "do": ["pay 2000", "flag paid_early"],
         "reply": "He counts it, and counts it, and gives you back a cent. “You had overpaid,” says Mr. Tuttle. It is the most frightening thing he does."
       },

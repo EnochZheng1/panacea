@@ -54,13 +54,13 @@ public sealed partial class Game
 
     private static readonly OrderDef[] Spike =
     {
-        new("society", N("The Ladies’ Society"), N("Two dozen, for coughs. Nothing in it: they’ll smell it."), N("Two pours of horehound, no spirit, and no opium."), 24, 35, "cough", r => !r.Narcotic && !r.Has("spirit") && r.Sum(d => d.Cough) >= 3, 2),
-        new("theatre", N("Mr. Tyndall’s company"), N("A dozen and a half. It’s a long second act."), N("Three pours of spirit."), 18, 45, "nerves", r => r.Pours.GetValueOrDefault("spirit") >= 3, 2),
-        new("yards", N("The Gansevoort yards"), N("Three dozen, that a man would feel."), N("Two pours of opium."), 36, 42, "workers", r => r.Pours.GetValueOrDefault("laudanum") >= 2, 2),
-        new("nurses", N("The nurses at Bellevue"), N("A dozen. They’ve to sleep by day."), N("One pour of opium, and no more."), 12, 50, "nerves", r => r.Pours.GetValueOrDefault("laudanum") == 1 && !r.Has("coca"), 3),
+        new("society", N("The Ladies’ Society"), N("Two dozen, for coughs. No spirit in it, and no opium: they’ll smell it."), N("Two pours of horehound, no spirit, and no opium."), 24, 35, "cough", r => !r.Narcotic && !r.Has("spirit") && r.Sum(d => d.Cough) >= 3, 2),
+        new("theatre", N("Mr. Tyndall’s company"), N("A dozen and a half, and strong. It’s a long second act."), N("Three pours of spirit."), 18, 45, "nerves", r => r.Pours.GetValueOrDefault("spirit") >= 3, 2),
+        new("yards", N("The Gansevoort yards"), N("Three dozen, with enough opium in it that a man would feel it."), N("Two pours of opium."), 36, 42, "workers", r => r.Pours.GetValueOrDefault("laudanum") >= 2, 2),
+        new("nurses", N("The nurses at Bellevue"), N("A dozen, with a little opium. They’ve to sleep by day."), N("One pour of opium, and no more."), 12, 50, "nerves", r => r.Pours.GetValueOrDefault("laudanum") == 1 && !r.Has("coca"), 3),
         new("mission", N("The Five Points Mission"), N("Two dozen, for stomachs. No spirit, please, and no opium."), N("Two pours of bitter root, and neither."), 24, 30, "everyone", r => !r.Narcotic && !r.Has("spirit") && r.Sum(d => d.Stomach) >= 3, 4),
-        new("foundry", N("The type foundry"), N("Two dozen. They’re on nights."), N("Coca."), 24, 48, "workers", r => r.Has("coca"), 5),
-        new("school", N("The Mott street school"), N("Three dozen, small. It’s for the treat."), N("Three pours of syrup, and nothing in it."), 36, 22, "mothers", r => !r.Narcotic && !r.Has("spirit") && r.Sum(d => d.Sweet) >= 3, 6),
+        new("foundry", N("The type foundry"), N("Two dozen, to keep men awake. They’re on nights."), N("Coca."), 24, 48, "workers", r => r.Has("coca"), 5),
+        new("school", N("The Mott street school"), N("Three dozen, small and sweet. It’s for the treat."), N("Three pours of syrup, and nothing in it."), 36, 22, "mothers", r => !r.Narcotic && !r.Has("spirit") && r.Sum(d => d.Sweet) >= 3, 6),
     };
     /// <summary>What it does to the shop's name to say yes, and send nothing.</summary>
     public const int SentTwice = 3;

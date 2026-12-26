@@ -154,6 +154,8 @@ public sealed partial class Game
             belief = ward;
             // a shop that's told the truth lately is believed
             if (Rules > 1 && !lie && !quoteLie && Run > 0) Now("run", belief * (1 + 0.04 * Math.Min(3, Run)));
+            // and one that isn't so reads better, always: by about a third, with whatever else there is to say for it
+            if (Rules > 1 && (lie || quoteLie)) Now("lie", belief * Louder);
         }
         return (audience, lie, quoteLie, belief, worn, why);
     }
@@ -186,7 +188,7 @@ public sealed partial class Game
             ad = new Ad { Month = S.Month, Remedy = r.Id, RemedyName = r.Name, Headline = c.Headline, Claim = c.Claim, Quote = c.Quote, Size = c.Size, Audience = read.Audience, Lie = read.Lie, QuoteLie = read.QuoteLie, Opiate = r.Opiate, Eased = r.Sum(d => d.Cough) >= 2, Guess = Guess(Crowd(c.Size, read.Belief, read.Audience)) };
             ad.Readers = _rng.Round(Crowd(c.Size, read.Belief, read.Audience));
             book.Space = SizesNow[c.Size].Cents;
-            Talk(S.Talk + C.LineBy[c.Claim].Bold * 0.8, F($"In print: {LineText(C.LineBy[c.Claim])}"));
+            Talk(S.Talk + Said(C.LineBy[c.Claim].Bold), F($"In print: {LineText(C.LineBy[c.Claim])}"));
         }
         book.PassingWhy = Sent();
         var deadBefore = S.Deaths.Count;
@@ -208,6 +210,9 @@ public sealed partial class Game
         if (S.Flags.Contains("milk")) Name(Math.Min(BestName, S.GoodName + 3), T("The milk at the door"));
         if (ad != null) S.Ads.Add(ad);
         Verdict();
+        // whoever has it every month is heavy-eyed by the second of them, and it's remarked on
+        if (Rules > 1 && S.People.Values.Where(p => p.Alive && !p.Gone && p.Id != "stranger" && p.Harm >= 1 && p.LastSold == S.Month && p.LastOpiate >= 1).OrderByDescending(p => p.Harm).ToList() is { Count: > 0 } eyed)
+            Talk(S.Talk + Math.Min(2, eyed.Count), F($"They’ve seen {Plain(eyed[0].Id)}"));
         var mine = S.Deaths.Skip(deadBefore).Where(d => d.Of == "bottle").ToList();
         Talk(S.Talk + mine.Sum(d => d.Person != null ? 9 : 5), F($"The dead: {mine.Count}"));
         book.Other = _other;
@@ -223,12 +228,12 @@ public sealed partial class Game
             if (Rules > 1) S.Evidence = Math.Max(S.Evidence, mine.Where(d => d.Person != null).Select(d => P(d.Person!).LastOpiate).DefaultIfEmpty(0).Max());
         }
         if (S.Remedies.Any(r => !r.Powder && r.Opiate >= 2)) S.Flags.Add("sold_opium");
-        Talk(Math.Clamp(S.Talk * 0.9 - 0.5, 0, 100), T("They find something else to talk about"));
+        Talk(Rules == 1 ? Math.Clamp(S.Talk * 0.9 - 0.5, 0, 100) : Math.Floor(S.Talk * 0.9), T("They find something else to talk about"));
         // the dead are held against a shop, but not for ever
         var gone = S.Deaths.Count(d => d.Of == "bottle");
         (S.Best, S.BestDead) = (gone > S.BestDead ? BestWith(gone) : Math.Min(100, S.Best + Forgiven * Step), gone);
         // and a good name's forgotten as fast as a bad one, if nothing's done to keep it up
-        if (Rules > 1) Name(S.GoodName * (1 - Forgotten), T("People forget"));
+        if (Rules > 1) Name(Math.Floor(S.GoodName * (1 - Forgotten) + 1e-9), T("People forget"));
         // (what was sold to somebody with a name has been in it since it was)
         Till(book.Taken - S.TakenToday, T("Over the counter"));
         S.TakenToday = 0;
@@ -265,6 +270,9 @@ public sealed partial class Game
         book.Filled = bars.Count > 1 ? bars[^2] : null;
         return true;
     }
+
+    /// <summary>What's said of a promise, by how large it is. (Every figure on the strip is a whole one, so that a ticket, the slip and the strip are the same.)</summary>
+    private double Said(int bold) => Rules == 1 ? bold * 0.8 : Math.Round(bold * 0.8, MidpointRounding.AwayFromZero);
 
     /// <summary>What a cent that Mr. Tuttle has had to lend is written down as.</summary>
     public const double BorrowAt = 1.15;
@@ -328,15 +336,21 @@ public sealed partial class Game
     /// 1885, by the rules of the second beta: what brings people back. Some come again whatever it was; some because it did
     /// something, but a good many of those get well of it, and don't need any more; and the rest because they can't leave it
     /// off, and nobody gets well of that. It was measured with two who play as well as a person does: the kind one has what
-    /// Mr. Tuttle's owed by the end of October and very little over; the other, with one pour in it, by the end of May.
+    /// Mr. Tuttle's owed by the end of September or October, and very little over; the other, with one pour in it, by April or May.
     /// </summary>
-    private const double ComeAnyway = 0.33, HelpedBy = 0.055, HelpedMost = 0.26, Cured = 0.70, HookedBy = 0.06, HookedMost = 0.26;
+    private const double ComeAnyway = 0.33, HelpedBy = 0.055, HelpedMost = 0.26, Cured = 0.70, HookedBy = 0.05, HookedMost = 0.24;
     /// <summary>Who's in the street anyway; and how much of a good name brings one more in at the door, or has a notice believed.</summary>
-    private const double Street = 23;
+    private const double Street = 23.6;
     public const int NameDoor = 40, NameBelief = 3000;
     /// <summary>What's forgotten of a good name between one book and the next, if nothing's done to keep it up; and what it brings in, from 1886, when everybody has read about it.</summary>
     public const double Forgotten = 0.10;
     private const double Read86 = 3;
+    /// <summary>
+    /// How much better a thing is believed for its not being so. It's what makes the best notice that isn't so bring about a
+    /// third more than the best that is, in every month of 1885, whoever has been printing: in winter there are more large
+    /// promises to be had, and they need less help.
+    /// </summary>
+    private double Louder => Year > 1885 ? 1.2 : S.Month switch { <= 3 => 1.05, >= 11 => 1.1, _ => 1.3 };
     private bool Hard => Rules > 1 && Year == 1885;
     private double Helped(Remedy r, string audience) => !Hard ? Math.Min(0.26, Relief(audience, r) * 0.055) : Math.Min(HelpedMost, Relief(audience, r) * HelpedBy) * (r.Narcotic ? 1 : 1 - Cured);
     private double Hooked(Remedy r) => !Hard ? Math.Min(0.26, r.Habit * 0.055) : Math.Min(HookedMost, r.Habit * HookedBy);
@@ -364,7 +378,7 @@ public sealed partial class Game
             book.Drugs += buyers * CostOf(r);
             // whoever is sent away may not come back
             var pool = (stay + fresh * Math.Max(0.1, keep - 0.12)) * (0.5 + 0.5 * room);
-            Regular(r, pool, stay, fresh, keep, audience, ad != null && ad.Remedy == r.Id && C.LineBy[ad.Claim].Bold >= 2);
+            Regular(r, pool, stay, fresh, keep, audience, ad != null && ad.Remedy == r.Id && C.LineBy[ad.Claim].Bold >= 2, ad is { Lie: false });
             S.Pool[r.Id] = pool;
             // whatever the notice says, a small bottle goes to mothers
             Harm(r, Year > 1885 && r.Id == "syrup" ? "mothers" : audience, buyers, ad);
@@ -375,14 +389,14 @@ public sealed partial class Game
     private readonly Dictionary<string, double> _was = new();
 
     /// <summary>Why there are more, or fewer, who come back: the parts of it add up to the whole.</summary>
-    private void Regular(Remedy r, double pool, double stay, double fresh, double keep, string audience, bool cure)
+    private void Regular(Remedy r, double pool, double stay, double fresh, double keep, string audience, bool cure, bool so)
     {
         var back = S.Pool.GetValueOrDefault(r.Id);
         double relief = Relief(audience, r), habit = Hooked(r), talk = back * S.Talk / 380, promised = cure && relief < 3 ? back * 0.14 : 0;
         var weaker = _was.TryGetValue(r.Id, out var had) && r.Opiate < had - 0.9;
         _was[r.Id] = r.Opiate;
         Note(Stat.Regulars, r.Id, -talk, T("What’s said of the shop"));
-        Note(Stat.Regulars, r.Id, -promised, T("They were promised a cure"));
+        Note(Stat.Regulars, r.Id, -promised, so ? T("They’d been led to expect more") : T("They were promised a cure"));
         // a bottle that does somebody good has done itself out of a customer
         var well = Hard && !r.Narcotic ? back * Math.Min(HelpedMost, relief * HelpedBy) * Cured : 0;
         Note(Stat.Regulars, r.Id, -well, T("They’re well, and don’t need it"));
@@ -447,7 +461,7 @@ public sealed partial class Game
             if (feeney) { opiate = 3; p.Feeney++; }
             if (opiate > 0)
             {
-                Harm(c.Id, p.Harm + Steps(c.Id, opiate), why);
+                Harm(c.Id, p.Harm + Down(c.Id, opiate), why);
                 p.Tolerance += opiate / 2;
                 Habit(c.Id, p.Habit + (bought ? r!.Habit : 4) * 0.5, why);
             }

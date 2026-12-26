@@ -228,11 +228,14 @@ public sealed partial class Game
         return dose > 13 ? 4 : dose > 8 ? 3 : dose > 4 ? 2 : dose > 2 ? 1 : 0;
     }
 
+    /// <summary>The same, for somebody who has a name, and had one with opium in it before: a little of it, every month, is a step down all the same, though it's only the one.</summary>
+    private int Down(string body, double opiate) => Steps(body, opiate) is > 0 and var n ? n : Rules > 1 && opiate >= 1 && body != "stranger" && P(body) is { Harm: 0, Strong: >= 1 } ? 1 : 0;
+
     /// <summary>What a bottle will do to somebody by the month's end, and how sure it is that they die of it.</summary>
     private Effect Drinks(string body, Remedy r)
     {
         var p = P(body);
-        var after = r.Opiate > 0 ? p.Harm + Steps(body, r.Opiate) : Math.Max(0, p.Harm - 1);
+        var after = r.Opiate > 0 ? p.Harm + Down(body, r.Opiate) : Math.Max(0, p.Harm - 1);
         var infant = C.CastBy[body].Frame == "infant";
         // a child who's weak from it, or on milk that nobody boiled, doesn't get through July
         var july = body == "thomas" && S.Month == 7 && after >= 2 && !S.Flags.Contains("boiled");
@@ -406,7 +409,7 @@ public sealed partial class Game
             if (Expected(c) is > 0 and var x) l.Add(new(Stat.Risk, "", x, Sure.Chance, "month", x));
         }
         l.Add(new(Stat.Truth, "", lie || quoteLie ? 0 : 1));
-        if (C.LineBy[c.Claim].Bold is > 0 and var bold && S.Talk < 100) l.Add(new(Stat.Talk, "", Math.Min(100 - S.Talk, bold * 0.8)));
+        if (C.LineBy[c.Claim].Bold is > 0 and var bold && S.Talk < 100) l.Add(new(Stat.Talk, "", Math.Min(100 - S.Talk, Said(bold))));
         return l;
     }
 

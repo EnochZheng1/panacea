@@ -576,7 +576,14 @@ public partial class StripView : Control
 			_word.Turn(g.Word, 1);
 			(_b0, _l0, _m0) = (_b, _l, _m);
 			_f = 0;
-			if (g.Stamp.Length > 0 && g.Stamp != _stamp) { _stamped = 0; if (_rung.Add(g.Kind + g.Cost + g.Stamp)) { Sfx.Play("goal"); Music.Sting("goal", 0, -10); } else Sfx.Play("stamp"); }
+			if (g.Stamp.Length > 0 && g.Stamp != _stamp) 
+			{
+				_stamped = 0;
+				// (what a later year's for has a card of its own when it's bought, and the band's there)
+				if (g.Pace == Pace.Lost) Sfx.Play("struck_out");
+				else if (_rung.Add(g.Kind + g.Cost + g.Stamp) && g.Kind != "goal") { Sfx.Play("goal"); Music.Sting("goal", 0, -10); }
+				else Sfx.Play("stamp");
+			}
 			_stamp = g.Stamp;
 			if (g.Kind == was.Kind && g.MarkAt > 0 && was.MarkAt > 0 && was.Black + was.Lined < was.MarkAt && g.Black + g.Lined >= g.MarkAt) Sfx.Play("mark");
 		}

@@ -130,6 +130,9 @@ public sealed partial class Game
     /// <summary>What he'd take for the house; and what it's worth having over, when he's had his.</summary>
     public const int HousePrice = 24000, Hundred = 10000;
 
+    /// <summary>"a hundred", "three hundred", "thirteen hundred"; in Chinese, which has no such thing as thirteen hundred, the sum itself.</summary>
+    private static string Hundreds(int n) => n == 1 ? T("a hundred") : IsEnglish ? F($"{Count(n)} hundred") : Count(n * Hundred / 100);
+
     private List<BigGoal> Bars85()
     {
         var note = Note85();
@@ -156,7 +159,7 @@ public sealed partial class Game
         {
             // (on the last night it's what there is that counts, and not what there might have been)
             var over = Math.Max(1, net / Hundred + (all == 0 ? 0 : 1));
-            var words = over == 1 ? T("a hundred") : F($"{Count((int)over)} hundred");
+            var words = Hundreds((int)over);
             bars.Add(Next("over", F($"And {words} over"), F($"And {words} dollars over, by New Year’s Eve"), T("New Year’s Eve"), over * Hundred, S.Debt > 0 ? till + Space + T("What’s over, when he has had his, is yours.") : till + Space + T("What you take now is your own."), all));
         }
         return bars;
@@ -219,7 +222,7 @@ public sealed partial class Game
         if (Rules == 1 || goal.Pace != Pace.Done || S.Phase is Phase.Reckoning or Phase.Closed) return [goal];
         long net = S.Cash - Math.Max(0, S.Debt);
         var over = Math.Max(1, net / Hundred + (MonthsLeft == 0 ? 0 : 1));
-        var words = over == 1 ? T("a hundred") : F($"{Count((int)over)} hundred");
+        var words = Hundreds((int)over);
         long cost = over * Hundred, have = Math.Clamp(net, 0, cost), heading = net + (long)MonthsLeft * Earns;
         var pace = Course("over", cost, heading, cost);
         var till = S.Cash > 0 ? F($"There’s {Cents(S.Cash)} in the till.") : T("There’s nothing in the till.");

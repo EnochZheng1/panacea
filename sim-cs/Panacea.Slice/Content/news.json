@@ -335,7 +335,7 @@
     "id": "clock_shop",
     "weight": 41,
     "head": "THE WRONG TIME, FREE",
-    "body": "A clock has been hung over Dr. {dr}’s counter. It is wrong, and beside it is a card which is right, and which a lady changes.",
+    "body": "A clock has been hung beside Dr. {dr}’s door. It is wrong, and beside it is a card which is right, and which a lady changes.",
     "cut": "wc_widow_chair"
   },
   {
@@ -411,7 +411,7 @@
     "head": "A DOCTOR, AT THE DOCTOR’S",
     "deck": "Tuesdays.",
     "body": "Dr. {dr}’s of Mulberry street now has a doctor in it. His name is Abbott, and he has been to college. The rest of the trade is waiting to see whether it is catching.",
-    "cut": "wc_clerk_c"
+    "cut": "wc_abbott"
   },
   {
     "id": "lodger",

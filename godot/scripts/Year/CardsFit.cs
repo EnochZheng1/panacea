@@ -50,13 +50,13 @@ public partial class CardsFit : Control
 					if (g.Scene is not { } s) return;
 					var options = g.Options();
 					shapes[$"{options.Count(o => o.Remedy != null)} to sell, {options.Count(o => o.Remedy == null)} more"] = shapes.GetValueOrDefault($"{options.Count(o => o.Remedy != null)} to sell, {options.Count(o => o.Remedy == null)} more") + 1;
-					foreach (var (o, r) in CardLay.Of(options, o => g.Chips(g.Forecast(o.Id))))
+					foreach (var (o, r) in CounterScreen.Lay(options, o => g.Chips(g.Forecast(o.Id))))
 					{
 						var narrow = r.Size.X < 260;
 						// (one that's shut has only why on it)
 						var says = o.Shut is { } why ? new Chip("", why, ChipLook.Likely, "") : null;
 						var fits = says != null && Tickets.Width(says) < r.Size.X - 40;
-						Try($"{kind} fits{seed} {g.S.Month}:{g.S.Phase.ToString().ToLowerInvariant()}:{s.Id}.{o.Id}", o.Label, o.Shut == null || fits ? o.Note : o.Shut, o.Warning, o.Remedy == null ? null : "wc_bottle_syrup", r.Size.X, r.Size.Y, narrow ? 19 : 20, says == null ? g.Chips(g.Forecast(o.Id)) : fits ? new List<Chip> { says } : new(), says == null ? CardLay.Rows(o, r) : 2);
+						Try($"{kind} fits{seed} {g.S.Month}:{g.S.Phase.ToString().ToLowerInvariant()}:{s.Id}.{o.Id}", o.Label, o.Shut == null || fits ? o.Note : o.Shut, o.Warning, o.Remedy == null ? null : "wc_bottle_syrup", r.Size.X, r.Size.Y, narrow ? 19 : 20, says == null ? g.Chips(g.Forecast(o.Id)) : fits ? new List<Chip> { says } : new(), says == null ? CounterScreen.Rows(o, r) : 2);
 					}
 				}, to: 1906);
 		GD.Print($"HUD {n} cards from {steps} steps: {bad} hadn’t room, {folded} put a ticket away");

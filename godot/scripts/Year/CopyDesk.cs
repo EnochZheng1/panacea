@@ -57,7 +57,7 @@ public partial class CopyDesk : Control
 		// the size that was taken last time, or the nearest to it that the till will stretch to
 		var last = G.S.Ads.LastOrDefault(a => (a.Month > Game.Last86) == Post);
 		var size = Enumerable.Range(0, G.SizesNow.Length).LastOrDefault(i => i <= (last?.Size ?? 1) && G.CanAfford(i));
-		_copy = new DeskCopy(Post ? G.Mailed.Id : "panacea", null, null, null, size);
+		_copy = new DeskCopy(Post ? G.Mailed.Id : G.LastRemedy, null, null, null, size);
 		// what was in the frame is still there after a visit to the back room
 		if (main.Desk is { } d && d.Month == G.S.Month)
 		{
@@ -344,7 +344,7 @@ public partial class CopyDesk : Control
 		var none = G.DeskFor(_copy.Remedy, null, null, null, _copy.Size);
 		var means = Post ? T("With nothing in the papers, hardly anybody writes who hasn’t written before. It costs nothing.") : none.Says + Space + T("No talk, and nothing to pay.");
 		if (_asked) _panel.Set(none with { BackWords = "" }, means + Space + T("Press it again, if that’s what you mean."), now);
-		else if (!some) _panel.Set(none with { BackWords = "" }, Post ? T("Nobody has heard of you out there. That’s what a headline’s for.") : none.Says, now);
+		else if (!some) _panel.Set(none with { BackWords = "" }, Post ? T("There’s no headline yet, and that’s the part they read.") : none.Says, now);
 		else _panel.Set(d, "", now);
 		_none.Text = _asked ? T("PRINT NOTHING ☞") : _noneWas;
 		Dark(_none, _asked);

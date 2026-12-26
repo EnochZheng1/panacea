@@ -73,6 +73,9 @@ public sealed partial class Game
     /// <summary>The size of the last notice, or a column, or whatever there's the money for: what the desk has out to begin with.</summary>
     public int LastSize => Math.Min(S.Ads.LastOrDefault(a => YearOf(a.Month) == Year)?.Size ?? 1, Enumerable.Range(0, SizesNow.Length).Last(CanAfford));
 
+    /// <summary>The bottle that was in the last notice, if it's still made; or else the first on the shelf: what the desk has out to begin with.</summary>
+    public string LastRemedy => S.Remedies.FirstOrDefault(r => r.Made && !r.Powder && r.Id == S.Ads.LastOrDefault()?.Remedy)?.Id ?? "panacea";
+
     /// <summary>What the pours in the glass would do: to people, to the till, and to whether anybody comes back for it. The bottles are all of those that the month will sell, by the look of it: with a notice, if one's given, or else with such a one as there usually is.</summary>
     public Bench BenchFor(string remedy, IReadOnlyDictionary<string, int> pours, Copy? notice = null)
     {
@@ -190,6 +193,7 @@ public sealed partial class Game
                 "lately" => new("", F($"they heard from you last time: {Points(by)}"), ChipLook.Certain, T("The last one was to them as well.")),
                 "talk" => new("speech", F($"the ward’s talk: {Points(by)}"), ChipLook.Certain, F($"The talk against you is {S.Talk:0}.")),
                 "name" => new("rosette", F($"your good name: {Points(by)}"), ChipLook.Certain, F($"The shop’s name is {S.GoodName:0}.")),
+                "lie" => new("", F($"it isn’t so, and reads the better for it: {Points(by)}"), ChipLook.Certain, T("A thing that isn’t so can be put as well as you like.")),
                 "run" => new("tick", F($"{Count(Math.Min(3, Run))} true in a row: {Points(by)}"), ChipLook.Certain, T("A shop that’s told the truth lately is believed. One that isn’t so rubs it out.")),
                 _ => new("", "", ChipLook.Certain, ""),
             });

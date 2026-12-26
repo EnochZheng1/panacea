@@ -246,22 +246,27 @@ public partial class CounterScreen : Control
 
 	/// <summary>
 	/// Three bottles, and three or four other things: two rows of them, and none of them upright. What there is to sell has the upper row, and says its little
-	/// beside its bottle; the rest have the lower one, which is the higher of the two, and their tickets have the whole of a card to lie on.
+	/// beside its bottle; the rest have the lower one. Whichever has more to say than goes on one line of tickets has more of the height; if both have, they
+	/// share it. (What a bottle does to somebody isn't to be put away for want of an inch.)
 	/// </summary>
-	private static List<(Option Card, Rect2 At)>? Six(List<Option> options)
+	private static List<(Option Card, Rect2 At)>? Six(List<Option> options, Func<Option, IReadOnlyList<Chip>> chips)
 	{
 		var sells = options.Where(o => o.Remedy != null).ToList(); var rest = options.Where(o => o.Remedy == null).ToList();
 		if (sells.Count != 3 || rest.Count is < 3 or > 4) return null;
-		const float top = 560, upper = 100, lower = 130;
+		float Wide(int many) => (CardLay.Right - CardLay.Left - CardLay.Gap * (many - 1)) / many;
+		bool Long(List<Option> some, float less) => some.Any(o => o.Shut == null && !Tickets.Go(chips(o), Wide(some.Count) - less, 1));
+		var (much, more) = (Long(sells, 84), Long(rest, 24));
+		var (top, upper, lower) = much && more ? (548f, 121f, 121f) : much ? (560f, 130f, 100f) : (560f, 100f, 130f);
+		var gap = much && more ? 6 : 8;
 		var all = new List<(Option, Rect2)>();
-		void Row(List<Option> some, float y, float h) { var w = (CardLay.Right - CardLay.Left - CardLay.Gap * (some.Count - 1)) / some.Count; for (var i = 0; i < some.Count; i++) all.Add((some[i], new Rect2(CardLay.Left + i * (w + CardLay.Gap), y, w, h))); }
-		Row(sells, top, upper); Row(rest, top + upper + 8, lower);
+		void Row(List<Option> some, float y, float h) { var w = Wide(some.Count); for (var i = 0; i < some.Count; i++) all.Add((some[i], new Rect2(CardLay.Left + i * (w + CardLay.Gap), y, w, h))); }
+		Row(sells, top, upper); Row(rest, top + upper + gap, lower);
 		return all;
 	}
 
 	/// <summary>Where each of them lies on the counter; and how many rows of tickets there's room for on it.</summary>
-	internal static List<(Option Card, Rect2 At)> Lay(List<Option> options, Func<Option, IReadOnlyList<Chip>> chips) => Six(options) ?? CardLay.Of(options, chips);
-	internal static int Rows(Option o, Rect2 at) => o.Remedy != null && at.Size.Y < 150 ? 1 : o.Remedy == null && at.Size.Y is > 120 and < 150 ? 2 : CardLay.Rows(o, at);
+	internal static List<(Option Card, Rect2 At)> Lay(List<Option> options, Func<Option, IReadOnlyList<Chip>> chips) => Six(options, chips) ?? CardLay.Of(options, chips);
+	internal static int Rows(Option o, Rect2 at) => at.Size.Y is > 120 and < 150 ? 2 : o.Remedy != null && at.Size.Y < 150 ? 1 : CardLay.Rows(o, at);
 
 	/// <summary>Why a card can't be taken, though it's there. (The rules say it: it's here so that there's one place to ask.)</summary>
 	private static string? Shut(Option o) => o.Shut;

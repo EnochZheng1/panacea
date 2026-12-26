@@ -209,7 +209,7 @@
     "who": "kraus",
     "when": "month>=2 & kraus.bottles>=1 & kraus.opiate<2",
     "stage": "He wipes his boots. Nobody asked him to.",
-    "text": "“I won’t lie to you, I hoped for more. But it eased it. I got through to the thaw and I kept my place, and there’s four that didn’t.”",
+    "text": "“I won’t lie to you, I hoped for more. But it eased it. I got through the worst of it and I kept my place, and there’s four that didn’t.”",
     "do": ["line q_place", "trust kraus 1"],
     "sell": true,
     "sellReply": "“For the wife,” he says. “She’s started.”",
@@ -645,11 +645,11 @@
     "who": "bradford",
     "when": "month>=11 & bradford.trust>=5 & !f.clock",
     "stage": "The clock is under her arm.",
-    "text": "“I want it to go on your wall. It’s no use to me at home, I’m never there.” She has written the right time on a card, to hang beside it, and you see that she means to change the card.",
+    "text": "“I want it to go on your wall. {nouse}” She has written the right time on a card, to hang beside it, and you see that she means to change the card.",
     "choices": [
       {
         "id": "hang",
-        "label": "Hang it over the door",
+        "label": "Hang it by the door",
         "note": "It says ten past two.",
         "do": ["flag clock_shop", "news clock_shop", "name 4", "trust bradford 1"],
         "reply": "It strikes nine. “There,” says Mrs. Bradford."

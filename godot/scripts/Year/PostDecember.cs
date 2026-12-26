@@ -318,7 +318,6 @@ public partial class PostDecember : Control
 		v.AddChild(Print.Rule(2f, 0));
 		v.AddChild(Kit.Italic(G.Ending87, 26, C));
 		v.AddChild(Print.Rule(2f, 0));
-		// (how many came back, and how many you were told of, is in what’s said of the year)
 		v.AddChild(Kit.Roman(F($"{G.S.Names:#,0} people wrote. You opened {Game.Count(G.S.Opened.Count)} of the letters, and the rack did the others."), 23, C));
 		if (G.GoalText87.Length > 0) v.AddChild(Kit.Roman(G.GoalText87 + Space + F($"There is {Game.Money(G.S.Cash)} in the till."), 23, C));
 		AddChild(Kit.At(v, 150, 28, 980));

@@ -59,7 +59,7 @@
   "No sale. You will have said it.": "不卖。话你是说过了。",
   "He stops laughing. He looks at the two fingers.": "他不笑了。他看着那两根手指。",
   "He wipes his boots. Nobody asked him to.": "他在门口擦了靴子。没人叫他擦。",
-  "“I won’t lie to you, I hoped for more. But it eased it. I got through to the thaw and I kept my place, and there’s four that didn’t.”": "“不瞒你说，我指望的不止这些。不过松快了些。我熬到了开冻，饭碗也保住了，有四个人没保住。”",
+  "“I won’t lie to you, I hoped for more. But it eased it. I got through the worst of it and I kept my place, and there’s four that didn’t.”": "“不瞒你说，我指望的不止这些。不过松快了些。最难的那阵熬过去了，饭碗也保住了，有四个人没保住。”",
   "“For the wife,” he says. “She’s started.”": "“给我老婆的。”他说。“她也咳上了。”",
   "Tell him to keep the money, and see to the draught": "叫他把钱留着，先把漏风的地方堵上",
   "A roll of felt would do them both more good.": "买一卷毛毡条，对他们俩都更管用。",
@@ -192,8 +192,8 @@
   "It is. It says so on the glass.": "是铺子。玻璃上写着呢。",
   "“So it is,” she says, and opens the door again.": "“可不是嘛。”她说，又把门打开了。",
   "The clock is under her arm.": "她胳膊底下夹着那座钟。",
-  "“I want it to go on your wall. It’s no use to me at home, I’m never there.” She has written the right time on a card, to hang beside it, and you see that she means to change the card.": "“我想把它挂在您墙上。放家里我用不着，我老不在家。”她在一张卡片上写了准确的钟点，要挂在旁边。你看得出，这卡片她是打算一直换下去的。",
-  "Hang it over the door": "挂在门上头",
+  "“I want it to go on your wall. {nouse}” She has written the right time on a card, to hang beside it, and you see that she means to change the card.": "“我想把它挂在您墙上。{nouse}”她在一张卡片上写了准确的钟点，要挂在旁边。你看得出，这卡片她是打算一直换下去的。",
+  "Hang it by the door": "挂在门边",
   "It says ten past two.": "它指着两点十分。",
   "It strikes nine. “There,” says Mrs. Bradford.": "它打了九下。“好了。”布拉德福德太太说。"
 }

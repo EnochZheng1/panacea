@@ -9,8 +9,8 @@ using static Panacea.Slice.Lang;
 namespace Year1885;
 
 /// <summary>
-/// 1888 to 1905: the street over the ledger, and a line to a year. Each goes by in about a second, with the pen after it; nobody waits, since a
-/// key or a click has all of it written. And now and then there's a year with somebody in it.
+/// 1888 to 1905: the street over the ledger, and a line to a year. They go by of themselves, two or three of them together, with the pen after them, up
+/// to the next that has somebody in it; and in each lot there's one thing that can be done by hand. Nobody waits: a key or a click has all of it written.
 /// </summary>
 public partial class LedgerScreen : Control
 {
@@ -20,8 +20,15 @@ public partial class LedgerScreen : Control
 	private Game G => _main.G;
 	public static void Forget() { _seen = 0; _said = ""; }
 
-	/// <summary>How long a year takes.</summary>
-	private const float Year = 1.35f;
+	private readonly YearsStreet _street;
+	private readonly Control _pages = new() { MouseFilter = MouseFilterEnum.Ignore };
+	private readonly YearsPen _pen = new();
+	private readonly YearsHand _hand;
+	private readonly Button _on;
+	private readonly Prompter _prompter;
+	private YearsPage _page;
+	private YearsReturned? _back;
+	private bool _gone;
 
 	public LedgerScreen(YearMain main)
 	{
@@ -35,66 +42,119 @@ public partial class LedgerScreen : Control
 		var from = _seen;
 		// (somebody's been in: what's said of the year may not be what was going to be said)
 		var again = from == rows.Count && _said.Length > 0;
-		var street = new YearsStreet(G, Math.Max(0, from - 1));
-		AddChild(street);
-		var pages = new Control { MouseFilter = MouseFilterEnum.Ignore };
-		AddChild(pages);
+		AddChild(_street = new YearsStreet(G, Math.Max(0, from - 1)));
+		AddChild(_pages);
+		_pages.AddChild(_page = new YearsPage(rows, from > YearsPage.Lines ? 1 : 0, from, again ? _said : null));
+		AddChild(_pen);
+		_on = Kit.Lever("", 440, 58, Pressed, 23, sound: "crank");
+		AddChild(Kit.At(_on, 816, 734, 440, 54));
+		_prompter = new Prompter { Away = () => _main.HasCard, Cards = () => _hand!.Card is { } card ? new[] { _on, card } : new[] { _on } };
+		AddChild(_prompter);
+		// (after it, so that it's asked first)
+		AddChild(_hand = new YearsHand(main, _street, Pencil));
+		_hand.Finished += () => YearMain.Start(_on);
 		var c = Cues.On(this);
-		var page = new YearsPage(rows, from > YearsPage.Lines ? 1 : 0, from, again ? _said : null);
-		pages.AddChild(page);
-		var pen = new YearsPen();
-		AddChild(pen);
-		var t = 0.1f;
-		if (from == 0) { street.Snows(c, 0.2f); t = 0.9f; }
 		if (again)
 		{
-			street.Alter(c, 0.2f, rows.Count - 1);
-			if (_said != rows[^1].Remark) page.Correct(c, 0.45f, rows.Count - 1, pen);
+			_street.Alter(c, 0.2f, rows.Count - 1);
+			var t = 0.7f;
+			if (_said != rows[^1].Remark) { _page.Correct(c, 0.45f, rows.Count - 1, _pen); t = 1.6f; }
+			c.At(t, _pen.Away);
+			// and the next of them come by themselves
+			// (whoever hurries this along hasn't said that they'd sooner not see those)
+			if (Goes) c.At(t + 0.5f, () => Callable.From(Advance).CallDeferred());
 		}
+		else Write(c, from, 0.1f);
+		_said = rows[^1].Remark;
+		Label();
+		c.Go();
+		YearMain.Start(_on);
+	}
+
+	private bool Visit => G.S.Visiting != null;
+	/// <summary>Whether there's anything to wait for before the next year; not for whoever has nothing moving, who turns them over one lot at a time.</summary>
+	private bool Goes => !Visit && G.S.Phase == Phase.Years && G.Year < 1905 && Motion.Now != Motion.Level.None;
+
+	private void Label()
+	{
+		_on.Text = Visit ? F($"{G.Year}. SOMEBODY’S HERE ☞") : G.Year >= 1905 ? T("1906 ☞") : T("GO ON ☞");
+		_prompter.Next = Visit ? null : _on;
+	}
+
+	private void Pressed()
+	{
+		if (_gone) return;
+		if (Goes) { Advance(); return; }
+		_gone = true;
+		if (Visit) _main.Visit(); else if (G.On()) _main.Show();
+	}
+
+	/// <summary>On to the next year that has somebody in it, or to the last.</summary>
+	private void Advance()
+	{
+		if (!Goes || !IsInsideTree()) return;
+		var from = G.Ledger.Count;
+		if (!G.On()) return;
+		_hand.Offer(null);
+		var c = Cues.On(this);
+		// (the strip at the top doesn't know of a year until it's been written up)
+		c.At(Write(c, from, 0.1f), _main.Save);
+		_said = G.Ledger[^1].Remark;
+		Label();
+		c.Go();
+	}
+
+	/// <summary>One year after another: the street, and the line.</summary>
+	private float Write(Cues c, int from, float t)
+	{
+		var rows = G.Ledger;
+		if (from == 0) { _street.Snows(c, 0.2f); t = 0.9f; }
 		var years = rows.Count - from;
-		// four or five of them together don't want so long to each
-		var each = years > 3 ? Year * 0.86f : Year;
+		// there's time to look at two or three of them. (Four or five together don't want so long to each.)
+		var each = from == 0 ? 1.4f : years switch { 1 => 2.6f, 2 => 2.5f, 3 => 2.2f, _ => 1.7f };
+		var deed = _street.Deed(rows[^1].Year);
+		if (_back is { } old1) { _back = null; c.Over(0, 0.25f, f => { if (IsInstanceValid(old1)) old1.Position += new Vector2(40 * f, 0); }, Ease.In).At(0.25f, old1.QueueFree); }
+		var offered = false;
 		for (var i = from; i < rows.Count; i++)
 		{
-			if (i > 0) { street.Pass(c, t, each, i); }
+			if (i > 0) _street.Pass(c, t, each, i);
 			if (i == YearsPage.Lines)
 			{
 				// this side of the leaf is full
-				var old = page;
-				page = new YearsPage(rows, 1, i, null) { Visible = false };
-				pages.AddChild(page);
-				pages.MoveChild(page, 0);
-				var next = page;
+				var old = _page;
+				var next = _page = new YearsPage(rows, 1, i, null) { Visible = false };
+				_pages.AddChild(next);
+				_pages.MoveChild(next, 0);
 				c.At(t, () => next.Visible = true);
 				c.Sound(t, "page_turn");
 				LeafOver.Turn(c, t, 0.3f, old);
 				t += 0.12f;
 			}
-			page.Write(c, t + each * 0.16f, each * 0.78f, i, pen);
+			else if (i > 0) _page.Rule(i);
+			_page.Write(c, t + each * 0.12f, Math.Min(each * 0.8f, 1.7f), i, _pen);
+			if (deed != null && !offered && rows[i].Year >= deed.Year) { offered = true; c.At(t + (from == 0 ? each * 0.8f : each * 0.45f), () => _hand.Offer(deed)); }
+			if (i > 0 && rows[i].Year is 1894 or 1900 or 1888) c.At(t, _main.Sound);
 			t += each;
 		}
-		c.At(t, pen.Away);
+		c.At(t, () => { _pen.Away(); if (_main.Strip.Visible) _main.Strip.Set(G.StripNow()); });
 		_seen = rows.Count;
-		_said = rows[^1].Remark;
 		// what the last figure is, once, in the hand of whoever sent it back. (It's laid where nothing has been written.)
 		if (rows.Take(from).All(r => r.Back == 0) && rows.FindIndex(from, r => r.Back > 0) is >= 0 and var first)
 		{
-			var y = rows.Count <= YearsPage.Lines ? 388f : 420 + 30.6f * (rows.Count - YearsPage.Lines + 1);
-			if (y < 640)
+			var on = rows.Count <= YearsPage.Lines ? rows.Count : rows.Count - YearsPage.Lines + 1;
+			var y = 380 + 32 + 30.6f * on + 14;
+			if (y < 626)
 			{
-				var back = new YearsReturned { Position = new Vector2(1062, y) };
-				AddChild(back);
-				back.Lands(c, 0.9f + (first - from) * each + each);
+				_back = new YearsReturned { Position = new Vector2(1062, y) };
+				_pages.AddChild(_back);
+				_back.Lands(c, 0.9f + (first - from) * each + each * 0.8f);
 			}
 		}
-		var visit = G.S.Visiting != null;
-		var on = Kit.Lever(visit ? F($"{G.Year}. SOMEBODY’S HERE ☞") : G.Year >= 1905 ? T("1906 ☞") : T("GO ON ☞"), 440, 58, () => { if (visit) _main.Visit(); else if (G.On()) _main.Show(); }, 23, sound: "crank");
-		AddChild(Kit.At(on, 816, 734, 440, 54));
-		var prompter = new Prompter { Away = () => _main.HasCard, Cards = () => new[] { on }, Next = visit ? null : on };
-		AddChild(prompter);
-		c.Go();
-		YearMain.Start(on);
+		return t;
 	}
+
+	/// <summary>What's been done by hand is put down in pencil, at the head of the page: there's no column for it.</summary>
+	private void Pencil(YearsDeed d) => _page.Pencil(d.Year, d.Says(d.Done));
 }
 
 /// <summary>A leaf of paper that's folded over its spine, at the left, and is gone: the ledger's, or a magazine's.</summary>
@@ -146,6 +206,45 @@ public partial class YearsPage : Control
 			if (i >= written) foreach (var cell in row.Cells) cell.VisibleCharacters = 0;
 			if (i == all.Count - 1 && i < written && said != null) row.Cells[5].Text = said;
 		}
+	}
+
+	/// <summary>A line that there wasn't yet when the page was made.</summary>
+	public void Rule(int i)
+	{
+		if (_rows.ContainsKey(i)) return;
+		var side = i >= Lines ? 1 : 0;
+		foreach (var cell in Set(i, i - side * Lines + side).Cells) cell.VisibleCharacters = 0;
+	}
+
+	private Label? _note;
+	private YearsPen? _pencil;
+
+	/// <summary>In your own hand, over the last column.</summary>
+	public void Pencil(int year, string says)
+	{
+		_note?.QueueFree();
+		var said = year + (Code == "zh" ? "年。" : ". ") + says;
+		var px = 20;
+		while (px > 14 && Print.FellIt.GetStringSize(said, HorizontalAlignment.Left, -1, px).X > 528) px--;
+		var l = _note = Kit.Italic(said, px, color: new Color(Print.Ink, 0.72f), wrap: false);
+		AddChild(Kit.At(l, Cols[5].X - 24, 5, Cols[5].W, 26));
+		l.AddThemeFontSizeOverride("font_size", px);
+		if (Motion.Now == Motion.Level.None) return;
+		if (_pencil == null) GetParent().AddChild(_pencil = new YearsPen("pencil", 66));
+		var pencil = _pencil;
+		var n = said.Length;
+		var c = Cues.On(this); c.Idle = true;
+		c.Sound(0, "pencil", 0, at: 900);
+		l.VisibleCharacters = 0;
+		c.Over(0, Math.Min(0.9f, n / 60f + 0.2f), f =>
+		{
+			if (!IsInstanceValid(l) || l.IsQueuedForDeletion()) return;
+			var k = (int)(n * f);
+			l.VisibleCharacters = f >= 1 ? -1 : k;
+			if (IsInstanceValid(pencil)) pencil.To(Position + new Vector2(Cols[5].X - 22 + Print.FellIt.GetStringSize(said[..k], HorizontalAlignment.Left, -1, px).X, 28 - k % 2 * 2));
+		}, Ease.Even);
+		c.At(1.3f, () => { if (IsInstanceValid(pencil)) pencil.Away(); });
+		c.Go();
 	}
 
 	private Row Set(int i, int at)

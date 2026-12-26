@@ -48,6 +48,14 @@ the other thing.
     <td><b>The round, 1886.</b> Each door has a use for the bottle, and a reason not to ask what is in it.</td>
     <td><b>The rack, 1887.</b> A sorter stops at the first word that they know. You decide which words those are.</td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/month.png" alt="The end of a month: who came in, what the till took, what moved and why, and how far off the goal is"></td>
+    <td><img src="docs/screenshots/years.png" alt="The later years: the street outside the shop, and the ledger being written under it"></td>
+  </tr>
+  <tr>
+    <td><b>What the month came to.</b> Who came in, what it made, and what moved, with the reason for each.</td>
+    <td><b>The years, to 1906.</b> They go by outside while the ledger is written up. Now and then somebody comes in.</td>
+  </tr>
 </table>
 
 - **English and Simplified Chinese (简体中文)**, all of it, and it can be changed in the middle of a game. Another

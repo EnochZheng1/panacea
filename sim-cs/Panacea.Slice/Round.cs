@@ -86,6 +86,9 @@ public sealed class BuyDef
     public List<string> Do { get; init; } = new();
 }
 
+/// <summary>Something to save for in 1887: a picture of it, or of whoever has it to sell; the sum, in cents; what it's for; and what else there is to be said.</summary>
+public sealed record Aim(string Id, string Cut, string Title, int Cost, string For, string Note);
+
 /// <summary>A door on the last map of the year: what it was, and where the bottles went.</summary>
 public sealed record Went(DoorDef Door, bool Served, int Bottles, int Dead, string Text);
 
@@ -114,6 +117,8 @@ public sealed partial class Game
     {
         if (S.Phase != Phase.Closed || S.Month != LastMonth && S.Month != Last86 && S.Month != Last87) return false;
         if (rules > 1) Log("year", rules.ToString(Inv)); else Log("year");
+        // (whatever the dead were held to have done to its name, by the first beta's rules, is where it begins)
+        if (Rules == 1 && rules > 1) (S.Best, S.BestDead) = (BestName, S.Deaths.Count(d => d.Of == "bottle"));
         Rules = Math.Max(Rules, rules);
         if (S.Month == Last86) return ToThePost();
         if (S.Month == Last87) return ToTheYears();
@@ -273,14 +278,23 @@ public sealed partial class Game
         return true;
     }
 
-    /// <summary>What the year's money is for, once it has been said.</summary>
-    public string? Goal => S.Flags.Contains("goal_works") ? "works" : S.Flags.Contains("goal_ward") ? "ward" : S.Flags.Contains("goal_house") ? "house" : null;
+    /// <summary>What the year's money is for, once it has been said: which it is again in 1887.</summary>
+    public string? Goal => AimDue ? null : S.Flags.Contains("goal_works") ? "works" : S.Flags.Contains("goal_ward") ? "ward" : S.Flags.Contains("goal_house") ? "house" : null;
+    private string? Goal86 => S.Flags.Contains("was_works") ? "works" : S.Flags.Contains("was_ward") ? "ward" : S.Flags.Contains("was_house") ? "house" : Goal;
+    /// <summary>
+    /// What each of them costs in 1886. By the rules of the second beta, whoever's kind and plays as well as a person does
+    /// has the price of the works in the last edition, or misses it by a little; and of the house, or the beds, by the autumn.
+    /// </summary>
+    private int Price86(string goal) => Rules == 1 ? goal switch { "works" => 70000, "ward" => 19000, _ => 33000 } : goal switch { "works" => 110000, "ward" => 30000, _ => S.Flags.Contains("owns") ? 62000 : 48000 };
+    /// <summary>What a second lot of beds costs in 1887, and another house, at the least; and what part a house is of the dearest thing that there is, and that of what the shop has and will have taken.</summary>
+    private const int MoreBeds = 40000, MoreHouse = 70000;
+    private const double HouseOf = 0.5, DearOf = 0.87;
     /// <summary>The first thing it is for, and when that is done, the next; what was put off until 1887 is dearer.</summary>
-    public int GoalCost => S.Flags.Contains("goal2") ? Goal switch { "works" => 65000, "ward" => 16000, "house" => 28000, _ => 0 } : Goal switch { "works" => 70000, "ward" => 19000, "house" => 33000, _ => 0 } * (Year == 1887 ? 115 : 100) / 100;
+    public int GoalCost => Goal == null ? 0 : Year == 1887 && Rules > 1 ? S.AimCost : S.Flags.Contains("goal2") ? Goal switch { "works" => 65000, "ward" => 16000, _ => 28000 } : Price86(Goal) * (Year == 1887 ? 115 : 100) / 100;
     /// <summary>What the money is being put by for, in a few words.</summary>
     public string GoalName => S.Flags.Contains("goal2")
         ? Goal switch { "works" => T("a second engine"), "ward" => T("six more white beds"), _ => S.Flags.Contains("owns") ? T("the house after that") : T("the house next door") }
-        : Goal switch { "works" => T("the works on Water street"), "ward" => T("the six white beds"), _ => S.Flags.Contains("owns") ? T("the house next door") : T("Mr. Tuttle’s house") };
+        : Goal switch { "works" => S.Flags.Contains("sugar") ? T("the sugar house on South street") : T("the works on Water street"), "ward" => T("the six white beds"), _ => S.Flags.Contains("owns") ? T("the house next door") : T("Mr. Tuttle’s house") };
     public bool GoalDone => Goal != null && S.PutBy >= GoalCost;
 
     /// <summary>Puts money by towards it, where the till can't get at it.</summary>
@@ -295,9 +309,72 @@ public sealed partial class Game
         S.Petty.Add(new Petty(S.Month, "", F($"Put by for {GoalName}"), -cents, true));
         // nobody pays rent on a house that he has bought
         if (GoalDone && Goal == "house" && !S.Flags.Contains("goal2") && !S.Flags.Contains("owns")) Costs(S.Flags.Contains("lost") ? -1600 : -900, T("The house is yours"));
-        if (GoalDone && Year == 1887) { S.News.Add((S.Flags.Contains("goal2") ? "goal2_" : "goal87_") + Goal); S.Flags.Add(S.Flags.Contains("goal2") ? "goal2_done" : "goal_done"); }
+        if (GoalDone && Year == 1887) { S.News.Add(S.Flags.Contains("sugar") ? "goal87_sugar" : (S.Flags.Contains("goal2") ? "goal2_" : "goal87_") + Goal); S.Flags.Add(S.Flags.Contains("goal2") ? "goal2_done" : "goal_done"); }
         else if (GoalDone) { S.Flags.Add("goal_done"); S.News.Add("goal_" + Goal + (Goal == "ward" && Value("babies86") >= 1 ? "_dead" : "")); }
         if (S.Phase == Phase.Reckoning) JudgeRound();
+        return true;
+    }
+
+    /// <summary>On the last day of the year, once it's been said that what's in the till stays there: the year's missed, and may say so.</summary>
+    public bool LeaveIt()
+    {
+        if (Rules == 1 || S.Phase != Phase.Reckoning || Year is not (1886 or 1887) || Goal == null || GoalDone || S.Flags.Contains("left" + Year)) return false;
+        Log("leave");
+        S.Flags.Add("left" + Year);
+        return true;
+    }
+
+    // ---------- what 1887 is for ----------
+
+    /// <summary>It has to be said again, on the first morning of 1887, what the money's for.</summary>
+    public bool AimDue => Rules > 1 && Year == 1887 && S.AimCost == 0;
+    /// <summary>Whether it was got, in 1886 or in 1887.</summary>
+    public bool Owned(string goal) => S.Flags.Contains("have_" + goal) || S.Flags.Contains("goal_" + goal) && (S.Flags.Contains("goal_done") || S.Flags.Contains("goal2"));
+
+    /// <summary>What there is to save for in 1887, the dearest first: what it's called, what it costs, what it's for, and what there is to be said about the price.</summary>
+    public List<Aim> Aims()
+    {
+        if (!AimDue) return [];
+        bool Missed(string g) => S.Flags.Contains("was_" + g) && !S.Flags.Contains("have_" + g);
+        string Was(string g, int now) => now > Price86(g) ? F($"It was {Cents(Price86(g))} last year.") : "";
+        int ward = Owned("ward") ? MoreBeds : Up(Price86("ward")), house = Math.Max(Owned("house") ? MoreHouse : Up(Price86("house")), (int)(S.Dear * HouseOf / 5000) * 5000);
+        var by = Money(S.PutBy);
+        var knows = T("He knows what you took last year. It was in the paper.");
+        var hers = Missed("ward") && S.PutBy > 0 ? F($"Miss Haviland keeps the {by} that she’s had.") : "";
+        string Has(string g) => Missed(g) && S.PutBy > 0 ? F($"You’ve put by {by} for it.") : hers;
+        string Say(params string[] of) => string.Join(Space, of.Where(x => x.Length > 0));
+        var engine = Owned("works") ? new Aim("works", "wc_scales", T("A second engine"), S.Dear, T("It does ninety papers a minute, and folds them. There are a great many letters."), Say(knows, hers))
+            : Missed("works") ? new Aim("works", "wc_sack", T("The sugar house, on South street"), S.Dear, T("There’s an engine in it. It’s done nothing but molasses, and it’ll take a year to get the smell out."), Say(T("The works on Water street went to a man from Philadelphia."), knows))
+            : new Aim("works", "wc_proprietor", T("The works on Water street"), S.Dear, T("There’s to be an engine in it, to make the powders. A box would cost you two cents less to fill."), Say(Was("works", S.Dear), knows, hers));
+        return
+        [
+            engine,
+            Owned("house") || S.Flags.Contains("owns") ? new Aim("house", "wc_oldman", Owned("house") && S.Flags.Contains("owns") ? T("The house after that") : T("The house next door"), house, T("Nine families, and one tap. They pay you for it."), Say(Owned("house") ? "" : Was("house", house), Has("house")))
+                : new Aim("house", "wc_oldman", T("This house"), house, T("Nobody could put you out of it, and there’d be no rent to pay."), Say(Was("house", house), T("Mr. Tuttle weeps when he says so."), Has("house"))),
+            Owned("ward") ? new Aim("ward", "wc_lady_b", T("Six more white beds"), ward, T("There’s a wall that could come down. The first six are full."), hers)
+                : new Aim("ward", "wc_lady_b", T("Six white beds, for infants"), ward, T("They get well in them. It’s chiefly the lying down."), Say(Was("ward", ward), Has("ward"))),
+        ];
+    }
+    /// <summary>Whatever was put off for a year is fifteen in the hundred dearer.</summary>
+    private static int Up(int cents) => cents * 115 / 100 / 500 * 500;
+
+    /// <summary>Says what 1887's money is for. What was put by for something else goes back in the till, unless it was Miss Haviland who had it.</summary>
+    public bool Aim(string id)
+    {
+        if (Aims().FirstOrDefault(a => a.Id == id) is not { } aim) return false;
+        Log("aim", id);
+        var second = Owned(id) || id == "house" && S.Flags.Contains("owns") && S.Flags.Contains("have_house");
+        if (S.PutBy > 0 && !S.Flags.Contains("was_" + id))
+        {
+            if (S.Flags.Contains("was_ward")) S.Petty.Add(new Petty(S.Month, C.CastBy["haviland"].Name, T("Two beds, and a kettle"), -S.PutBy, true));
+            else { S.Petty.Add(new Petty(S.Month, "", T("Out of what was put by"), S.PutBy, true)); Till(S.PutBy, T("Out of what was put by")); }
+            S.PutBy = 0;
+        }
+        foreach (var f in new[] { "goal_works", "goal_ward", "goal_house", "goal_done", "goal2" }) S.Flags.Remove(f);
+        S.Flags.Add("goal_" + id);
+        if (second) S.Flags.Add("goal2");
+        else if (id == "works" && S.Flags.Contains("was_works")) S.Flags.Add("sugar");
+        S.AimCost = aim.Cost;
         return true;
     }
 

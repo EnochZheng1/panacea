@@ -123,6 +123,9 @@
     "f.goal2_done & f.goal_house :: You’ve the house next door as well. They’re all very civil on the stairs. You lie awake, and you can hear them being quiet.",
     "f.goal2 & f.goal_house & putby=0 :: You’ve the one house. It’s quiet when you come in.",
     "f.goal2 & f.goal_house :: You’ve the one house. You’d put by {putby} toward the next. You’ve seen the drains there.",
+    "f.goal_done & f.sugar :: You took the sugar house on South street. The engine’s in. You can smell it on your boots.",
+    "f.sugar & putby=0 :: The sugar house on South street went to the same man from Philadelphia. You do it in the back room still, with four lamps.",
+    "f.sugar :: The sugar house on South street went to the same man from Philadelphia. You’ve put by {putby}. You do it in the back room still, with four lamps.",
     "f.goal_done & f.goal_works :: You took the lease of the works on Water street, a year late. The engine’s in. You can feel it through your boots.",
     "f.goal_works & putby=0 :: The works went to a man from Philadelphia. You do it in the back room still, with four lamps.",
     "f.goal_works :: The works went to a man from Philadelphia. You’ve put by {putby}. You do it in the back room still, with four lamps.",
@@ -280,9 +283,10 @@
     "month>=1 :: The round|You have a barrow now, and the still makes it by the dozen. It goes out to other people’s doors: a grocer’s, a saloon, whoever asked. You went round, some mornings, to see who had it."
   ],
   "before87:goal": [
-    "f.goal_works & f.goal_done :: The works|You wanted something to do it all for, and saved for a lease on Water street. There’s an engine in it, to make the powders. That’s for the letters. A box costs less to fill.",
-    "f.goal_ward & f.goal_done :: The six white beds|You wanted something to do it all for, and paid for Miss Haviland’s beds. People get well in them. It’s chiefly the lying down.",
-    "f.goal_house & f.goal_done :: The house|You wanted something to do it all for, and bought the house. There’s no rent to pay now but the wages.",
+    "own.works>=1 & f.sugar :: The sugar house|You wanted something to do it all for, and saved for the sugar house on South street. There’s an engine in it, to make the powders. They taste of molasses. Nobody has written to complain.",
+    "own.works>=1 :: The works|You wanted something to do it all for, and saved for a lease on Water street. There’s an engine in it, to make the powders. That’s for the letters. A box costs less to fill.",
+    "own.ward>=1 :: The six white beds|You wanted something to do it all for, and paid for Miss Haviland’s beds. People get well in them. It’s chiefly the lying down.",
+    "own.house>=1 :: The house|You wanted something to do it all for, and bought the house. There’s no rent to pay now but the wages.",
     "month>=1 :: What it’s for|Mr. Tuttle asked you what you were doing it for. You’ve been putting money by for it. There isn’t enough yet."
   ],
   "before87:phil": [

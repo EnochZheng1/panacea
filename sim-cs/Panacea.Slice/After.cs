@@ -52,7 +52,7 @@ public sealed partial class Game
         var day = LastSort!.Holes.Max(h => C.AnswerBy[h.Answer].Take) * Grains;
         var sends = LastSort.Holes.Any(h => C.AnswerBy[h.Answer].Sends == "powder");
         _size = 1500 + Served * 700 + Letters * 5.0;
-        _grow = 1.05 + (sends ? Math.Min(0.07, Grains * 0.010) : 0) + Math.Min(0.05, Drops.Habit * 0.012) + (S.Flags.Contains("list_sell") ? 0.02 : 0) + (S.Flags.Contains("goal_works") && S.Flags.Contains("goal_done") ? 0.02 : 0);
+        _grow = 1.05 + (sends ? Math.Min(0.07, Grains * 0.010) : 0) + Math.Min(0.05, Drops.Habit * 0.012) + (S.Flags.Contains("list_sell") ? 0.02 : 0) + (Owned("works") ? 0.02 : 0);
         _per = (!sends || day < 8 ? 0 : day < 14 ? 0.00012 : day < 24 ? 0.0006 : 0.0014) + Drops.Opiate * 0.0003;
         _worth88 = NameWorth;
         S.Phase = Phase.Years;

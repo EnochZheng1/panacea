@@ -123,8 +123,10 @@ public sealed partial class Game
     {
         (N("Forty papers"), 2000, 260), (N("Two hundred"), 6500, 700), (N("Six hundred"), 17000, 1650), (N("Eleven hundred"), 40000, 3400),
     };
+    /// <summary>The same, by the rules of the second beta: the more papers it's in, the more of them are read by the same people.</summary>
+    private static readonly (string Name, int Cents, double Reach)[] Papers2 = Papers.Zip(new double[] { 260, 600, 1300, 2300 }).Select(x => (x.First.Name, x.First.Cents, x.Second)).ToArray();
     /// <summary>What a notice may cost this year.</summary>
-    public (string Name, int Cents, double Reach)[] SizesNow => Year == 1887 ? Papers : Sizes;
+    public (string Name, int Cents, double Reach)[] SizesNow => Year != 1887 ? Sizes : Rules == 1 ? Papers : Papers2;
 
     public Remedy? Powder => Remedy("powder");
     public int Grains => Powder?.White ?? 0;
@@ -168,7 +170,8 @@ public sealed partial class Game
 
     private bool ToThePost()
     {
-        var done = GoalDone;
+        var (done, was) = (GoalDone, Goal);
+        var earned = Earns;
         S.Month = First87;
         S.News.Clear();
         _other = 0;
@@ -178,10 +181,17 @@ public sealed partial class Game
         Talk(S.Talk * 0.6, T("A new year"));
         foreach (var c in C.Cast.Where(c => c.Year == 1887)) S.People[c.Id] = new Person { Id = c.Id, Limit = 9 };
         // whatever was paid for has to be gone on with
-        if (done) { S.Flags.Add("goal2"); S.PutBy = 0; }
+        if (Rules == 1) { if (done) { S.Flags.Add("goal2"); S.PutBy = 0; } }
+        else
+        {
+            if (was != null) S.Flags.Add("was_" + was);
+            if (done) { S.Flags.Add("have_" + was); S.PutBy = 0; }
+            // whoever has the dearest of them to sell can read, and asks for what he thinks that there'll be
+            S.Dear = (int)Math.Max(Up(Price86("works")), Math.Round((S.Cash + S.PutBy + S.Due - S.Debt + 12.0 * earned * DearOf) / 5000) * 5000);
+        }
         S.Remedies.Add(new Remedy { Id = "powder", Name = F($"Dr. {Doctor}’s Powders"), Price = Quarter });
         S.Words.AddRange(["HEAD", "COUGH", "BABY"]);
-        S.Holes = 3 + (done && Goal == "house" ? 1 : 0);
+        S.Holes = 3 + (done && was == "house" ? 1 : 0);
         // the agent has put one plate out already, by way of a sample
         Arrive(170, "everyone");
         NewLines();
@@ -373,7 +383,7 @@ public sealed partial class Game
         var kindly = S.Flags.Contains("mother") ? 0.06 : 0;
         var cal = S.Bought.Contains("calendar") ? 0.05 : 0;
         var sure = S.Bought.Contains("scales") ? 0.6 : 1;
-        var ward = S.Flags.Contains("goal_ward") && S.Flags.Contains("goal_done") ? 0.6 : 1;
+        var ward = Owned("ward") ? 0.6 : 1;
         var op = Drops.Opiate;
         if (kind == "fever")
         {
@@ -427,7 +437,7 @@ public sealed partial class Game
     /// <summary>What a printed letter clears on one envelope, in cents.</summary>
     public int Clears(AnswerDef a)
     {
-        var box = S.Flags.Contains("goal_works") && S.Flags.Contains("goal_done") ? 3 : 5;
+        var box = Owned("works") ? 3 : 5;
         return (a.Back ? -Stamp : Quarter - Stamp - (a.Sends is "powder" or "leave" ? box : Math.Max(5, CostOf(Drops)))) + (a.More > 0 ? a.More / 5 : 0);
     }
 
@@ -448,6 +458,7 @@ public sealed partial class Game
         }
         var next = new Dictionary<string, double>();
         var letters = Letters;
+        var eased = S.Eased;
         var (drop, read) = Drop(order);
         var run = new Sorting(S.Month, Grains, order.Select(h => new Caught { Word = h.Word, Answer = h.Answer }).ToList(), read);
         if (read > 0)
@@ -495,6 +506,7 @@ public sealed partial class Game
         }
         S.Sorts.Add(run);
         book.Letters = letters;
+        book.Eased = S.Eased - eased;
         book.Silent = run.Holes.Sum(h => h.Dead);
         S.Names += Math.Max(0, letters - S.Known);
         // whoever died of it wrote because of the notice before

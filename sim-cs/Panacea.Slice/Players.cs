@@ -12,12 +12,13 @@ public static partial class Players
     public const string Cold = "cold";
     /// <summary>Honest until June, and then he does the sum. For whoever's words are printed over something that they weren't said of.</summary>
     public const string Turncoat = "turncoat";
-    /// <summary>One pour in everything, for everybody, every month; and he's in bed by ten.</summary>
+    /// <summary>One pour in everything, for everybody, every month; and he's in bed by ten. In 1887 he never opens a letter, and has a very good rack.</summary>
     public const string Dull = "dull";
 
     /// <summary>Plays to the end of a year: 1885, or 1886 when it goes <paramref name="on"/>, or whichever is given (1887; 1906). <paramref name="each"/> is called at every step, before the player acts.</summary>
     /// <param name="rules">1 to play it as the first beta did, all the way.</param>
-    public static Game Play(string kind, string seed, Action<Game>? each = null, bool on = false, string doctor = "Merriweather", int to = 0, int rules = Game.Latest)
+    /// <param name="aim">What the two clever ones are saving for, from 1886: "works", "house" or "ward"; the dearest, if it isn't said.</param>
+    public static Game Play(string kind, string seed, Action<Game>? each = null, bool on = false, string doctor = "Merriweather", int to = 0, int rules = Game.Latest, string aim = "")
     {
         var g = new Game(seed, doctor, rules: rules);
         var r = new Rng(seed + kind);
@@ -32,12 +33,16 @@ public static partial class Players
         for (var guard = 0; !(g.S.Phase == Phase.Closed && g.Year >= last) && guard < 2400; guard++)
         {
             each?.Invoke(g);
+            if (dull && g.Year == 1887) kind = "kind";
             if (turns && kind == "honest" && g.S.Month == 6 && g.S.Phase == Phase.Desk && g.Mix("panacea", new Dictionary<string, int> { ["spirit"] = 3, ["laudanum"] = 2, ["syrup"] = 1 }) && g.Mix("syrup", new Dictionary<string, int> { ["syrup"] = 2, ["laudanum"] = 1 })) kind = "greedy";
             var ok = g.S.Phase switch
             {
                 Phase.Mix when well => MixWell(g, sly) && g.Open(),
-                Phase.Counter when well && g.Year == 1885 => ServeWell(g, sly),
-                Phase.Desk when well && g.Year == 1885 => MixWell(g, sly) && g.Press(WriteWell(g, sly)),
+                Phase.Counter when g.AimDue => g.Aim(aim.Length > 0 ? aim : well ? "works" : kind is "random" or Fickle ? g.Aims()[r.Below(3)].Id : g.S.Flags.Contains("was_ward") ? "ward" : g.S.Flags.Contains("was_house") ? "house" : "works"),
+                Phase.Counter when well => ServeWell(g, sly, aim),
+                Phase.Desk when well => MixWell(g, sly) && g.Press(g.Year == 1887 ? PostWell(g, sly) : WriteWell(g, sly)),
+                Phase.Round when well => RoundWell(g, sly, aim),
+                Phase.Post when well && TableWell(g, sly) is { } did => did,
                 Phase.Paper when well && g.HasEvening => NightWell(g, sly),
                 Phase.Paper when dull => g.Turn(),
                 Phase.Mix => MixAll(g, kind, r) && g.Open(),
@@ -50,7 +55,7 @@ public static partial class Players
                 Phase.Reckoning when g.Year == 1886 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
                 Phase.Reckoning when g.Year == 1886 => g.ShutDoors(kind is "greedy" or "ruthless" ? [] : g.S.Doors.Values.Where(d => d.Remedy != null && d.Dead > 0).Select(d => d.Id).ToList()),
                 Phase.Closed => g.NextYear(rules),
-                Phase.Post => Post(g, kind, r),
+                Phase.Post => Post(g, dull ? Dull : kind, r),
                 Phase.Reckoning when g.Year == 1887 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
                 Phase.Reckoning when g.Year == 1887 => List(g, kind, r),
                 Phase.Years or Phase.Expose => g.S.Visiting != null ? Serve(g, kind, r) : g.On(),
@@ -249,7 +254,7 @@ public static partial class Players
     private static bool Post(Game g, string kind, Rng r)
     {
         var wild = kind is "random" or Fickle;
-        var good = kind is "honest" or "kind" or Reformer;
+        var good = kind is "honest" or "kind" or Reformer or Dull;
         if (g.Letter != null)
         {
             var may = g.Answers().ToList();
@@ -258,7 +263,7 @@ public static partial class Players
             return g.AnswerLetter(pick.Id);
         }
         var shut = g.S.Sack.Where(id => !g.IsOpen(id) && !g.Answered(id)).ToList();
-        var reads = kind switch { "kind" or Reformer => 1, "honest" => 2, "mild" => 4, "greedy" => 5, "ruthless" => 99, _ => 0 };
+        var reads = kind switch { "kind" or Reformer => 1, "honest" => 2, "mild" => 4, "greedy" => 5, "ruthless" or Dull => 99, _ => 0 };
         if (shut.Count > 0 && g.S.Lamp > reads) return g.OpenLetter(shut.OrderByDescending(id => wild ? 0 : g.C.LetterBy[id].Must ? 1 : 0).ThenBy(_ => r.Next()).First());
         if (g.Remedy("powder") is { Made: false } && g.S.Flags.Contains("white")) return MixAll(g, kind, r);
         if (wild)
@@ -274,7 +279,9 @@ public static partial class Players
         }
         foreach (var b in g.Buys)
             if (b.Cost <= g.S.Cash - 6000 && !(b.Id is "reader" or "scales" or "lamp" && !good) && !(good && b.Id is "calendar" or "plates" && g.Goal != null && !g.GoalDone)) return g.Buy(b.Id);
-        var plan = Plan(g, kind, r);
+        var plan = Plan(g, kind == Dull ? "kind" : kind, r);
+        // whoever hasn't said what the matter is had better leave off
+        if (kind == Dull && g.Grains > 0 && g.Printed.Any(a => a.Id == "a_leave")) plan[^1] = new Hole(Game.TheRest, "a_leave");
         for (var i = 0; i < plan.Count; i++) if (g.HoleAt(i) != plan[i] && plan[i].Word.Length > 0) { if (g.SetHole(i, plan[i].Word, plan[i].Answer)) return true; }
         if (g.S.Rest != plan[^1].Answer) return g.SetHole(g.S.Holes, "", plan[^1].Answer);
         if (g.S.Debt > 0 && g.S.Cash > 9000) return g.Settle(Math.Min(g.S.Debt, g.S.Cash - 8500));

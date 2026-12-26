@@ -96,7 +96,6 @@ public sealed partial class Game
     }
 
     private Shadow Now() => new() { Cash = S.Cash, Debt = S.Debt, Rent = S.Rent, Talk = S.Talk, Name = S.GoodName, Dead = S.Deaths.Count(d => d.Of == "bottle") };
-    private static double Best(int dead) => Math.Max(0, 100 - 14 * dead);
     private (double Trust, double Harm, double Habit) In(Shadow h, string who) => h.People.TryGetValue(who, out var p) ? p : (P(who).Trust, P(who).Harm, P(who).Habit);
 
     /// <summary>Runs a piece of the content's effects over the shadow, and says what moved.</summary>
@@ -159,11 +158,11 @@ public sealed partial class Game
             }
             case "debt": h.Debt += N(1); return [];
             case "rent": h.Rent += N(1); return [];
-            case "trust": { var p = In(h, w[1]); h.People[w[1]] = p with { Trust = p.Trust + N(2) }; return []; }
+            case "trust": { var p = In(h, w[1]); h.People[w[1]] = p with { Trust = Trusts((int)p.Trust, (int)N(2)) }; return []; }
             case "habit": { var p = In(h, w[1]); h.People[w[1]] = p with { Habit = Math.Max(0, p.Habit + N(2)) }; return []; }
             case "harm": { var p = In(h, w[1]); h.People[w[1]] = p with { Harm = Math.Max(0, p.Harm + (int)N(2)) }; return []; }
             case "talk": h.Talk = Math.Clamp(h.Talk + N(1), 0, 100); return [];
-            case "name": { var to = h.Name + N(1); h.Name = Math.Clamp(to, 0, Best(h.Dead)); cap |= N(1) > 0 && h.Name < to; return []; }
+            case "name": { var to = h.Name + N(1); h.Name = Math.Clamp(to, 0, BestWith(h.Dead)); cap |= N(1) > 0 && h.Name < to; return []; }
             case "death": h.Dead++; return [new(Stat.Death, "", 1)];
             case "line": return S.Lines.Contains(w[1]) ? [] : [new(Stat.Line, C.LineBy[w[1]].Kind, 1)];
             case "news": return S.News.Contains(w[1]) ? [] : [new(Stat.News, "", 1)];

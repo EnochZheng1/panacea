@@ -5,7 +5,7 @@ using Xunit;
 public class YearThreeTests
 {
     private static readonly Content C = Content.Load();
-    private static readonly string[] Everyone = [.. Players.Kinds, Players.Fickle, Players.Reformer];
+    private static readonly string[] Everyone = [.. Players.Kinds, Players.Fickle, Players.Reformer, Players.Dull];
 
     private static IEnumerable<string> Whens() =>
         C.Letters.Select(l => l.When).Concat(C.Letters.SelectMany(l => l.Choices).Select(c => c.When)).Concat(C.Forms.Select(f => f.When)).Concat(C.Answers.Select(a => a.When)).Concat(C.Buys.Select(b => b.When)).OfType<string>()
@@ -15,7 +15,7 @@ public class YearThreeTests
     public void EverythingTheLettersNameExists()
     {
         var set = C.Scenes.SelectMany(s => s.Do.Concat(s.SellDo).Concat(s.Choices.SelectMany(c => c.Do))).Concat(C.Buys.SelectMany(b => b.Do)).Where(e => e.StartsWith("flag ")).Select(e => e[5..])
-            .Concat(Game.LaterFlags(C)).Concat(["inquest", "named", "cleared", "labelled", "short", "sold_opium", "art_ruin", "art_dead", "art_liar", "art_plain", "art_silent", "goal_done"]).Concat(C.Doors.SelectMany(d => new[] { "word_" + d.Id, "broke_" + d.Id })).ToHashSet();
+            .Concat(Game.LaterFlags(C)).Concat(["inquest", "named", "cleared", "labelled", "short", "sold_opium", "art_ruin", "art_dead", "art_liar", "art_plain", "art_silent", "goal_done", "sugar"]).Concat(C.Doors.SelectMany(d => new[] { "word_" + d.Id, "broke_" + d.Id })).ToHashSet();
         var g = new Game("t", "Merriweather");
         foreach (var when in Whens())
             foreach (var n in Conditions.Names(when))

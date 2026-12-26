@@ -668,7 +668,7 @@
     "cut": "wc_girl",
     "must": true,
     "when": "month>=10 & month<=11 & f.country & !f.lucia",
-    "stage": "She is thirteen, and has put her hair up to look like somebody else.",
+    "stage": "She is thirteen, and has tied the ends of her plaits, so that they shan’t catch in anything.",
     "text": "“Filomena is getting fat, she says. She says it’s all eggs.” She has a thimble on. “Only there’s no wage now. So I’ve left the school, and I have her machine. I don’t want her told. I came to ask, do you have anything for the eyes?”",
     "do": ["flag lucia"],
     "choices": [

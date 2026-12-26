@@ -1103,7 +1103,7 @@
         "id": "house",
         "label": "Tell him that it was for the house",
         "note": "You’re in it. So’s he.",
-        "when": "own.house>=1 & !f.owns",
+        "when": "own.house>=1 & !f.owns & rules=1 | houses.all=1 & !f.owns & rules>=2",
         "do": ["name 2", "flag z_for"],
         "reply": "“I lie awake, still,” says Mr. Tuttle, “and I think, there’s that ceiling.” He looks up at it. “It’s yours,” he says, with great satisfaction."
       },
@@ -1135,9 +1135,17 @@
         "id": "house3",
         "label": "Tell him that it was for the house next door",
         "note": "You’ve both of them now. It’s twice the pipes.",
-        "when": "own.house>=1 & f.owns",
+        "when": "own.house>=1 & f.owns & rules=1 | houses.all=2 & rules>=2",
         "do": ["name 2", "flag z_for"],
         "reply": "“Nine families, and the one tap,” says Mr. Tuttle. He looks at the wall, on that side. “It’s yours,” he says, with great satisfaction."
+      },
+      {
+        "id": "house5",
+        "label": "Tell him that it was for the houses",
+        "note": "You’ve three of them now. It’s three times the pipes.",
+        "when": "houses.all>=3 & rules>=2",
+        "do": ["name 2", "flag z_for"],
+        "reply": "“Twenty-two families, and the three taps,” says Mr. Tuttle. He looks at the wall, on that side. “They’re yours,” he says, with great satisfaction."
       },
       {
         "id": "house4",

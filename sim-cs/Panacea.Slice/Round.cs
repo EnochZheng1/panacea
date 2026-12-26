@@ -289,7 +289,7 @@ public sealed partial class Game
     private int Price86(string goal) => Rules == 1 ? goal switch { "works" => 70000, "ward" => 19000, _ => 33000 } : goal switch { "works" => 110000, "ward" => 30000, _ => S.Flags.Contains("owns") ? 62000 : 48000 };
     /// <summary>What a second lot of beds costs in 1887, and another house, at the least; and what part a house is of the dearest thing that there is, and that of what the shop has and will have taken.</summary>
     private const int MoreBeds = 40000, MoreHouse = 70000;
-    private const double HouseOf = 0.5, DearOf = 0.87;
+    private const double HouseOf = 0.5, DearOf = 0.84;
     /// <summary>The first thing it is for, and when that is done, the next; what was put off until 1887 is dearer.</summary>
     public int GoalCost => Goal == null ? 0 : Year == 1887 && Rules > 1 ? S.AimCost : S.Flags.Contains("goal2") ? Goal switch { "works" => 65000, "ward" => 16000, _ => 28000 } : Price86(Goal) * (Year == 1887 ? 115 : 100) / 100;
     /// <summary>What the money is being put by for, in a few words.</summary>
@@ -331,6 +331,9 @@ public sealed partial class Game
     public bool AimDue => Rules > 1 && Year == 1887 && S.AimCost == 0;
     /// <summary>Whether it was got, in 1886 or in 1887.</summary>
     public bool Owned(string goal) => S.Flags.Contains("have_" + goal) || S.Flags.Contains("goal_" + goal) && (S.Flags.Contains("goal_done") || S.Flags.Contains("goal2"));
+
+    /// <summary>How many houses in Mulberry street are his by now.</summary>
+    public int Houses => (S.Flags.Contains("owns") ? 1 : 0) + (S.Flags.Contains("have_house") ? 1 : 0) + (S.Flags.Contains("goal_house") ? (S.Flags.Contains("goal_done") ? 1 : 0) + (S.Flags.Contains("goal2_done") ? 1 : 0) : 0);
 
     /// <summary>What there is to save for in 1887, the dearest first: what it's called, what it costs, what it's for, and what there is to be said about the price.</summary>
     public List<Aim> Aims()

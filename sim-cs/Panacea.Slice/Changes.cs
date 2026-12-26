@@ -27,8 +27,9 @@ public sealed partial class Game
     private void Costs(int by, string why) { S.Rent += by; Note(Stat.Costs, "", by, why); }
 
     // (the first beta let these two run over in the middle of a month, and its games have to come out as they did)
-    private void Talk(double to, string why) { var was = S.Talk; S.Talk = Rules == 1 ? to : Math.Clamp(to, 0, 100); Note(Stat.Talk, "", S.Talk - was, why); }
-    private void Name(double to, string why) { var was = S.GoodName; S.GoodName = Rules == 1 ? to : Math.Clamp(to, 0, 100); Note(Stat.Name, "", S.GoodName - was, why); }
+    private static double Point(double to) => Math.Round(Math.Clamp(to, 0, 100), MidpointRounding.AwayFromZero);
+    private void Talk(double to, string why) { var was = S.Talk; S.Talk = Rules == 1 ? to : Point(to); Note(Stat.Talk, "", S.Talk - was, why); }
+    private void Name(double to, string why) { var was = S.GoodName; S.GoodName = Rules == 1 ? to : Point(to); Note(Stat.Name, "", S.GoodName - was, why); }
 
     // (five hearts are all that there are: what's over isn't kept, or booked)
     private int Trusts(int was, int by) => Rules == 1 ? was + by : Math.Min(was + by, Math.Max(was, KeyAt));

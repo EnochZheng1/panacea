@@ -205,6 +205,8 @@ public sealed partial class Game
     private string Owing(string t) => t
         .Replace("{whose}", S.Debt > 0 ? T("It comes out of Mr. Tuttle’s money.") : T("It comes out of your own, now."))
         .Replace("{ring}", S.Debt > 0 ? Space + T("She has seen the calendar by the stove, with a ring round the twenty-fourth. “We know you’ve your own.”") : Space + T("“We heard you’d paid yours,” she says. “It was in the paper.”"))
+        .Replace("{nouse}", S.Flags.Contains("b_lives") ? T("It’s no use to anybody in the back. The still talks over it.") : T("It’s no use to me at home, I’m never there."))
+        .Replace("{left20}", S.Cash - 2000 >= 1500 && Rules > 1 ? F($"It would leave you {Money(S.Cash - 2000)} to print with, and live on.") : T("It would leave you very little to print with."))
         .Replace("{due}", S.Debt > 0 ? T("Mr. Tuttle’s is due in a month.") : T("Nobody’s is due but theirs."))
         .Replace("{havent}", S.Cash >= 4000 ? T("You have.") : S.Cash < 1000 && Rules > 1 ? T("It’s true, for once.") : T("You very nearly haven’t."))
         .Replace("{paper}", S.Debt > 0 ? F($"He unfolds the paper on your counter, and turns it round so that you can read it. It says {Money(S.Debt)}. In the till there is {Money(S.Cash)}.") : T("He puts his hand in his coat for the paper, and it isn’t there. It hasn’t been there for some time. He pats the place."));
@@ -505,6 +507,8 @@ public sealed partial class Game
             // whether the till covers the note: asked on Christmas Eve
             case "f" when tail == "canpay": return B(S.Cash >= PayOff);
             case "f": return B(S.Flags.Contains(tail));
+            // how many houses: this one, and those along the row
+            case "houses" when tail == "all": return Houses;
             // what was bought to do it all for, whichever year that was
             case "own": return B(Owned(tail));
             // somebody's words, printed over a bottle with opium in it

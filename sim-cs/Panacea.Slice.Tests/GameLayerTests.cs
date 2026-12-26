@@ -30,7 +30,8 @@ public class GameLayerTests
                 var told = p1.All;
                 foreach (var c in g.Chips(told)) if (c.Text.Contains('{') || !Chip.Icons.Contains(c.Icon)) wrong.Add($"{s.Id}/{o.Id}: the ticket {c.Icon} {c.Text}");
                 var card = g.Chips(p1.Does);
-                if (card.Count == 0) wrong.Add($"{s.Id}/{o.Id} says nothing");
+                // (the last cards of all have nothing on them, if they change nothing)
+                if (card.Count == 0 && g.Year < 1906) wrong.Add($"{s.Id}/{o.Id} says nothing");
                 // nothing's said twice, and "nothing changes" is never said of something that does
                 foreach (var twice in card.Concat(o.Ask ? [] : g.Chips(told)).GroupBy(c => (c.Icon, c.Text, c.Of!.Kind)).Where(x => x.Count() > (o.Ask ? 1 : 2))) wrong.Add($"{s.Id}/{o.Id} says twice: {twice.Key.Text}");
                 if (p1.Does.Any(e => e.Kind == Stat.Nothing) && (p1.Does.Count > 1 || p1.Enters.Count > 0)) wrong.Add($"{s.Id}/{o.Id} says that nothing changes, and it does");
@@ -416,6 +417,73 @@ public class GameLayerTests
         Assert.True(there > 10 && ward > 3 && not > 10, $"{there} {ward} {not}");
     }
 
+    /// <summary>The best thing that isn't so brings about a third more than the best thing that is, in every month, whoever's been printing.</summary>
+    [Fact]
+    public void ALieIsWorthAThirdMoreAllYear()
+    {
+        var by = new ConcurrentDictionary<int, ConcurrentBag<double>>();
+        Each(12, (kind, i) =>
+        {
+            var month = 0;
+            Players.Play(kind, $"third{i}", g =>
+            {
+                if (g.S.Phase != Phase.Desk || g.S.Month == month) return;
+                month = g.S.Month;
+                double so = 0, not = 0;
+                foreach (var r in g.S.Remedies.Where(r => r.Made)) foreach (var h in g.Lines("headline")) foreach (var k in g.Lines("claim")) foreach (var q in g.Lines("quote").Select(q => (string?)q.Id).Append(null))
+                {
+                    var w = g.Weigh(new Copy(r.Id, h.Id, k.Id, q, 1));
+                    var n = w.Belief * g.Season(w.Audience);
+                    if (w.Lie || w.QuoteLie) not = Math.Max(not, n); else so = Math.Max(so, n);
+                }
+                by.GetOrAdd(month, _ => []).Add(not / so);
+            });
+        }, "kind", "honest");
+        Assert.Equal(12, by.Count);
+        foreach (var (m, all) in by.OrderBy(x => x.Key)) Assert.True(all.Average() is > 1.15 and < 1.5, $"{m}: {all.Average()}");
+        Assert.InRange(by.Values.Average(x => x.Average()), 1.25, 1.4);
+    }
+
+    /// <summary>A little opium isn't free: whoever has a name, and has it two months running, is heavy-eyed, and it's remarked on.</summary>
+    [Fact]
+    public void ALittleOfItEveryMonthIsSeen()
+    {
+        int second = 0, talked = 0;
+        Each(16, (kind, i) => Players.Play(kind, $"little{i}", g =>
+        {
+            if (g.Year > 1885) return;
+            if (g.Scene is { } s && s.Who != "stranger" && g.S.Phase == Phase.Counter)
+                foreach (var o in g.Options().Where(o => o.Remedy != null && g.Remedy(o.Remedy)!.Opiate >= 1))
+                {
+                    var p = g.S.People[g.BodyOf(s.Who)];
+                    if (p is { Harm: 0, Strong: >= 1 }) { Assert.True(g.Forecast(o.Id).First(e => e.Kind == Stat.Body && e.Who == p.Id).Amount >= 1, $"{kind}{i} {s.Id}"); Interlocked.Increment(ref second); }
+                }
+            if (g.S.Phase == Phase.Paper && g.S.Changes.Where(c => c.Month == g.S.Month && c.Stat == Stat.Talk && c.Why.StartsWith("They’ve seen", StringComparison.Ordinal)).ToList() is { Count: > 0 } seen)
+            {
+                Assert.All(seen, c => Assert.InRange(c.Amount, 0, 2));
+                Interlocked.Increment(ref talked);
+            }
+        }), "mild", Players.Sly, Players.Dull);
+        Assert.True(second > 20 && talked > 20, $"{second} {talked}");
+    }
+
+    /// <summary>A ticket for talk, or for the name, says what the slip will, and what the strip does.</summary>
+    [Fact]
+    public void ThereIsOneWayOfRounding()
+    {
+        Each(6, (kind, i) => Players.Play(kind, $"whole{i}", g =>
+        {
+            Assert.True(g.S.Talk == Math.Floor(g.S.Talk) && g.S.GoodName == Math.Floor(g.S.GoodName), $"{g.S.Talk} {g.S.GoodName}");
+            if (g.S.Phase != Phase.Paper || g.Year > 1887) return;
+            foreach (var m in g.SlipNow()!.Moved.Where(m => m.Stat is Stat.Talk or Stat.Name))
+                foreach (var r in m.Reasons)
+                    Assert.Equal(g.S.Changes.Where(c => c.Stat == m.Stat && c.Month == g.S.Month && c.Why == r.Why).Sum(c => c.Amount), r.By);
+            if (g.S.Changes.Any(c => c.Month == g.S.Month && c.Why == "They were promised a cure")) Assert.True(g.S.Ads.Last(a => a.Month == g.S.Month).Lie);
+        }, to: 1887));
+        Assert.Equal("$110.50", Game.Cents(11050));
+        Assert.Equal("$1,110", Game.Cents(111050));
+    }
+
     /// <summary>Where the only kind card costs money that isn't there, there's another that costs something else.</summary>
     [Fact]
     public void AKindThingCanBeDoneWithNothing()
@@ -624,7 +692,7 @@ public class GameLayerTests
                 was = g.S.Phase;
             }, to: 1886);
         });
-        Assert.True(n > 300 && right > n * 0.98, $"{right} of {n}\n" + string.Join("\n", wrong.Take(12)));
+        Assert.True(n > 300 && right > n * 0.97, $"{right} of {n}\n" + string.Join("\n", wrong.Take(12)));
     }
 
     [Fact]

@@ -57,7 +57,7 @@ public static partial class Players
                 Phase.Closed => g.NextYear(rules),
                 Phase.Post => Post(g, dull ? Dull : kind, r),
                 Phase.Reckoning when g.Year == 1887 && kind is not ("random" or Fickle) && g.Goal != null && !g.GoalDone && g.S.Debt == 0 && g.S.Cash >= 1000 => g.PutBy(g.S.Cash),
-                Phase.Reckoning when g.Year == 1887 => List(g, kind, r),
+                Phase.Reckoning when g.Year == 1887 => List(g, dull ? Dull : kind, r),
                 Phase.Years or Phase.Expose => g.S.Visiting != null ? Serve(g, kind, r) : g.On(),
                 Phase.Label => Label(g, kind, r),
                 Phase.Reader => g.Choose(May(g)[r.Below(May(g).Count)].Id),
@@ -294,7 +294,7 @@ public static partial class Players
         var purse = g.S.Cash + g.S.PutBy;
         return g.TheList(g.Bundles.Select(b =>
         {
-            var what = kind switch { "kind" or Reformer => b.Dead > 0 ? "write" : "keep", "honest" => "burn", "mild" => r.Next() < 0.5 ? "keep" : "burn", "greedy" or "ruthless" => "sell", _ => new[] { "sell", "burn", "keep", "write" }[r.Below(4)] };
+            var what = kind switch { "kind" or Reformer => b.Dead > 0 ? "write" : "keep", "honest" => "burn", "mild" => r.Next() < 0.5 ? "keep" : "burn", "greedy" or "ruthless" => "sell", Dull => "write", _ => new[] { "sell", "burn", "keep", "write" }[r.Below(4)] };
             if (what != "write") return what;
             if (Game.ToWrite(b) > purse) return "keep";
             purse -= Game.ToWrite(b);

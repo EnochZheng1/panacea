@@ -15,7 +15,7 @@ public sealed record Chip(string Icon, string Text, ChipLook Look, string Note, 
 public sealed partial class Game
 {
     /// <summary>A sum as it's said on a ticket: "50c", "$6", "$7.50"; and in whole dollars, from a hundred up.</summary>
-    public static string Cents(long cents) => cents < 0 ? "−" + Cents(-cents) : cents < 100 ? F($"{cents}c") : cents >= 10000 || cents % 100 == 0 ? $"${(cents / 100).ToString("#,0", Inv)}" : $"${(cents / 100).ToString("#,0", Inv)}.{cents % 100:00}";
+    public static string Cents(long cents) => cents < 0 ? "−" + Cents(-cents) : cents < 100 ? F($"{cents}c") : cents >= 100000 || cents % 100 == 0 ? $"${(cents / 100).ToString("#,0", Inv)}" : $"${(cents / 100).ToString("#,0", Inv)}.{cents % 100:00}";
     /// <summary>The same, with its sign: "+50c", "−$6".</summary>
     public static string Signed(long cents) => (cents < 0 ? "−" : "+") + Cents(Math.Abs(cents));
     /// <summary>Trust, as it's drawn: two points are a heart. "+½", "+1", "−1½".</summary>
@@ -39,6 +39,8 @@ public sealed partial class Game
     public List<Chip> Chips(IEnumerable<Effect> effects, int most = 0)
     {
         var all = effects.Select((e, i) => (e, i)).OrderBy(x => Place(x.e.Kind)).ThenBy(x => x.i).Select(x => ChipOf(x.e)).Where(c => c.Text.Length > 0).ToList();
+        // the last cards of all have nothing on them: it isn't for the shop to say what they change
+        if (Year == 1906) all.RemoveAll(c => c.Of is { Kind: Stat.Nothing });
         // five hearts are all that there are: it's only said if there's nothing else to say
         bool Full(Chip c) => c.Of is { Kind: Stat.Trust, Amount: > 0 } e && S.People.TryGetValue(e.Who, out var p) && p.Trust >= 5 * HeartIs;
         if (all.Any(c => !Full(c))) all.RemoveAll(Full);

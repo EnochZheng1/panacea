@@ -15,6 +15,7 @@
     "gait": "stride"
   },
   "k2w": {
+  "weather": "fair",
     "gait": "stride",
     "cues": ["wipe_feet"]
   },

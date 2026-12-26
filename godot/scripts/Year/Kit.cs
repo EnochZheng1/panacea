@@ -271,7 +271,8 @@ public partial class CardFace : Control
 		AddChild(_tickets);
 	}
 	/// <summary>How far the tickets have to go, along the foot of it.</summary>
-	private float Across => _w - (_upright ? 18 : 24);
+	// (beside a bottle, they've only what the bottle leaves them)
+	private float Across => _w - (_upright ? 18 : _pic != null ? 84 : 24);
 
 	public override void _Ready() => Set();
 

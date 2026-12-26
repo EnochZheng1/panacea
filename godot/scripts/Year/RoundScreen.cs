@@ -124,6 +124,7 @@ public partial class RoundScreen : Control
 	private Game G => _main.G;
 	private string? _door;
 	private Hatch? _hatch;
+	private string? _close;
 	private Control? _hole;
 	private StillBar? _bar;
 	private bool _going;
@@ -259,13 +260,17 @@ public partial class RoundScreen : Control
 	}
 
 	/// <summary>One door: who keeps it, what they ask for, and what they are to have.</summary>
-	private void Door(VBoxContainer v, DoorDef d, ref Control? grab, string? focus)
+	/// <param name="tight">There's more to be said about this one than there's page: he's drawn smaller, and what would be said three times is said once.</param>
+	private void Door(VBoxContainer v, DoorDef d, ref Control? grab, string? focus, bool tight = false)
 	{
+		var before_ = v.GetChildCount();
+		// (once it's been set close for somebody it stays so, or whoever's at the hatch would be sent away and fetched again at every press)
+		tight |= _close == d.Id;
 		var x = G.D(d.Id);
 		var keeper = G.C.CastBy[d.Keeper];
 		var row = Kit.Row(12);
 		var spoiled = G.Spoiled(d);
-		var tall = spoiled ? 88 : LargePrint.Level > 0 ? 92 : 98;
+		var tall = tight ? 72 : spoiled ? 88 : LargePrint.Level > 0 ? 92 : 98;
 		// (a hole in the page, for the hatch: whoever's at it stays there while the page is set again)
 		var hole = _hole = new Control { CustomMinimumSize = new Vector2(92, tall), MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
 		if (_hatch is { } was && (was.Who != keeper.Id || was.P.Cut != keeper.Cut || was.Size.Y != tall)) { was.QueueFree(); _hatch = null; }
@@ -278,7 +283,7 @@ public partial class RoundScreen : Control
 		w.Alignment = BoxContainer.AlignmentMode.Center;
 		w.AddChild(Kit.Wood(d.Name, 22));
 		w.AddChild(Kit.Italic(F($"{keeper.Name}, {(d.Street.StartsWith("Two ") || d.Street.StartsWith("The ") ? char.ToLowerInvariant(d.Street[0]) + d.Street[1..] : d.Street)}."), 17));
-		w.AddChild(Kit.Roman(d.Is, 18));
+		if (!tight) w.AddChild(Kit.Roman(d.Is, 18));
 		row.AddChild(w);
 		v.AddChild(row);
 		var whole = G.PriceAt(d, "panacea");
@@ -305,27 +310,48 @@ public partial class RoundScreen : Control
 		// when nothing can go, and for the one reason, it is said once
 		var all = x.Remedy == null && made.Count > 1 && made.Select(r => G.Refusal(d.Id, r.Id)).Distinct().ToList() is [{ } same] ? same : null;
 		if (all != null) v.AddChild(Kit.Wood(all, 16));
+		// a word that was given about this door is broken by any of them: it's said once, over them all
+		var given = made.Where(r => x.Remedy != r.Id && G.Refusal(d.Id, r.Id) == null).Select(r => G.Word(d.Id, r.Id)).Distinct().ToList() is [{ } word_] ? word_ : null;
+		if (given != null) v.AddChild(Kit.Italic(given, 17));
+		var plans = new List<(Remedy R, bool On, string? No, string Note, string Infant, List<Chip> Chips, float Tall, int Rows, int Folded)>();
 		foreach (var r in made)
 		{
-			var rid = r.Id;
-			var on = x.Remedy == rid;
-			var no = on ? null : G.Refusal(d.Id, rid);
+			var on = x.Remedy == r.Id;
+			var no = on ? null : G.Refusal(d.Id, r.Id);
 			// what was said to somebody, and what they'll make of a bottle with nothing in it
-			var word = no == null && !on ? G.Word(d.Id, rid) : null;
+			var word = no == null && !on && given == null ? G.Word(d.Id, r.Id) : null;
 			var note = no != null && all != null ? "" : no ?? (on && spoiled ? T("It goes there, and it comes back. It clears nothing.") : on ? T("Goes there now.") : word ?? (d.Felt && !Game.IsFelt(r) ? G.C.Copy["unfelt"][0] : ""));
 			// where it's infants who'll have it, what it does to one
 			var infant = d.Audience == "mothers" && no == null ? Game.Does(r).Infant : "";
 			if (infant.Length > 0) note = on || note.Length == 0 ? infant : infant + Space + note;
-			var chips = no == null && !(on && spoiled) ? G.Chips(G.ForecastSend(d.Id, rid).Where(e => e.Kind != Stat.Still)) : new List<Chip>();
-			var one = new Tickets(chips, W - 36 - Print.Rye.GetStringSize(F($"The {G.Short(r)}"), HorizontalAlignment.Left, -1, 16).X, 2).Rows;
-			var tall2 = (one > 1 ? 66f : 42) + (note.Length == 0 ? 0 : Wide(note) > 52 ? 42 : 22);
+			// (the dozens are said over them; and there's no ticket for a name that hasn't anything to lose)
+			var chips = no == null && !(on && spoiled) ? G.Chips(G.ForecastSend(d.Id, r.Id).Where(e => e.Kind != Stat.Still && !(e.Kind == Stat.Name && e.Amount == 0))) : new List<Chip>();
+			if (tight) chips = chips.Select(c => c.Of is { Kind: Stat.Till, Why: "month" or "late" } of ? c with { Text = Game.Signed((long)of.Amount) } : c).ToList();
+			// beside its name, if all of them go in there; under it, across the whole of the card, if they don't
+			var lines = note.Length == 0 ? 0 : Kit.Lines(note, Print.FellIt, 18, W - 24);
+			var beside = new Tickets(chips, W - 36 - Print.Rye.GetStringSize(F($"The {G.Short(r)}"), HorizontalAlignment.Left, -1, 16).X, 2);
+			var low = (beside.Rows > 1 ? 66f : 42) + 22 * lines;
+			var n = Enumerable.Range(1, 3).FirstOrDefault(n => new Tickets(chips, W - 24, n).Folded == 0, 3);
+			plans.Add((r, on, no, note, infant, chips, beside.Folded == 0 && low < 92 ? low : Math.Max(92, 55 + 22 * lines + n * 30), beside.Folded == 0 && low < 92 ? 2 : n, beside.Folded));
+		}
+		// if that's more than there's page for, it's begun again with less round it; what's on the tickets is never what goes
+		if (!tight && High(v) + plans.Sum(q => q.Tall + 6) + 56 + 2 * 24 > 614)
+		{
+			foreach (var c in v.GetChildren().Skip(before_)) { v.RemoveChild(c); c.QueueFree(); }
+			_close = d.Id;
+			Door(v, d, ref grab, focus, true);
+			return;
+		}
+		foreach (var (r, on, no, note, infant, chips, tall2, rows, _) in plans)
+		{
+			var rid = r.Id;
 			var b = Kit.Choice(F($"The {G.Short(r)}"), note, W, tall2, () =>
 			{
 				if (_going || on) return;
 				if (no != null) { Refused(d.Id, says); return; }
 				var before = G.Committed;
 				if (G.Send(d.Id, rid)) Sent(d.Id, "send:" + rid, before);
-			}, titleSize: 18, chips: chips, rows: 2);
+			}, titleSize: 18, chips: chips, rows: rows);
 			Ink(b, on);
 			if (infant.Length > 0 && b.GetChildOrNull<Control>(0) is { } card) foreach (var l in card.GetChildren().OfType<Label>().Where(l => l.Text == note)) l.AddThemeFontOverride("font", Print.Fell);
 			if (no != null)
@@ -367,6 +393,19 @@ public partial class RoundScreen : Control
 		last.AddChild(look);
 		v.AddChild(last);
 		v.AddChild(Kit.Italic(can ? G.SoFar(d.Id) + Space + (G.LooksLeft == 1 ? T("There’s time to go round to one door before the paper’s set.") : F($"There’s time to go round to {Game.Count(G.LooksLeft)} doors before the paper’s set.")) : G.LooksLeft == 0 ? T("You’ve been out already. The paper won’t wait for more.") : x.Editions == 0 ? G.S.Month < 20 && d.Id == "grady" && G.S.Flags.Contains("grady_hands") ? T("Bridie has only just come. Go in the summer.") : T("There’s nothing there of yours to see yet.") : x.LookedAt == G.S.Month ? T("You’ve been to that one this morning.") : x.Remedy == null ? T("Nothing goes there now.") : T("There’s nothing new to see there, for now."), 17));
+	}
+
+	/// <summary>How far down the page what's on it already comes. (It isn't laid out yet, so it's worked out.)</summary>
+	private static float High(VBoxContainer v)
+	{
+		float Of(Control c, float w) => c switch
+		{
+			Label l => Kit.Lines(l.Text, l.GetThemeFont("font"), l.GetThemeFontSize("font_size"), w) * (l.GetLineHeight() + 1f),
+			HBoxContainer h => h.GetChildren().OfType<Control>().Max(k => k is VBoxContainer c ? High(c, w - 104) : k.CustomMinimumSize.Y),
+			_ => Math.Max(c.CustomMinimumSize.Y, 2),
+		};
+		static float High(VBoxContainer v, float w) => v.GetChildren().OfType<Label>().Sum(l => Kit.Lines(l.Text, l.GetThemeFont("font"), l.GetThemeFontSize("font_size"), w) * (l.GetLineHeight() + 1f) + 3);
+		return v.GetChildren().OfType<Control>().Sum(c => Of(c, W) + 6);
 	}
 
 	/// <summary>It's been promised already, and saved: now the boy goes with it.</summary>
@@ -601,11 +640,15 @@ public partial class DecemberScreen : Control
 		Button first;
 		if (G.D(d.Id).Remedy != null)
 		{
+			// (all that it does is on it: there's no room for a door to be shut on something that wasn't said)
+			var does = G.Chips(G.ForecastShut(d.Id));
+			var rows = Enumerable.Range(1, 3).FirstOrDefault(n => new Tickets(does, 410 - 24, n).Folded == 0, 3);
+			var high = Math.Max(92, 55 + 22 + rows * 30f);
 			first = Kit.Choice(T("Go on sending to it"), F($"{Game.Cap(Game.Count(G.D(d.Id).Dozens))} dozen in January."), 410, 66, () => { _shut.Remove(d.Id); map.Unlit.Remove(d.Id); Next(); }, chips: new List<Chip>());
-			var shut = Kit.Choice(T("Shut this door"), T("They’ll get it somewhere else, or they won’t."), 410, 90, () => { _shut.Add(d.Id); map.Unlit.Add(d.Id); map.Lamps(); Sfx.Play("door_shut", 3, pitch: 0.85f, at: 22 + to.X); Sfx.After(0.12f, "lamp_out", 0, 22 + to.X); Next(); }, chips: G.Chips(G.ForecastShut(d.Id)));
+			var shut = Kit.Choice(T("Shut this door"), T("They’ll get it somewhere else, or they won’t."), 410, high, () => { _shut.Add(d.Id); map.Unlit.Add(d.Id); map.Lamps(); Sfx.Play("door_shut", 3, pitch: 0.85f, at: 22 + to.X); Sfx.After(0.12f, "lamp_out", 0, 22 + to.X); Next(); }, chips: does, rows: rows);
 			foreach (var b in new[] { first, shut }) b.AddThemeStyleboxOverride("focus", Print.Box(new Color(0, 0, 0, 0), Print.Ink, 5, 0));
-			_page.AddChild(Kit.At(first, 842, 610, 410, 66));
-			_page.AddChild(Kit.At(shut, 842, 684, 410, 90));
+			_page.AddChild(Kit.At(first, 842, 780 - high - 74, 410, 66));
+			_page.AddChild(Kit.At(shut, 842, 780 - high, 410, high));
 		}
 		else
 		{

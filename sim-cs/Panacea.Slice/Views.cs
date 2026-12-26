@@ -255,7 +255,7 @@ public sealed partial class Game
         Line(till, "doors", T("the doors"), b.Doors);
         Line(till, "post", T("the post"), b.Post);
         Line(till, "filled", T("the bottles, filled"), -b.Drugs);
-        Line(till, "rent", b.Month <= LastMonth ? T("the rent, and the boy") : T("the rent, and the wages"), -b.Rent);
+        Line(till, "rent", b.Month <= LastMonth ? T("the rent, and the boy") : RentFree ? T("the wages") : T("the rent, and the wages"), -b.Rent);
         Line(till, "notice", T("the notice"), -b.Space);
         Line(till, "stamps", T("stamps"), -b.Stamps);
         Line(till, "gave", T("given, or spent"), -b.Gave);

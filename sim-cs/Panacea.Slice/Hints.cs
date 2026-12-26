@@ -203,7 +203,8 @@ public sealed partial class Game
             if (_shownAt == (_log.Count, S.Phase, _thisMonth)) return _shown;
             var now = Hints();
             var live = new List<Hint>();
-            foreach (var h in _thisMonth)
+            // (what was to be done in the last quarter of 1887 isn't still up in 1888)
+            foreach (var h in Year > 1887 ? new() : _thisMonth)
             {
                 if (!h.Met)
                 {

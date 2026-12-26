@@ -250,6 +250,8 @@ public sealed partial class Game
     {
         var s = Scene;
         if (s == null || Options().All(o => o.Id != id)) return new([], [], [], []);
+        // the last of them all: nothing's said of what any answer would do, for that would be to say which
+        if (S.Phase == Phase.Reader) return new([], [], [], []);
         // what they bring, and what's done about it, are one thing by the time that it's done: they're added up together
         var brings = _midScene ? [] : s.Do;
         var enters = Tidied(Work(brings, Now()), false);

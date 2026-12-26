@@ -251,15 +251,19 @@ public sealed partial class Game
         else if (a.Sends is "powder" && word != "STAIRS") chips.Add(S.Words.Contains("STAIRS") && now.All(h => h.Word != "STAIRS") ? new("query", F($"{T("STAIRS")} would find two in three of the weak hearts"), ChipLook.Unknown, T("Give it a hole, and don’t send it powders.")) : new("query", T("some of these will have a weak heart"), ChipLook.Unknown, T("You can’t tell how many.")));
         if (a.Sends is "powder" && word == "STAIRS") chips.Add(new("grave", T("these are the weak hearts"), ChipLook.Hurts, T("They stop on the stairs, and say so.")));
         if (LastSort?.Holes.FirstOrDefault(h => h.Word == word) is { } was) chips.Add(new("back", was.Dead == 0 ? F($"last time {was.Count:#,0}, and none sent back") : F($"last time {was.Count:#,0}, and {was.Dead:#,0} sent back"), was.Dead > 0 ? ChipLook.Hurts : ChipLook.Certain, T("By a postmaster. They’re marked Deceased.")));
-        return new(hole, word, answer, caught, each, each * caught, each * caught >= 0 ? F($"{caught:#,0} letters, at {Cents(each)}: {Cents((long)each * caught)}") : F($"{caught:#,0} letters, at {Cents(-each)}: costs you {Cents(-(long)each * caught)}"), chips);
+        return new(hole, word, answer, caught, each, each * caught, caught == 0 ? T("no letters") : each * caught >= 0 ? F($"{caught:#,0} letters, at {Cents(each)}: {Cents((long)each * caught)}") : F($"{caught:#,0} letters, at {Cents(-each)}: costs you {Cents(-(long)each * caught)}"), chips);
     }
+
+    /// <summary>The house is his own: there's nobody to pay for the room, only the boys.</summary>
+    public bool RentFree => S.Flags.Contains("owns") || Goal == "house" && GoalDone;
 
     /// <summary>What the rack comes to as it stands, in a line, with the rent beside it.</summary>
     public RackView RackNow()
     {
         var holes = Enumerable.Range(0, S.Holes + 1).Select(i => HoleAt(i) is var h ? HoleFor(i, h.Word, h.Answer) : null!).ToList();
         var clears = holes.Where(h => h.Answer.Length > 0).Sum(h => h.Clears);
-        return new(Letters, clears, F($"This quarter’s post clears {Money(clears)}. The rent’s {Money(S.Rent * Step)}."), holes);
+        return new(Letters, clears, S.Rent <= 0 ? F($"This quarter’s post clears {Money(clears)}.")
+            : RentFree ? F($"This quarter’s post clears {Money(clears)}. The wages are {Money(S.Rent * Step)}.") : F($"This quarter’s post clears {Money(clears)}. The rent and the wages are {Money(S.Rent * Step)}."), holes);
     }
 
     /// <summary>What it is to open a sealed letter: an evening, and there's no telling; nothing, if it's been opened.</summary>

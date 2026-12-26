@@ -444,7 +444,7 @@ public partial class RoundScreen : Control
 	/// <summary>What the money is being put by for.</summary>
 	public static string What(Game g) => g.Goal switch { "works" => T("the works on Water street"), "ward" => T("the six white beds"), _ => g.S.Flags.Contains("owns") ? T("the house next door") : T("Mr. Tuttle’s house") };
 	/// <summary>Whether the proprietor pays rent to anybody but himself.</summary>
-	public static bool Owns(Game g) => g.S.Flags.Contains("owns") || g.Goal == "house" && g.GoalDone;
+	public static bool Owns(Game g) => g.RentFree;
 
 	/// <summary>It's stamped, and carried off the page to the shop.</summary>
 	private void Bought(string id, string what)
